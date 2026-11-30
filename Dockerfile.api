@@ -2,7 +2,7 @@
 
 # Build: install everything, then bundle the API and boot scripts with esbuild.
 # Build once on the runner's own platform; the output (JS and static files) runs anywhere.
-FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS build
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -11,7 +11,7 @@ RUN node scripts/docker/build-api.mjs
 
 # Runtime: the bundle, the SQL migrations, the pinned plant catalog, and the entrypoint. No node_modules,
 # no TypeScript tooling, no source tree. Runs as the unprivileged `node` user (uid 1000).
-FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
 ENV NODE_ENV=production \
     NODE_OPTIONS=--enable-source-maps \
     COOKIE_SECURE=false \

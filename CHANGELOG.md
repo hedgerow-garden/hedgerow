@@ -30,6 +30,39 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+
+### Bug fixes
+
+
+### Documentation
+
+- Verifying an image names a 0.4.0 image, and says to verify images from before the move (`ghcr.io/thedude459/open-garden-*`) with `--owner thedude459` (docs/deploy.md).
+
+### Security
+
+
+### Known issues
+
+
+### Deprecated features
+
+## v0.4.0 (2026-11-30)
+
+### Summary
+
+Open Garden is now **Hedgerow**, a garden planner guided by extension
+research, with a new mark and a new home at
+[hedgerow-garden/hedgerow](https://github.com/hedgerow-garden/hedgerow). Your
+data and settings carry over unchanged, but the images have moved: before you
+upgrade, back up, then use this release's `compose.yaml` or point the two
+`image:` lines in yours at `ghcr.io/hedgerow-garden/hedgerow-api` and
+`hedgerow-web`.
+
+### New features
+
+
+### Improvements
+
 - **Open Garden is now Hedgerow**, a garden planner guided by extension research, at [hedgerow-garden/hedgerow](https://github.com/hedgerow-garden/hedgerow). The app, emails, and notifications use the new name; old GitHub links redirect. Your data, database, and settings are unchanged (ADR 0048).
 - Plant catalogs released from the data repository's new home, `hedgerow-garden/hedgerow-data`, verify as well as those from before the move, `thedude459/open-garden-data`, for `PLANT_CATALOG_FILE` (ADR 0048).
 - A new mark: a seedling in a harvest basket, drawn in the same style as the crop icons. The app icons and favicon use it too.

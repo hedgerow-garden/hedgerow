@@ -29,8 +29,11 @@ Release images carry an SBOM and signed build provenance. With the
 [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify oci://ghcr.io/hedgerow-garden/hedgerow-api:0.1.0 --owner hedgerow-garden
+gh attestation verify oci://ghcr.io/hedgerow-garden/hedgerow-api:0.4.0 --owner hedgerow-garden
 ```
+
+Images before 0.4.0 are `ghcr.io/thedude459/open-garden-{api,web}`; verify
+those with `--owner thedude459`.
 
 From the next release on, the release's `compose.yaml` is signed too
 (`compose.yaml.sigstore.json` beside it). In the folder you downloaded it to:
