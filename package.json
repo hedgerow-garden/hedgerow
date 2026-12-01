@@ -12,7 +12,7 @@
     "web:serve": "nx serve web",
     "reset-link": "tsx apps/api/src/auth/reset-link-cli.ts",
     "migrate": "nx run plant-catalog-data:migrate",
-    "migrate:generate": "drizzle-kit generate --config=libs/plant-catalog-data/drizzle.config.ts",
+    "migrate:generate": "drizzle-kit generate --config=libs/plant-catalog-data/drizzle.config.ts && prettier --write libs/plant-catalog-data/migrations/meta",
     "test": "bash scripts/ci/test.sh",
     "test:coverage": "vitest run --coverage",
     "test:coverage:all": "nx test web && vitest run --coverage --config vitest.coverage-all.config.ts && node scripts/ci/coverage-summary.js --check scripts/ci/coverage-floors.json",

@@ -30,6 +30,8 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- Generating a database migration now formats its journal and snapshot, so a new migration no longer fails the format check.
+
 
 ### Bug fixes
 
