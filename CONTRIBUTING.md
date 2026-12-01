@@ -197,6 +197,17 @@ release may include breaking changes; say so in its Summary. Use a release
 candidate (`0.4.0-rc.1`, marked pre-release) only to try a release first; it
 does not move the `latest` image tag or the README install link.
 
+**What goes in a release:** the next minor release has a
+[milestone](https://github.com/hedgerow-garden/hedgerow/milestones) (`0.5.0`)
+holding the user-facing issues it ships; CI and tooling work ships whenever
+it is done and stays out of milestones. Plan only the next release in detail:
+everything else waits in Next or Later on the
+[roadmap](https://github.com/orgs/hedgerow-garden/projects/1). When a release
+is cut, close its milestone and open the next one, filled from Next. The
+[v1.0 milestone](https://github.com/hedgerow-garden/hedgerow/milestone/1) holds
+only work that blocks 1.0; its criteria are in
+[#361](https://github.com/hedgerow-garden/hedgerow/issues/361).
+
 Use a pre-release when the release itself needs real-world testing before it is
 promoted: a migration, a multi-image deployment, a breaking change, or an
 operator rollout that would benefit from a limited trial. Pre-releases are
