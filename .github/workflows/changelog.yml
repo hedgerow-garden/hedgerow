@@ -7,10 +7,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   # In the merge queue only the well-formed check runs; the line was checked
-  # on the pull request.
+  # on the pull request. No run on pushes to main: main's commit is the one
+  # the queue just checked.
   merge_group:
-  push:
-    branches: [main]
 
 concurrency:
   group: changelog-${{ github.ref }}
