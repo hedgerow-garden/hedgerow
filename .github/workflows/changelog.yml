@@ -6,6 +6,9 @@ name: Changelog
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # In the merge queue only the well-formed check runs; the line was checked
+  # on the pull request.
+  merge_group:
   push:
     branches: [main]
 
