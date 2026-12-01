@@ -7,6 +7,8 @@ name: CodeQL
 # Default setup is turned off for this repository; the other repositories keep it.
 on:
   pull_request:
+  # The ruleset's code-scanning rule needs results for the merge queue's commit.
+  merge_group:
   push:
     branches: [main]
   schedule:

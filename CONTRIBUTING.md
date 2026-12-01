@@ -36,7 +36,7 @@ The inner loop runs Postgres in Docker and the API and web app on your machine:
 npm install
 cp .env.example .env
 docker compose up -d postgres
-npm run api:sync-plants     # migrate, seed demo users, load the fixture catalog
+npm run api:sync-plants     # migrate, seed demo users, import the bundled plant catalog
 npm run api:serve           # terminal 1: API on http://localhost:3000
 npm run web:serve           # terminal 2: web on http://localhost:4200 (proxies /api)
 ```
@@ -159,11 +159,13 @@ the admin page (`/admin/pipeline`) or `POST /api/admin/pipeline/runs`. See
 
 ## Continuous integration
 
-GitHub Actions runs on every pull request and push to `main`. Every job below
-is a required check on `main`.
+GitHub Actions runs on every pull request, in the merge queue, and on pushes
+to `main`. Each check below must pass before a pull request merges; CodeQL's
+through the ruleset's code-scanning rule, the rest as required checks.
 
 | Check | What it does |
 |---|---|
+| `changelog` | Whether the change needs a line in CHANGELOG.md, worked out from its files (see [Releasing](#releasing)), and that the file is well formed |
 | `verify` | Prettier check, affected ESLint, the Vitest coverage gate, the per-area coverage ratchet, the dependency-license check, and affected builds |
 | `sca` | `npm audit` (high+) and Trivy filesystem scan, compared with the base so only new findings fail |
 | `secrets` | Gitleaks |
@@ -322,11 +324,38 @@ one, open an issue first so we can agree on the approach.
 
 ## Pull requests
 
-- Branch from `main`; keep a pull request to one change.
-- Describe the problem, the approach, and how you tested it.
-- Note any deliberate exception to [AGENTS.md](AGENTS.md) in the description.
-- By contributing, you agree your contribution is licensed under the project's
-  license, [AGPL-3.0-or-later](LICENSE).
+**Your first pull request, step by step:**
+
+1. **Pick an issue.** Look for
+   [`good first issue`](https://github.com/hedgerow-garden/hedgerow/labels/good%20first%20issue)
+   or [`help wanted`](https://github.com/hedgerow-garden/hedgerow/labels/help%20wanted),
+   or the [roadmap](https://github.com/orgs/hedgerow-garden/projects/1).
+   Comment on it to say you're taking it, so two people don't do the same
+   work. For something with no issue, open one first unless it's small.
+2. **Fork the repository**, and branch from `main` in your fork. Keep a
+   pull request to one change.
+3. **Make the change, with tests** (see [Tests](#tests)), and run
+   `npm test` and `npm run format:check` before you push.
+4. **Open the pull request** against `main`. Fill in the template: the
+   problem, the approach, and how you tested it, with `Fixes #n` for its
+   issue. Note any deliberate exception to [AGENTS.md](AGENTS.md).
+5. **Wait for approval to run CI.** For a first contribution, GitHub holds the
+   checks until a maintainer approves them; after your first merged pull
+   request, they run on their own.
+6. **Read the checks** (see [Continuous integration](#continuous-integration)).
+   If one fails because of your change, push a fix to the same branch. If it
+   fails for a reason that isn't yours, say so in a comment; a maintainer will
+   look. You never need to add labels: the `changelog` check works out
+   whether your change needs a CHANGELOG line, and tells you if it does.
+7. **Review.** A maintainer reviews, usually within a few days, and may ask
+   for changes or make small ones on your branch (leave "Allow edits by
+   maintainers" ticked).
+8. **Merge.** A maintainer adds the pull request to the merge queue, which
+   tests it against the latest `main` and merges it. You don't need to click
+   "Update branch" when `main` moves on.
+
+By contributing, you agree your contribution is licensed under the project's
+license, [AGPL-3.0-or-later](LICENSE).
 
 ## Project layout
 

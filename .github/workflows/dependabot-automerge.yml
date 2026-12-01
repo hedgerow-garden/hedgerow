@@ -46,7 +46,9 @@ jobs:
             echo "auto-merge already enabled"
             exit 0
           fi
-          gh pr merge --auto --squash "$PR_URL"
+          # main has a merge queue: --auto adds the pull request to it once checks
+          # pass, and the queue sets the merge method.
+          gh pr merge --auto "$PR_URL"
       - name: Leave major updates for review
         if: steps.meta.outputs.update-type != 'version-update:semver-patch' && steps.meta.outputs.update-type != 'version-update:semver-minor' && steps.digest.outputs.only != 'true'
         env:
