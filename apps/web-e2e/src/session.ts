@@ -26,7 +26,7 @@ async function newContext(browser: Browser, locale: string): Promise<BrowserCont
   const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers: 'block', locale });
   opened.set(context, testId);
   // The property map is an OpenStreetMap page; tests never load the real site.
-  await context.route(/openstreetmap\.org\/export\/embed/, (route) =>
+  await context.route(/^https:\/\/www\.openstreetmap\.org\/export\/embed/, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'text/html',

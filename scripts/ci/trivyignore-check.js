@@ -11,7 +11,9 @@ const fs = require('fs');
 
 const MAX_DAYS = 30;
 const ENTRY = /^(CVE-\d{4}-\d{4,}|GHSA(?:-[0-9a-z]{4}){3})\s+exp:(\d{4}-\d{2}-\d{2})$/;
-const ISSUE = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+/;
+// The whole comment is the issue's URL. Anchored, so the example in the file's
+// own header ("#   # https://…/issues/123") does not count as an issue.
+const ISSUE = /^#\s*https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/;
 
 /** Problems with the file's entries, as messages; empty when it is fine. */
 function problems(text, today) {
@@ -85,6 +87,19 @@ function selfcheck() {
   );
   assert(problems(`${issue}\nCVE-2026-113425\n`, today)[0]?.includes('exp:'), 'no expiry');
   assert(problems(`${issue}\nGHSA-aaaa-bbbb-cccc exp:2026-12-01\n`, today).length === 0, 'GHSA id');
+  assert(
+    problems(`#   ${issue}\nCVE-2026-113425 exp:2026-12-20\n`, today)[0]?.includes(
+      'tracking issue',
+    ),
+    'an example of an issue line in a comment is not an issue',
+  );
+  assert(
+    problems(
+      '# see https://evil.example/https://github.com/x/y/issues/1\nCVE-2026-113425 exp:2026-12-20\n',
+      today,
+    )[0]?.includes('tracking issue'),
+    'a URL elsewhere in a comment is not an issue',
+  );
   console.log('trivyignore selfcheck ok');
 }
 
