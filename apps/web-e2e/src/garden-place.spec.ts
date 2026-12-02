@@ -46,7 +46,10 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
   await lookup(owner, WASHINGTON);
   const map = owner.locator('iframe.garden-map');
   await expect(map).toBeVisible();
-  await expect(map).toHaveAttribute('src', /openstreetmap\.org\/export\/embed\.html/);
+  await expect(map).toHaveAttribute(
+    'src',
+    /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/,
+  );
   await expect(map).toHaveAttribute('src', /38\.8977/);
   await expect(map).toHaveAttribute('src', /-77\.0365/);
   await expect(map).not.toHaveAttribute('src', /key=/);
@@ -97,7 +100,9 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
   await expect(stranger.getByText(/Main Street/)).toHaveCount(0);
 
   await owner.goto('/gardens');
-  await owner.context().route(/openstreetmap\.org\/export\/embed/, (route) => route.abort());
+  await owner
+    .context()
+    .route(/^https:\/\/www\.openstreetmap\.org\/export\/embed/, (route) => route.abort());
   await owner.reload();
   await expect(owner.getByRole('link', { name: /Mapped garden/ })).toBeVisible();
   await owner.getByRole('button', { name: 'New property' }).click();
