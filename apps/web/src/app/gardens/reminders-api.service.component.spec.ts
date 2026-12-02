@@ -124,6 +124,17 @@ describe('RemindersApiService', () => {
     await done;
   });
 
+  it('does not queue a saved chore again when the list after it fails', async () => {
+    const t = setup();
+    const done = t.api.complete('g1', { plantingId: 'p1', kind: 'water', dueOn: '2026-06-09' }, 3);
+    await settle();
+    t.backend.expectOne('/api/gardens/g1/reminders/complete').flush('');
+    await settle();
+    t.backend.expectOne(listUrl).flush(null, { status: 500, statusText: 'Server Error' });
+    await expect(done).rejects.toMatchObject({ status: 500 });
+    expect(t.queue.rows.size).toBe(0);
+  });
+
   it('queues a chore done offline and shows its next due day as pending', async () => {
     const t = setup();
     t.cached.set('u1:g1', list([item()]));
