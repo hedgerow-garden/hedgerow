@@ -44,6 +44,9 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # The default queries plus the security-extended suite: more injection,
+          # path, and crypto checks, at some cost in noise.
+          queries: security-extended
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
