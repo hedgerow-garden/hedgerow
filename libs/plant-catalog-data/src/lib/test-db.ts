@@ -2,8 +2,9 @@
 // WebAssembly) in the test process, with the project's migrations applied.
 // Repository tests run anywhere — no Docker, no DATABASE_URL — and count
 // toward coverage. Not exported from the library; excluded from coverage.
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { sql } from 'drizzle-orm';
@@ -26,7 +27,7 @@ export interface TestDb {
  * driver does; Drizzle's PGlite migrator prepares one statement at a time.
  */
 export async function createTestDb(stopBefore?: string): Promise<TestDb> {
-  const client = new PGlite({ extensions: { pgcrypto } });
+  const client = new PGlite({ extensions: { pgcrypto }, loadDataDir: await emptyCluster() });
   const folder = resolve(process.cwd(), MIGRATIONS_FOLDER);
   for (const file of readdirSync(folder)
     .filter((f) => f.endsWith('.sql') && (!stopBefore || f < stopBefore))
@@ -43,6 +44,32 @@ export async function createTestDb(stopBefore?: string): Promise<TestDb> {
     },
     close: () => client.close(),
   };
+}
+
+/**
+ * An empty PGlite cluster, saved once in the temp directory. Starting PGlite
+ * runs initdb (about 1.3 s); loading the saved cluster takes about 0.3 s. The
+ * file holds no migrations, so it never goes stale against the schema; it is
+ * keyed by PGlite's version, and rebuilt if missing or unreadable.
+ */
+async function emptyCluster(): Promise<Blob> {
+  const { version } = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'node_modules/@electric-sql/pglite/package.json'), 'utf8'),
+  ) as { version: string };
+  const file = join(tmpdir(), `hedgerow-pglite-${version}-pgcrypto.tar`);
+  try {
+    return new Blob([readFileSync(file)]);
+  } catch {
+    const fresh = new PGlite({ extensions: { pgcrypto } });
+    await fresh.waitReady;
+    const dump = await fresh.dumpDataDir('none');
+    await fresh.close();
+    // Write then rename, so a worker never reads a half-written file.
+    const partial = `${file}.${process.pid}.${Date.now()}`;
+    writeFileSync(partial, Buffer.from(await dump.arrayBuffer()));
+    renameSync(partial, file);
+    return dump;
+  }
 }
 
 let sequence = 0;

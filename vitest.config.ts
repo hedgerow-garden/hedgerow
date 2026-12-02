@@ -28,6 +28,11 @@ export default defineConfig({
     // API's one thread), against one API shared by every file at once: 1-4 s
     // each on a quiet run, past the 5 s default when it starts cold (#270).
     testTimeout: process.env['E2E_LIVE'] === '1' ? 20_000 : 5_000,
+    // Unit files share a worker instead of starting one each: 25 s → 9 s, as
+    // each worker loads PGlite's WebAssembly once. Every file passes with its
+    // files in shuffled order (--sequence.shuffle.files). The live suites keep
+    // one worker per file.
+    isolate: process.env['E2E_LIVE'] === '1',
     include: [
       'libs/**/*.spec.ts',
       'apps/api/**/*.spec.ts',

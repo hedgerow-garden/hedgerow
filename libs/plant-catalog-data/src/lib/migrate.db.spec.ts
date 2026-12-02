@@ -1,15 +1,13 @@
 // The guard that keeps the baseline migration off databases it cannot start
 // from. The full upgrade paths run against Postgres in
 // apps/api-e2e/src/migrations-db.spec.ts.
-import { PGlite } from '@electric-sql/pglite';
 import { sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/pglite';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AppDatabase } from './db';
 import { assertUpgradeable, BASELINE_MILLIS } from './migrate';
 import { createTestDb, type TestDb } from './test-db';
 
-const open: { close(): Promise<void> }[] = [];
+const open: TestDb[] = [];
 afterEach(async () => {
   for (const t of open.splice(0)) await t.close();
 });
@@ -33,11 +31,10 @@ async function record(db: AppDatabase, createdAt: number): Promise<void> {
 // pass Vitest's 5 s default on a busy CI runner, so allow more.
 describe('assertUpgradeable', { timeout: 30_000 }, () => {
   it('accepts an empty database', async () => {
-    const client = new PGlite();
-    open.push(client);
-    await expect(assertUpgradeable(drizzle(client) as unknown as AppDatabase)).resolves.toBe(
-      undefined,
-    );
+    // No migration file sorts before '0000': an empty database.
+    const t = await createTestDb('0000');
+    open.push(t);
+    await expect(assertUpgradeable(t.db)).resolves.toBe(undefined);
   });
 
   it('accepts a database that recorded the migrations up to the baseline', async () => {
