@@ -16,7 +16,7 @@ describe('NotificationRepository', () => {
   it('stores the email setting and push devices, and lists only members who want reminders', async () => {
     const ann = await insertUser(t.db);
     const bo = await insertUser(t.db);
-    await insertUser(t.db); // wants nothing
+    const cy = await insertUser(t.db); // wants nothing
     expect(await repo.settings(ann.id)).toEqual({ emailDigest: false, pushDevices: 0 });
 
     await repo.setEmailDigest(ann.id, true);
@@ -38,7 +38,8 @@ describe('NotificationRepository', () => {
       ['https://push.example/bo-laptop', 'secret'],
       ['https://push.example/bo-phone', 'new'],
     ]);
-    expect(recipients.every((r) => r.userId === ann.id || r.userId === bo.id)).toBe(true);
+    // Other tests' members may be recipients too; this one wants nothing.
+    expect(byUser.has(cy.id)).toBe(false);
 
     // Only the owner can remove their device; a gone device is removed outright.
     await repo.removePushForUser(ann.id, 'https://push.example/bo-phone');
