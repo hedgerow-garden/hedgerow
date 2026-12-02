@@ -173,7 +173,7 @@ through the ruleset's code-scanning rule, the rest as required checks.
 | Check | What it does |
 |---|---|
 | `changelog` | Whether the change needs a line in CHANGELOG.md, worked out from its files (see [Releasing](#releasing)), and that the file is well formed |
-| `verify` | Prettier check, affected ESLint (typescript-eslint strict and SonarJS rules; warnings fail), the Vitest coverage gate and per-area coverage ratchet from one unit run, the dependency-license check, and affected builds |
+| `verify` | Prettier check, affected ESLint (typescript-eslint strict, SonarJS, naming, and library doc-comment rules; warnings fail), knip (unused files, exports, and dependencies), the Vitest coverage gate and per-area coverage ratchet from one unit run, the dependency-license check, and affected builds |
 | `sca` | `npm audit` (high+) and Trivy filesystem scan, compared with the base so only new findings fail |
 | `secrets` | Gitleaks |
 | `workflows` | actionlint and zizmor on the GitHub Actions workflows |

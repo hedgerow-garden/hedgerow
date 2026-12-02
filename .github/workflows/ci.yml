@@ -39,6 +39,8 @@ jobs:
         run: npx nx affected -t lint --parallel=3 -- --max-warnings=0
       - name: Type-check, specs included
         run: npm run typecheck
+      - name: Unused files, exports, and dependencies (knip)
+        run: npm run knip
       - name: Dependency licenses
         run: |
           node scripts/ci/license-check.js selfcheck

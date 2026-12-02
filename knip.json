@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "apps/web/src/main.ts",
+    "apps/api/src/**/*-cli.ts",
+    "apps/*/src/**/*.spec.ts",
+    "libs/*/src/**/*.spec.ts",
+    "apps/*-e2e/src/**/*.ts",
+    "apps/web-e2e/*.config.ts",
+    "libs/*/src/index.ts",
+    "libs/*/src/server.ts",
+    "libs/plant-catalog-data/drizzle.config.ts",
+    "scripts/**/*.{js,mjs,ts}"
+  ],
+  "project": ["apps/*/src/**/*.ts", "libs/*/src/**/*.ts", "scripts/**/*.{js,mjs}"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "@angular-devkit/core",
+    "@angular/cli",
+    "@nx/devkit",
+    "@nx/js",
+    "@nx/workspace"
+  ]
+}
