@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { plantName } from '@hedgerow/shared-types';
 import { formatDay, formatMonthDay } from '@hedgerow/web-ui';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -293,12 +292,8 @@ export class GardenCalendarPage implements OnInit {
         startMethod: 'direct_seed',
       });
       await this.load();
-    } catch (err) {
-      this.error.set(
-        err instanceof HttpErrorResponse
-          ? 'Could not record planting'
-          : 'Could not record planting',
-      );
+    } catch {
+      this.error.set('Could not record planting');
     }
   }
 

@@ -2,7 +2,9 @@ import { RESET_LINK_MS } from '@hedgerow/auth';
 
 /** The web page a reset link opens; `appUrl` is the APP_URL setting. */
 export function resetLink(appUrl: string, token: string): string {
-  return `${appUrl.replace(/\/+$/, '')}/reset-password?token=${token}`;
+  let base = appUrl;
+  while (base.endsWith('/')) base = base.slice(0, -1);
+  return `${base}/reset-password?token=${token}`;
 }
 
 /** The reset email's subject and plain-text body. */

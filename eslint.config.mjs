@@ -1,6 +1,7 @@
 import angular from 'angular-eslint';
 import nxPlugin from '@nx/eslint-plugin';
 import tseslint from 'typescript-eslint';
+import sonarjs from 'eslint-plugin-sonarjs';
 
 export default tseslint.config(
   {
@@ -16,7 +17,7 @@ export default tseslint.config(
   },
   {
     files: ['**/*.ts'],
-    extends: [...tseslint.configs.recommendedTypeChecked],
+    extends: [...tseslint.configs.strictTypeChecked, sonarjs.configs.recommended],
     languageOptions: {
       parserOptions: { project: './tsconfig.eslint.json', tsconfigRootDir: import.meta.dirname },
     },
@@ -30,7 +31,50 @@ export default tseslint.config(
         'error',
         { allow: [{ from: 'package', package: '@angular/common', name: 'HttpErrorResponse' }] },
       ],
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+      // Duplicates the rule above, without its options.
+      'sonarjs/no-unused-vars': 'off',
+      // Numbers and booleans read fine in messages and keys.
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        { allowNumber: true, allowBoolean: true },
+      ],
+      // `() => void x()` and `(e) => this.save(e)` are deliberate shorthand.
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      'sonarjs/no-nested-conditional': 'off',
+      // `navigator.onLine === false` is deliberate: Node's navigator has no
+      // onLine, so `!navigator.onLine` would read as offline in tests.
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'off',
+      // Values from the database, JSON, and IndexedDB caches are typed as
+      // their schema says, not as they arrive (pg counts are strings, old
+      // cached rows lack new fields): these rules would remove the guards.
+      '@typescript-eslint/no-unnecessary-condition': 'off',
+      '@typescript-eslint/no-unnecessary-type-conversion': 'off',
+      'sonarjs/different-types-comparison': 'off',
+      // Code-unit order is deterministic for ids and ISO dates; localeCompare is not.
+      'sonarjs/no-alphabetical-sort': 'off',
+      // Nest modules are decorated empty classes.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      // Framework options and test fakes are object literals for classes.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      // Angular guards return boolean | UrlTree by design.
+      'sonarjs/function-return-type': 'off',
+      // @typescript-eslint/no-deprecated already reports these, with the reason.
+      'sonarjs/deprecation': 'off',
+      // Style: `void` in tests and type-only aliases that name a meaning.
+      'sonarjs/prefer-regexp-exec': 'off',
+      'sonarjs/no-nested-template-literals': 'off',
+      'sonarjs/redundant-type-aliases': 'off',
+      // `x?: T | undefined` mirrors DTO types that allow undefined explicitly.
+      'sonarjs/no-redundant-optional': 'off',
+      // Angular components start their first load in the constructor.
+      'sonarjs/no-async-constructor': 'off',
+      // Functions above 15 carry a ponytail: disable naming their score.
+      'sonarjs/cognitive-complexity': ['error', 15],
       '@nx/enforce-module-boundaries': [
         'error',
         {
@@ -89,8 +133,9 @@ export default tseslint.config(
     },
   },
   {
-    // Vitest's asymmetric matchers and mock.calls are typed any.
-    files: ['**/*.spec.ts'],
+    // Vitest's asymmetric matchers and mock.calls are typed any. Test helpers
+    // and the live/browser suites follow the same rules as specs.
+    files: ['**/*.spec.ts', 'apps/*-e2e/**/*.ts', '**/test-db.ts', '**/test-memory.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
@@ -98,6 +143,23 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      // Fixtures compare exact computed numbers, and use throwaway
+      // randomness, local addresses, and plain-http URLs.
+      'sonarjs/no-floating-point-equality': 'off',
+      'sonarjs/pseudo-random': 'off',
+      'sonarjs/no-hardcoded-ip': 'off',
+      'sonarjs/no-clear-text-protocols': 'off',
+      'sonarjs/no-os-command-from-path': 'off',
+      'sonarjs/void-use': 'off',
+      'sonarjs/no-misleading-array-reverse': 'off',
+      'sonarjs/no-undefined-argument': 'off',
+      'sonarjs/prefer-specific-assertions': 'off',
+      // Conditional skips (test.skip(!env, reason)) say why.
+      'sonarjs/no-skipped-tests': 'off',
+      '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
+      'sonarjs/cognitive-complexity': 'off',
     },
   },
   {

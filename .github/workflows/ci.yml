@@ -36,7 +36,7 @@ jobs:
       - name: Formatting
         run: npm run format:check
       - name: Lint
-        run: npx nx affected -t lint --parallel=3
+        run: npx nx affected -t lint --parallel=3 -- --max-warnings=0
       - name: Type-check, specs included
         run: npm run typecheck
       - name: Dependency licenses

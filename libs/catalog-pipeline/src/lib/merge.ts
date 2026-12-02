@@ -92,6 +92,8 @@ type Acc = {
   sourceLinks: Array<{ sourceId: string; externalId: string }>;
 };
 
+// ponytail: cognitive complexity 21 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function mergeCatalogRecords(
   batches: SourcePlantBatch[],
   sourceOrder: string[],

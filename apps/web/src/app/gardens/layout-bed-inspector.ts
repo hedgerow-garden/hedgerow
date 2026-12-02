@@ -246,10 +246,10 @@ export class LayoutBedInspector {
     this.deleteSoilTest()({ bedId: this.bed().id }, test);
   settings = output<BedSettingsPatch>();
   geometryChange = output<Partial<BedGeometryDto>>();
-  rotate = output<void>();
-  remove = output<void>();
-  done = output<void>();
-  saveLayout = output<void>();
+  rotate = output();
+  remove = output();
+  done = output();
+  saveLayout = output();
 
   private readonly bedId = computed(() => this.bed().id);
   /** The name as typed; starts over when another bed is selected, not when this one moves. */

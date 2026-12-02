@@ -97,6 +97,8 @@ export class PlantingsOfflineQueue {
     }
   }
 
+  // ponytail: cognitive complexity 66 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   overlay(list: PlantingListDto, pending: QueueItem[]): ClientPlantingList {
     const plantings = new Map<string, ClientPlanting>(list.plantings.map((p) => [p.id, { ...p }]));
     const beds = new Map<string, ClientBed>(list.beds.map((b) => [b.id, { ...b }]));

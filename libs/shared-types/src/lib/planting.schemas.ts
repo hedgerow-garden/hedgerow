@@ -91,7 +91,7 @@ const photoField = z
   .nullable()
   .optional()
   .refine((value) => value == null || value === '' || value.startsWith('data:image/'), {
-    message: 'Photo must be an image',
+    error: 'Photo must be an image',
   });
 
 export const plantingPatchSchema = z.object({

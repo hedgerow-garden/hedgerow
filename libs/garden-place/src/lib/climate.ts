@@ -105,6 +105,8 @@ export function zoneFromMinimum(celsius: number): number {
  * frost the earliest after it. A year without one counts as frost-free on that
  * side, so a mostly frost-free place gets no dates. Years with gaps are skipped.
  */
+// ponytail: cognitive complexity 18 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function climateFromDailyMinimums(
   time: readonly string[],
   minimums: readonly (number | null)[],

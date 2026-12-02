@@ -65,6 +65,8 @@ function flagKey(flag: LayoutFlagDto): string {
   return `${flag.kind}:${[...flag.plantingIds].sort().join(',')}`;
 }
 
+// ponytail: cognitive complexity 22 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 function layoutProblems(beds: EvaluateBed[], plantings: EvaluatePlanting[]): LayoutFlagDto[] {
   const flags: LayoutFlagDto[] = [];
   const bedById = new Map(beds.map((b) => [b.id, b]));

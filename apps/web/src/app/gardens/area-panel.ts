@@ -111,7 +111,7 @@ export class AreaPanel {
   saveTest = input.required<(test: SoilTestCreateDto) => Promise<boolean>>();
   removeTest = input.required<(test: SoilTestDto) => Promise<boolean>>();
   rename = output<string>();
-  remove = output<void>();
+  remove = output();
 
   private readonly areaId = computed(() => this.area().id);
   /** The name as typed; starts over for another area, or once a rename is saved. */

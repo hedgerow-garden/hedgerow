@@ -82,6 +82,8 @@ export interface Catalog {
   skipped: number;
 }
 
+// ponytail: cognitive complexity 17 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export async function readCatalog(
   file: string,
   pinned: readonly string[] = [BUNDLED_CATALOG.sha256],
@@ -111,10 +113,7 @@ export async function readCatalog(
   // release is skipped and counted, and the rest still import.
   // "Cabbage family (cabbage, kale, broccoli)" is named "Cabbage family".
   const families = new Map(
-    (parsed.data.families ?? []).map((f) => [
-      f.id,
-      f.commonName?.replace(/\s*\(.*\)\s*$/, '') || f.name,
-    ]),
+    (parsed.data.families ?? []).map((f) => [f.id, withoutParenthetical(f.commonName) || f.name]),
   );
   const plants: ProviderPlant[] = [];
   let skipped = 0;
@@ -440,4 +439,11 @@ function guidance(w: Crop['windows']['indoorStart']): FrostRelativeWeeksDto | nu
 
 function inches(cm: number): number {
   return Math.max(1, Math.round(cm / 2.54));
+}
+
+/** "Cabbage family (cabbage, kale)" → "Cabbage family"; a linear scan, not a backtracking regex. */
+function withoutParenthetical(name: string | undefined): string | undefined {
+  const open = name?.indexOf('(') ?? -1;
+  if (name === undefined || open === -1 || !name.trimEnd().endsWith(')')) return name;
+  return name.slice(0, open).trimEnd();
 }

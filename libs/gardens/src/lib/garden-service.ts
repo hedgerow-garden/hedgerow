@@ -87,6 +87,8 @@ export class GardenService {
     return this.toDetail(garden, actorId);
   }
 
+  // ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   async patch(actorId: string, gardenId: string, dto: GardenPatchDto): Promise<GardenWriteDto> {
     gardenAccess(await this.memberships.get(gardenId, actorId), 'edit', () =>
       domainError('FORBIDDEN', 'Viewers cannot update this garden'),

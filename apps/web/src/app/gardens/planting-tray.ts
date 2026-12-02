@@ -40,7 +40,7 @@ export class PlantingTray {
   readonly canEdit = input(false);
   readonly online = input(true);
   readonly startDrag = output<{ plantingId: string; pointerId: number }>();
-  readonly offlineRequired = output<void>();
+  readonly offlineRequired = output();
 
   label(p: LayoutPlantingDto) {
     return p.status === 'active' ? plantName(p) : `${plantName(p)} (removed from catalog)`;
