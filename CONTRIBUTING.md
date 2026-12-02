@@ -89,15 +89,22 @@ earlier run that is still going. Stop that server first, so you never test an
 old build. To use a Chromium already on your machine instead of Playwright's
 download, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
 
-**Coverage.** Two numbers matter:
+**Coverage.** `npm test` runs every unit test once and checks three numbers:
 
-- The **80% gate** on the domain libraries (`npm run test:coverage`).
-- The **per-area ratchet** (`npm run test:coverage:all`): every app and lib has a
+- The **80% gate** on the domain libraries (`vitest.config.ts`).
+- The **per-area ratchet**: every app and lib has a
   floor in [`scripts/ci/coverage-floors.json`](scripts/ci/coverage-floors.json),
-  and CI fails if an area's unit coverage drops below it. When you add tests,
-  raise the floor in the same pull request
+  and CI fails if an area's unit coverage drops below it. When an area rises
+  two points above its floor, the run says so; raise it in the same pull request
   (`node scripts/ci/coverage-summary.js --write scripts/ci/coverage-floors.json`);
   lower one only on purpose, and say why.
+- The **changed-lines gate** (CI's `e2e` job, on pull requests): at least 80% of
+  the executable lines a pull request adds or changes must run in a unit,
+  component, or live test. Untested ones are annotated on the diff and listed
+  in the job summary. Check locally with
+  `node scripts/ci/coverage-summary.js --diff origin/main` after `npm test`
+  (unit and component tests only, so API code the live suites cover may show
+  as missed).
 
 `E2E_COVERAGE=1 npm run e2e` also records which API code the live HTTP and
 Playwright suites run; CI reports *unit* and *unit + live* coverage per area in
@@ -142,7 +149,7 @@ npx nx show projects
 npx nx graph
 npx nx test plant-catalog
 npx nx test web                 # Angular component tests
-npx nx run-many -t lint --all
+npm run lint                    # every project; a warning fails, as in CI
 npm run migrate                 # apply migrations with drizzle-kit
 npm run api:sync-plants         # migrate, seed, and import the bundled plant catalog
 ```
@@ -166,13 +173,13 @@ through the ruleset's code-scanning rule, the rest as required checks.
 | Check | What it does |
 |---|---|
 | `changelog` | Whether the change needs a line in CHANGELOG.md, worked out from its files (see [Releasing](#releasing)), and that the file is well formed |
-| `verify` | Prettier check, affected ESLint, the Vitest coverage gate, the per-area coverage ratchet, the dependency-license check, and affected builds |
+| `verify` | Prettier check, affected ESLint (typescript-eslint strict and SonarJS rules; warnings fail), the Vitest coverage gate and per-area coverage ratchet from one unit run, the dependency-license check, and affected builds |
 | `sca` | `npm audit` (high+) and Trivy filesystem scan, compared with the base so only new findings fail |
 | `secrets` | Gitleaks |
 | `workflows` | actionlint and zizmor on the GitHub Actions workflows |
-| `Analyze (javascript-typescript)`, `Analyze (actions)` | CodeQL on the code and on the workflows (`codeql.yml`, a workflow rather than the organization's default setup, which never ran for pull requests from forks). The main ruleset blocks a merge on a high or critical security alert, or an error |
+| `Analyze (javascript-typescript)`, `Analyze (actions)` | CodeQL (default and security-extended queries) on the code and on the workflows (`codeql.yml`, a workflow rather than the organization's default setup, which never ran for pull requests from forks). The main ruleset blocks a merge on a high or critical security alert, or an error |
 | `images (api)`, `images (web)` | hadolint, image build, and Trivy image scan (fixable HIGH/CRITICAL fail, except time-limited entries in `.trivyignore`, ADR 0041); skipped for documentation-only changes |
-| `e2e` | Live HTTP, then Playwright (4 workers, no retries) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage |
+| `e2e` | Live HTTP, then Playwright (4 workers, no retries) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
 
 The `e2e` job passes without running browsers when a pull request only changes
 documentation, editor or formatter config, the lockfile, development

@@ -32,7 +32,6 @@ const CONTRIBUTOR_EXACT = new Set([
   'tsconfig.eslint.json',
   'tsconfig.spec.json',
   'vitest.config.ts',
-  'vitest.coverage-all.config.ts',
 ]);
 const CONTRIBUTOR_PREFIXES = [
   '.github/',

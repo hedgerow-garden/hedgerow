@@ -15,7 +15,6 @@
     "migrate:generate": "drizzle-kit generate --config=libs/plant-catalog-data/drizzle.config.ts && prettier --write libs/plant-catalog-data/migrations/meta",
     "test": "bash scripts/ci/test.sh",
     "test:coverage": "vitest run --coverage",
-    "test:coverage:all": "nx test web && vitest run --coverage --config vitest.coverage-all.config.ts && node scripts/ci/coverage-summary.js --check scripts/ci/coverage-floors.json",
     "test:all": "npm test && npm run e2e",
     "lint": "nx run-many -t lint --all -- --max-warnings=0",
     "typecheck": "tsc -p tsconfig.spec.json",

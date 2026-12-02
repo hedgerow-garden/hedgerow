@@ -43,14 +43,13 @@ jobs:
         run: |
           node scripts/ci/license-check.js selfcheck
           node scripts/ci/license-check.js
-      - name: Test
-        run: bash scripts/ci/test.sh
-      - name: Whole-codebase coverage and per-area ratchet
-        # Reports every app and lib; fails if any area drops below its floor in
+      - name: Test, coverage gate, and per-area floors
+        # One run: the 80% gate on the domain libraries, then a report of every
+        # app and lib that fails if an area drops below its floor in
         # scripts/ci/coverage-floors.json.
         run: |
           node scripts/ci/coverage-summary.js selfcheck
-          npm run test:coverage:all
+          bash scripts/ci/test.sh
       - name: Upload whole-codebase coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -381,22 +380,35 @@ jobs:
       - name: End-to-end tests
         if: steps.e2e-gate.outputs.run == 'run'
         run: bash scripts/ci/e2e.sh
-      - name: Coverage with live tests
-        # Unit coverage comes from verify's coverage-all artifact (same commit,
-        # uploaded minutes earlier) instead of running every unit test again.
-        # The table is a report only; if verify has not uploaded yet, say so.
+      - name: Coverage with live tests, and the changed-lines gate
+        # Unit coverage comes from verify's coverage-all artifact (same commit)
+        # instead of running every unit test again. On a pull request, at least
+        # 80% of the changed executable lines must run in a unit, component, or
+        # live test; uncovered ones are annotated on the diff. The merge queue
+        # and main get the report only: the pull request was gated.
         if: steps.e2e-gate.outputs.run == 'run'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           node scripts/ci/coverage-e2e.mjs selfcheck
-          if gh run download "${RUN_ID}" --name coverage-all --dir coverage; then
-            node scripts/ci/coverage-summary.js --e2e coverage/e2e/coverage-final.json
-          else
-            echo "verify's unit coverage is not available yet; skipping the unit + live table."
-          fi
+          node scripts/ci/coverage-summary.js selfcheck
+          # verify usually uploads before the browser suite ends; wait up to 10 minutes.
+          for attempt in $(seq 1 30); do
+            if gh run download "${RUN_ID}" --name coverage-all --dir coverage 2>/dev/null; then break; fi
+            if [[ "${attempt}" == 30 ]]; then
+              echo "verify's unit coverage never arrived (did verify fail?)."
+              if [[ "${EVENT_NAME}" == "pull_request" ]]; then exit 1; fi
+              exit 0
+            fi
+            sleep 20
+          done
+          args=(--e2e coverage/e2e/coverage-final.json)
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then args+=(--diff "origin/${BASE_REF}"); fi
+          node scripts/ci/coverage-summary.js "${args[@]}"
       - name: Upload live-test coverage
         if: steps.e2e-gate.outputs.run == 'run'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
