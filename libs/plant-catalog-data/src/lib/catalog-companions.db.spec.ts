@@ -60,6 +60,13 @@ const tomatoPotato: CatalogCompanionInput = {
   shownIn: [{ where: 'Minnesota, USA', zones: { min: 3, max: 5 } }],
 };
 
+const catalog = [
+  plant('tomato', 'tomato'),
+  plant('tomato-cherry', 'tomato', 'Cherry'),
+  plant('basil', 'basil'),
+  plant('potato', 'potato'),
+];
+
 async function publish(plants: PublishPlantInput[], companions: CatalogCompanionInput[]) {
   const run = await runs.insertRunning('operator');
   await runs.publish({
@@ -79,12 +86,6 @@ async function publish(plants: PublishPlantInput[], companions: CatalogCompanion
 
 describe('catalog companion pairs', () => {
   it('an import replaces the pairs, and an unchanged run leaves them', async () => {
-    const catalog = [
-      plant('tomato', 'tomato'),
-      plant('tomato-cherry', 'tomato', 'Cherry'),
-      plant('basil', 'basil'),
-      plant('potato', 'potato'),
-    ];
     await publish(catalog, [basilTomato]);
     expect((await pairs.listForCrops(['tomato'])).map((p) => p.cropId)).toEqual(['basil']);
 
@@ -105,6 +106,9 @@ describe('catalog companion pairs', () => {
   });
 
   it('the planner sees pairs between planted plants, and a household pair wins', async () => {
+    // Its own catalog and pairs: an import replaces the pairs, so this does not
+    // depend on what another test published.
+    await publish(catalog, [basilTomato, tomatoPotato]);
     const owner = await insertUser(t.db);
     const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
     const plantings = new PlantingRepository(t.db);
