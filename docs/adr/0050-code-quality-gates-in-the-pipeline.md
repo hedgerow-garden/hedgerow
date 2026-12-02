@@ -56,7 +56,7 @@ Semgrep needs no token, but its general rules overlap CodeQL.
    unused files, exports, and dependencies (about 2 s). `AGENTS.md`, "Clean
    code and design", says what review checks beyond them.
 5. **Faster unit tests.** `createTestDb()` loads an empty PGlite cluster saved
-   once in the temp directory instead of running initdb for every database,
+   once in `node_modules/.cache` instead of running initdb for every database,
    and unit files share workers (`isolate: false`; the live suites keep one
    worker per file). `npm test`'s Vitest run went from 32 s to about 9 s, with
    every file passing in shuffled file order.
