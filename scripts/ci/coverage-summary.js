@@ -6,6 +6,8 @@
 //   node scripts/ci/coverage-summary.js --e2e <file>        add live-test coverage
 //   node scripts/ci/coverage-summary.js --check <floors>    fail if an area dropped
 //   node scripts/ci/coverage-summary.js --write <floors>    record today's numbers
+//   node scripts/ci/coverage-summary.js --diff <base>       fail if under 80% of the
+//                                                           lines changed since <base> ran
 //
 // Unit coverage comes from coverage/all/coverage-final.json (Vitest), plus the
 // web app's Angular component tests from coverage/web/coverage-final.json
@@ -17,6 +19,7 @@
 'use strict';
 
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const libCoverage = require('istanbul-lib-coverage');
 
@@ -94,6 +97,106 @@ function markdown(areas, withLive) {
   ].join('\n');
 }
 
+/** Lines added or changed per file, from `git diff -U0` output. */
+function changedLines(diffText) {
+  const files = new Map();
+  let current = null;
+  for (const line of diffText.split('\n')) {
+    if (line.startsWith('+++ ')) {
+      current = line === '+++ /dev/null' ? null : line.slice(6);
+      if (current && !files.has(current)) files.set(current, new Set());
+      continue;
+    }
+    const hunk = current && line.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
+    if (!hunk) continue;
+    const start = Number(hunk[1]);
+    const count = hunk[2] === undefined ? 1 : Number(hunk[2]);
+    for (let n = start; n < start + count; n++) files.get(current).add(n);
+  }
+  return files;
+}
+
+/** Group sorted line numbers into [start, end] runs. */
+function runs(lines) {
+  const out = [];
+  for (const n of lines) {
+    const last = out[out.length - 1];
+    if (last && n === last[1] + 1) last[1] = n;
+    else out.push([n, n]);
+  }
+  return out;
+}
+
+const DIFF_GATE = 80;
+const MAX_ANNOTATIONS = 10;
+
+/**
+ * Of the changed lines Vitest counts as executable, which ran in any test:
+ * unit, the web app's component tests, or the live suites.
+ */
+function diffCoverage(changed, unitJson, e2eJson, root, webJson = null) {
+  const unit = libCoverage.createCoverageMap(unitJson);
+  const known = new Set(unit.files());
+  const live = linesRun(e2eJson);
+  const web = linesRun(webJson);
+  const rows = [];
+  for (const [rel, lines] of changed) {
+    const file = path.join(root, rel);
+    if (!known.has(file)) continue;
+    const unitLines = unit.fileCoverageFor(file).getLineCoverage();
+    const liveLines = live(file);
+    const webLines = rel.startsWith('apps/web/') ? web(file) : {};
+    const executable = [...lines].filter((n) => unitLines[n] !== undefined).sort((a, b) => a - b);
+    if (executable.length === 0) continue;
+    const missed = executable.filter(
+      (n) => !(unitLines[n] > 0 || (webLines[n] ?? 0) > 0 || (liveLines[n] ?? 0) > 0),
+    );
+    rows.push({ file: rel, total: executable.length, missed });
+  }
+  const total = rows.reduce((t, r) => t + r.total, 0);
+  const missed = rows.reduce((t, r) => t + r.missed.length, 0);
+  return { rows, total, covered: total - missed };
+}
+
+function diffMarkdown({ rows, total, covered }) {
+  if (total === 0) return '### Changed lines\n\nNo executable lines changed.\n';
+  const pass = pct(covered, total) + 1e-9 >= DIFF_GATE;
+  const lines = [
+    '### Changed lines',
+    '',
+    `**${covered} of ${total} changed lines ran in a test (${fmt(covered, total)}); the gate is ${DIFF_GATE}%.** ${pass ? '' : 'Add tests for the lines below.'}`,
+    '',
+  ];
+  const missing = rows.filter((r) => r.missed.length > 0);
+  if (missing.length) {
+    lines.push('| File | Changed | Not run |', '|---|---|---|');
+    for (const r of missing) {
+      const where = runs(r.missed)
+        .map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`))
+        .join(', ');
+      lines.push(`| \`${r.file}\` | ${r.total} | ${where} |`);
+    }
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+/** GitHub annotations on the pull request's diff, one per run of missed lines. */
+function annotations(rows) {
+  const out = [];
+  for (const r of rows)
+    for (const [a, b] of runs(r.missed))
+      out.push(`::warning file=${r.file},line=${a},endLine=${b}::No test runs this changed code.`);
+  if (out.length > MAX_ANNOTATIONS) {
+    const more = out.length - MAX_ANNOTATIONS;
+    return [
+      ...out.slice(0, MAX_ANNOTATIONS),
+      `::notice::${more} more untested ranges are in the job summary.`,
+    ];
+  }
+  return out;
+}
+
 /** Ratchet: every area's unit coverage must stay at or above its recorded floor. */
 function check(areas, floors) {
   const problems = [];
@@ -105,6 +208,17 @@ function check(areas, floors) {
       problems.push(`${area}: ${now.toFixed(1)}% is below its floor of ${floor}%`);
   }
   return problems;
+}
+
+/** Areas now at least two points above their floor, which the pull request can raise. */
+function raisable(areas, floors) {
+  return Object.entries(floors)
+    .filter(
+      ([area, floor]) =>
+        areas.has(area) &&
+        Math.floor(pct(areas.get(area).unit, areas.get(area).total)) >= floor + 2,
+    )
+    .map(([area]) => area);
 }
 
 function floorsFrom(areas) {
@@ -153,7 +267,39 @@ function selfcheck() {
     markdown(areas, true).includes('| `apps/api` | 2 | 0% | 50% |') &&
     check(areas, { 'libs/a': 50 }).length === 0 &&
     check(areas, { 'libs/a': 51 }).length === 1 &&
-    floorsFrom(areas)['libs/a'] === 50;
+    floorsFrom(areas)['libs/a'] === 50 &&
+    raisable(areas, { 'libs/a': 48 }).length === 1 &&
+    raisable(areas, { 'libs/a': 49 }).length === 0;
+  const diff = [
+    'diff --git a/libs/a/src/x.ts b/libs/a/src/x.ts',
+    '--- a/libs/a/src/x.ts',
+    '+++ b/libs/a/src/x.ts',
+    '@@ -1,0 +2,3 @@',
+    '@@ -9 +9 @@',
+    '+++ b/apps/api/src/y.ts',
+    '@@ -0,0 +1,2 @@',
+    '--- a/gone.ts',
+    '+++ /dev/null',
+    '@@ -1,4 +0,0 @@',
+  ].join('\n');
+  const changed = changedLines(diff);
+  const dc = diffCoverage(changed, unit, live, root, web);
+  // x.ts: lines 2,3,4 executable (9 is not); 2 ran, 3 and 4 did not.
+  // y.ts: line 1 ran live, line 2 did not.
+  const diffOk =
+    [...changed.get('libs/a/src/x.ts')].join() === '2,3,4,9' &&
+    !changed.has('gone.ts') &&
+    dc.total === 5 &&
+    dc.covered === 2 &&
+    diffMarkdown(dc).includes('| `libs/a/src/x.ts` | 3 | 3–4 |') &&
+    annotations(dc.rows)[0] ===
+      '::warning file=libs/a/src/x.ts,line=3,endLine=4::No test runs this changed code.' &&
+    diffMarkdown({ rows: [], total: 0, covered: 0 }).includes('No executable lines') &&
+    JSON.stringify(runs([1, 2, 3, 5, 7, 8])) === '[[1,3],[5,5],[7,8]]';
+  if (!diffOk) {
+    console.error('coverage-summary selfcheck failed (diff)', JSON.stringify(dc));
+    process.exit(1);
+  }
   if (!ok) {
     console.error('coverage-summary selfcheck failed', JSON.stringify([...areas]));
     process.exit(1);
@@ -202,6 +348,34 @@ function main(argv) {
       process.exit(1);
     }
     console.log('Coverage is at or above every recorded floor.');
+    const up = raisable(areas, JSON.parse(fs.readFileSync(checkPath, 'utf8')));
+    if (up.length)
+      console.log(
+        `Coverage rose in ${up.join(', ')}; raise the floor: node scripts/ci/coverage-summary.js --write ${checkPath}`,
+      );
+  }
+  const base = opt('--diff');
+  if (base) {
+    const diffText = execFileSync(
+      'git',
+      ['diff', '-U0', '--no-color', base, 'HEAD', '--', '*.ts'],
+      {
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+    const result = diffCoverage(changedLines(diffText), unitJson, e2eJson, root, webJson);
+    const text = diffMarkdown(result);
+    console.log(text);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+    if (process.env.GITHUB_ACTIONS === 'true')
+      for (const a of annotations(result.rows)) console.log(a);
+    if (result.total > 0 && pct(result.covered, result.total) + 1e-9 < DIFF_GATE) {
+      console.error(
+        `Changed-lines coverage is under ${DIFF_GATE}%; add tests for the lines listed above.`,
+      );
+      process.exit(1);
+    }
   }
 }
 

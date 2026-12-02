@@ -211,6 +211,8 @@ export class AppComponent {
     // Closing the tab cannot wait for a save, so warn while one is outstanding.
     if (!this.planner()?.unsaved()) return;
     event.preventDefault();
+    // Older Safari and Firefox still show the prompt only when this is set.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     event.returnValue = '';
   }
 

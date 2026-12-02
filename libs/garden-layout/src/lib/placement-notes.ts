@@ -60,6 +60,8 @@ export function spacingInchesFor(
   return catalogInches;
 }
 
+// ponytail: cognitive complexity 27 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function placementNotes(input: {
   beds: NoteBed[];
   plantings: NotePlanting[];

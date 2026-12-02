@@ -134,7 +134,7 @@ export class LayoutNewBedForm {
   note = input('');
   canCancel = input(true);
   create = output<NewBed>();
-  cancelled = output<void>();
+  cancelled = output();
 
   name = '';
   size = new TypedSize(this.units, 96, 48);
@@ -193,7 +193,7 @@ export class LayoutNewWalkwayForm {
   readonly lengthStep = lengthStep;
 
   create = output<NewPlot>();
-  cancelled = output<void>();
+  cancelled = output();
 
   name = '';
   size = new TypedSize(this.units, 48, 48);

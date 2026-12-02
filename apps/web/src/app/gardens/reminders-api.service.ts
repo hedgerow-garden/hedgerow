@@ -36,6 +36,8 @@ export class RemindersApiService {
     return `${y}-${m}-${d}`;
   }
 
+  // ponytail: cognitive complexity 18 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   async list(gardenId: string): Promise<ClientReminderList | null> {
     const userId = this.userId();
     if (typeof navigator === 'undefined' || navigator.onLine) {
@@ -143,7 +145,6 @@ export class RemindersApiService {
         }),
       );
       await this.queue.delete(this.queue.itemKey(body.plantingId, body.kind, body.dueOn));
-      return this.list(gardenId);
     } catch (err) {
       if (isNotFound(err)) {
         const userId = this.userId();
@@ -157,6 +158,8 @@ export class RemindersApiService {
       await this.enqueue(gardenId, body, action, intervalDays);
       return this.list(gardenId);
     }
+    // Outside the try: a failed re-list after a saved write must not queue it again.
+    return this.list(gardenId);
   }
 
   private async fetchList(gardenId: string): Promise<ReminderListDto> {
@@ -188,6 +191,8 @@ export class RemindersApiService {
     });
   }
 
+  // ponytail: cognitive complexity 19 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   private async drain(gardenId: string) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const pending = await this.queue.listForGarden(gardenId);

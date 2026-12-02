@@ -181,6 +181,67 @@ behind — the smallest test that fails if the logic breaks.
 The visual design system (brand, palette, type, components) is in
 `docs/design-system.md`.
 
+## Clean code and design
+
+Code is read far more than it is written. The linter enforces what a rule can
+decide (`npm run lint`, `npm run knip`); review covers the rest. Where an
+existing file breaks a rule below, leave it better than you found it in the
+parts you touch; do not rewrite it in an unrelated change.
+
+- **Names.** camelCase for values and functions, PascalCase for types,
+  classes, and components, UPPER_CASE for module-level constants (lint). A
+  function is named for what it returns or does (`deriveReminders`,
+  `placementFits`); a boolean reads as a yes-or-no question (`isIsoDate`,
+  `sunDisagrees`). Use the glossary's words, the same word for the same thing
+  everywhere, and no abbreviations a newcomer would have to look up.
+- **Doc comments.** Every exported function and class in a library has a
+  `/** … */` comment (lint): what it is for, and what the signature cannot
+  say, such as units, ranges, what `null` means, what it throws, or the ADR
+  that decided it. Write sentences, not `@param` or `@returns` tags that repeat
+  the types. In apps, document what is not obvious. Files that predate the
+  rule are listed in `eslint.config.mjs`; document a listed file's exports
+  when you change it, and take it off the list.
+- **Functions.** One job each, at most cognitive complexity 15 (lint). Past
+  four parameters, or with two neighbours of the same type that could be
+  swapped by mistake, take one options object. Domain rules are pure
+  functions; reading and writing (repositories, controllers, API services)
+  stays at the edges and calls them.
+- **Files and modules.** One concept per file; a file past about 500 lines
+  usually holds two. Libraries depend only on the layers their Nx tags allow
+  (lint). No dead code: knip fails CI on unused files, exports, and
+  dependencies.
+- **Errors.** Throw a domain error with a message that is safe to show a
+  household. Never swallow an error without a comment that says why.
+- **Comments** say why, not what. A deliberate shortcut gets a `ponytail:`
+  comment (above).
+
+## Tests that are fast and mean something
+
+Coverage says a line ran; a test is only worth its time if it would fail when
+that line is wrong. The gates are in "Quality & Security Gates"; where each
+kind of test lives is in `CONTRIBUTING.md`.
+
+- **Test behaviour through the public interface,** one behaviour per test,
+  named as a sentence a reviewer can check. Do not assert on private helpers
+  or on how a result was computed.
+- **Use the cheapest test that can fail.** Domain rules get plain unit tests
+  with no database, TestBed, or network; invariants get a fast-check property
+  test. Use a database, a component, a live API, or a browser only for what
+  needs one.
+- **Every test sets up what it reads** and passes in any order. Repository
+  tests share one database per file (`createTestDb()` in `beforeAll`), so give
+  each test its own rows. Unit test files also share workers: restore any
+  global, timer, or mock you change (`vi.restoreAllMocks()`,
+  `vi.unstubAllGlobals()`, `vi.useRealTimers()`).
+- **No fixed sleeps.** Wait for the condition, or use fake timers. A timing
+  budget (ADR 0013) takes the best of a few tries, so runner noise cannot fail
+  it.
+- **Keep the suites fast.** `npm test` runs every unit test in about 10 s, and
+  the browser suite takes about 3 minutes. A change that makes either noticeably slower says why
+  in its pull request.
+- **Changed lines are tested.** CI annotates any changed line no test ran; add
+  the test, or say in the pull request why the line cannot be tested.
+
 ## Glossary
 
 Use one word per concept, in the UI and in code comments:

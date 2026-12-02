@@ -73,6 +73,8 @@ export class LayoutService {
     return this.snapshot(gardenId, membership.role as GardenRole, seasons);
   }
 
+  // ponytail: cognitive complexity 19 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   async put(
     userId: string,
     gardenId: string,

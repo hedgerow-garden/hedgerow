@@ -72,6 +72,8 @@ export function pushMessage(
 }
 
 /** The daily email, or null when there is nothing to say. Plain text. */
+// ponytail: cognitive complexity 26 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function digestEmail(
   tasks: TodayTaskDto[],
   appUrl: string,

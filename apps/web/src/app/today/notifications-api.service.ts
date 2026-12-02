@@ -14,21 +14,17 @@ export class NotificationsApiService {
     return firstValueFrom(this.http.get<NotificationSettingsDto>(API, { withCredentials: true }));
   }
 
-  subscribe(subscription: PushSubscriptionDto): Promise<void> {
-    return firstValueFrom(
-      this.http.put<void>(`${API}/push`, subscription, { withCredentials: true }),
+  async subscribe(subscription: PushSubscriptionDto): Promise<void> {
+    await firstValueFrom(this.http.put(`${API}/push`, subscription, { withCredentials: true }));
+  }
+
+  async unsubscribe(endpoint: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`${API}/push`, { body: { endpoint }, withCredentials: true }),
     );
   }
 
-  unsubscribe(endpoint: string): Promise<void> {
-    return firstValueFrom(
-      this.http.delete<void>(`${API}/push`, { body: { endpoint }, withCredentials: true }),
-    );
-  }
-
-  setEmailDigest(enabled: boolean): Promise<void> {
-    return firstValueFrom(
-      this.http.put<void>(`${API}/email`, { enabled }, { withCredentials: true }),
-    );
+  async setEmailDigest(enabled: boolean): Promise<void> {
+    await firstValueFrom(this.http.put(`${API}/email`, { enabled }, { withCredentials: true }));
   }
 }

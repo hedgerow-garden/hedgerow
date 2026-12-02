@@ -1,6 +1,25 @@
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 
+/** The domain libraries the 80% coverage gate measures. */
+const GATED_LIBS = [
+  'shared-types',
+  'plant-catalog',
+  'plant-favorites',
+  'plant-provider',
+  'plant-catalog-data',
+  'auth',
+  'gardens',
+  'planting-calendar',
+  'seasonal-plantings',
+  'garden-layout',
+  'care-reminders',
+  'reminder-delivery',
+  'web-ui',
+  'catalog-pipeline',
+  'garden-place',
+];
+
 export default defineConfig({
   test: {
     globals: true,
@@ -9,6 +28,11 @@ export default defineConfig({
     // API's one thread), against one API shared by every file at once: 1-4 s
     // each on a quiet run, past the 5 s default when it starts cold (#270).
     testTimeout: process.env['E2E_LIVE'] === '1' ? 20_000 : 5_000,
+    // Unit files share a worker instead of starting one each: 25 s → 9 s, as
+    // each worker loads PGlite's WebAssembly once. Every file passes with its
+    // files in shuffled order (--sequence.shuffle.files). The live suites keep
+    // one worker per file.
+    isolate: process.env['E2E_LIVE'] === '1',
     include: [
       'libs/**/*.spec.ts',
       'apps/api/**/*.spec.ts',
@@ -22,46 +46,23 @@ export default defineConfig({
       'apps/web/src/app/auth/session-expiry.spec.ts',
       'apps/web/src/app/plants/cached-detail.spec.ts',
     ],
+    // One run measures everything: the 80% gate below covers the domain
+    // libraries; scripts/ci/coverage-summary.js reads coverage/all for the
+    // whole-codebase table, the per-area floors, and the changed-lines gate.
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
+      reporter: ['json', 'html'],
+      reportsDirectory: 'coverage/all',
+      include: ['apps/*/src/**/*.ts', 'libs/*/src/**/*.ts'],
+      exclude: ['**/*.spec.ts', '**/test-memory.ts', '**/test-db.ts', 'apps/*-e2e/**'],
       thresholds: {
-        lines: 80,
-        functions: 80,
-        branches: 70,
-        statements: 80,
+        [`libs/{${GATED_LIBS.join(',')}}/src/lib/**/!(index).ts`]: {
+          lines: 80,
+          functions: 80,
+          branches: 70,
+          statements: 80,
+        },
       },
-      include: [
-        'libs/shared-types/src/lib/**/*.ts',
-        'libs/plant-catalog/src/lib/**/*.ts',
-        'libs/plant-favorites/src/lib/**/*.ts',
-        'libs/plant-provider/src/lib/**/*.ts',
-        'libs/plant-catalog-data/src/lib/**/*.ts',
-        'libs/auth/src/lib/**/*.ts',
-        'libs/gardens/src/lib/**/*.ts',
-        'libs/planting-calendar/src/lib/**/*.ts',
-        'libs/seasonal-plantings/src/lib/**/*.ts',
-        'libs/garden-layout/src/lib/**/*.ts',
-        'libs/care-reminders/src/lib/**/*.ts',
-        'libs/reminder-delivery/src/lib/**/*.ts',
-        'libs/web-ui/src/lib/**/*.ts',
-        'libs/catalog-pipeline/src/lib/**/*.ts',
-        'libs/garden-place/src/lib/**/*.ts',
-      ],
-      exclude: [
-        '**/*.spec.ts',
-        '**/index.ts',
-        '**/plant-data-provider.ts',
-        '**/plant.ts',
-        '**/garden.ts',
-        '**/calendar.ts',
-        '**/planting.ts',
-        '**/layout.ts',
-        '**/reminders.ts',
-        '**/pipeline.ts',
-        '**/test-memory.ts',
-        '**/test-db.ts',
-      ],
     },
   },
   resolve: {

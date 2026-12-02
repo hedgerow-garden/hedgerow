@@ -12,13 +12,13 @@ import { Component, input, output } from '@angular/core';
       Season
       <select
         name="season"
-        [value]="String(shown())"
-        (change)="picked.emit(Number($any($event.target).value))"
+        [value]="asText(shown())"
+        (change)="picked.emit(asNumber($any($event.target).value))"
       >
-        <option [value]="String(current())" [selected]="shown() === current()">
+        <option [value]="asText(current())" [selected]="shown() === current()">
           {{ current() }} (now)
         </option>
-        <option [value]="String(current() + 1)" [selected]="shown() === current() + 1">
+        <option [value]="asText(current() + 1)" [selected]="shown() === current() + 1">
           {{ current() + 1 }} (planning)
         </option>
       </select>
@@ -26,8 +26,8 @@ import { Component, input, output } from '@angular/core';
   `,
 })
 export class SeasonPicker {
-  readonly String = String;
-  readonly Number = Number;
+  readonly asText = String;
+  readonly asNumber = Number;
   /** The property's current season. */
   current = input.required<number>();
   /** The season shown. */

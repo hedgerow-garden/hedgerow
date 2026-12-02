@@ -120,6 +120,8 @@ export class PlantingService {
     };
   }
 
+  // ponytail: cognitive complexity 21 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   async create(
     userId: string,
     gardenId: string,

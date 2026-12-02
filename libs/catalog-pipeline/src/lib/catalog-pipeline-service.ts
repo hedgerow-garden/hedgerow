@@ -97,6 +97,8 @@ export class CatalogPipelineService {
     return this.executeRun(run.id);
   }
 
+  // ponytail: cognitive complexity 22 (limit 15); split it when it next changes.
+  // eslint-disable-next-line sonarjs/cognitive-complexity
   async executeRun(runId: string): Promise<PipelineRunSummaryDto> {
     const existing = await this.runs.getById(runId);
     if (!existing) throw PIPELINE_ERRORS.runNotFound();

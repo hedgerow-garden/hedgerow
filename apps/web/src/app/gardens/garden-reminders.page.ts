@@ -244,7 +244,8 @@ export class GardenRemindersPage implements OnInit {
   private async logAmount(item: ClientReminderItem) {
     const typed = this.amounts[item.plantingId];
     if (!typed) return;
-    delete this.amounts[item.plantingId];
+    const { [item.plantingId]: _logged, ...rest } = this.amounts;
+    this.amounts = rest;
     const grams = gramsFromInput(typed.weight, this.units());
     const count = typed.count === '' ? null : Math.max(0, Math.round(Number(typed.count))) || null;
     if (grams === null && count === null) return;

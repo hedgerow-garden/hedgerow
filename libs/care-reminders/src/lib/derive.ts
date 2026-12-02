@@ -106,6 +106,8 @@ function plantingItem(
   };
 }
 
+// ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function deriveReminders(
   plantings: DerivePlantingInput[],
   events: DeriveEventInput[],

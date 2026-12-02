@@ -19,7 +19,7 @@ async function render<T extends LayoutNewBedForm | LayoutNewWalkwayForm>(type: T
   fixture.autoDetectChanges();
   await settled(fixture);
   const el: HTMLElement = fixture.nativeElement;
-  const type_ = async (name: string, value: string) => {
+  const typeInto = async (name: string, value: string) => {
     const input = el.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`)!;
     input.value = value;
     input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input'));
@@ -29,7 +29,7 @@ async function render<T extends LayoutNewBedForm | LayoutNewWalkwayForm>(type: T
     el.querySelector('form')!.dispatchEvent(new Event('submit'));
     await settled(fixture);
   };
-  return { fixture, el, type: type_, submit, created, cancelled: () => cancelled };
+  return { fixture, el, type: typeInto, submit, created, cancelled: () => cancelled };
 }
 
 describe('LayoutNewBedForm', () => {

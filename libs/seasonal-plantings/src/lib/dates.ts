@@ -12,10 +12,10 @@ export function assertDatePair(
   plantedOn: string | null | undefined,
   harvestedOn: string | null | undefined,
 ): void {
-  if (plantedOn != null && plantedOn !== undefined && !isIsoDate(plantedOn)) {
+  if (plantedOn != null && !isIsoDate(plantedOn)) {
     throw PLANTING_ERRORS.dateInvalid();
   }
-  if (harvestedOn != null && harvestedOn !== undefined && !isIsoDate(harvestedOn)) {
+  if (harvestedOn != null && !isIsoDate(harvestedOn)) {
     throw PLANTING_ERRORS.dateInvalid();
   }
   if (plantedOn && harvestedOn && harvestedOn < plantedOn) {

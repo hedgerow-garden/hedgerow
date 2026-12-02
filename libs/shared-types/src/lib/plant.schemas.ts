@@ -35,7 +35,7 @@ const newPassword = z
   .string()
   .min(8, 'The new password needs at least 8 characters')
   .refine((p) => new TextEncoder().encode(p).length <= 72, {
-    message: 'Use a password of at most 72 bytes (about 72 letters, fewer with accents or emoji)',
+    error: 'Use a password of at most 72 bytes (about 72 letters, fewer with accents or emoji)',
   });
 
 export const authLoginSchema = z.object({

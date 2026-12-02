@@ -274,6 +274,8 @@ export class GardenListPage implements OnInit, OnDestroy {
     this.clearMap();
     if (this.truncated()) return;
     const url = embedMapUrl(candidate.latitude, candidate.longitude);
+    // Safe: embedMapUrl builds a fixed-origin URL from two numbers.
+    // eslint-disable-next-line sonarjs/no-angular-bypass-sanitization
     this.mapSrc.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
     this.watchMap(url);
   }

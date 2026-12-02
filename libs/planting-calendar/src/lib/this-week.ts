@@ -52,7 +52,8 @@ export function suggestedPlannedOn(
     if (today > to) continue;
     days.push(today >= from ? today : from);
   }
-  return days.sort()[0] ?? null;
+  days.sort();
+  return days[0] ?? null;
 }
 
 function isoDay(year: number, md: MonthDayDto): string {

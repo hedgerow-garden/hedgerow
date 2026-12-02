@@ -24,6 +24,8 @@ export interface TodaySources {
  * sowing or planting window is open this week; and frost or heat ahead for
  * plants in beds.
  */
+// ponytail: cognitive complexity 32 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export async function todayFor(
   sources: TodaySources,
   userId: string,

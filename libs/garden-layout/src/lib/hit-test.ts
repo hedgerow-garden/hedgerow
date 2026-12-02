@@ -48,6 +48,8 @@ export function isClickNotDrag(
  * Order: planting, area handle, area body, bed handle, bed body, empty.
  * Later beds/areas/plantings win when overlapping (drawn on top).
  */
+// ponytail: cognitive complexity 28 (limit 15); split it when it next changes.
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export function hitTestPlan(
   beds: LayoutBedDto[],
   plantings: LayoutPlantingDto[],

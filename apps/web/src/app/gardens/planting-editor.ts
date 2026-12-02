@@ -268,7 +268,7 @@ export class PlantingEditor {
   beds = input<ClientBed[]>([]);
   saving = input(false);
   save = output<PlantingPatchDto>();
-  sowAgain = output<void>();
+  sowAgain = output();
   /** A day's harvest to record (ADR 0038); a weight in grams, a count, or neither. */
   logHarvest = output<{ harvestedOn: string; grams: number | null; count: number | null }>();
   deleteHarvest = output<string>();
@@ -284,12 +284,12 @@ export class PlantingEditor {
   repeatBusy = input(false);
   /** The last sowing that ripens before frost, offered as the series' end. */
   suggestedUntil = input<string | null>(null);
-  repeatOpened = output<void>();
+  repeatOpened = output();
   readonly repeating = signal(false);
   everyWeeks = 2;
   readonly untilDraft = signal('');
   readonly until = computed(() => this.untilDraft() || this.suggestedUntil() || '');
-  remove = output<void>();
+  remove = output();
   failed = output<string>();
 
   /** Values typed but not yet saved; null means "as saved". */

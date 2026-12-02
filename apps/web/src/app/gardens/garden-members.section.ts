@@ -101,7 +101,7 @@ export class GardenMembersSection {
   readonly notices = inject(NoticeService);
   readonly garden = input.required<GardenDetailDto>();
   /** Membership changed; the page reloads the property. */
-  readonly changed = output<void>();
+  readonly changed = output();
   inviteEmail = '';
   inviteRole: 'collaborator' | 'viewer' = 'collaborator';
 
