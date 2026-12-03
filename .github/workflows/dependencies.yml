@@ -1,0 +1,39 @@
+name: Dependencies
+
+# What a pull request adds to the dependency tree. Dependency Review fails on a
+# new package with a known high or critical vulnerability or a malware advisory,
+# and lists every addition in the job summary, so none hides in a long lockfile
+# diff. The lockfile check keeps every package on the npm registry with a
+# sha512 hash. Needs no secrets, so pull requests from forks get it too. In the
+# merge queue it compares the queue's base and head commits.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every package comes from the npm registry, with a sha512 hash
+        run: |
+          node scripts/ci/lockfile-check.js selfcheck
+          node scripts/ci/lockfile-check.js check
+      - name: Dependency Review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+          base-ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          head-ref: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}

@@ -1,0 +1,20 @@
+# Files that run in CI, decide what is installed, or change what operators run
+# or store. A pull request touching them asks the maintainers for review, so a
+# change to them can't pass unnoticed inside an unrelated contribution
+# (CONTRIBUTING.md, "Reviewing a contribution"). With one maintainer this
+# requests review; a required review comes with a second maintainer (#335).
+/.github/                                @thedude459
+/scripts/                                @thedude459
+/package.json                            @thedude459
+/package-lock.json                       @thedude459
+/.nvmrc                                  @thedude459
+/Dockerfile.*                            @thedude459
+/docker-compose.yml                      @thedude459
+/deploy/                                 @thedude459
+/apps/api/src/auth/                      @thedude459
+/libs/auth/                              @thedude459
+/libs/plant-catalog-data/migrations/     @thedude459
+/libs/plant-provider/catalog/            @thedude459
+/libs/plant-provider/src/lib/catalog-attestation.ts @thedude459
+/apps/web/nginx.conf                     @thedude459
+/apps/web/security-headers.conf          @thedude459
