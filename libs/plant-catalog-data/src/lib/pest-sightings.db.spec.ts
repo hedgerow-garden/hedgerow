@@ -9,6 +9,7 @@ import { isUniqueViolation } from './db';
 import { GardenRepository } from './garden-repository';
 import { PestSightingRepository } from './pest-sighting-repository';
 import { PlantingRepository } from './planting-repository';
+import { YearRecordRepository } from './year-record-repository';
 import * as schema from './schema';
 import { createTestDb, gardenInput, insertUser, type TestDb, vegetableAreaId } from './test-db';
 
@@ -281,6 +282,30 @@ describe('pest sightings', () => {
     });
     await t.db.delete(schema.gardenPlantings).where(eq(schema.gardenPlantings.id, p.kaleId));
     expect((await repo.getSighting(p.gardenId, id))?.plantingId).toBeNull();
+  });
+});
+
+describe("next season's advice", () => {
+  it('gives each pest seen on a bed the season before, on its latest day, with the crops it attacks', async () => {
+    const p = await property();
+    const earwigs = await repo.insertGardenPest({
+      gardenId: p.gardenId,
+      name: 'Earwigs',
+      crops: ['kale'],
+      createdBy: p.owner.id,
+    });
+    await sighting(p, { catalogPestId: 'flea-beetles' }, '2025-05-10');
+    await sighting(p, { catalogPestId: 'flea-beetles' }, '2025-06-20');
+    await sighting(p, { gardenPestId: earwigs }, '2025-08-01');
+    // This season's, the one before last, and one the catalog dropped give no advice.
+    await sighting(p, { catalogPestId: 'aphids' }, '2026-06-01');
+    await sighting(p, { catalogPestId: 'aphids' }, '2024-06-01');
+    await sighting(p, { catalogPestId: 'cutworms' }, '2025-06-01');
+    const advice = await new YearRecordRepository(t.db).layoutAdvice(p.gardenId, 2026);
+    expect(advice.pests).toEqual([
+      { bedId: p.bedId, pestName: 'Earwigs', crops: ['kale'], seenOn: '2025-08-01' },
+      { bedId: p.bedId, pestName: 'Flea beetles', crops: ['kale'], seenOn: '2025-06-20' },
+    ]);
   });
 });
 

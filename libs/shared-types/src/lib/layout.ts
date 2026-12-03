@@ -71,7 +71,7 @@ export interface LayoutPlantingDto {
 }
 
 export type LayoutFlagKind =
-  'spacing' | 'fit' | 'unavailable' | 'sun' | 'repeat' | 'companion' | 'area' | 'soil';
+  'spacing' | 'fit' | 'unavailable' | 'sun' | 'repeat' | 'companion' | 'area' | 'soil' | 'pest';
 
 export interface LayoutFlagDto {
   kind: LayoutFlagKind;
@@ -110,9 +110,19 @@ export interface GardenLayoutDto {
   plantings: LayoutPlantingDto[];
   flags: LayoutFlagDto[];
   priorCrops?: PriorCropDto[];
+  /** Pests seen on each bed the season before, for next season's advice (ADR 0051). */
+  pestHistory?: BedPestDto[];
   pairs?: CompanionPairDto[];
   /** Each area's latest soil test. */
   areaSoilTests?: SoilTestDto[];
+}
+
+/** A pest seen on a bed: the latest day it was seen that season, and the crops it attacks. */
+export interface BedPestDto {
+  bedId: string;
+  pestName: string;
+  crops: string[];
+  seenOn: string;
 }
 
 export interface PriorCropDto {

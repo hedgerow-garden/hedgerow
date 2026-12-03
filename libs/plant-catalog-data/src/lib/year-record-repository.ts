@@ -1,9 +1,23 @@
-import { and, asc, desc, eq, ne } from 'drizzle-orm';
+import { and, asc, between, desc, eq, ne } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import type { CompanionPairDto, PriorCropDto, SeasonPlantingDto } from '@hedgerow/shared-types';
+import type {
+  BedPestDto,
+  CompanionPairDto,
+  PriorCropDto,
+  SeasonPlantingDto,
+} from '@hedgerow/shared-types';
 import type { AppDatabase } from './db';
 import { CatalogCompanionRepository } from './catalog-companion-repository';
-import { companionPairs, gardenBeds, gardenPlantings, gardenSeasons, plants } from './schema';
+import {
+  catalogPests,
+  companionPairs,
+  gardenBeds,
+  gardenPests,
+  gardenPestSightings,
+  gardenPlantings,
+  gardenSeasons,
+  plants,
+} from './schema';
 
 const otherPlant = alias(plants, 'companion_other');
 
@@ -93,11 +107,14 @@ export class YearRecordRepository {
     };
   }
 
-  /** Rotation hints from the season before `seasonYear` (the current one by default). */
+  /**
+   * Rotation hints and the pests seen on each bed, from the season before
+   * `seasonYear` (the current one by default), and companion pairs.
+   */
   async layoutAdvice(
     gardenId: string,
     seasonYear?: number,
-  ): Promise<{ prior: PriorCropDto[]; pairs: CompanionPairDto[] }> {
+  ): Promise<{ prior: PriorCropDto[]; pests: BedPestDto[]; pairs: CompanionPairDto[] }> {
     const year = seasonYear ?? (await this.currentYear(gardenId));
     const rows = await this.rowsForYear(gardenId, year - 1);
     const seen = new Set<string>();
@@ -115,7 +132,47 @@ export class YearRecordRepository {
       });
     }
     const household = await this.listPairs(gardenId);
-    return { prior, pairs: [...household, ...(await this.catalogPairs(gardenId, household))] };
+    return {
+      prior,
+      pests: await this.pestHistory(gardenId, year - 1),
+      pairs: [...household, ...(await this.catalogPairs(gardenId, household))],
+    };
+  }
+
+  /**
+   * Each pest seen on each bed in calendar year `year`, on the latest day it
+   * was seen (ADR 0051, decision 6). A catalog pest a later release dropped
+   * gives no advice, so it is left out.
+   */
+  private async pestHistory(gardenId: string, year: number): Promise<BedPestDto[]> {
+    const rows = await this.db
+      .select({
+        bedId: gardenPestSightings.bedId,
+        catalogName: catalogPests.name,
+        catalogCrops: catalogPests.crops,
+        ownName: gardenPests.name,
+        ownCrops: gardenPests.crops,
+        seenOn: gardenPestSightings.seenOn,
+      })
+      .from(gardenPestSightings)
+      .leftJoin(catalogPests, eq(catalogPests.id, gardenPestSightings.catalogPestId))
+      .leftJoin(gardenPests, eq(gardenPests.id, gardenPestSightings.gardenPestId))
+      .where(
+        and(
+          eq(gardenPestSightings.gardenId, gardenId),
+          between(gardenPestSightings.seenOn, `${year}-01-01`, `${year}-12-31`),
+        ),
+      )
+      .orderBy(desc(gardenPestSightings.seenOn));
+    const latest = new Map<string, BedPestDto>();
+    for (const row of rows) {
+      const pestName = row.catalogName ?? row.ownName;
+      const crops = row.catalogCrops ?? row.ownCrops;
+      const key = `${row.bedId}:${pestName}`;
+      if (!pestName || !crops || latest.has(key)) continue;
+      latest.set(key, { bedId: row.bedId, pestName, crops, seenOn: row.seenOn });
+    }
+    return [...latest.values()];
   }
 
   /**

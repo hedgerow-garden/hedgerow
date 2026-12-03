@@ -80,7 +80,8 @@ companion pair, which wins over the dataset's for the same two plants
    - a sighting of a pest marked **not a problem here** clears that mark for
      the property: the household has just seen it there.
 6. **What it changes next season:** when the plan puts a crop a pest attacks
-   into a bed where that pest was seen in the last year, the plan notes it:
+   into a bed where that pest was seen the season before (the calendar year
+   before the plan's season, as for crop rotation hints), the plan notes it:
    "Flea beetles were seen in North last June: cover until bloom, or grow
    something they don't attack." Advice, never a block (principle VIII), like
    crop rotation hints. It applies to the shared catalog's pests and the

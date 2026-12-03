@@ -246,7 +246,7 @@ export function createLayoutMemory() {
     areaRepo as never,
     {
       currentYear: async () => new Date().getUTCFullYear(),
-      layoutAdvice: async () => ({ prior: [], pairs: [] }),
+      layoutAdvice: async () => ({ prior: [], pests: [], pairs: [] }),
     },
     { latestByGarden: async () => soilTests },
     { listByGarden: async () => plantingAreas },

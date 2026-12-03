@@ -103,6 +103,36 @@ describe('placement notes', () => {
     expect(notes('Cabbage family', 'other')).toEqual([]);
   });
 
+  it('notes a pest seen in the bed last season that attacks the crop, as advice', () => {
+    const kale = {
+      id: 'p1',
+      plantId: 'kale',
+      commonName: 'Kale',
+      cropId: 'kale' as string | null,
+      spacingInches: 18,
+      placement: { bedId: 'bed' },
+    };
+    const notes = (bedId: string, crops: string[], planting = kale) =>
+      placementNotes({
+        beds: [{ id: 'bed' }, { id: 'other' }],
+        plantings: [planting],
+        pestHistory: [{ bedId, pestName: 'Flea beetles', crops, seenOn: '2025-06-20' }],
+      });
+    expect(notes('bed', ['kale', 'radish'])).toEqual([
+      {
+        kind: 'pest',
+        plantingIds: ['p1'],
+        blocking: false,
+        message:
+          'Kale: Flea beetles seen in this bed last June; protect it early, or grow something else here',
+      },
+    ]);
+    expect(notes('other', ['kale'])).toEqual([]);
+    expect(notes('bed', ['tomato'])).toEqual([]);
+    // A plant outside the dataset has no crop for a pest to attack.
+    expect(notes('bed', ['kale'], { ...kale, cropId: null })).toEqual([]);
+  });
+
   it('notes a repeat and a companion without blocking save', () => {
     const flags = placementNotes({
       beds: [{ id: 'bed', sun: 'full' }],
