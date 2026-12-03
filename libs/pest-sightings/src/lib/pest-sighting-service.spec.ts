@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GardenPestDto, PestSightingDto } from '@hedgerow/shared-types';
+import type { CatalogPestDto, GardenPestDto, PestSightingDto } from '@hedgerow/shared-types';
 import { pestLookup, pestNameProblem, type CatalogPestEntry } from './lookup';
 import {
   PestSightingService,
@@ -18,8 +18,32 @@ const catalog: CatalogPestEntry[] = [
   { id: 'aphids', name: 'Aphids', aliases: [], crops: ['kale', 'tomato'] },
 ];
 
+const NO_CONTROLS = { cultural: [], physical: [], biological: [], organic: [], conventional: [] };
+
+/** Flea beetles with guidance for one US region; the catalog says they live only in the US. */
+const FLEA_BEETLES: CatalogPestDto = {
+  ...catalog[0]!,
+  scientificName: null,
+  kind: 'insect',
+  signs: 'Small round holes in leaves',
+  scoutStages: ['seedling'],
+  controls: { ...NO_CONTROLS, physical: ['Cover seedlings with row cover'] },
+  occursIn: ['US'],
+  regions: [
+    {
+      where: 'Minnesota',
+      country: 'US',
+      zones: { min: 3, max: 5 },
+      when: 'May and June',
+      threshold: null,
+      controls: { ...NO_CONTROLS, organic: ['Spinosad'] },
+      reference: 'University of Minnesota Extension',
+    },
+  ],
+};
+
 /** An in-memory store, beds, plantings, and members for one property. */
-function setup(role: string | null = 'owner') {
+function setup(role: string | null = 'owner', country: string | null = 'US') {
   const own: Array<GardenPestDto & { gardenId: string }> = [];
   const sightings: Array<PestSightingDto & { gardenId: string }> = [];
   const restored: string[] = [];
@@ -35,6 +59,8 @@ function setup(role: string | null = 'owner') {
       }));
   const store: PestSightingStore = {
     catalogPests: async () => catalog,
+    catalogPest: async (id) => (id === FLEA_BEETLES.id ? FLEA_BEETLES : null),
+    gardenPlace: async () => ({ country, zone: 4 }),
     knownCrops: async (ids) => ids.filter((id) => ['kale', 'tomato'].includes(id)),
     bedCrops: async () => ['kale'],
     listGardenPests: async (gardenId) => withCounts(gardenId),
@@ -152,6 +178,31 @@ describe('the pest lookup', () => {
     expect((await service.lookup(GARDEN, 'u', BED))[0]?.attacksBed).toBe(true);
     // Without a bed, nothing is first: A to Z.
     expect((await service.lookup(GARDEN, 'u')).map((p) => p.name)[0]).toBe('Aphids');
+  });
+});
+
+describe("a catalog pest's guidance", () => {
+  it("gives the controls with the region for the property's country", async () => {
+    const { service } = setup('viewer');
+    const guidance = await service.guidance(GARDEN, 'u', 'flea-beetles');
+    expect(guidance).toMatchObject({ id: 'flea-beetles', regionMatch: 'country' });
+    expect(guidance.region?.controls.organic).toEqual(['Spinosad']);
+  });
+
+  it('still gives it where the catalog says the pest does not live, without another country’s products', async () => {
+    const { service } = setup('owner', 'IE');
+    const guidance = await service.guidance(GARDEN, 'u', 'flea-beetles');
+    expect(guidance.controls.physical).toEqual(['Cover seedlings with row cover']);
+    expect(guidance).toMatchObject({ region: null, regionMatch: 'none' });
+  });
+
+  it('answers "Pest not found" for a pest the catalog lacks, and hides it from strangers', async () => {
+    await expect(setup().service.guidance(GARDEN, 'u', 'earwigs')).rejects.toThrow(
+      'Pest not found',
+    );
+    await expect(setup(null).service.guidance(GARDEN, 'u', 'flea-beetles')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 });
 

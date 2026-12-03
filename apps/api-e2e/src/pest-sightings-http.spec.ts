@@ -91,6 +91,16 @@ describe.skipIf(!liveEnabled)('pest sightings http', () => {
     };
     expect(reminders.ignoredPests ?? []).toEqual([]);
 
+    // What to do about it, for any member; a pest the catalog lacks has none.
+    const guidance = (await (await viewer.get(`${base}/pests/colorado-potato-beetle`)).json()) as {
+      id: string;
+      controls: { cultural: string[] };
+    };
+    expect(guidance.id).toBe('colorado-potato-beetle');
+    expect(guidance.controls.cultural.length).toBeGreaterThan(0);
+    expect((await owner.get(`${base}/pests/earwigs`)).status()).toBe(404);
+    expect((await stranger.get(`${base}/pests/colorado-potato-beetle`)).status()).toBe(404);
+
     // Refused: no pest, a free-text pest, a pest the catalog lacks, a future day.
     const refused = async (data: unknown) =>
       (await owner.post(`${base}/pest-sightings`, { data })).status();

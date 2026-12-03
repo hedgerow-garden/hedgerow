@@ -1,10 +1,13 @@
 import { domainError, gardenAccess } from '@hedgerow/shared-types';
+import { pestGuidance, type MemberPlace } from '@hedgerow/plant-catalog';
 import type {
+  CatalogPestDto,
   GardenPestDto,
   PestLookupItemDto,
   PestSeverity,
   PestSightingDto,
   PestSource,
+  PlantPestDto,
 } from '@hedgerow/shared-types';
 import { pestLookup, pestNameProblem, type CatalogPestEntry } from './lookup';
 
@@ -34,6 +37,10 @@ export interface PestMembershipReader {
 /** Where sightings and a property's own pests are kept; the repository implements it. */
 export interface PestSightingStore {
   catalogPests(): Promise<CatalogPestEntry[]>;
+  /** One catalog pest with its controls and regional guidance; null when the catalog lacks it. */
+  catalogPest(id: string): Promise<CatalogPestDto | null>;
+  /** The property's country and hardiness zone, to choose guidance by. */
+  gardenPlace(gardenId: string): Promise<MemberPlace>;
   knownCrops(cropIds: string[]): Promise<string[]>;
   bedCrops(gardenId: string, bedId: string): Promise<string[]>;
   listGardenPests(gardenId: string): Promise<GardenPestDto[]>;
@@ -124,6 +131,20 @@ export class PestSightingService {
       bedId ? this.store.bedCrops(gardenId, bedId) : Promise.resolve([]),
     ]);
     return pestLookup(catalog, own, crops);
+  }
+
+  /**
+   * What to do about a catalog pest: its controls, with the regional guidance
+   * for the property's country and zone (ADR 0045). Shown after a sighting.
+   */
+  async guidance(gardenId: string, userId: string, pestId: string): Promise<PlantPestDto> {
+    await this.access(gardenId, userId, 'view');
+    const [pest, place] = await Promise.all([
+      this.store.catalogPest(pestId),
+      this.store.gardenPlace(gardenId),
+    ]);
+    if (!pest) throw PEST_SIGHTING_ERRORS.pestNotFound();
+    return pestGuidance(pest, [place]);
   }
 
   /** The property's sightings, newest first; with `bedId`, that bed's only. */

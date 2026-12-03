@@ -192,7 +192,6 @@ export default tseslint.config(
       'libs/plant-catalog-data/src/lib/bed-repository.ts',
       'libs/plant-catalog-data/src/lib/care-event-repository.ts',
       'libs/plant-catalog-data/src/lib/catalog-companion-repository.ts',
-      'libs/plant-catalog-data/src/lib/catalog-pest-repository.ts',
       'libs/plant-catalog-data/src/lib/favorite-repository.ts',
       'libs/plant-catalog-data/src/lib/garden-membership-repository.ts',
       'libs/plant-catalog-data/src/lib/garden-repository.ts',

@@ -122,6 +122,16 @@ describe('pest sighting lookup sources', () => {
     expect(await repo.knownCrops([])).toEqual([]);
   });
 
+  it('reads one catalog pest whole, or null for one it lacks', async () => {
+    const catalog = new CatalogPestRepository(t.db);
+    expect(await catalog.get('flea-beetles')).toMatchObject({
+      name: 'Flea beetles',
+      signs: 'Small holes.',
+      regions: [],
+    });
+    expect(await catalog.get('earwigs')).toBeNull();
+  });
+
   it("names a bed's growing crops, leaving out what was harvested", async () => {
     const p = await property();
     expect(await repo.bedCrops(p.gardenId, p.bedId)).toEqual(['kale']);

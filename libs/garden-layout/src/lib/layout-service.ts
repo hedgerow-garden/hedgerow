@@ -274,6 +274,7 @@ export class LayoutService {
         spacingFeet: (row as { spacingFeet?: number | null }).spacingFeet ?? null,
         sunRequirements: (row as { sunRequirements?: string | null }).sunRequirements ?? null,
         family: (row as { family?: string | null }).family ?? null,
+        cropId: (row as { cropId?: string | null }).cropId ?? null,
         soilPh: soilPhOf(row),
         life: ((row as { life?: string }).life ?? 'annual') as 'annual' | 'perennial' | 'tree',
         startMethod: ((row as { startMethod?: string }).startMethod ??
