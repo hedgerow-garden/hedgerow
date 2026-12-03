@@ -375,6 +375,43 @@ one, open an issue first so we can agree on the approach.
 By contributing, you agree your contribution is licensed under the project's
 license, [AGPL-3.0-or-later](LICENSE).
 
+## Reviewing a contribution
+
+For maintainers. Most of the guarding is automatic, so review is for what a
+check can't judge.
+
+**Already enforced:**
+- A first contribution's CI waits until a maintainer approves it.
+- Pull request CI has no secrets and a read-only token, so even approved code
+  can't push, publish, or read credentials.
+- Nothing reaches `main` but through the merge queue, which tests the exact
+  commit.
+- `dependencies` fails on a new package with a known high or critical
+  vulnerability or a malware advisory, lists every package added, and keeps
+  every package on the npm registry with a sha512 hash.
+- [CODEOWNERS](.github/CODEOWNERS) asks for review on the files that run in CI
+  or change what operators run.
+
+**Before approving a first contribution's CI**, read the diff, and look hard
+at anything under `.github/` or `scripts/`, `package.json` scripts, and the
+Dockerfiles: that is code CI runs.
+
+**Before merging:**
+- Read every changed file, including collapsed ones. GitHub warns about
+  hidden or bidirectional Unicode; take the warning seriously.
+- For a new dependency, open the `dependencies` summary: is the package
+  well known and maintained, and is it needed at all (AGENTS.md, "simplest
+  thing that works")?
+- A change to authorization, sessions, migrations, the catalog's signature
+  check, or the web server's headers gets a slower read, and a test that
+  would fail if it were wrong.
+- Advice that names a product or a rate (pests, soil) should come from its
+  cited source, organic first (ADR 0044).
+
+**Don't run a contribution on your own machine before reading it.** `npm ci`
+runs install scripts, and the e2e stack builds images; CI has no secrets, your
+machine does.
+
 ## Project layout
 
 | Path | Nx project | Tags |
