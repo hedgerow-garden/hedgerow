@@ -4,6 +4,7 @@ import {
   Component,
   HostListener,
   OnInit,
+  computed,
   inject,
   signal,
   viewChild,
@@ -38,6 +39,7 @@ import { BedPlantingsList } from './bed-plantings-list';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from './season-picker';
 import { SoilTestPanel } from './soil-test-panel';
+import { PestSightingsPanel } from './pest-sightings-panel';
 import { OnlineRequiredError, GardensApiService } from './gardens-api.service';
 import { NoticeService } from '../ui/notice.service';
 import { AuthApiService } from '../auth/auth-api.service';
@@ -58,6 +60,7 @@ import { errorMessage } from '../ui/error-message';
     PlanSaveStatus,
     SeasonPicker,
     SoilTestPanel,
+    PestSightingsPanel,
   ],
   template: `
     <p class="back-link"><a [routerLink]="['/gardens', gardenId, 'layout']">Back to overview</a></p>
@@ -197,6 +200,14 @@ import { errorMessage } from '../ui/error-message';
               [inherited]="areaSoilTest()"
               emptyText="No soil test of this bed or its area yet. Record one from the overview."
             />
+            <og-pest-sightings-panel
+              [gardenId]="gardenId"
+              [bedId]="bedId"
+              [plantings]="pestPlantings()"
+              [canEdit]="canEdit()"
+              [online]="online()"
+              [pestId]="scoutPest"
+            />
           </aside>
         </div>
       }
@@ -214,6 +225,8 @@ export class GardenBedViewPage implements OnInit {
 
   gardenId = '';
   bedId = '';
+  /** A pest a Scout task's Found named; the sighting form opens with it. */
+  scoutPest: string | null = null;
   gardenName = signal('Garden');
   readonly draft = this.planner.draft;
   readonly loading = this.planner.loading;
@@ -230,9 +243,15 @@ export class GardenBedViewPage implements OnInit {
   private trayDrag: { plantingId: string; before: LayoutPlantingDto } | null = null;
   private panelDrag: { plant: PlantSummaryDto; x: number; y: number } | null = null;
 
+  /** The plantings in this bed, for a pest sighting to name one (ADR 0051). */
+  readonly pestPlantings = computed(() =>
+    this.inBed().map((p) => ({ id: p.id, name: plantName(p), cropId: p.cropId ?? null })),
+  );
+
   ngOnInit() {
     this.gardenId = this.route.snapshot.paramMap.get('id') ?? '';
     this.bedId = this.route.snapshot.paramMap.get('bedId') ?? '';
+    this.scoutPest = this.route.snapshot.queryParamMap.get('pest');
     if (this.gardenId) void this.load();
   }
 

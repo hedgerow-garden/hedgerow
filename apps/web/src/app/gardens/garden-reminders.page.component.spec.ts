@@ -78,10 +78,17 @@ describe('GardenRemindersPage pests', () => {
     expect(ignorePest).toHaveBeenLastCalledWith('g1', 'aphids', true);
   });
 
+  it('links Found to the bed, naming the pest, to record a sighting', async () => {
+    const { el } = await render(list(), list());
+    const found = el.querySelector<HTMLAnchorElement>('[aria-label="Found Aphids in North"]')!;
+    expect(found.getAttribute('href')).toBe('/gardens/g1/layout/beds/b1?pest=aphids');
+  });
+
   it('offers no pest buttons to a viewer', async () => {
     const viewer = list({ myRole: 'viewer', ignoredPests: [{ id: 'cpb', name: 'Beetle' }] });
     const { el } = await render(viewer, viewer);
     expect(el.querySelector('[aria-label^="Not a problem here"]')).toBeNull();
+    expect(el.querySelector('[aria-label^="Found"]')).toBeNull();
     expect(el.querySelector('[aria-label^="Show again"]')).toBeNull();
     expect(el.textContent).toContain('Beetle');
   });

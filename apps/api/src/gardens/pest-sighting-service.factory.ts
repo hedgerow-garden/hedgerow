@@ -2,7 +2,9 @@ import { PestSightingService, PEST_SIGHTING_ERRORS } from '@hedgerow/pest-sighti
 import {
   BedRepository,
   CareEventRepository,
+  CatalogPestRepository,
   GardenMembershipRepository,
+  GardenRepository,
   isUniqueViolation,
   PestSightingRepository,
   PlantingRepository,
@@ -32,6 +34,8 @@ export function openPestSightingService(db: AppDatabase): PestSightingService {
   const beds = new BedRepository(db);
   const plantings = new PlantingRepository(db);
   const events = new CareEventRepository(db);
+  const catalog = new CatalogPestRepository(db);
+  const gardens = new GardenRepository(db);
   return new PestSightingService(
     {
       getMembership: async (gardenId, userId) => {
@@ -41,6 +45,11 @@ export function openPestSightingService(db: AppDatabase): PestSightingService {
     },
     {
       catalogPests: () => repo.catalogPests(),
+      catalogPest: (id) => catalog.get(id),
+      gardenPlace: async (gardenId) => {
+        const garden = await gardens.getById(gardenId);
+        return { country: garden?.countryCode ?? null, zone: garden?.hardinessZone ?? null };
+      },
       knownCrops: (ids) => repo.knownCrops(ids),
       bedCrops: (gardenId, bedId) => repo.bedCrops(gardenId, bedId),
       listGardenPests: (gardenId) => repo.listGardenPests(gardenId),

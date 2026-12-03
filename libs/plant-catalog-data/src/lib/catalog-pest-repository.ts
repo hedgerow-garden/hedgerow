@@ -1,10 +1,11 @@
-import { arrayOverlaps, inArray } from 'drizzle-orm';
+import { arrayOverlaps, eq, inArray } from 'drizzle-orm';
 import type { CatalogPestDto, PestKind, ScoutStage } from '@hedgerow/shared-types';
 import type { AppDatabase } from './db';
 import { catalogPests } from './schema';
 
 type Row = typeof catalogPests.$inferSelect;
 
+/** The shared catalog's pests, replaced whole by each dataset release. */
 export class CatalogPestRepository {
   constructor(private readonly db: AppDatabase) {}
 
@@ -37,6 +38,12 @@ export class CatalogPestRepository {
       .from(catalogPests)
       .where(inArray(catalogPests.id, ids))
       .orderBy(catalogPests.name);
+  }
+
+  /** One pest by its catalog id; null when the catalog lacks it. */
+  async get(id: string): Promise<CatalogPestDto | null> {
+    const [row] = await this.db.select().from(catalogPests).where(eq(catalogPests.id, id)).limit(1);
+    return row ? toDto(row) : null;
   }
 
   /** Pests that attack any of these crops, A to Z. */

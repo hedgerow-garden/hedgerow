@@ -72,6 +72,14 @@ import { errorMessage } from '../ui/error-message';
                       @for (pest of item.pests; track pest.id) {
                         <li>
                           {{ pest.name }}
+                          <a
+                            class="btn btn-secondary"
+                            [routerLink]="['/gardens', gardenId, 'layout', 'beds', item.plantingId]"
+                            [queryParams]="{ pest: pest.id }"
+                            [attr.aria-label]="'Found ' + pest.name + ' in ' + item.bedName"
+                          >
+                            Found
+                          </a>
                           <button
                             type="button"
                             class="btn btn-secondary"
