@@ -16,3 +16,5 @@ export * from './lib/pipeline.schemas';
 export { domainError, type DomainError, type DomainErrorCode } from './lib/domain-error';
 export { gardenAccess, roleAllows, type GardenAccess } from './lib/garden-access';
 export type { Transaction } from './lib/transaction';
+export * from './lib/pest-sightings';
+export * from './lib/pest-sightings.schemas';

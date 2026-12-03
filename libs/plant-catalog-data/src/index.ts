@@ -19,3 +19,4 @@ export * from './lib/notification-repository';
 export * from './lib/pipeline-run-repository';
 export * from './lib/plant-source-repository';
 export * from './lib/migrate';
+export * from './lib/pest-sighting-repository';
