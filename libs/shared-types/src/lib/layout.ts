@@ -61,6 +61,8 @@ export interface LayoutPlantingDto {
   trayId?: string | null;
   sunRequirements?: string | null;
   family?: string | null;
+  /** The dataset crop it belongs to; null outside the dataset. */
+  cropId?: string | null;
   life?: 'annual' | 'perennial' | 'tree';
   spacingFeet?: number | null;
   rootstock?: string | null;

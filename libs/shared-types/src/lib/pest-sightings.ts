@@ -47,3 +47,25 @@ export interface PestSightingDto {
   /** The display name or email of who recorded it; null once that account is deleted. */
   recordedBy: string | null;
 }
+
+/** Recording a sighting (ADR 0051): the pest is exactly one catalog or property pest. */
+export interface PestSightingCreateDto {
+  bedId: string;
+  plantingId?: string | null;
+  pest: { source: PestSource; id: string };
+  seenOn: string;
+  severity: PestSeverity;
+  note?: string | null;
+}
+
+/** Changing a sighting's day, how bad it was, or its note. */
+export type PestSightingPatchDto = Partial<
+  Pick<PestSightingCreateDto, 'seenOn' | 'severity' | 'note'>
+>;
+
+/** Adding or changing one of a property's own pests. */
+export interface GardenPestInputDto {
+  name: string;
+  /** Crop ids it attacks; at least one. */
+  crops: string[];
+}

@@ -30,8 +30,6 @@ export function pestsForPlaces(
   places: readonly MemberPlace[],
 ): PlantPestDto[] {
   const countries = new Set(places.flatMap((p) => (p.country ? [p.country] : [])));
-  const zones = places.flatMap((p) => (p.zone == null ? [] : [p.zone]));
-  const anyUnknown = places.length === 0 || places.some((p) => !p.country);
   return pests
     .filter(
       (pest) =>
@@ -39,20 +37,30 @@ export function pestsForPlaces(
         pest.occursIn === null ||
         pest.occursIn.some((c) => countries.has(c)),
     )
-    .map((pest) => {
-      const { region, regionMatch } = chooseRegion(pest.regions, countries, zones, anyUnknown);
-      return {
-        id: pest.id,
-        name: pest.name,
-        scientificName: pest.scientificName,
-        kind: pest.kind,
-        signs: pest.signs,
-        scoutStages: pest.scoutStages,
-        controls: pest.controls,
-        region,
-        regionMatch,
-      };
-    });
+    .map((pest) => pestGuidance(pest, places));
+}
+
+/**
+ * One pest with the regional guidance that fits these places, chosen as
+ * `pestsForPlaces` chooses it. Unlike that list, it never leaves the pest out:
+ * a household that has seen it at the property gets its guidance (ADR 0051).
+ */
+export function pestGuidance(pest: CatalogPestDto, places: readonly MemberPlace[]): PlantPestDto {
+  const countries = new Set(places.flatMap((p) => (p.country ? [p.country] : [])));
+  const zones = places.flatMap((p) => (p.zone == null ? [] : [p.zone]));
+  const anyUnknown = places.length === 0 || places.some((p) => !p.country);
+  const { region, regionMatch } = chooseRegion(pest.regions, countries, zones, anyUnknown);
+  return {
+    id: pest.id,
+    name: pest.name,
+    scientificName: pest.scientificName,
+    kind: pest.kind,
+    signs: pest.signs,
+    scoutStages: pest.scoutStages,
+    controls: pest.controls,
+    region,
+    regionMatch,
+  };
 }
 
 function chooseRegion(

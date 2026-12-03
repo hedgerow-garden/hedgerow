@@ -62,6 +62,16 @@ export class GardenPestSightingsController {
     return this.sightings.lookup(id, user.id, bedQuery(bedId));
   }
 
+  /** A catalog pest's controls, with guidance for the property's country and zone. */
+  @Get('pests/:pestId')
+  guidance(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('pestId') pestId: string,
+  ) {
+    return this.sightings.guidance(id, user.id, pestId);
+  }
+
   @Get('own-pests')
   listOwnPests(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.sightings.listGardenPests(id, user.id);

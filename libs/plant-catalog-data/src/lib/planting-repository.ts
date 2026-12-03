@@ -271,6 +271,7 @@ export class PlantingRepository {
         spacingInches: plants.spacingInches,
         sunRequirements: plants.sunRequirements,
         family: plants.family,
+        cropId: plants.cropId,
         soilPhMin: plants.soilPhMin,
         soilPhMax: plants.soilPhMax,
         life: gardenPlantings.life,

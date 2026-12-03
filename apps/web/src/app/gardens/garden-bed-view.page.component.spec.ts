@@ -13,6 +13,7 @@ import { PlantsApiService } from '../plants/plants-api.service';
 import { GardenBedViewPage } from './garden-bed-view.page';
 import { GardensApiService } from './gardens-api.service';
 import { LayoutApiService } from './layout-api.service';
+import { PestSightingsApiService } from './pest-sightings-api.service';
 import { PlannerDraftService } from './planner-draft.service';
 import { PlantingsApiService } from './plantings-api.service';
 import { settled } from '../settled';
@@ -92,7 +93,16 @@ async function render(
       { provide: PlantsApiService, useValue: { list: async () => ({ items: [] }) } },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: convertToParamMap({ id: 'g1', bedId: 'b1' }) } },
+        useValue: {
+          snapshot: {
+            paramMap: convertToParamMap({ id: 'g1', bedId: 'b1' }),
+            queryParamMap: convertToParamMap({}),
+          },
+        },
+      },
+      {
+        provide: PestSightingsApiService,
+        useValue: { sightings: async () => [], lookup: async () => [] },
       },
     ],
   });
