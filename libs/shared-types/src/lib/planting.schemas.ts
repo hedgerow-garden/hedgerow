@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { AREA_KINDS } from './placement';
 
-const isoDate = z
+/** A real calendar day as YYYY-MM-DD (2026-02-30 is refused). */
+export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
   .refine((value) => {

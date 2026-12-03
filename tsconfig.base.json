@@ -52,6 +52,7 @@
       "@hedgerow/garden-layout/catalog-drop": ["libs/garden-layout/src/lib/catalog-drop.ts"],
       "@hedgerow/garden-layout/viewport-center": ["libs/garden-layout/src/lib/viewport-center.ts"],
       "@hedgerow/care-reminders": ["libs/care-reminders/src/index.ts"],
+      "@hedgerow/pest-sightings": ["libs/pest-sightings/src/index.ts"],
       "@hedgerow/reminder-delivery": ["libs/reminder-delivery/src/index.ts"],
       "@hedgerow/reminder-delivery/messages": ["libs/reminder-delivery/src/lib/messages.ts"],
       "@hedgerow/care-reminders/derive": ["libs/care-reminders/src/lib/derive-export.ts"],

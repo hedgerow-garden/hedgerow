@@ -9,6 +9,7 @@ import { GardenLayoutController } from './garden-layout.controller';
 import { GardenTransplantsController } from './garden-transplants.controller';
 import { GardenRemindersController } from './garden-reminders.controller';
 import { GardenSeasonController } from './garden-season.controller';
+import { GardenPestSightingsController } from './garden-pest-sightings.controller';
 import { GardenAreasController } from './garden-areas.controller';
 import { GardenMembershipGuard } from './garden-membership.guard';
 
@@ -26,6 +27,7 @@ import { GardenMembershipGuard } from './garden-membership.guard';
     GardenRemindersController,
     GardenSeasonController,
     GardenAreasController,
+    GardenPestSightingsController,
   ],
   providers: [GardenMembershipGuard],
 })

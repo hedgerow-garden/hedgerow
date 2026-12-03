@@ -651,3 +651,65 @@ export const gardenSoilTests = pgTable(
     check('garden_soil_tests_one_owner', sql`num_nonnulls(${t.areaId}, ${t.bedId}) = 1`),
   ],
 );
+
+/**
+ * A property's own pests, for anything the shared catalog doesn't list
+ * (ADR 0051): a name and the crops it attacks. The shared catalog is never
+ * changed by a household. Names are unique in a property, ignoring case.
+ */
+export const gardenPests = pgTable(
+  'garden_pests',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    gardenId: uuid('garden_id')
+      .notNull()
+      .references(() => gardens.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    crops: text('crops').array().notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('garden_pests_name_uidx').on(t.gardenId, sql`lower(${t.name})`)],
+);
+
+/**
+ * A pest seen on a bed on a day (ADR 0051). The pest is exactly one of a
+ * shared catalog pest (its id as text, as garden_ignored_pests keeps it, since
+ * the catalog is replaced on each import) or one of the property's own pests,
+ * which cannot be deleted while it has sightings.
+ */
+export const gardenPestSightings = pgTable(
+  'garden_pest_sightings',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    gardenId: uuid('garden_id')
+      .notNull()
+      .references(() => gardens.id, { onDelete: 'cascade' }),
+    bedId: uuid('bed_id')
+      .notNull()
+      .references(() => gardenBeds.id, { onDelete: 'cascade' }),
+    plantingId: uuid('planting_id').references(() => gardenPlantings.id, { onDelete: 'set null' }),
+    catalogPestId: text('catalog_pest_id'),
+    // No action, not restrict: deleting one of the property's pests with
+    // sightings is refused, but deleting the whole property cascades to both
+    // tables in one statement, which restrict would refuse.
+    gardenPestId: uuid('garden_pest_id').references(() => gardenPests.id),
+    seenOn: date('seen_on', { mode: 'string' }).notNull(),
+    severity: text('severity').notNull(),
+    note: text('note'),
+    recordedBy: uuid('recorded_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('garden_pest_sightings_garden_id_idx').on(t.gardenId),
+    index('garden_pest_sightings_bed_id_idx').on(t.bedId),
+    index('garden_pest_sightings_garden_pest_id_idx').on(t.gardenPestId),
+    check(
+      'garden_pest_sightings_one_pest',
+      sql`num_nonnulls(${t.catalogPestId}, ${t.gardenPestId}) = 1`,
+    ),
+    check('garden_pest_sightings_severity', sql`${t.severity} in ('few', 'spreading', 'damaging')`),
+  ],
+);
