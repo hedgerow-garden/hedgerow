@@ -28,6 +28,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### New features
 
 - Record a pest you saw on a bed: pick it from a list, starting with pests of the bed's crops, say how bad it was, and see what to do about it next. **Found** on a Scout task opens the bed with that pest chosen, and a pest the list lacks can be added to the property (#299).
+- The plan notes where a pest was seen last season: put a crop it attacks in that bed, and the plan suggests protecting it early or growing something else there. Advice only; it never stops a save (#299).
 
 
 ### Improvements

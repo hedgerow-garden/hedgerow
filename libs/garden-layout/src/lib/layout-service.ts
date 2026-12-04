@@ -312,6 +312,7 @@ export class LayoutService {
       // Stored layout: anything flagged here was saved, so nothing blocks.
       flags: evaluateLayout(beds, plantings, { beds, plantings }),
       priorCrops: advice.prior,
+      pestHistory: advice.pests,
       pairs: advice.pairs,
       areaSoilTests: [...soilTests.areas.values()],
     };

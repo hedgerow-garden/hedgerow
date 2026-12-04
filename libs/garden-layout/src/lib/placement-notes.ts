@@ -2,6 +2,7 @@ import {
   allowsPlant,
   bedAreaKind,
   type AreaKind,
+  type BedPestDto,
   type BedStation,
   type CompanionPairDto,
   type LayoutFlagDto,
@@ -25,6 +26,7 @@ export type NotePlanting = {
   commonName?: string;
   plantType?: string;
   family?: string | null;
+  cropId?: string | null;
   sunRequirements?: string | null;
   spacingInches: number | null;
   spacingFeet?: number | null;
@@ -66,6 +68,7 @@ export function placementNotes(input: {
   beds: NoteBed[];
   plantings: NotePlanting[];
   priorCrops?: PriorCropDto[];
+  pestHistory?: BedPestDto[];
   pairs?: CompanionPairDto[];
   areaSoilTests?: SoilTestDto[];
 }): LayoutFlagDto[] {
@@ -151,5 +154,45 @@ export function placementNotes(input: {
     });
   }
 
+  return [...flags, ...pestNotes(placed, input.pestHistory ?? [])];
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/**
+ * Next season's pest advice (ADR 0051, decision 6): a planting whose crop a
+ * pest attacks, in a bed where that pest was seen the season before. Advice,
+ * never a block.
+ */
+function pestNotes(placed: NotePlanting[], history: BedPestDto[]): LayoutFlagDto[] {
+  const flags: LayoutFlagDto[] = [];
+  for (const planting of placed) {
+    if (!planting.cropId || !planting.placement) continue;
+    for (const pest of history) {
+      if (pest.bedId !== planting.placement.bedId || !pest.crops.includes(planting.cropId)) {
+        continue;
+      }
+      const month = MONTHS[Number(pest.seenOn.slice(5, 7)) - 1];
+      flags.push({
+        kind: 'pest',
+        plantingIds: [planting.id],
+        blocking: false,
+        message: `${planting.commonName ?? 'Plant'}: ${pest.pestName} seen in this bed last ${month}; protect it early, or grow something else here`,
+      });
+    }
+  }
   return flags;
 }
