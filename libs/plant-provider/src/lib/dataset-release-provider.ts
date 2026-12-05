@@ -149,16 +149,17 @@ export async function readCatalog(
 // Only the fields the app uses. Unknown fields are ignored, so a newer minor
 // release still imports.
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const zoneNumber = z.number().int().min(1).max(13);
 const window = z
   .object({
     frost: z.enum(['last', 'first']),
     weeksEarliest: z.number().int(),
     weeksLatest: z.number().int(),
+    minZone: zoneNumber.optional(),
   })
   .optional();
 const dayRange = z.object({ min: z.number().int().positive(), max: z.number().int().positive() });
 const spacing = z.object({ inRow: z.number().positive() });
-const zoneNumber = z.number().int().min(1).max(13);
 const zones = z.object({ min: zoneNumber, max: zoneNumber });
 
 const cropSchema = z.object({
@@ -432,9 +433,13 @@ function rootstocks(r: Crop['rootstocks']): RootstockSpacingDto | null {
 }
 
 function guidance(w: Crop['windows']['indoorStart']): FrostRelativeWeeksDto | null {
-  return w
-    ? { frostAnchor: w.frost, weeksEarliest: w.weeksEarliest, weeksLatest: w.weeksLatest }
-    : null;
+  if (!w) return null;
+  const weeks = {
+    frostAnchor: w.frost,
+    weeksEarliest: w.weeksEarliest,
+    weeksLatest: w.weeksLatest,
+  };
+  return w.minZone === undefined ? weeks : { ...weeks, minZone: w.minZone };
 }
 
 function inches(cm: number): number {

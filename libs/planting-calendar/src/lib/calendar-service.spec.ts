@@ -19,6 +19,9 @@ const plantDefaults = {
   transplantFrostAnchor: null as FrostAnchor | null,
   transplantWeeksEarliest: null as number | null,
   transplantWeeksLatest: null as number | null,
+  fallSowWeeksEarliest: null as number | null,
+  fallSowWeeksLatest: null as number | null,
+  fallSowMinZone: null as number | null,
   growMinC: null as number | null,
   growMaxC: null as number | null,
   sowSoilMinC: null as number | null,
@@ -57,6 +60,21 @@ const maple = plantRow({
   zoneMin: 3,
   zoneMax: 9,
   status: 'deprecated',
+});
+
+/** Sown in fall to overwinter; the test property is zone 7. */
+const fava = plantRow({
+  id: 'plant-fava',
+  commonName: 'Fava Bean',
+  fallSowWeeksEarliest: -7,
+  fallSowWeeksLatest: -3,
+  fallSowMinZone: 8,
+});
+const hardyFava = plantRow({
+  ...fava,
+  id: 'plant-hardy-fava',
+  commonName: 'Hardy Fava',
+  fallSowMinZone: 7,
 });
 
 /** A property whose open season is this calendar year. */
@@ -169,6 +187,24 @@ describe('CalendarService', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
+  it('leaves out a fall sowing whose plants cannot live through the property winter', async () => {
+    const mem = createMemory();
+    await mem.service.add(mem.ownerId, mem.gardenId, fava.id);
+    await mem.service.add(mem.ownerId, mem.gardenId, hardyFava.id);
+    const list = await mem.service.list(mem.ownerId, mem.gardenId);
+    const fallSowOf = (id: string) => list.entries.find((e) => e.plantId === id)?.windows.fallSow;
+    expect(fallSowOf(fava.id)).toBeNull();
+    expect(fallSowOf(hardyFava.id)).not.toBeNull();
+    // First frost 20 October: the fall window runs 1 to 29 September.
+    const september = await mem.service.sowableNow(
+      mem.ownerId,
+      mem.gardenId,
+      new Date(2024, 8, 10),
+    );
+    expect(september(fava)).toBe(false);
+    expect(september(hardyFava)).toBe(true);
+  });
+
   it('flags zone mismatch and leaves Honeycrisp-like in-range plants unmatched', async () => {
     const mem = createMemory();
     await mem.service.add(mem.ownerId, mem.gardenId, papaya.id);
@@ -195,6 +231,8 @@ function createMemory(hasFruitGarden = true, frostFree = false) {
     [tomato.id, tomato],
     [papaya.id, papaya],
     [maple.id, maple],
+    [fava.id, fava],
+    [hardyFava.id, hardyFava],
   ]);
   const memberships = new Map<string, { gardenId: string; userId: string; role: GardenRole }>([
     [`${gardenId}:${ownerId}`, { gardenId, userId: ownerId, role: 'owner' }],
@@ -259,6 +297,9 @@ function createMemory(hasFruitGarden = true, frostFree = false) {
             transplantFrostAnchor: plant.transplantFrostAnchor,
             transplantWeeksEarliest: plant.transplantWeeksEarliest,
             transplantWeeksLatest: plant.transplantWeeksLatest,
+            fallSowWeeksEarliest: plant.fallSowWeeksEarliest,
+            fallSowWeeksLatest: plant.fallSowWeeksLatest,
+            fallSowMinZone: plant.fallSowMinZone,
             growMinC: plant.growMinC,
             growMaxC: plant.growMaxC,
             sowSoilMinC: plant.sowSoilMinC,

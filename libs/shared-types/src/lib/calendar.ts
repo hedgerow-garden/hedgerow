@@ -13,6 +13,11 @@ export interface FrostRelativeWeeksDto {
   frostAnchor: FrostAnchor;
   weeksEarliest: number;
   weeksLatest: number;
+  /**
+   * The coldest USDA hardiness zone where the sowing works, for a fall sowing
+   * whose plants must live through the winter. Absent where any zone will do.
+   */
+  minZone?: number;
 }
 
 export interface GrowingGuidanceDto {

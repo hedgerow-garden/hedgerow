@@ -1,0 +1,1 @@
+ALTER TABLE "plants" ADD COLUMN "fall_sow_min_zone" integer;

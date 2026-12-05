@@ -197,6 +197,13 @@
       "when": 1796260410180,
       "tag": "0027_pest_sightings",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796504910514,
+      "tag": "0028_fall_sow_min_zone",
+      "breakpoints": true
     }
   ]
 }
