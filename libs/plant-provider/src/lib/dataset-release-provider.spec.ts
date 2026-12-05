@@ -398,7 +398,7 @@ describe('the bundled hedgerow-data release', () => {
     );
     expect(items.find((p) => p.varietyKey === 'dataset:apple')?.frostTolerance).toBe('hardy');
     expect(items.find((p) => p.varietyKey === 'dataset:tomato')?.cropCoefficients).toMatchObject({
-      mid: 1.15,
+      mid: 1.1,
       stageDays: { initial: 35, development: 40, mid: 50, late: 30 },
     });
     const pairs = await new DatasetReleaseProvider().companions();
@@ -441,6 +441,11 @@ describe('the bundled hedgerow-data release', () => {
     expect(pests.length).toBeGreaterThanOrEqual(26);
     expect(pests.every((p) => p.regions.length > 0 && p.controls.organic.length === 0)).toBe(true);
     expect(pests.find((p) => p.id === 'colorado-potato-beetle')?.crops).toContain('potato');
+    // v0.4.0: a fall sowing names the coldest zone it works in; quince and others join.
+    expect(
+      items.find((p) => p.varietyKey === 'dataset:fava-bean')?.growingGuidance?.fallSow,
+    ).toEqual({ frostAnchor: 'first', weeksEarliest: -7, weeksLatest: -3, minZone: 8 });
+    expect(items.find((p) => p.varietyKey === 'dataset:quince')?.plantType).toBe('tree');
   });
 
   it('is accepted on its provenance attestation alone', async () => {

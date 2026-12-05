@@ -260,7 +260,8 @@ export class PlantRepository {
       .select()
       .from(plants)
       .where(where)
-      .orderBy(asc(plants.commonName))
+      // The id breaks ties, so plants sharing a name keep their order from page to page.
+      .orderBy(asc(plants.commonName), asc(plants.id))
       .limit(filters.pageSize)
       .offset(offset);
 

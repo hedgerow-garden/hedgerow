@@ -18,10 +18,10 @@ import type {
  * verify`); bump all three together.
  */
 export const BUNDLED_CATALOG = {
-  version: '0.3.2',
+  version: '0.4.0',
   /** Relative to the working directory: the repository root, or /app in the API image. */
-  file: 'libs/plant-provider/catalog/open-garden-catalog-0.3.2.json',
-  sha256: '26e726a0e2ec37d6e47d77a4ee005144aaedb17fec9302630a9b2298a023afc9',
+  file: 'libs/plant-provider/catalog/open-garden-catalog-0.4.0.json',
+  sha256: '02df8da878cdee1c719b4d4d67d2ded695a3df49ebb300e0998c9966befd58ba',
 } as const;
 
 /**

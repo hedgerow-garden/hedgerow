@@ -29,17 +29,19 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 - Record a pest you saw on a bed: pick it from a list, starting with pests of the bed's crops, say how bad it was, and see what to do about it next. **Found** on a Scout task opens the bed with that pest chosen, and a pest the list lacks can be added to the property (#299).
 - The plan notes where a pest was seen last season: put a crop it attacks in that bed, and the plan suggests protecting it early or growing something else there. Advice only; it never stops a save (#299).
+- **11 more crops** from plant catalog v0.4.0, each with its icon: artichoke, sunflower, miner's lettuce, dandelion, ginger, turmeric, lemon verbena, and echinacea, and quince, mulberry, and serviceberry for fruit gardens. Every crop now has watering coefficients, most from recent reviews that update FAO-56, and vegetables' late-season values follow them. The API imports the catalog when it starts.
 
 
 ### Improvements
 
-- A fall sowing that must live through the winter, such as fava bean's, is no longer suggested where the property's hardiness zone is too cold for it: the planting calendar, "can sow now", and this week's tasks leave it out. It takes effect with a catalog release that names the zone (#391).
+- A fall sowing that must live through the winter, such as fava bean's, is no longer suggested where the property's hardiness zone is too cold for it: the planting calendar, "can sow now", and this week's tasks leave it out. Fava bean's fall sowing now needs zone 8 or warmer, from plant catalog v0.4.0 (#391).
 - Generating a database migration now formats its journal and snapshot, so a new migration no longer fails the format check.
 
 
 ### Bug fixes
 
 - Planting calendar status and warning badges have space before them, so they no longer run into the crop type (#297).
+- The plant catalog no longer shows a plant twice, or skips one, when plants that share a name fall where one page ends and the next begins.
 
 ### Documentation
 
