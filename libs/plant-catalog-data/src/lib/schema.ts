@@ -153,6 +153,8 @@ export const plants = pgTable(
     /** A fall sowing, in weeks from the first frost (always that anchor). */
     fallSowWeeksEarliest: integer('fall_sow_weeks_earliest'),
     fallSowWeeksLatest: integer('fall_sow_weeks_latest'),
+    /** The coldest USDA zone where the fall sowing lives through winter; null where any zone will do. */
+    fallSowMinZone: integer('fall_sow_min_zone'),
     provider: text('provider'),
     providerExternalId: text('provider_external_id'),
     status: text('status').notNull().default('active'),

@@ -33,6 +33,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- A fall sowing that must live through the winter, such as fava bean's, is no longer suggested where the property's hardiness zone is too cold for it: the planting calendar, "can sow now", and this week's tasks leave it out. It takes effect with a catalog release that names the zone (#391).
 - Generating a database migration now formats its journal and snapshot, so a new migration no longer fails the format check.
 
 

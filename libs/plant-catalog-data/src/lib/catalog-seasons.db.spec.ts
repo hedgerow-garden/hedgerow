@@ -73,6 +73,26 @@ describe('PlantRepository', () => {
     expect(row).toMatchObject({ sowFrostAnchor: null, transplantFrostAnchor: null });
   });
 
+  it('stores the coldest zone for a fall sowing, and drops one outside 1 to 13', async () => {
+    const fall = (minZone: number) => ({
+      indoorStart: null,
+      outdoorSow: null,
+      transplant: null,
+      fallSow: { frostAnchor: 'first' as const, weeksEarliest: -7, weeksLatest: -3, minZone },
+    });
+    const kept = await plantsRepo.upsertByVarietyKey(
+      variety('cat-fall-zone', { growingGuidance: fall(8) }),
+    );
+    const dropped = await plantsRepo.upsertByVarietyKey(
+      variety('cat-fall-zone-bad', { growingGuidance: fall(14) }),
+    );
+    expect(await plantsRepo.getById(kept!.id)).toMatchObject({ fallSowMinZone: 8 });
+    expect(await plantsRepo.getById(dropped!.id)).toMatchObject({
+      fallSowWeeksEarliest: -7,
+      fallSowMinZone: null,
+    });
+  });
+
   it('stores a fall sowing only when it counts from the first frost', async () => {
     const spring = await plantsRepo.upsertByVarietyKey(
       variety('cat-fall-last', {

@@ -124,7 +124,7 @@ export class CalendarService {
     return (row) => {
       const w = computeWindows(
         frost,
-        guidanceFromRow(row),
+        guidanceFromRow(row, garden.hardinessZone),
         row.daysToMaturity,
         year,
         warmClimate(row, monthlyMeanC),
@@ -154,7 +154,7 @@ export class CalendarService {
     const [y, m, d] = firstSowOn.split('-').map(Number);
     return sowingPlan(
       frost,
-      guidanceFromRow(plant),
+      guidanceFromRow(plant, garden.hardinessZone),
       plant.daysToMaturity,
       plant.frostTolerance === 'tender',
       startMethod,
@@ -228,6 +228,7 @@ type GuidanceRow = {
   transplantWeeksLatest: number | null;
   fallSowWeeksEarliest?: number | null;
   fallSowWeeksLatest?: number | null;
+  fallSowMinZone?: number | null;
   growMinC?: number | null;
   growMaxC?: number | null;
   sowSoilMinC?: number | null;
@@ -254,7 +255,7 @@ function toEntry(
   year: number,
   monthlyMeanC: number[] | null,
 ): CalendarEntryDto {
-  const guidance = guidanceFromRow(row);
+  const guidance = guidanceFromRow(row, gardenZone);
   const windows: CalendarWindowsDto = computeWindows(
     { lastFrost, firstFrost },
     guidance,
@@ -286,7 +287,13 @@ function warmClimate(row: GuidanceRow, monthlyMeanC: number[] | null): WarmClima
   return { monthlyMeanC, sowingTemperature };
 }
 
-function guidanceFromRow(row: GuidanceRow): GrowingGuidanceDto {
+/**
+ * A fall sowing whose plants cannot live through the garden's winter is left
+ * out (its minZone is warmer than the garden's zone). With no zone set, it shows.
+ */
+function guidanceFromRow(row: GuidanceRow, gardenZone: number | null): GrowingGuidanceDto {
+  const tooCold =
+    row.fallSowMinZone != null && gardenZone != null && gardenZone < row.fallSowMinZone;
   return {
     indoorStart: triplet(row.indoorFrostAnchor, row.indoorWeeksEarliest, row.indoorWeeksLatest),
     outdoorSow: triplet(row.sowFrostAnchor, row.sowWeeksEarliest, row.sowWeeksLatest),
@@ -295,7 +302,9 @@ function guidanceFromRow(row: GuidanceRow): GrowingGuidanceDto {
       row.transplantWeeksEarliest,
       row.transplantWeeksLatest,
     ),
-    fallSow: triplet('first', row.fallSowWeeksEarliest ?? null, row.fallSowWeeksLatest ?? null),
+    fallSow: tooCold
+      ? null
+      : triplet('first', row.fallSowWeeksEarliest ?? null, row.fallSowWeeksLatest ?? null),
   };
 }
 

@@ -197,6 +197,7 @@ export class PlantRepository {
           transplantWeeksLatest: sql`excluded.transplant_weeks_latest`,
           fallSowWeeksEarliest: sql`excluded.fall_sow_weeks_earliest`,
           fallSowWeeksLatest: sql`excluded.fall_sow_weeks_latest`,
+          fallSowMinZone: sql`excluded.fall_sow_min_zone`,
         },
       })
       .returning();
@@ -322,6 +323,7 @@ function flattenGuidance(guidance: GrowingGuidanceDto | null | undefined) {
     transplantWeeksLatest: transplant?.weeksLatest ?? null,
     fallSowWeeksEarliest: fallSow?.weeksEarliest ?? null,
     fallSowWeeksLatest: fallSow?.weeksLatest ?? null,
+    fallSowMinZone: fallSow?.minZone ?? null,
   };
 }
 
@@ -329,12 +331,14 @@ function sanitizeWindow(
   window: GrowingGuidanceDto['indoorStart'] | undefined,
 ): GrowingGuidanceDto['indoorStart'] {
   if (!window) return null;
-  const { frostAnchor, weeksEarliest, weeksLatest } = window;
+  const { frostAnchor, weeksEarliest, weeksLatest, minZone } = window;
   if (frostAnchor !== 'last' && frostAnchor !== 'first') return null;
   if (!Number.isInteger(weeksEarliest) || !Number.isInteger(weeksLatest)) return null;
   if (Math.abs(weeksEarliest) > 52 || Math.abs(weeksLatest) > 52) return null;
   if (weeksEarliest > weeksLatest) return null;
-  return { frostAnchor, weeksEarliest, weeksLatest };
+  const weeks = { frostAnchor, weeksEarliest, weeksLatest };
+  // A zone outside 1 to 13 is dropped, so the window shows everywhere rather than nowhere.
+  return isZone(minZone) ? { ...weeks, minZone } : weeks;
 }
 
 function escapeLike(value: string): string {
@@ -375,4 +379,8 @@ function catalogColumns(input: {
     semiDwarfSpacingInches: r?.semiDwarf ?? null,
     standardSpacingInches: r?.standard ?? null,
   };
+}
+
+function isZone(zone: number | undefined): zone is number {
+  return zone !== undefined && Number.isInteger(zone) && zone >= 1 && zone <= 13;
 }

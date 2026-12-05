@@ -127,14 +127,14 @@ describe('DatasetReleaseProvider', () => {
       soilPh: { min: 6, max: 7 },
       windows: {
         directSow: { frost: 'last', weeksEarliest: -4, weeksLatest: 2 },
-        fallSow: { frost: 'first', weeksEarliest: -8, weeksLatest: -4 },
+        fallSow: { frost: 'first', weeksEarliest: -8, weeksLatest: -4, minZone: 8 },
       },
     };
     const { items } = await pinned(catalog([lettuce, { ...tomato, varieties: [] }])).listPage();
     expect(items[0]).toMatchObject({
       soilPh: { min: 6, max: 7 },
       growingGuidance: {
-        fallSow: { frostAnchor: 'first', weeksEarliest: -8, weeksLatest: -4 },
+        fallSow: { frostAnchor: 'first', weeksEarliest: -8, weeksLatest: -4, minZone: 8 },
       },
     });
     expect(items[1]).toMatchObject({ soilPh: null, growingGuidance: { fallSow: null } });

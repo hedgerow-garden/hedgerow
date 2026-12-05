@@ -46,6 +46,7 @@ export class CalendarEntryRepository {
         transplantWeeksLatest: plants.transplantWeeksLatest,
         fallSowWeeksEarliest: plants.fallSowWeeksEarliest,
         fallSowWeeksLatest: plants.fallSowWeeksLatest,
+        fallSowMinZone: plants.fallSowMinZone,
         growMinC: plants.growMinC,
         growMaxC: plants.growMaxC,
         sowSoilMinC: plants.sowSoilMinC,
