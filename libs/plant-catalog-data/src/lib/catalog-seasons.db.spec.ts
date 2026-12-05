@@ -173,6 +173,19 @@ describe('PlantRepository', () => {
     expect(paged.totalCount).toBe(3);
   });
 
+  it('pages through plants that share a name, each once', async () => {
+    const keys = ['tie-a', 'tie-b', 'tie-c', 'tie-d', 'tie-e'];
+    await plantsRepo.upsertManyByVarietyKey(
+      keys.map((key) => variety(key, { commonName: 'Tiebreak Bean', cultivar: key })),
+    );
+    const ids: string[] = [];
+    for (let page = 1; page <= keys.length; page++) {
+      const { items } = await plantsRepo.list({ page, pageSize: 1, q: 'Tiebreak' });
+      ids.push(...items.map((p) => p.id));
+    }
+    expect(new Set(ids).size).toBe(keys.length);
+  });
+
   it('lists one crop’s active entries, the crop itself first', async () => {
     await plantsRepo.upsertManyByVarietyKey([
       variety('crop-bean-roma', { commonName: 'Crop Bean', cultivar: 'Roma', cropId: 'crop-bean' }),
