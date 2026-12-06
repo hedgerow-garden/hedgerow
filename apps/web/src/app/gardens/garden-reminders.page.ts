@@ -9,7 +9,7 @@ import { type ClientReminderItem, type ClientReminderList } from './reminders-of
 import { rainForDeviceDay } from './garden-reminders-cache.service';
 import { AuthApiService } from '../auth/auth-api.service';
 import { waterNote } from './water-note';
-import { gramsFromInput, weightUnit } from '@hedgerow/garden-layout';
+import { gramsFromInput, weightUnit } from '@hedgerow/units';
 import { errorMessage } from '../ui/error-message';
 @Component({
   standalone: true,

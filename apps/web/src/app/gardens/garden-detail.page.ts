@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from 
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { snapHalfFoot } from '@hedgerow/garden-layout';
 import {
   convertLength,
   formatTemperature,
@@ -10,8 +11,7 @@ import {
   lengthInput,
   lengthStep,
   lengthUnit,
-  snapHalfFoot,
-} from '@hedgerow/garden-layout';
+} from '@hedgerow/units';
 import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type { GardenDetailDto, PlaceCandidateDto, Units } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';

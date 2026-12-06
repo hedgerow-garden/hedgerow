@@ -19,6 +19,7 @@ const GATED_LIBS = [
   'web-ui',
   'catalog-pipeline',
   'garden-place',
+  'units',
 ];
 
 export default defineConfig({
@@ -69,6 +70,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@hedgerow/shared-types': path.resolve(__dirname, 'libs/shared-types/src/index.ts'),
+      '@hedgerow/units': path.resolve(__dirname, 'libs/units/src/index.ts'),
       '@hedgerow/plant-catalog': path.resolve(__dirname, 'libs/plant-catalog/src/index.ts'),
       '@hedgerow/plant-provider': path.resolve(__dirname, 'libs/plant-provider/src/index.ts'),
       '@hedgerow/plant-favorites': path.resolve(__dirname, 'libs/plant-favorites/src/index.ts'),

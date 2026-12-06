@@ -13,8 +13,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   catalogDropOutcome,
   fitsInBed,
-  formatLength,
-  formatSpacing,
   plantingDropOutcome,
   remainingGridCount,
   rootstockOptions,
@@ -22,6 +20,7 @@ import {
   treeSpacingInches,
   type RootstockOptionGroup,
 } from '@hedgerow/garden-layout';
+import { formatLength, formatSpacing } from '@hedgerow/units';
 import { applyPlantingDrop, type DropTarget } from '@hedgerow/garden-layout/drop';
 import { dropTargetAt } from '@hedgerow/garden-layout/plan-drawing';
 import { hitTestPlan } from '@hedgerow/garden-layout/hit-test';

@@ -99,6 +99,8 @@ export default tseslint.config(
         {
           enforceBuildableLibDependency: false,
           allow: [],
+          // Which libraries may use which: ADR 0053. A dependency these
+          // rules refuse is a design question for review, not for an `allow`.
           depConstraints: [
             {
               sourceTag: 'type:app',
@@ -108,29 +110,84 @@ export default tseslint.config(
               sourceTag: 'type:e2e',
               onlyDependOnLibsWithTags: ['type:lib', 'type:app'],
             },
-            {
-              sourceTag: 'layer:domain',
-              onlyDependOnLibsWithTags: ['layer:types', 'layer:data-access', 'layer:domain'],
-            },
-            {
-              sourceTag: 'layer:data-access',
-              onlyDependOnLibsWithTags: ['layer:types', 'layer:data-access'],
-            },
+            // Layers: types < util < data-access < domain; ui is browser only.
             {
               sourceTag: 'layer:types',
               onlyDependOnLibsWithTags: ['layer:types'],
             },
             {
+              sourceTag: 'layer:util',
+              onlyDependOnLibsWithTags: ['layer:types', 'layer:util'],
+            },
+            {
+              sourceTag: 'layer:data-access',
+              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:data-access'],
+            },
+            {
+              sourceTag: 'layer:domain',
+              onlyDependOnLibsWithTags: [
+                'layer:types',
+                'layer:util',
+                'layer:data-access',
+                'layer:domain',
+              ],
+            },
+            {
+              sourceTag: 'layer:ui',
+              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:ui'],
+            },
+            // Scopes: an area uses shared code and only the areas named here.
+            {
+              sourceTag: 'scope:shared',
+              onlyDependOnLibsWithTags: ['scope:shared'],
+            },
+            {
+              sourceTag: 'scope:plant',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:plant'],
+            },
+            {
+              sourceTag: 'scope:pipeline',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:plant'],
+            },
+            {
+              sourceTag: 'scope:gardens',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:gardens'],
+            },
+            {
+              sourceTag: 'scope:calendar',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:calendar'],
+            },
+            {
+              sourceTag: 'scope:plantings',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:plantings'],
+            },
+            {
+              sourceTag: 'scope:layout',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:layout'],
+            },
+            {
+              // A sighting shows the pest's guidance; the daily reminder lists this week's sowings.
+              sourceTag: 'scope:care',
+              onlyDependOnLibsWithTags: [
+                'scope:shared',
+                'scope:care',
+                'scope:plant',
+                'scope:calendar',
+              ],
+            },
+            {
+              // Not the catalog import or plant search. The rule below keeps
+              // server code (the database) out of the browser bundle; Nx's
+              // notDependOnLibsWithTags would also refuse garden-layout,
+              // whose server entry uses the database, until #400 splits it.
               sourceTag: 'scope:web',
               onlyDependOnLibsWithTags: [
                 'scope:shared',
-                'scope:plant',
                 'scope:gardens',
                 'scope:calendar',
                 'scope:plantings',
                 'scope:layout',
                 'scope:care',
-                'scope:pipeline',
               ],
             },
             {
@@ -169,7 +226,6 @@ export default tseslint.config(
       'libs/care-reminders/src/lib/sort.ts',
       'libs/catalog-pipeline/src/lib/catalog-pipeline-service.ts',
       'libs/catalog-pipeline/src/lib/merge.ts',
-      'libs/garden-layout/src/lib/display-units.ts',
       'libs/garden-layout/src/lib/drawable-beds.ts',
       'libs/garden-layout/src/lib/drop.ts',
       'libs/garden-layout/src/lib/geometry.ts',

@@ -15,28 +15,6 @@ export {
 } from './lib/layout-changes';
 export { overviewPlantingLabels } from './lib/overview-labels';
 export { originFromCenter, originFromGrabOffset } from './lib/origin';
-export {
-  INCHES_PER_FOOT,
-  inchesToFeet,
-  inchesToFeetInput,
-  feetToInches,
-  convertLength,
-  formatFeet,
-  formatLength,
-  formatPlanSize,
-  formatSpacing,
-  formatTemperature,
-  formatTemperatureRange,
-  feetFromTreeSpacing,
-  inchesFromInput,
-  lengthInput,
-  lengthStep,
-  lengthUnit,
-  treeSpacingInput,
-  formatWeight,
-  gramsFromInput,
-  weightUnit,
-} from './lib/display-units';
 export { catalogDropOutcome } from './lib/catalog-drop';
 export { assertCompleteGeometry, isOrientation } from './lib/geometry';
 export {

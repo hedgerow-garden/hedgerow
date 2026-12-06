@@ -10,15 +10,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { rootstockOptions, rootstockSupportNote } from '@hedgerow/garden-layout';
 import {
   feetFromTreeSpacing,
   gramsFromInput,
   lengthUnit,
-  rootstockOptions,
-  rootstockSupportNote,
   treeSpacingInput,
   weightUnit,
-} from '@hedgerow/garden-layout';
+} from '@hedgerow/units';
 import { formatDay } from '@hedgerow/web-ui';
 import { localIso } from '../today/today-groups';
 import { harvestAmount } from './harvest-amount';

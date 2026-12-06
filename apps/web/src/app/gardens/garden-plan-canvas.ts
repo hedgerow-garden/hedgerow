@@ -20,7 +20,6 @@ import {
   originFromGrabOffset,
   shortenPlantingMarkName,
   catalogDropOutcome,
-  formatPlanSize,
   snapHalfFoot,
   formatPlanFrame,
   frameAround,
@@ -37,6 +36,7 @@ import {
   type PlanView,
   pairRequiredSpacing,
 } from '@hedgerow/garden-layout';
+import { formatPlanSize } from '@hedgerow/units';
 import { classifyGesture, hitTestPlan, isClickNotDrag } from '@hedgerow/garden-layout/hit-test';
 import { plantingFootprintRadius } from '@hedgerow/garden-layout/footprint';
 import { drawableBeds } from '@hedgerow/garden-layout/drawable-beds';

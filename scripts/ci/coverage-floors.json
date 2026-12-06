@@ -15,5 +15,6 @@
   "libs/reminder-delivery": 100,
   "libs/seasonal-plantings": 87,
   "libs/shared-types": 96,
+  "libs/units": 100,
   "libs/web-ui": 94
 }

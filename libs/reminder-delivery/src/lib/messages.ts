@@ -1,4 +1,4 @@
-import { formatTemperature } from '@hedgerow/garden-layout';
+import { formatTemperature } from '@hedgerow/units';
 import type { TodayDto, TodayTaskDto, Units, WeatherAlertDto } from '@hedgerow/shared-types';
 
 type Alert = NonNullable<TodayDto['alerts']>[number];
