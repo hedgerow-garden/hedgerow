@@ -14,7 +14,6 @@ import {
   feetFromTreeSpacing,
   gramsFromInput,
   lengthUnit,
-  rootstockChoice,
   rootstockOptions,
   rootstockSupportNote,
   treeSpacingInput,
@@ -23,7 +22,12 @@ import {
 import { formatDay } from '@hedgerow/web-ui';
 import { localIso } from '../today/today-groups';
 import { harvestAmount } from './harvest-amount';
-import { plantName, type PlantingPatchDto, type Units } from '@hedgerow/shared-types';
+import {
+  plantName,
+  rootstockChoice,
+  type PlantingPatchDto,
+  type Units,
+} from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';
 import type { ClientBed, ClientPlanting } from './plantings-offline.queue';
 

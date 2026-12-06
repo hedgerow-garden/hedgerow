@@ -236,6 +236,14 @@ describe('PlantRepository', () => {
     expect((await plantsRepo.getById(row!.id))?.namedRootstocks).toBeNull();
   });
 
+  it('stores crop coefficients by rootstock class', async () => {
+    const kc = { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } };
+    const [row] = await plantsRepo.upsertManyByVarietyKey([
+      variety('kc-peach', { rootstockCropCoefficients: kc }),
+    ]);
+    expect((await plantsRepo.getById(row!.id))?.rootstockCropCoefficients).toEqual(kc);
+  });
+
   it('treats % and _ in a search as literal characters', async () => {
     await plantsRepo.upsertByVarietyKey(variety('pct', { commonName: 'Odd 100% Plant' }));
     await plantsRepo.upsertByVarietyKey(variety('pct2', { commonName: 'Odd 1000 Plant' }));

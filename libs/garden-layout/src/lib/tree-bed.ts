@@ -6,6 +6,7 @@ import {
   type LayoutPlantingDto,
   type NamedRootstockDto,
   type Rootstock,
+  type RootstockChoice,
   type RootstockSpacingDto,
 } from '@hedgerow/shared-types';
 import { INCHES_PER_FOOT } from './display-units';
@@ -18,39 +19,11 @@ interface TreeRootstocks {
   namedRootstocks?: NamedRootstockDto[] | null;
 }
 
-/**
- * A tree's rootstock: a size class, and the named rootstock within it when
- * the household picked one. A planting records it by `name` (ADR 0021).
- */
-export interface RootstockChoice {
-  sizeClass: Rootstock;
-  named: NamedRootstockDto | null;
-  /** What the planting records: the named rootstock's name, or the class's label. */
-  name: string;
-}
-
 /** One group of rootstocks to pick from: a size class, then its named rootstocks. */
 export interface RootstockOptionGroup {
   sizeClass: Rootstock;
   label: string;
   options: Array<{ value: string; label: string }>;
-}
-
-/**
- * The rootstock a planting's recorded name stands for: a named rootstock of
- * the crop, else a size class by its label. Null for a name that is neither,
- * such as one typed before rootstocks had names.
- */
-export function rootstockChoice(
-  plant: Pick<TreeRootstocks, 'namedRootstocks'>,
-  name: string | null | undefined,
-): RootstockChoice | null {
-  const wanted = name?.trim().toLowerCase();
-  if (!wanted) return null;
-  const named = plant.namedRootstocks?.find((r) => r.name.toLowerCase() === wanted);
-  if (named) return { sizeClass: named.sizeClass, named, name: named.name };
-  const sizeClass = ROOTSTOCKS.find((r) => ROOTSTOCK_LABELS[r].toLowerCase() === wanted);
-  return sizeClass ? { sizeClass, named: null, name: ROOTSTOCK_LABELS[sizeClass] } : null;
 }
 
 /**

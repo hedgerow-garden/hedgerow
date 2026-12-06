@@ -70,3 +70,9 @@ FAO-56 Penman-Monteith).
   lows and highs together, and both outlooks are views of it (November 2026).
 - Moisture sensor readings (Phase 4 item 6) would replace the estimate when
   they arrive.
+- A tree's crop coefficients follow its rootstock (#390, December 2026). The
+  dataset gives Kc by rootstock class for some trees (peach and sweet cherry
+  first, after López-Urrea et al. 2024), and a planting's recorded rootstock,
+  a class or a named rootstock in one (ADR 0052), picks its class's. The
+  stage lengths stay the crop's, and a tree whose rootstock is unknown or
+  has no class values uses the crop's coefficients.

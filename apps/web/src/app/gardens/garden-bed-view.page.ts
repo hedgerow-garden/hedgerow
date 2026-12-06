@@ -17,7 +17,6 @@ import {
   formatSpacing,
   plantingDropOutcome,
   remainingGridCount,
-  rootstockChoice,
   rootstockOptions,
   plantTreeInBed,
   treeSpacingInches,
@@ -33,7 +32,7 @@ import type {
   PropertyAreaDto,
   SoilTestDto,
 } from '@hedgerow/shared-types';
-import { ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
+import { ROOTSTOCK_LABELS, ROOTSTOCKS, rootstockChoice } from '@hedgerow/shared-types';
 import { GardenPlanCanvas } from './garden-plan-canvas';
 import { PlantingTray } from './planting-tray';
 import { PlannerDraftService } from './planner-draft.service';

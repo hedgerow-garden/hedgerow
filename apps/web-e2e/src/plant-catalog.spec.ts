@@ -33,6 +33,24 @@ test.describe('plant catalog', () => {
     await expect(page.getByRole('button', { name: /sync|refresh from api/i })).toHaveCount(0);
   });
 
+  test("a tree's page lists its spacing and crop coefficients on each rootstock", async ({
+    browser,
+  }) => {
+    const page = await signedInPage(browser, `catalog-rootstock-${Date.now()}@example.com`);
+    await page.goto('/plants');
+    await page.getByPlaceholder('Search name / species / variety').fill('Peach');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await page.getByRole('link', { name: /Peach/ }).first().click();
+    // Peach's Kc by rootstock vigour (López-Urrea et al. 2024).
+    await expect(page.getByText('Dwarf rootstock', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/apart; crop coefficient 0\.45 young, 1\.05 at full growth/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/apart; crop coefficient 0\.35 young, 0\.80 at full growth/),
+    ).toBeVisible();
+  });
+
   test('the whole catalog is reachable a page at a time', async ({ browser }) => {
     const page = await signedInPage(browser, `catalog-more-${Date.now()}@example.com`);
     await page.goto('/plants');

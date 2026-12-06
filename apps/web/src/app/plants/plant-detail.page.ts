@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedgerow/garden-layout';
 import type { CatalogCompanionDto, PlantDetailDto, PlantVarietyDto } from '@hedgerow/shared-types';
-import { plantName } from '@hedgerow/shared-types';
+import { plantName, ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';
 import { PlantsApiService } from './plants-api.service';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
@@ -121,6 +121,10 @@ const BENEFIT_LABELS: Record<CatalogCompanionDto['benefits'][number], string> = 
         <dd>
           {{ p.spacingInches != null ? formatSpacing(p.spacingInches, units()) : 'Unavailable' }}
         </dd>
+        @for (r of rootstockFacts(p); track r.label) {
+          <dt>{{ r.label }} rootstock</dt>
+          <dd>{{ r.facts }}</dd>
+        }
       </dl>
       <button
         type="button"
@@ -254,6 +258,24 @@ export class PlantDetailPage implements OnInit {
   }
 
   /** What tells a variety apart at a glance: days to maturity and spacing. */
+  /**
+   * A tree's spacing on each rootstock class, and the crop coefficients the
+   * water balance uses for it where they differ by rootstock (#390).
+   */
+  rootstockFacts(p: PlantDetailDto): Array<{ label: string; facts: string }> {
+    return ROOTSTOCKS.flatMap((sizeClass) => {
+      const spacing = p.rootstockSpacingInches?.[sizeClass];
+      const kc = p.rootstockCropCoefficients?.[sizeClass];
+      const facts = [
+        spacing != null ? `${formatSpacing(spacing, this.units())} apart` : null,
+        kc
+          ? `crop coefficient ${kc.initial.toFixed(2)} young, ${kc.mid.toFixed(2)} at full growth, ${kc.end.toFixed(2)} at harvest`
+          : null,
+      ].filter((f): f is string => f !== null);
+      return facts.length ? [{ label: ROOTSTOCK_LABELS[sizeClass], facts: facts.join('; ') }] : [];
+    });
+  }
+
   varietyFacts(v: PlantVarietyDto): string {
     return [
       v.daysToMaturity != null ? `${v.daysToMaturity} days` : null,

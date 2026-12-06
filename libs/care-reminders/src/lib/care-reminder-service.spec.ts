@@ -161,10 +161,10 @@ describe('CareReminderService weather', () => {
   for (let d = 1; d <= 14; d++) {
     days[`2026-06-${String(d).padStart(2, '0')}`] = { et0Mm: 5, rainMm: d === 8 ? 4 : 0 };
   }
-  const service = (weather: () => Promise<typeof days | null>) =>
+  const service = (weather: () => Promise<typeof days | null>, planting: typeof row = row) =>
     new CareReminderService(
       { getMembership: async () => ({ role: 'owner' }) },
-      { listAllForReminders: async () => [row], getInGarden: async () => ({ id: 'p1' }) },
+      { listAllForReminders: async () => [planting], getInGarden: async () => ({ id: 'p1' }) },
       { listForGarden: async () => [], upsert: async () => undefined },
       weather,
       noScouting,
@@ -182,6 +182,25 @@ describe('CareReminderService weather', () => {
         required: true,
       }),
     ]);
+  });
+
+  it("waters a tree by its rootstock class's coefficients", async () => {
+    const tree = {
+      ...row,
+      life: 'tree',
+      rootstockCropCoefficients: { dwarf: { initial: 2, mid: 2, end: 2 } },
+    };
+    const due = async (rootstock: string | null) =>
+      (
+        await service(async () => days, { ...tree, rootstock } as typeof row).list(
+          'g',
+          'u',
+          '2026-06-03',
+        )
+      ).items[0]?.dueOn;
+    // Twice the crop's Kc dries the bed twice as fast.
+    expect((await due('Dwarf'))! < (await due(null))!).toBe(true);
+    expect(await due('Standard')).toBe(await due(null));
   });
 
   it('falls back to the fixed interval when the weather cannot be read', async () => {

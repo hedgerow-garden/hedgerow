@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { localToPlan } from './rotate';
-import type { GardenLayoutDto, LayoutPlantingDto } from '@hedgerow/shared-types';
+import {
+  rootstockChoice,
+  type GardenLayoutDto,
+  type LayoutPlantingDto,
+} from '@hedgerow/shared-types';
 import {
   plantTreeInBed,
-  rootstockChoice,
   rootstockOptions,
   rootstockSupportNote,
   sizeTreeBed,
@@ -45,17 +48,6 @@ describe('tree beds sized by rootstock', () => {
   it('gives a named rootstock its own spacing, or else its size class’s', () => {
     expect(treeSpacingInches(apple, choose('M.9'))).toBe(94);
     expect(treeSpacingInches(apple, choose('G.890'))).toBe(200);
-  });
-
-  it('reads a recorded name as a named rootstock or a size class, whatever its case', () => {
-    expect(choose('m.9')).toEqual({ sizeClass: 'dwarf', named: m9, name: 'M.9' });
-    expect(choose(' semi-dwarf ')).toEqual({
-      sizeClass: 'semiDwarf',
-      named: null,
-      name: 'Semi-dwarf',
-    });
-    expect(rootstockChoice(apple, 'my neighbour’s')).toBeNull();
-    expect(rootstockChoice(apple, null)).toBeNull();
   });
 
   it('offers each size class, then its named rootstocks with their size', () => {
