@@ -1,5 +1,12 @@
-import { gardenAccess } from '@hedgerow/shared-types';
-import type { CareAction, CareKind, CatalogPestDto, ReminderListDto } from '@hedgerow/shared-types';
+import { gardenAccess, rootstockCropCoefficients } from '@hedgerow/shared-types';
+import type {
+  CareAction,
+  CareKind,
+  CatalogPestDto,
+  NamedRootstockDto,
+  ReminderListDto,
+  RootstockCropCoefficientsDto,
+} from '@hedgerow/shared-types';
 import { deriveReminders } from './derive';
 import { deriveScoutTasks } from './derive-scout';
 import { applyRainCover } from './rain-cover';
@@ -43,6 +50,10 @@ export interface ReminderPlantingReader {
       stageDaysDevelopment?: number | null;
       stageDaysMid?: number | null;
       stageDaysLate?: number | null;
+      /** A tree's rootstock, by name, picks its class's coefficients (#390). */
+      rootstock?: string | null;
+      namedRootstocks?: NamedRootstockDto[] | null;
+      rootstockCropCoefficients?: RootstockCropCoefficientsDto | null;
     }>
   >;
   getInGarden(gardenId: string, plantingId: string): Promise<{ id: string } | null>;
@@ -279,11 +290,20 @@ export class CareReminderService {
 
 type ReminderRow = Awaited<ReturnType<ReminderPlantingReader['listAllForReminders']>>[number];
 
-/** A planting in a bed whose crop has coefficients waters by the water balance. */
+/**
+ * A planting in a bed whose crop has coefficients waters by the water balance,
+ * with its rootstock class's coefficients where the catalog gives them.
+ */
 function waterInput(row: ReminderRow) {
-  if (!row.bedId || row.kcInitial == null || row.kcMid == null || row.kcEnd == null) return null;
+  if (!row.bedId) return null;
+  const cropKc =
+    row.kcInitial != null && row.kcMid != null && row.kcEnd != null
+      ? { initial: row.kcInitial, mid: row.kcMid, end: row.kcEnd, stageDays: stageDaysOf(row) }
+      : null;
+  const kc = rootstockCropCoefficients({ ...row, cropCoefficients: cropKc }, row.rootstock);
+  if (!kc) return null;
   return {
-    kc: { initial: row.kcInitial, mid: row.kcMid, end: row.kcEnd, stageDays: stageDaysOf(row) },
+    kc,
     annual: !row.life || row.life === 'annual',
     factor: bedWaterFactor(row.bedSun, row.bedMulch),
   };

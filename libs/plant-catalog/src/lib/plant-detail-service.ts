@@ -12,6 +12,7 @@ import type {
   PlantStatus,
   PlantType,
 } from '@hedgerow/shared-types';
+import { rootstockSpacing } from '@hedgerow/shared-types';
 import { pestsForPlaces, type MemberPlace } from './pest-guidance';
 import { rankCompanions } from './rank-companions';
 
@@ -70,6 +71,8 @@ export class PlantDetailService {
           ? { min: row.soilPhMin, max: row.soilPhMax }
           : null,
       cropCoefficients: cropCoefficientsFromRow(row),
+      rootstockSpacingInches: rootstockSpacing(row),
+      rootstockCropCoefficients: row.rootstockCropCoefficients ?? null,
       companions,
       companionZones,
       pests,

@@ -160,7 +160,11 @@ describe('PlantingRepository', () => {
     ];
     await t.db
       .update(plants)
-      .set({ namedRootstocks: named, dwarfSpacingInches: 94 })
+      .set({
+        namedRootstocks: named,
+        dwarfSpacingInches: 94,
+        rootstockCropCoefficients: { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } },
+      })
       .where(eq(plants.id, plant.id));
     const tree = await plantings.insert({
       gardenId: garden.id,
@@ -185,6 +189,14 @@ describe('PlantingRepository', () => {
     );
     expect(listed?.namedRootstocks).toEqual(named);
     expect((await plantings.getInGarden(garden.id, tree.id))?.namedRootstocks).toEqual(named);
+    const [forReminders] = (await plantings.listAllForReminders(garden.id)).filter(
+      (r) => r.id === tree.id,
+    );
+    expect(forReminders).toMatchObject({
+      rootstock: 'M.9',
+      namedRootstocks: named,
+      rootstockCropCoefficients: { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } },
+    });
   });
 
   it('clearing a bed deletes its direct-seeded plantings but keeps transplants', async () => {

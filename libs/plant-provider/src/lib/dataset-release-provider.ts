@@ -5,6 +5,7 @@ import {
   type FrostRelativeWeeksDto,
   type NamedRootstockDto,
   type PlantType,
+  type RootstockCropCoefficientsDto,
   type RootstockSpacingDto,
 } from '@hedgerow/shared-types';
 import { z } from 'zod';
@@ -167,8 +168,10 @@ const window = z
 const dayRange = z.object({ min: z.number().int().positive(), max: z.number().int().positive() });
 const spacing = z.object({ inRow: z.number().positive() });
 const zones = z.object({ min: zoneNumber, max: zoneNumber });
+const coefficients = z.object({ initial: z.number(), mid: z.number(), end: z.number() });
 const rootstockClass = z.object({
   spacingCm: spacing,
+  cropCoefficients: coefficients.optional(),
   named: z
     .array(
       z.object({
@@ -398,6 +401,7 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
     fertilizeIntervalDays: crop.feeding ? FEED_INTERVAL_DAYS[crop.feeding] : null,
     rootstockSpacingInches: rootstocks(crop.rootstocks),
     namedRootstocks: namedRootstocks(crop.rootstocks),
+    rootstockCropCoefficients: rootstockCoefficients(crop.rootstocks),
     sowingTemperature: crop.temperatureC
       ? {
           minC: crop.temperatureC.min,
@@ -454,6 +458,17 @@ function rootstocks(r: Crop['rootstocks']): RootstockSpacingDto | null {
   const size = (stock: { spacingCm: { inRow: number } } | undefined) =>
     stock ? inches(stock.spacingCm.inRow) : null;
   return { dwarf: size(r.dwarf), semiDwarf: size(r.semiDwarf), standard: size(r.standard) };
+}
+
+/** Each class's crop coefficients, where it has its own; null if no class has. */
+function rootstockCoefficients(r: Crop['rootstocks']): RootstockCropCoefficientsDto | null {
+  const byClass = Object.fromEntries(
+    ROOTSTOCKS.flatMap((sizeClass) => {
+      const kc = r?.[sizeClass]?.cropCoefficients;
+      return kc ? [[sizeClass, { initial: kc.initial, mid: kc.mid, end: kc.end }]] : [];
+    }),
+  );
+  return Object.keys(byClass).length ? byClass : null;
 }
 
 /** Each class's named rootstocks, class by class from dwarf to standard; null if none. */

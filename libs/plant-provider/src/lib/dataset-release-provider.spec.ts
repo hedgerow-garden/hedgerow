@@ -452,6 +452,10 @@ describe('the bundled hedgerow-data release', () => {
       expect.objectContaining({ id: 'm9', name: 'M.9', sizeClass: 'dwarf', support: 'always' }),
     );
     expect(items.find((p) => p.varietyKey === 'dataset:fig')?.namedRootstocks).toBeNull();
+    // Crop coefficients by rootstock class, where the dataset has them.
+    const peach = items.find((p) => p.varietyKey === 'dataset:peach');
+    expect(peach?.rootstockCropCoefficients?.dwarf).toEqual({ initial: 0.45, mid: 1.05, end: 0.7 });
+    expect(apple?.rootstockCropCoefficients).toBeNull();
   });
 
   it('is accepted on its provenance attestation alone', async () => {

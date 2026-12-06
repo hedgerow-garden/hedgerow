@@ -430,6 +430,9 @@ export class PlantingRepository {
           stageDaysDevelopment: plants.stageDaysDevelopment,
           stageDaysMid: plants.stageDaysMid,
           stageDaysLate: plants.stageDaysLate,
+          rootstock: gardenPlantings.rootstock,
+          namedRootstocks: plants.namedRootstocks,
+          rootstockCropCoefficients: plants.rootstockCropCoefficients,
         })
         .from(gardenPlantings)
         .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))

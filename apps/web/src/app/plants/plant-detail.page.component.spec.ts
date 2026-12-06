@@ -44,6 +44,7 @@ const tomato = (over: Partial<PlantDetailDto> = {}): PlantDetailDto => ({
   sowingTemperature: null,
   soilPh: { min: 6, max: 7 },
   cropCoefficients: null,
+  rootstockCropCoefficients: null,
   companions: [],
   companionZones: [],
   varieties: [],
@@ -98,6 +99,27 @@ describe('PlantDetailPage', () => {
     expect(el.querySelector('h2')!.textContent.trim()).toBe('Tomato');
     expect(el.textContent).toContain('6.0–7.0');
     expect(el.querySelector('section.companions')).toBeNull();
+  });
+
+  it('shows a tree’s spacing and crop coefficients on each rootstock', async () => {
+    const el = await render(
+      tomato({
+        commonName: 'Peach',
+        plantType: 'tree',
+        rootstockSpacingInches: { dwarf: 118, semiDwarf: 177, standard: null },
+        rootstockCropCoefficients: { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } },
+      }),
+    );
+    const facts = [...el.querySelectorAll('dt')].map(
+      (dt) => `${dt.textContent.trim()}: ${dt.nextElementSibling?.textContent.trim()}`,
+    );
+    expect(facts).toContainEqual(
+      expect.stringMatching(
+        /^Dwarf rootstock: .+ apart; crop coefficient 0\.45 young, 1\.05 at full growth, 0\.70 at harvest$/,
+      ),
+    );
+    expect(facts).toContainEqual(expect.stringMatching(/^Semi-dwarf rootstock: [^;]+ apart$/));
+    expect(facts.some((f) => f.startsWith('Standard rootstock'))).toBe(false);
   });
 
   it('says so when the plant cannot be loaded', async () => {

@@ -6,6 +6,7 @@ import type {
   CropCoefficientsDto,
   FrostTolerance,
   NamedRootstockDto,
+  RootstockCropCoefficientsDto,
   RootstockSpacingDto,
   SoilPhDto,
   SowingTemperatureDto,
@@ -27,6 +28,7 @@ const MERGE_FIELDS = [
   'growingGuidance',
   'rootstockSpacingInches',
   'namedRootstocks',
+  'rootstockCropCoefficients',
   'sowingTemperature',
   'soilPh',
   'cropCoefficients',
@@ -55,6 +57,7 @@ export interface MergedPlant {
   growingGuidance: GrowingGuidanceDto | null;
   rootstockSpacingInches: RootstockSpacingDto | null;
   namedRootstocks: NamedRootstockDto[] | null;
+  rootstockCropCoefficients: RootstockCropCoefficientsDto | null;
   sowingTemperature: SowingTemperatureDto | null;
   soilPh: SoilPhDto | null;
   cropCoefficients: CropCoefficientsDto | null;
@@ -167,6 +170,7 @@ export function mergeCatalogRecords(
       growingGuidance: row.values.growingGuidance ?? null,
       rootstockSpacingInches: row.values.rootstockSpacingInches ?? null,
       namedRootstocks: row.values.namedRootstocks ?? null,
+      rootstockCropCoefficients: row.values.rootstockCropCoefficients ?? null,
       sowingTemperature: row.values.sowingTemperature ?? null,
       soilPh: row.values.soilPh ?? null,
       cropCoefficients: row.values.cropCoefficients ?? null,
@@ -202,6 +206,7 @@ function applyFields(row: Acc, plant: ProviderPlant, sourceId: string) {
     growingGuidance: plant.growingGuidance ?? null,
     rootstockSpacingInches: plant.rootstockSpacingInches ?? null,
     namedRootstocks: plant.namedRootstocks ?? null,
+    rootstockCropCoefficients: plant.rootstockCropCoefficients ?? null,
     sowingTemperature: plant.sowingTemperature ?? null,
     soilPh: plant.soilPh ?? null,
     cropCoefficients: plant.cropCoefficients ?? null,

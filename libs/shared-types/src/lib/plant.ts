@@ -54,8 +54,64 @@ export interface NamedRootstockDto {
   notes: string | null;
 }
 
+/**
+ * A tree's rootstock: a size class, and the named rootstock within it when
+ * the household picked one. A planting records it by `name` (ADR 0021).
+ */
+export interface RootstockChoice {
+  sizeClass: Rootstock;
+  named: NamedRootstockDto | null;
+  /** What the planting records: the named rootstock's name, or the class's label. */
+  name: string;
+}
+
+/**
+ * The rootstock a planting's recorded name stands for: a named rootstock of
+ * the crop, else a size class by its label. Null for a name that is neither,
+ * such as one typed before rootstocks had names.
+ */
+export function rootstockChoice(
+  plant: { namedRootstocks?: NamedRootstockDto[] | null },
+  name: string | null | undefined,
+): RootstockChoice | null {
+  const wanted = name?.trim().toLowerCase();
+  if (!wanted) return null;
+  const named = plant.namedRootstocks?.find((r) => r.name.toLowerCase() === wanted);
+  if (named) return { sizeClass: named.sizeClass, named, name: named.name };
+  const sizeClass = ROOTSTOCKS.find((r) => ROOTSTOCK_LABELS[r].toLowerCase() === wanted);
+  return sizeClass ? { sizeClass, named: null, name: ROOTSTOCK_LABELS[sizeClass] } : null;
+}
+
 /** How much frost a crop survives: none, a light frost, or a hard frost. */
 export type FrostTolerance = 'tender' | 'half-hardy' | 'hardy';
+
+/**
+ * A tree's crop coefficients on each rootstock class, where the dataset has
+ * them: a dwarf tree in a dense planting draws more water per area than a
+ * standard one (#390). A class missing here uses the crop's own.
+ */
+export type RootstockCropCoefficientsDto = Partial<
+  Record<Rootstock, Omit<CropCoefficientsDto, 'stageDays'>>
+>;
+
+/**
+ * A planting's crop coefficients: its rootstock class's where the catalog
+ * gives them, else the crop's own. The growth stages are always the crop's.
+ * Null where neither has any.
+ */
+export function rootstockCropCoefficients(
+  plant: {
+    cropCoefficients: CropCoefficientsDto | null;
+    rootstockCropCoefficients?: RootstockCropCoefficientsDto | null;
+    namedRootstocks?: NamedRootstockDto[] | null;
+  },
+  rootstock: string | null | undefined,
+): CropCoefficientsDto | null {
+  const sizeClass = rootstockChoice(plant, rootstock)?.sizeClass;
+  const byClass = sizeClass ? plant.rootstockCropCoefficients?.[sizeClass] : undefined;
+  if (!byClass) return plant.cropCoefficients;
+  return { ...byClass, stageDays: plant.cropCoefficients?.stageDays ?? null };
+}
 
 export interface PlantSummaryDto {
   id: string;
@@ -223,6 +279,8 @@ export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
   sowingTemperature: SowingTemperatureDto | null;
   soilPh: SoilPhDto | null;
   cropCoefficients: CropCoefficientsDto | null;
+  /** Trees only: crop coefficients by rootstock class, where the dataset has them. */
+  rootstockCropCoefficients: RootstockCropCoefficientsDto | null;
   /**
    * Companion pairs for this plant's crop, those shown nearest the member's
    * properties first (by USDA hardiness zone).

@@ -9,11 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  rootstockChoice,
-  rootstockSupportNote,
-  type RootstockOptionGroup,
-} from '@hedgerow/garden-layout';
+import { rootstockSupportNote, type RootstockOptionGroup } from '@hedgerow/garden-layout';
 import { RouterLink } from '@angular/router';
 import {
   allowsPlant,
@@ -21,6 +17,7 @@ import {
   type AreaKind,
   plantName,
   ROOTSTOCK_LABELS,
+  rootstockChoice,
   type BedStation,
   type FavoriteListItemDto,
   type PlantSummaryDto,
