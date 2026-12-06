@@ -44,6 +44,7 @@ export const MAIN_STREET_PLACES: PlaceCandidateDto[] = [
   },
 ];
 
+/** Whether a point is the Washington, DC test place, to within about 10 m. */
 export function isWashingtonPoint(latitude: number, longitude: number): boolean {
   return (
     Math.abs(latitude - WASHINGTON_PLACE.latitude) < 0.0001 &&

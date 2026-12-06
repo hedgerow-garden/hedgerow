@@ -37,6 +37,10 @@ export function visiblePlantings(gardenId: string, seasonYear?: number, withNext
   );
 }
 
+/**
+ * A property's plantings: their records, where they sit on the plan, and the
+ * views the plan, reminders, and calendar read.
+ */
 export class PlantingRepository {
   constructor(private readonly db: AppDatabase) {}
 

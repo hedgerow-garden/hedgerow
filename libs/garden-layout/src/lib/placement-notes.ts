@@ -34,6 +34,10 @@ export type NotePlanting = {
   placement: { bedId: string } | null;
 };
 
+/**
+ * Free-text sun ("Full sun", "part shade") as full, part, or shade; null when
+ * it says none of them.
+ */
 export function normalizeSun(value: string | null | undefined): 'full' | 'part' | 'shade' | null {
   if (!value) return null;
   const text = value.toLowerCase();
@@ -43,6 +47,10 @@ export function normalizeSun(value: string | null | undefined): 'full' | 'part' 
   return null;
 }
 
+/**
+ * Whether a bed's sun and a plant's needs clearly differ: full against shade.
+ * Part sun, or either one unknown, never disagrees.
+ */
 export function sunDisagrees(
   bedSun: string | null | undefined,
   plantSun: string | null | undefined,
@@ -62,6 +70,11 @@ export function spacingInchesFor(
   return catalogInches;
 }
 
+/**
+ * Advice on the plan, never blocking (principle VIII): sun, rotation after last
+ * year's crops, pests seen in a bed, companions, and soil pH, one flag per
+ * planting and reason.
+ */
 // ponytail: cognitive complexity 27 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function placementNotes(input: {

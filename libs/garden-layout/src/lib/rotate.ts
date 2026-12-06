@@ -14,6 +14,10 @@ export function rotateBed90<T extends RotatableBed>(bed: T): T {
   return { ...bed, orientation: next };
 }
 
+/**
+ * A point in a bed's own inches (from its corner, before turning) in plan
+ * inches, for the bed's origin and orientation. Not rounded.
+ */
 export function localToPlan(
   bed: RotatableBed,
   localX: number,

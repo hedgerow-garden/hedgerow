@@ -18,6 +18,10 @@ export type NoticeQueue = {
   subscribe(listener: (notice: Notice | null) => void): () => void;
 };
 
+/**
+ * The queue of notices shown one at a time, each dismissed after its time.
+ * `opts` replaces the clock, ids, and timer in tests.
+ */
 export function createNoticeQueue(opts?: {
   now?: () => number;
   id?: () => string;

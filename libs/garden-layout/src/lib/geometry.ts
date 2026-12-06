@@ -1,10 +1,15 @@
 import { LAYOUT_ERRORS } from './domain-error';
 import type { BedOrientation } from '@hedgerow/shared-types';
 
+/** Whether `value` is a bed orientation: 0, 90, 180, or 270 degrees. */
 export function isOrientation(value: number): value is BedOrientation {
   return value === 0 || value === 90 || value === 180 || value === 270;
 }
 
+/**
+ * Throws a layout error unless a bed's shape is whole inches, at least 1 inch
+ * each way, and turned a quarter at a time.
+ */
 export function assertCompleteGeometry(input: {
   originXInches: number;
   originYInches: number;

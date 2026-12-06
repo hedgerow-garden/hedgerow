@@ -263,22 +263,36 @@ export class BedService {
   }
 }
 
+/**
+ * Whether `kind` is an area type: vegetable garden, fruit garden, or
+ * greenhouse.
+ */
 export function isAreaKind(kind: string): kind is AreaKind {
   return (AREA_KINDS as readonly string[]).includes(kind);
 }
 
+/**
+ * A bed's station as stored: a tree's own bed or a fruit row; null for an
+ * ordinary bed.
+ */
 export function toStation(value: string | null | undefined): BedStation | null {
   return value === 'tree' || value === 'berry' ? value : null;
 }
 
+/**
+ * An area row as the API returns it; an unknown kind reads as a vegetable
+ * garden.
+ */
 export function toAreaDto(row: { id: string; name: string; kind: string }): PropertyAreaDto {
   return { id: row.id, name: row.name, kind: isAreaKind(row.kind) ? row.kind : 'vegetable' };
 }
 
+/** A tray row as the API returns it. */
 export function toTrayDto(row: { id: string; areaId: string; name: string }): TrayDto {
   return { id: row.id, areaId: row.areaId, name: row.name };
 }
 
+/** A bed row as the API returns it, with its sun, site, station, and mulch. */
 export function toBedDto(row: {
   id: string;
   name: string;

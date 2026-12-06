@@ -13,6 +13,10 @@ export type PlanHit =
 export type PlanGesture =
   'pan' | 'move-planting' | 'move-area' | 'resize-area' | 'move-bed' | 'resize-bed';
 
+/**
+ * What dragging from a point on the plan does: pans on empty ground, moves what
+ * was hit, or resizes from a handle.
+ */
 export function classifyGesture(hit: PlanHit): PlanGesture {
   switch (hit.kind) {
     case 'empty':
@@ -33,6 +37,10 @@ export function classifyGesture(hit: PlanHit): PlanGesture {
 /** Pointerup with movement below this (plan inches) is a click, not a drag. */
 export const CLICK_INCH_THRESHOLD = 4;
 
+/**
+ * Whether a pointer that moved from start to end (plan inches) clicked rather
+ * than dragged: it moved less than `threshold`.
+ */
 export function isClickNotDrag(
   startX: number,
   startY: number,

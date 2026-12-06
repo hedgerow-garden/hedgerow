@@ -14,6 +14,11 @@ import {
   type PlaceLookup,
 } from './ports';
 
+/**
+ * Answers the fixed test addresses (Washington, DC, Honolulu, a street with
+ * several matches) without a network; used by tests and the e2e stack, never in
+ * production.
+ */
 export class FixturePlaceLookup implements PlaceLookup {
   async lookup(query: string): Promise<PlaceLookupDto> {
     const trimmed = query.trim();

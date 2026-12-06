@@ -13,6 +13,10 @@ function newestFirst<T extends PlantingDto>(a: T, b: T): number {
   return b.id.localeCompare(a.id);
 }
 
+/**
+ * Plantings grouped by bed, beds A to Z, then those in no bed; newest first
+ * within a group. A bed with no plantings keeps its group.
+ */
 export function groupPlantings<T extends PlantingDto>(
   plantings: T[],
   beds: NamedBedDto[],

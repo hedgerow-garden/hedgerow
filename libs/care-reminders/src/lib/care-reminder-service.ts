@@ -95,6 +95,11 @@ export interface ScoutingSources {
   names(pestIds: string[]): Promise<Array<{ id: string; name: string }>>;
 }
 
+/**
+ * A property's care tasks for a member: water, feed, harvest, and scout,
+ * derived from its plantings, the weather, and what was done. Completing,
+ * undoing, and dismissing record a care event.
+ */
 export class CareReminderService {
   constructor(
     private readonly memberships: GardenMembershipReader,

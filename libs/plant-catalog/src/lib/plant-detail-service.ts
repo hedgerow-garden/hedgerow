@@ -16,6 +16,11 @@ import { rootstockSpacing } from '@hedgerow/shared-types';
 import { pestsForPlaces, type MemberPlace } from './pest-guidance';
 import { rankCompanions } from './rank-companions';
 
+/**
+ * A plant's page for a member: its facts, varieties, companions ranked for
+ * their properties' zones, and pests with guidance for their properties'
+ * places.
+ */
 export class PlantDetailService {
   constructor(
     private readonly plants: PlantRepository,
@@ -125,6 +130,10 @@ function cropCoefficientsFromRow(row: {
   };
 }
 
+/**
+ * A plant row's sowing windows, in weeks from frost; a window the row has no
+ * anchor for is null.
+ */
 export function growingGuidanceFromRow(row: {
   indoorFrostAnchor: string | null;
   indoorWeeksEarliest: number | null;

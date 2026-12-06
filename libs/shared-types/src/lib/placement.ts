@@ -30,6 +30,7 @@ export const MULCH_LABELS: Record<Mulch, string> = {
   plastic: 'Plastic',
 };
 
+/** A stored mulch as a known kind; anything else reads as none. */
 export function mulchOrNone(value: string | null | undefined): Mulch {
   return (MULCHES as readonly string[]).includes(value ?? '') ? (value as Mulch) : 'none';
 }

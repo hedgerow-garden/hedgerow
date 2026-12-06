@@ -21,6 +21,10 @@ import {
 
 const otherPlant = alias(plants, 'companion_other');
 
+/**
+ * A property's seasons: which year is open, closing it (keeping a snapshot of
+ * what grew where), and the companion pairs a household adds.
+ */
 export class YearRecordRepository {
   constructor(private readonly db: AppDatabase) {}
 

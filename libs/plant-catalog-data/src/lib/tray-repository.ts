@@ -6,6 +6,7 @@ function normalizeName(name: string) {
   return name.trim().toLowerCase();
 }
 
+/** A greenhouse's named seed-starting trays. */
 export class TrayRepository {
   constructor(private readonly db: AppDatabase) {}
 

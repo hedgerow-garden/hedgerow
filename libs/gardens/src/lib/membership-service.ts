@@ -8,6 +8,10 @@ import type {
 import type { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
 import { domainError } from './domain-error';
 
+/**
+ * Who shares a property and in what role: list, invite, change a role, remove.
+ * Only an owner changes membership, and a property keeps an owner.
+ */
 export class MembershipService {
   constructor(
     private readonly gardens: GardenRepository,

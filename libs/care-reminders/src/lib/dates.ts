@@ -1,5 +1,8 @@
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Whether `value` is a real calendar date written YYYY-MM-DD (no 30 February).
+ */
 export function isIsoDate(value: string): boolean {
   if (!ISO_DATE.test(value)) return false;
   const [y, m, d] = value.split('-').map(Number);
@@ -7,6 +10,10 @@ export function isIsoDate(value: string): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m! - 1 && dt.getUTCDate() === d;
 }
 
+/**
+ * The YYYY-MM-DD date `days` after `iso` (before it, when negative), in UTC so
+ * a clock change never shifts it.
+ */
 export function addIsoDateDays(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y!, m! - 1, d));
@@ -14,6 +21,10 @@ export function addIsoDateDays(iso: string, days: number): string {
   return formatUtcDate(dt);
 }
 
+/**
+ * Whole days from `from` to `to`, both YYYY-MM-DD; negative when `to` is
+ * earlier.
+ */
 export function diffIsoDateDays(from: string, to: string): number {
   const [fy, fm, fd] = from.split('-').map(Number);
   const [ty, tm, td] = to.split('-').map(Number);

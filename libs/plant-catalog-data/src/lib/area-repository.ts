@@ -2,6 +2,11 @@ import { and, asc, eq } from 'drizzle-orm';
 import type { AppDatabase } from './db';
 import { gardenNonPlantingAreas } from './schema';
 
+/**
+ * Shapes on the plan that hold no plants, such as a path, patio, or shed. Not
+ * the typed areas (vegetable garden, fruit garden, greenhouse), which are
+ * `PlantingAreaRepository`.
+ */
 export class AreaRepository {
   constructor(private readonly db: AppDatabase) {}
 

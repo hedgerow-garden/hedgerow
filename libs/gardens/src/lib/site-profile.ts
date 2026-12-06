@@ -4,6 +4,10 @@ import { domainError } from './domain-error';
 
 const DAYS_IN_MONTH = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
+/**
+ * Throws a validation error, naming `label`, unless the month and day are a
+ * real calendar day (29 February allowed).
+ */
 export function validateMonthDay(value: MonthDayDto, label: string): void {
   const max = DAYS_IN_MONTH[value.month];
   if (!max || value.day < 1 || value.day > max) {
@@ -11,6 +15,10 @@ export function validateMonthDay(value: MonthDayDto, label: string): void {
   }
 }
 
+/**
+ * Throws a validation error unless a property's hardiness zone is 1 to 13 and
+ * its frost dates are real days.
+ */
 export function validateSiteProfile(input: {
   hardinessZone?: number | null;
   lastFrost?: MonthDayDto | null;

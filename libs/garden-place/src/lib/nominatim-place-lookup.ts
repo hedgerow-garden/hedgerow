@@ -40,6 +40,10 @@ const realClock: LookupClock = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 
+/**
+ * Finds street addresses with OpenStreetMap's Nominatim, within its usage
+ * policy: at most one request a second, queued, and recent answers cached.
+ */
 export class NominatimPlaceLookup implements PlaceLookup {
   /** Answers by query, newest last, so the oldest is dropped first. */
   private readonly cache = new Map<string, { at: number; answer: PlaceLookupDto }>();

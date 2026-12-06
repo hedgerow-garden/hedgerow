@@ -67,6 +67,10 @@ export interface PlantListFilters {
   includeDeprecated?: boolean;
 }
 
+/**
+ * The plant catalog: upserted by variety key on import, searched and paged for
+ * members, and deprecated when a source stops listing a variety.
+ */
 export class PlantRepository {
   constructor(private readonly db: AppDatabase) {}
 

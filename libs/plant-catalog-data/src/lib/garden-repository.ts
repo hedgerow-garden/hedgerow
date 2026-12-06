@@ -51,6 +51,10 @@ export interface GardenUpdate {
   countryCode?: string | null;
 }
 
+/**
+ * Properties: their records, owners, and site facts (place, zone, frost dates),
+ * and the counts shown in lists.
+ */
 export class GardenRepository {
   constructor(private readonly db: AppDatabase) {}
 

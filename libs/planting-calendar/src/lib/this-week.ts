@@ -1,6 +1,10 @@
 import type { CalendarWindowsDto, MonthDayDto, SeasonalWindowDto } from '@hedgerow/shared-types';
 import { mdKey } from './month-day';
 
+/**
+ * Whether any of the windows is open on some day of the seven starting
+ * `todayLocal` (the member's local date).
+ */
 export function overlapsThisWeek(
   startWindows: Array<SeasonalWindowDto | null | undefined>,
   todayLocal: Date,
@@ -9,6 +13,7 @@ export function overlapsThisWeek(
   return startWindows.some((window) => window != null && days.some((day) => inWindow(day, window)));
 }
 
+/** The seven days starting `todayLocal`, as months and days in local time. */
 export function localWeekDays(todayLocal: Date): MonthDayDto[] {
   const days: MonthDayDto[] = [];
   for (let i = 0; i < 7; i++) {

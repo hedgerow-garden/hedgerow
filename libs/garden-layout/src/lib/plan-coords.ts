@@ -36,6 +36,10 @@ export function planToLocal(
   return { x: Math.round(x), y: Math.round(y) };
 }
 
+/**
+ * A point in a bed's own inches after going to plan inches and back; rounding
+ * can move it by an inch, which a placement must survive.
+ */
 export function roundTripLocal(
   bed: RotatableBed,
   localX: number,

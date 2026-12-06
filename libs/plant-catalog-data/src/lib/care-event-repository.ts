@@ -9,6 +9,10 @@ import {
   gardenScoutEvents,
 } from './schema';
 
+/**
+ * What was done for a care task (done or dismissed), the weekly Scout tasks,
+ * and the pests a property ignores.
+ */
 export class CareEventRepository {
   constructor(private readonly db: AppDatabase) {}
 

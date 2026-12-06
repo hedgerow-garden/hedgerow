@@ -103,6 +103,7 @@ export function rectAtPlotEdge(
   );
 }
 
+/** A frame as an SVG `viewBox` value: "x y width height". */
 export function formatPlanFrame(frame: PlanFrame): string {
   return `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
 }

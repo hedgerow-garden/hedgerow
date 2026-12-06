@@ -4,6 +4,10 @@ export type BusyLock = {
   has(key: string): boolean;
 };
 
+/**
+ * A set of keys for actions in flight, so a second click on the same action is
+ * ignored until the first ends.
+ */
 export function createBusyLock(): BusyLock {
   const keys = new Set<string>();
   return {

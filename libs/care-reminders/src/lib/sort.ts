@@ -14,6 +14,10 @@ const KIND_ORDER: Record<CareKind, number> = {
   scout: 4,
 };
 
+/**
+ * Tasks in the order a member works through them: most urgent first, then by
+ * due day, planting, and kind.
+ */
 export function sortReminders(items: ReminderItemDto[]): ReminderItemDto[] {
   return [...items].sort((a, b) => {
     const byUrgency = URGENCY_ORDER[a.urgency] - URGENCY_ORDER[b.urgency];
