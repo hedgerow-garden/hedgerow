@@ -1,13 +1,104 @@
-import type { BedGeometryDto, Rootstock, RootstockSpacingDto } from '@hedgerow/shared-types';
+import {
+  ROOTSTOCK_LABELS,
+  ROOTSTOCKS,
+  type BedGeometryDto,
+  type NamedRootstockDto,
+  type Rootstock,
+  type RootstockSpacingDto,
+} from '@hedgerow/shared-types';
 import { INCHES_PER_FOOT } from './display-units';
 import { bedPlanSize } from './rotate';
 
-/** A tree's spacing on a rootstock, or its catalog spacing when there is none. */
-export function treeSpacingInches(
-  plant: { spacingInches: number | null; rootstockSpacingInches?: RootstockSpacingDto | null },
-  rootstock: Rootstock,
-): number | null {
-  return plant.rootstockSpacingInches?.[rootstock] ?? plant.spacingInches;
+/** A tree's rootstocks as the catalog gives them. */
+interface TreeRootstocks {
+  spacingInches: number | null;
+  rootstockSpacingInches?: RootstockSpacingDto | null;
+  namedRootstocks?: NamedRootstockDto[] | null;
+}
+
+/**
+ * A tree's rootstock: a size class, and the named rootstock within it when
+ * the household picked one. A planting records it by `name` (ADR 0021).
+ */
+export interface RootstockChoice {
+  sizeClass: Rootstock;
+  named: NamedRootstockDto | null;
+  /** What the planting records: the named rootstock's name, or the class's label. */
+  name: string;
+}
+
+/** One group of rootstocks to pick from: a size class, then its named rootstocks. */
+export interface RootstockOptionGroup {
+  sizeClass: Rootstock;
+  label: string;
+  options: Array<{ value: string; label: string }>;
+}
+
+/**
+ * The rootstock a planting's recorded name stands for: a named rootstock of
+ * the crop, else a size class by its label. Null for a name that is neither,
+ * such as one typed before rootstocks had names.
+ */
+export function rootstockChoice(
+  plant: Pick<TreeRootstocks, 'namedRootstocks'>,
+  name: string | null | undefined,
+): RootstockChoice | null {
+  const wanted = name?.trim().toLowerCase();
+  if (!wanted) return null;
+  const named = plant.namedRootstocks?.find((r) => r.name.toLowerCase() === wanted);
+  if (named) return { sizeClass: named.sizeClass, named, name: named.name };
+  const sizeClass = ROOTSTOCKS.find((r) => ROOTSTOCK_LABELS[r].toLowerCase() === wanted);
+  return sizeClass ? { sizeClass, named: null, name: ROOTSTOCK_LABELS[sizeClass] } : null;
+}
+
+/**
+ * Every rootstock a tree can be planted on, grouped by size class from dwarf
+ * to standard: the class itself first, for a rootstock not known by name,
+ * then the crop's named ones with their size where the catalog gives it.
+ */
+export function rootstockOptions(
+  plant: Pick<TreeRootstocks, 'namedRootstocks'>,
+): RootstockOptionGroup[] {
+  return ROOTSTOCKS.map((sizeClass) => ({
+    sizeClass,
+    label: ROOTSTOCK_LABELS[sizeClass],
+    options: [
+      { value: ROOTSTOCK_LABELS[sizeClass], label: `${ROOTSTOCK_LABELS[sizeClass]}, name unknown` },
+      ...(plant.namedRootstocks ?? [])
+        .filter((r) => r.sizeClass === sizeClass)
+        .map((r) => ({ value: r.name, label: namedLabel(r) })),
+    ],
+  }));
+}
+
+function namedLabel(r: NamedRootstockDto): string {
+  if (!r.sizePercent) return r.name;
+  const { min, max } = r.sizePercent;
+  return `${r.name} (${min === max ? min : `${min}–${max}`}% of standard)`;
+}
+
+/** What a rootstock asks of the household for staking, or null if nothing. */
+export function rootstockSupportNote(choice: RootstockChoice | null): string | null {
+  switch (choice?.named?.support) {
+    case 'always':
+      return 'Stake or trellis it for life.';
+    case 'young':
+      return 'Stake it while it is young.';
+    default:
+      return null;
+  }
+}
+
+/**
+ * A tree's spacing on a rootstock: the named rootstock's own, else its size
+ * class's, else the crop's catalog spacing.
+ */
+export function treeSpacingInches(plant: TreeRootstocks, choice: RootstockChoice): number | null {
+  return (
+    choice.named?.spacingInches ??
+    plant.rootstockSpacingInches?.[choice.sizeClass] ??
+    plant.spacingInches
+  );
 }
 
 /**
