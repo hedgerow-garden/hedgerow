@@ -19,7 +19,7 @@ import {
   remainingGridCount,
   rootstockChoice,
   rootstockOptions,
-  sizeTreeBed,
+  plantTreeInBed,
   treeSpacingInches,
   type RootstockOptionGroup,
 } from '@hedgerow/garden-layout';
@@ -28,7 +28,6 @@ import { dropTargetAt } from '@hedgerow/garden-layout/plan-drawing';
 import { hitTestPlan } from '@hedgerow/garden-layout/hit-test';
 import { planToLocal } from '@hedgerow/garden-layout/plan-coords';
 import type {
-  GardenLayoutDto,
   LayoutPlantingDto,
   PlantSummaryDto,
   PropertyAreaDto,
@@ -401,7 +400,9 @@ export class GardenBedViewPage implements OnInit {
     const spacing = choice && treeSpacingInches(tree, choice);
     if (!choice || !spacing) return;
     const d = this.draft();
-    if (d) this.resizeForTree(d, { ...tree, rootstock: choice.name }, spacing);
+    if (!d) return;
+    this.planner.edit(plantTreeInBed(d, this.bedId, { ...tree, rootstock: choice.name }, spacing));
+    this.refreshFlags();
   }
 
   slotsLeft(plant: PlantSummaryDto): number {
@@ -603,47 +604,10 @@ export class GardenBedViewPage implements OnInit {
       life: 'tree',
       startMethod: 'direct_seed',
       indoorStartedOn: null,
-      // resizeForTree puts it in the middle.
-      placement: { plantingId: id, bedId: bed.id, xInches: 0, yInches: 0 },
+      placement: null,
     };
-    this.resizeForTree({ ...d, plantings: [tree, ...d.plantings] }, tree, spacing);
+    this.planner.edit(plantTreeInBed(d, bed.id, tree, spacing));
     this.armedPlant.set(null);
-  }
-
-  /**
-   * One edit of the draft `d`: this bed takes its tree's spacing, in whole
-   * feet around the same center, with the tree in the middle and the
-   * underplanting kept in its place on the plan.
-   */
-  private resizeForTree(d: GardenLayoutDto, tree: LayoutPlantingDto, spacingInches: number) {
-    const bed = this.bed();
-    if (!bed?.geometry) return;
-    const sized = sizeTreeBed(bed.geometry, spacingInches);
-    const middle = sized.geometry.lengthInches / 2;
-    this.planner.edit({
-      ...d,
-      beds: d.beds.map((b) => (b.id === bed.id ? { ...b, geometry: sized.geometry } : b)),
-      plantings: d.plantings.map((p) => {
-        if (p.id === tree.id) {
-          return {
-            ...tree,
-            spacingFeet: sized.spacingFeet,
-            spacingInches: sized.spacingFeet * 12,
-            placement: { plantingId: tree.id, bedId: bed.id, xInches: middle, yInches: middle },
-          };
-        }
-        return p.placement?.bedId === bed.id
-          ? {
-              ...p,
-              placement: {
-                ...p.placement,
-                xInches: p.placement.xInches + sized.shiftX,
-                yInches: p.placement.yInches + sized.shiftY,
-              },
-            }
-          : p;
-      }),
-    });
     this.refreshFlags();
   }
 

@@ -2,6 +2,8 @@ import {
   ROOTSTOCK_LABELS,
   ROOTSTOCKS,
   type BedGeometryDto,
+  type GardenLayoutDto,
+  type LayoutPlantingDto,
   type NamedRootstockDto,
   type Rootstock,
   type RootstockSpacingDto,
@@ -121,5 +123,50 @@ export function sizeTreeBed(geometry: BedGeometryDto, spacingInches: number) {
     },
     shiftX: Math.round((size - geometry.lengthInches) / 2),
     shiftY: Math.round((size - geometry.widthInches) / 2),
+  };
+}
+
+/**
+ * The layout with `tree` in the middle of bed `bedId`, the bed sized to
+ * `spacingInches` (in whole feet, around the same center), and everything
+ * else in the bed kept in its place on the plan. The tree is added if the
+ * layout does not have it yet, else replaced. The layout as it was if the bed
+ * has no shape.
+ */
+export function plantTreeInBed(
+  layout: GardenLayoutDto,
+  bedId: string,
+  tree: LayoutPlantingDto,
+  spacingInches: number,
+): GardenLayoutDto {
+  const geometry = layout.beds.find((b) => b.id === bedId)?.geometry;
+  if (!geometry) return layout;
+  const sized = sizeTreeBed(geometry, spacingInches);
+  const middle = sized.geometry.lengthInches / 2;
+  const placed: LayoutPlantingDto = {
+    ...tree,
+    bedId,
+    spacingFeet: sized.spacingFeet,
+    spacingInches: sized.spacingFeet * INCHES_PER_FOOT,
+    placement: { plantingId: tree.id, bedId, xInches: middle, yInches: middle },
+  };
+  const others = layout.plantings
+    .filter((p) => p.id !== tree.id)
+    .map((p) =>
+      p.placement?.bedId === bedId
+        ? {
+            ...p,
+            placement: {
+              ...p.placement,
+              xInches: p.placement.xInches + sized.shiftX,
+              yInches: p.placement.yInches + sized.shiftY,
+            },
+          }
+        : p,
+    );
+  return {
+    ...layout,
+    beds: layout.beds.map((b) => (b.id === bedId ? { ...b, geometry: sized.geometry } : b)),
+    plantings: [placed, ...others],
   };
 }
