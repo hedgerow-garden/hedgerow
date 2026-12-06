@@ -9,7 +9,7 @@ import {
   type RootstockChoice,
   type RootstockSpacingDto,
 } from '@hedgerow/shared-types';
-import { INCHES_PER_FOOT } from './display-units';
+import { INCHES_PER_FOOT } from '@hedgerow/units';
 import { bedPlanSize } from './rotate';
 
 /** A tree's rootstocks as the catalog gives them. */

@@ -418,19 +418,26 @@ machine does.
 |------|------------|------|
 | `apps/api` | `api` | type:app, scope:api |
 | `apps/web` | `web` | type:app, scope:web |
-| `apps/api-e2e` | `api-e2e` | type:e2e |
-| `apps/web-e2e` | `web-e2e` | type:e2e |
-| `libs/shared-types` | `shared-types` | layer:types |
-| `libs/plant-catalog` | `plant-catalog` | layer:domain |
-| `libs/plant-favorites` | `plant-favorites` | layer:domain |
-| `libs/plant-catalog-data` | `plant-catalog-data` | layer:data-access |
-| `libs/plant-provider` | `plant-provider` | layer:data-access |
-| `libs/gardens` | `gardens` | layer:domain |
-| `libs/planting-calendar` | `planting-calendar` | layer:domain |
-| `libs/seasonal-plantings` | `seasonal-plantings` | layer:domain |
-| `libs/garden-layout` | `garden-layout` | layer:domain |
-| `libs/catalog-pipeline` | `catalog-pipeline` | layer:domain |
-| `libs/auth` | `auth` | layer:domain |
-| `libs/care-reminders` | `care-reminders` | layer:domain |
-| `libs/garden-place` | `garden-place` | layer:domain (place lookup, climate, maps) |
-| `libs/web-ui` | `web-ui` | notices and busy helpers |
+| `apps/api-e2e` | `api-e2e` | type:e2e, scope:api |
+| `apps/web-e2e` | `web-e2e` | type:e2e, scope:web |
+| `libs/shared-types` | `shared-types` | scope:shared, layer:types |
+| `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
+| `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
+| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:data-access (the whole database until #400) |
+| `libs/auth` | `auth` | scope:shared, layer:domain |
+| `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
+| `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |
+| `libs/plant-favorites` | `plant-favorites` | scope:plant, layer:domain |
+| `libs/catalog-pipeline` | `catalog-pipeline` | scope:pipeline, layer:domain |
+| `libs/gardens` | `gardens` | scope:gardens, layer:domain |
+| `libs/garden-place` | `garden-place` | scope:gardens, layer:domain (place lookup, climate, maps) |
+| `libs/planting-calendar` | `planting-calendar` | scope:calendar, layer:domain |
+| `libs/seasonal-plantings` | `seasonal-plantings` | scope:plantings, layer:domain |
+| `libs/garden-layout` | `garden-layout` | scope:layout, layer:domain |
+| `libs/care-reminders` | `care-reminders` | scope:care, layer:domain |
+| `libs/pest-sightings` | `pest-sightings` | scope:care, layer:domain |
+| `libs/reminder-delivery` | `reminder-delivery` | scope:care, layer:domain |
+
+Every library is also `type:lib`. Which tags may use which is in
+[ADR 0053](docs/adr/0053-module-boundaries.md) and enforced by lint; a new
+library takes a scope and a layer from there.

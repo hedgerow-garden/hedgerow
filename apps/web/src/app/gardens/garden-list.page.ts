@@ -2,15 +2,14 @@ import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from 
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
+import { planOutlineFrame, snapHalfFoot } from '@hedgerow/garden-layout';
 import {
   convertLength,
   inchesFromInput,
   lengthInput,
   lengthStep,
   lengthUnit,
-  planOutlineFrame,
-  snapHalfFoot,
-} from '@hedgerow/garden-layout';
+} from '@hedgerow/units';
 import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type {
   GardenSummaryDto,

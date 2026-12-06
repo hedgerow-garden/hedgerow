@@ -1,24 +1,21 @@
 import type { Units } from '@hedgerow/shared-types';
 
+/**
+ * Lengths, temperatures, and weights as a member types and reads them, in
+ * their chosen units. The app stores inches, degrees Celsius, and grams.
+ */
+
 export const INCHES_PER_FOOT = 12;
 
-export function inchesToFeet(inches: number): number {
-  return inches / INCHES_PER_FOOT;
-}
-
 /** Feet shown in number inputs, on half-foot steps (8, 4.5), never hundredths. */
-export function inchesToFeetInput(inches: number): number {
-  return Math.round(inchesToFeet(inches) * 2) / 2;
+function inchesToFeetInput(inches: number): number {
+  return Math.round((inches / INCHES_PER_FOOT) * 2) / 2;
 }
 
-export function feetToInches(feet: string | number): number {
+function feetToInches(feet: string | number): number {
   const n = typeof feet === 'number' ? feet : Number.parseFloat(feet);
   if (!Number.isFinite(n)) return 0;
   return Math.round(n * INCHES_PER_FOOT);
-}
-
-export function formatFeet(inches: number): string {
-  return String(inchesToFeetInput(inches));
 }
 
 const CM_PER_INCH = 2.54;
@@ -87,6 +84,7 @@ export function feetFromTreeSpacing(value: string | number, units: Units): numbe
   return Math.round(units === 'metric' ? n * FEET_PER_METRE : n);
 }
 
+/** A bed's size on the plan: "8 × 4 ft", with its orientation when given ("8 × 4 ft · 30°"). */
 export function formatPlanSize(
   lengthInches: number,
   widthInches: number,

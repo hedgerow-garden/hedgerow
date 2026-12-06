@@ -6,7 +6,7 @@ import {
   lengthInput,
   lengthStep,
   lengthUnit,
-} from '@hedgerow/garden-layout';
+} from '@hedgerow/units';
 import {
   MULCH_LABELS,
   MULCHES,

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedgerow/garden-layout';
+import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedgerow/units';
 import type { CatalogCompanionDto, PlantDetailDto, PlantVarietyDto } from '@hedgerow/shared-types';
 import { plantName, ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';

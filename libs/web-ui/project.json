@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project.json",
   "sourceRoot": "libs/web-ui/src",
   "projectType": "library",
-  "tags": ["type:lib", "scope:shared"],
+  "tags": ["type:lib", "scope:shared", "layer:ui"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

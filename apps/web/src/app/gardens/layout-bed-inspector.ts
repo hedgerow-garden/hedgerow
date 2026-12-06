@@ -9,14 +9,8 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  HALF_FOOT_INCHES,
-  inchesFromInput,
-  lengthInput,
-  lengthStep,
-  lengthUnit,
-  snapHalfFoot,
-} from '@hedgerow/garden-layout';
+import { HALF_FOOT_INCHES, snapHalfFoot } from '@hedgerow/garden-layout';
+import { inchesFromInput, lengthInput, lengthStep, lengthUnit } from '@hedgerow/units';
 import {
   MULCH_LABELS,
   MULCHES,
