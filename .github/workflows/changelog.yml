@@ -11,12 +11,14 @@ on:
   # the queue just checked.
   merge_group:
 
-concurrency:
-  group: changelog-${{ github.ref }}
-  cancel-in-progress: true
+# No concurrency group (#412). A pull request opened with a label fires
+# `opened` and `labeled` together; cancelling one could leave the required
+# check showing as cancelled. Instead every run reads the labels as they are
+# when it runs, so runs agree whichever finishes last. A run takes seconds.
 
 permissions:
   contents: read
+  pull-requests: read # the pull request's labels now, not as its event saw them
 
 jobs:
   changelog:
@@ -41,11 +43,20 @@ jobs:
         # labels, so the skip-changelog label is only a maintainer's override.
         if: >-
           github.event_name == 'pull_request' &&
-          github.event.pull_request.user.login != 'dependabot[bot]' &&
-          !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
+          github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
         run: |
+          # The labels now: `gh pr create --label` adds them just after
+          # `opened`, whose event lists none (#412).
+          if gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.labels[].name' \
+            | grep -qx 'skip-changelog'; then
+            echo "The skip-changelog label is on this pull request; no line is needed."
+            exit 0
+          fi
           node scripts/ci/changelog-needed.js selfcheck
           git diff --name-only "${BASE_SHA}...HEAD" > "${RUNNER_TEMP}/files.txt"
           if grep -qx 'CHANGELOG.md' "${RUNNER_TEMP}/files.txt"; then
