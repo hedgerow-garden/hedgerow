@@ -40,7 +40,7 @@ export function verifyCatalogAttestation(bundleJson: unknown, sha256: string): v
 }
 
 /**
- * ponytail: the Sigstore public-good trust root shipped inside @sigstore/tuf,
+ * ponytail: the Sigstore public-good trust root shipped inside `@sigstore/tuf`,
  * so verification works offline. A Sigstore key rotation newer than that
  * package needs a dependency bump (Dependabot); the upgrade path is refreshing
  * it over TUF (`getTrustedRoot`) when the API has network access.

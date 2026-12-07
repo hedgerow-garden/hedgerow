@@ -221,9 +221,9 @@ export class PestSightingService {
   }
 
   /**
-   * Changes a sighting's day, how bad it was, or its note. Only the fields in
-   * `patch` change; an empty `note` clears it.
+   * Changes a sighting's day, how bad it was, or its note.
    *
+   * @param patch - Only the fields given change; an empty `note` clears it.
    * @param today - The server's date, `YYYY-MM-DD`.
    * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or an
    *   unknown sighting;
