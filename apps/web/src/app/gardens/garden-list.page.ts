@@ -343,16 +343,9 @@ export class GardenListPage implements OnInit, OnDestroy {
     this.loading.set(true);
     const page = await this.api.listAll();
     if (gen !== this.loadGen) return;
-    let counts = new Map<string, { overdue: number; thisWeek: number }>();
-    try {
-      const today = await this.api.today(localIso());
-      if (gen !== this.loadGen) return;
-      counts = new Map(today.gardens.map((garden) => [garden.id, garden]));
-      this.nextTasks.set(nextTaskByGarden(today.tasks));
-    } catch {
-      /* the counts are optional on the property cards */
-    }
-    this.items.set(
+    // The list shows as soon as it arrives; Today's counts fill in after it,
+    // so a slow Today never holds the properties back (#416).
+    const withTodayCounts = (counts: Map<string, { overdue: number; thisWeek: number }>) =>
       page.items.map((garden) => {
         const count = counts.get(garden.id);
         return withCounts({
@@ -360,9 +353,17 @@ export class GardenListPage implements OnInit, OnDestroy {
           overdueCount: count?.overdue ?? 0,
           thisWeekCount: count?.thisWeek ?? 0,
         });
-      }),
-    );
+      });
+    this.items.set(withTodayCounts(new Map()));
     this.loading.set(false);
+    try {
+      const today = await this.api.today(localIso());
+      if (gen !== this.loadGen) return;
+      this.items.set(withTodayCounts(new Map(today.gardens.map((garden) => [garden.id, garden]))));
+      this.nextTasks.set(nextTaskByGarden(today.tasks));
+    } catch {
+      /* the counts are optional on the property cards */
+    }
   }
 
   async create() {
