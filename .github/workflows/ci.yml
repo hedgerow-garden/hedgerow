@@ -353,8 +353,8 @@ jobs:
 
   e2e-shard:
     # Playwright split across runners, each with its own seeded stack (#410).
-    # The live HTTP suites run once, in shard 1 (scripts/ci/e2e.sh).
-    name: e2e shard ${{ matrix.shard }} of 2
+    # The live HTTP suites run once, in the last shard (scripts/ci/e2e.sh).
+    name: e2e shard ${{ matrix.shard }} of 3
     needs: e2e-plan
     if: needs.e2e-plan.outputs.run == 'run'
     runs-on: ubuntu-latest
@@ -364,7 +364,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:16-alpine
@@ -385,7 +385,7 @@ jobs:
       CI: true
       # Measure which API code the live HTTP and Playwright suites exercise.
       E2E_COVERAGE: '1'
-      E2E_SHARD: ${{ matrix.shard }}/2
+      E2E_SHARD: ${{ matrix.shard }}/3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

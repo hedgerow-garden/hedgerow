@@ -215,13 +215,14 @@ fi
 # so they run one after the other.
 LIVE_STATUS=0
 PW_STATUS=0
-# CI splits Playwright across jobs (E2E_SHARD=1/2, 2/2; #410). Each job has
-# its own stack; the live HTTP suites run once, in the first.
+# CI splits Playwright across jobs (E2E_SHARD=1/3 ... 3/3; #410). Each job has
+# its own stack. The live HTTP suites run once, in the last shard: Playwright
+# shards by test order, and the later specs are the lighter ones.
 PW_ARGS=()
 if [[ -n "${E2E_SHARD:-}" ]]; then
   PW_ARGS=(-- "--shard=${E2E_SHARD}")
 fi
-if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD}" == 1/* ]]; then
+if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
   E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
   # These disturb the other live specs (one kills the API's database
   # connections, one starts and stops a second API), so they run alone after them.

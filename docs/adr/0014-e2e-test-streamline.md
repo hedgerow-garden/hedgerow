@@ -45,10 +45,16 @@ grows flaky under load, try 3 workers before going back to 2.
 
 **Sharded across runners (#410, December 2026).** By then Playwright ran
 118 tests in about 3.1 min, and the e2e job (4 min 41 s) set how long every
-pull request and the merge queue waited. CI now splits Playwright across two
-runners (`--shard`), each with its own seeded stack and still 4 workers. The
-live HTTP suites run once, in shard 1. A last job keeps the required `e2e`
-name: it passes when the diff needs no browsers, fails when a shard did, and
-merges the shards' API coverage for the changed-lines gate. Locally the two
-shards took 51 s and 46 s of Playwright (60 and 59 tests). `npm run e2e`
+pull request and the merge queue waited. CI now splits Playwright across three
+runners (`--shard`), each with its own seeded stack and still 4 workers. A last
+job keeps the required `e2e` name: it passes when the diff needs no browsers,
+fails when a shard did, and merges the shards' API coverage for the
+changed-lines gate.
+
+Playwright shards by test order, not duration, and the heavier specs sort
+first: with two shards the first held 394 s of test time and the second 278 s,
+and the first shard also ran the live HTTP suites. Push to a green `e2e` went
+from 281 s to only 248 s. With three shards the test time splits 279/224/168 s,
+and the live HTTP suites run in the last, lightest one. A fourth shard would
+save about 15 s more for another stack's worth of runner time. `npm run e2e`
 still runs everything in one go.
