@@ -301,33 +301,16 @@ jobs:
         if: steps.gate.outputs.run == 'run' && matrix.image == 'web'
         run: bash scripts/ci/web-image-smoke.sh hedgerow-web:ci
 
-  e2e:
-    name: e2e
+  e2e-plan:
+    # Whether the diff can change the running app; when it can't, every shard is
+    # skipped and `e2e` passes without browsers.
+    name: e2e plan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     permissions:
       contents: read
-      actions: read
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: open_garden
-          POSTGRES_PASSWORD: open_garden
-          POSTGRES_DB: open_garden
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U open_garden -d open_garden"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgresql://open_garden:open_garden@localhost:5432/open_garden
-      CORS_ORIGIN: http://localhost:4200
-      CI: true
-      # Measure which API code the live HTTP and Playwright suites exercise.
-      E2E_COVERAGE: '1'
+    outputs:
+      run: ${{ steps.e2e-gate.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -367,28 +350,123 @@ jobs:
           else
             echo "Diff cannot change the running app; e2e passes without browsers."
           fi
+
+  e2e-shard:
+    # Playwright split across runners, each with its own seeded stack (#410).
+    # The live HTTP suites run once, in shard 1 (scripts/ci/e2e.sh).
+    name: e2e shard ${{ matrix.shard }} of 2
+    needs: e2e-plan
+    if: needs.e2e-plan.outputs.run == 'run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: open_garden
+          POSTGRES_PASSWORD: open_garden
+          POSTGRES_DB: open_garden
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U open_garden -d open_garden"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://open_garden:open_garden@localhost:5432/open_garden
+      CORS_ORIGIN: http://localhost:4200
+      CI: true
+      # Measure which API code the live HTTP and Playwright suites exercise.
+      E2E_COVERAGE: '1'
+      E2E_SHARD: ${{ matrix.shard }}/2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
       - uses: ./.github/actions/setup-node
-        if: steps.e2e-gate.outputs.run == 'run'
       - name: Playwright version
         id: playwright-version
-        if: steps.e2e-gate.outputs.run == 'run'
         run: echo "version=$(npx playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
-        if: steps.e2e-gate.outputs.run == 'run'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
       - name: End-to-end tests
-        if: steps.e2e-gate.outputs.run == 'run'
         run: bash scripts/ci/e2e.sh
+      - name: Upload live-test coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-e2e-${{ matrix.shard }}
+          path: coverage/e2e/coverage-final.json
+          retention-days: 14
+      - name: Upload Playwright results and the API log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-${{ matrix.shard }}
+          if-no-files-found: ignore
+          path: |
+            playwright-report/
+            test-results/
+            apps/web-e2e/playwright-report/
+            apps/web-e2e/test-results/
+            e2e-api.log
+
+  e2e:
+    # The required check. It passes when no browsers were needed, fails when a
+    # shard did, and otherwise merges the shards' API coverage for the
+    # changed-lines gate.
+    name: e2e
+    needs: [e2e-plan, e2e-shard]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Every shard passed
+        env:
+          PLAN: ${{ needs.e2e-plan.result }}
+          RUN: ${{ needs.e2e-plan.outputs.run }}
+          SHARDS: ${{ needs.e2e-shard.result }}
+        run: |
+          if [[ "${PLAN}" != "success" ]]; then
+            echo "Deciding whether to run the browser suite failed."
+            exit 1
+          fi
+          if [[ "${RUN}" != "run" ]]; then
+            echo "Diff cannot change the running app; e2e passes without browsers."
+            exit 0
+          fi
+          if [[ "${SHARDS}" != "success" ]]; then
+            echo "An e2e shard did not pass (${SHARDS}); its job has the Playwright report and API log."
+            exit 1
+          fi
+          echo "Every e2e shard passed."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.e2e-plan.outputs.run == 'run'
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node
+        if: needs.e2e-plan.outputs.run == 'run'
       - name: Coverage with live tests, and the changed-lines gate
         # Unit coverage comes from verify's coverage-all artifact (same commit)
         # instead of running every unit test again. On a pull request, at least
         # 80% of the changed executable lines must run in a unit, component, or
         # live test; uncovered ones are annotated on the diff. The merge queue
         # and main get the report only: the pull request was gated.
-        if: steps.e2e-gate.outputs.run == 'run'
+        if: needs.e2e-plan.outputs.run == 'run'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -398,7 +476,11 @@ jobs:
         run: |
           node scripts/ci/coverage-e2e.mjs selfcheck
           node scripts/ci/coverage-summary.js selfcheck
-          # verify usually uploads before the browser suite ends; wait up to 10 minutes.
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            git fetch origin "${BASE_REF}" --depth=1
+          fi
+          gh run download "${RUN_ID}" --pattern 'coverage-e2e-*' --dir coverage/e2e-shards
+          # verify usually uploads before the shards end; wait up to 10 minutes.
           for attempt in $(seq 1 30); do
             if gh run download "${RUN_ID}" --name coverage-all --dir coverage 2>/dev/null; then break; fi
             if [[ "${attempt}" == 30 ]]; then
@@ -408,25 +490,7 @@ jobs:
             fi
             sleep 20
           done
-          args=(--e2e coverage/e2e/coverage-final.json)
+          args=()
+          for file in coverage/e2e-shards/*/coverage-final.json; do args+=(--e2e "${file}"); done
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then args+=(--diff "origin/${BASE_REF}"); fi
           node scripts/ci/coverage-summary.js "${args[@]}"
-      - name: Upload live-test coverage
-        if: steps.e2e-gate.outputs.run == 'run'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-e2e
-          path: coverage/e2e/coverage-final.json
-          retention-days: 14
-      - name: Upload Playwright results and the API log
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-results
-          if-no-files-found: ignore
-          path: |
-            playwright-report/
-            test-results/
-            apps/web-e2e/playwright-report/
-            apps/web-e2e/test-results/
-            e2e-api.log
