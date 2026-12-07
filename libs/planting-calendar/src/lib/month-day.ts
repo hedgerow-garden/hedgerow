@@ -6,6 +6,10 @@ export interface DatedMonthDay extends MonthDayDto {
   year: number;
 }
 
+/**
+ * A month and day as one sortable number (month × 100 + day), for comparing
+ * days within a year.
+ */
 export function mdKey(md: MonthDayDto): number {
   return md.month * 100 + md.day;
 }

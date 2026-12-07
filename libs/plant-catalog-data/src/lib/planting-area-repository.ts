@@ -13,6 +13,7 @@ function normalizeName(name: string) {
   return name.trim().toLowerCase();
 }
 
+/** A property's typed areas: vegetable garden, fruit garden, and greenhouse. */
 export class PlantingAreaRepository {
   constructor(private readonly db: AppDatabase) {}
 

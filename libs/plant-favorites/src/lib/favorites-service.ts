@@ -8,6 +8,10 @@ import type {
   PlantType,
 } from '@hedgerow/shared-types';
 
+/**
+ * A member's favorite plants: list, add, and remove. A favorite whose plant
+ * left the catalog is listed as unavailable.
+ */
 export class FavoritesService {
   constructor(
     private readonly favorites: FavoriteRepository,

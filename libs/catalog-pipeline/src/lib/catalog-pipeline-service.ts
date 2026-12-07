@@ -56,6 +56,10 @@ export interface PipelineCatalogPort {
 
 const STALE_MESSAGE = 'Pipeline run did not finish (process restart)';
 
+/**
+ * A source's error as it is stored on a pipeline run: keys and bearer tokens
+ * redacted, at most 500 characters.
+ */
 export function sanitizeErrorMessage(err: unknown): string {
   let msg = err instanceof Error ? err.message : 'Source failed';
   msg = msg.replace(/api[_-]?key[=:]\s*\S+/gi, 'api_key=[redacted]');
@@ -64,6 +68,11 @@ export function sanitizeErrorMessage(err: unknown): string {
   return msg;
 }
 
+/**
+ * Runs the catalog import: reads each source through the provider abstraction,
+ * merges, and publishes the result only when it changed (by hash). One run at a
+ * time; a run left running by a restart is marked failed.
+ */
 export class CatalogPipelineService {
   /** `sources` in merge order: a later source's values win. The app registers one, the dataset. */
   constructor(

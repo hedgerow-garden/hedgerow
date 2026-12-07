@@ -8,6 +8,10 @@ import type {
 } from '@hedgerow/shared-types';
 import { AREA_TYPES, PLANT_TYPES, rootstockSpacing } from '@hedgerow/shared-types';
 
+/**
+ * Searches and pages the plant catalog for a member, by name, zone, type,
+ * family, area, or what can be sown now.
+ */
 export class CatalogService {
   constructor(private readonly plants: PlantRepository) {}
 
@@ -69,10 +73,12 @@ export class CatalogService {
 
 type PlantRow = Awaited<ReturnType<PlantRepository['list']>>['items'][number];
 
+/** Whether `zone` is within a plant's hardiness zones, inclusive. */
 export function matchesZone(zoneMin: number, zoneMax: number, zone: number): boolean {
   return zoneMin <= zone && zone <= zoneMax;
 }
 
+/** Whether a plant's type is the one filtered for. */
 export function matchesPlantType(plantType: string, filter: PlantType): boolean {
   return plantType === filter;
 }

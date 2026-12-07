@@ -22,6 +22,10 @@ const SEASON_FROST_FREE =
 const SEASON_PARTIAL =
   'This place was saved. Enter the growing zone and frost dates that could not be determined.';
 
+/**
+ * Properties: create, list, read, change, and delete, each checked against the
+ * member's role on it (principle V).
+ */
 export class GardenService {
   constructor(
     private readonly gardens: GardenRepository,

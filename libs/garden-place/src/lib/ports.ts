@@ -68,6 +68,11 @@ export interface TemperatureOutlook {
   ): Promise<Record<string, DayTemperatures> | null>;
 }
 
+/**
+ * A place lookup that failed: the address is not usable (`VALIDATION_ERROR`) or
+ * the service did not answer (`SERVICE_UNAVAILABLE`). Its message is safe to
+ * show.
+ */
 export class PlaceLookupError extends Error {
   readonly code: 'VALIDATION_ERROR' | 'SERVICE_UNAVAILABLE';
 

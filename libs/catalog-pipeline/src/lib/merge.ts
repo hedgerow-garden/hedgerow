@@ -98,6 +98,11 @@ type Acc = {
   sourceLinks: Array<{ sourceId: string; externalId: string }>;
 };
 
+/**
+ * One plant per variety from every source's batch, by species and cultivar.
+ * Sources are applied in `sourceOrder`, so a later source's values win field by
+ * field; a record without a species or name is rejected and counted.
+ */
 // ponytail: cognitive complexity 21 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function mergeCatalogRecords(
@@ -223,6 +228,11 @@ function applyFields(row: Acc, plant: ProviderPlant, sourceId: string) {
   }
 }
 
+/**
+ * Varieties a run should mark deprecated: absent from this merge, and every
+ * source that listed them before answered this time. A variety from a source
+ * that failed is kept.
+ */
 export function varietiesToDeprecate(
   previous: Array<{ varietyKey: string; sourceIds: string[] }>,
   mergedKeys: Set<string>,

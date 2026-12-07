@@ -8,6 +8,7 @@ export interface PlantSourceLink {
   externalId: string;
 }
 
+/** Which source contributed each catalog plant, and its id there. */
 export class PlantSourceRepository {
   constructor(private readonly db: AppDatabase) {}
 

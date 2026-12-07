@@ -14,6 +14,9 @@ export interface GardenFrost {
   firstFrost: MonthDayDto | null;
 }
 
+/**
+ * Whether a property has both frost dates, which frost-anchored windows need.
+ */
 export function frostComplete(frost: GardenFrost): boolean {
   return frost.lastFrost != null && frost.firstFrost != null;
 }
@@ -174,6 +177,12 @@ export interface SowingPlan {
  */
 export const FALL_FACTOR_DAYS = 14;
 
+/**
+ * When a crop goes in during `year`: its sowing (or planting-out) window and
+ * any fall sowing, and the last sowing that ripens before first frost. Windows
+ * follow the property's frost dates or, without frost, its temperatures
+ * (ADR 0025).
+ */
 export function sowingPlan(
   frost: GardenFrost,
   guidance: GrowingGuidanceDto,

@@ -29,6 +29,10 @@ function validDay(value: MonthDay): boolean {
   return value.month >= 1 && value.month <= 12 && value.day >= 1 && value.day <= 31;
 }
 
+/**
+ * Climate facts for the fixed test places (Washington, DC and others) without a
+ * network; used by tests and the e2e stack, never in production.
+ */
 export class FixtureClimateLookup implements ClimateLookup {
   async lookup(place: PlaceCandidateDto): Promise<ClimateFacts> {
     // A saved address keeps its place id but not its postal code.

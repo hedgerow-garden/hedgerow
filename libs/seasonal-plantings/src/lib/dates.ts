@@ -1,5 +1,8 @@
 import { PLANTING_ERRORS } from './domain-error';
 
+/**
+ * Whether `value` is a real calendar date written YYYY-MM-DD (no 30 February).
+ */
 export function isIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
@@ -8,6 +11,10 @@ export function isIsoDate(value: string): boolean {
   return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
 }
 
+/**
+ * Throws unless the planted and harvested dates are real dates and the harvest
+ * is not before the planting. Either may be absent.
+ */
 export function assertDatePair(
   plantedOn: string | null | undefined,
   harvestedOn: string | null | undefined,
@@ -47,6 +54,10 @@ export function plannedOrPlanted(
   return { plannedOn, plantedOn };
 }
 
+/**
+ * Whole days from `from` to `to`, both YYYY-MM-DD; negative when `to` is
+ * earlier.
+ */
 export function diffDays(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }

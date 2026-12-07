@@ -39,6 +39,10 @@ export interface AuthUser {
   units: Units;
 }
 
+/**
+ * Accounts and sessions: sign-up, sign-in, password changes and resets, units,
+ * and the first admin. Messages it throws are safe to show.
+ */
 export class AuthService {
   constructor(private readonly db: AppDatabase) {}
 

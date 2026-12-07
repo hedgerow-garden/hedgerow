@@ -1,12 +1,21 @@
+/**
+ * How far apart two plants must be, in inches: the larger of their spacings.
+ * Null when either has none, which never conflicts.
+ */
 export function pairRequiredSpacing(a: number | null, b: number | null): number | null {
   if (a === null || b === null) return null;
   return Math.max(a, b);
 }
 
+/**
+ * How far a plant's center must stay from a bed's edge: half its spacing,
+ * rounded up.
+ */
 export function fitClearance(spacingInches: number): number {
   return Math.ceil(spacingInches / 2);
 }
 
+/** The straight-line distance between two points, in their units. */
 export function centerDistance(x1: number, y1: number, x2: number, y2: number): number {
   return Math.hypot(x2 - x1, y2 - y1);
 }
@@ -43,6 +52,10 @@ export function fitsInBed(
   return spacingInches === null || (lengthInches >= spacingInches && widthInches >= spacingInches);
 }
 
+/**
+ * Whether a plant at (x, y) in a bed, in bed inches, keeps half its spacing
+ * from every edge. Always true for a plant with no spacing (null).
+ */
 export function placementFits(
   xInches: number,
   yInches: number,

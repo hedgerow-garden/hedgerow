@@ -2,6 +2,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import type { AppDatabase } from './db';
 import { gardenBeds } from './schema';
 
+/** A property's beds: their names, site, area, and shape on the plan. */
 export class BedRepository {
   constructor(private readonly db: AppDatabase) {}
 

@@ -8,6 +8,12 @@ export type DropTarget =
   | { kind: 'empty' }
   | { kind: 'tray' };
 
+/**
+ * The plantings after one is dropped on the plan: into the bed under it, at
+ * that spot; back to the tray for a transplant (a direct seed can't go there);
+ * or back where it was (`before`) when dropped on empty ground or a bed without
+ * a shape.
+ */
 export function applyPlantingDrop(
   plantings: LayoutPlantingDto[],
   beds: LayoutBedDto[],

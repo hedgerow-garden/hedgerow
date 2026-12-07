@@ -198,9 +198,7 @@ parts you touch; do not rewrite it in an unrelated change.
   `/** … */` comment (lint): what it is for, and what the signature cannot
   say, such as units, ranges, what `null` means, what it throws, or the ADR
   that decided it. Write sentences, not `@param` or `@returns` tags that repeat
-  the types. In apps, document what is not obvious. Files that predate the
-  rule are listed in `eslint.config.mjs`; document a listed file's exports
-  when you change it, and take it off the list.
+  the types. In apps, document what is not obvious.
 - **Functions.** One job each, at most cognitive complexity 15 (lint). Past
   four parameters, or with two neighbours of the same type that could be
   swapped by mistake, take one options object. Domain rules are pure

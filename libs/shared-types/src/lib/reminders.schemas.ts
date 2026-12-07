@@ -45,6 +45,10 @@ const PUSH_SERVICE_HOSTS = [
   '.notify.windows.com', // Windows (WNS)
 ];
 
+/**
+ * Whether a push subscription endpoint is an HTTPS URL on a known browser push
+ * service, so the server never sends to an arbitrary host.
+ */
 export function isPushServiceUrl(value: string): boolean {
   try {
     const url = new URL(value);

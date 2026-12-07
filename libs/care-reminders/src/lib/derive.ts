@@ -58,6 +58,11 @@ function urgency(dueOn: string, asOf: string): ReminderUrgency {
   return 'upcoming';
 }
 
+/**
+ * When a repeating task is next due: `intervalDays` after the last time it was
+ * done, else on the planting day or the latest whole interval after it up to
+ * `asOf`.
+ */
 export function openRepeatingDueOn(
   plantedOn: string,
   intervalDays: number,
@@ -75,6 +80,10 @@ export function openRepeatingDueOn(
   return addIsoDateDays(plantedOn, n * intervalDays);
 }
 
+/**
+ * The most recent care event, by the day it counted for; undefined when there
+ * are none.
+ */
 export function greatestCursor(events: DeriveEventInput[]): DeriveEventInput | undefined {
   if (events.length === 0) return undefined;
   return [...events].sort((a, b) => b.occurrenceOn.localeCompare(a.occurrenceOn))[0];
@@ -106,6 +115,12 @@ function plantingItem(
   };
 }
 
+/**
+ * Every planting's care tasks as of `asOf` (YYYY-MM-DD), each due, overdue, or
+ * upcoming, taking the care events already recorded into account. Watering
+ * follows the water balance where the weather and the crop's coefficients allow
+ * (ADR 0035), else fixed intervals.
+ */
 // ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function deriveReminders(

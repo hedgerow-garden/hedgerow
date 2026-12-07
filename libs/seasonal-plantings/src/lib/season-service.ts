@@ -7,6 +7,10 @@ import type {
 } from '@hedgerow/plant-catalog-data';
 import { domainError, PLANTING_ERRORS } from './domain-error';
 
+/**
+ * A property's season: which year is open, closing it, and the companion pairs
+ * the household adds.
+ */
 export class SeasonService {
   constructor(
     private readonly memberships: GardenMembershipRepository,

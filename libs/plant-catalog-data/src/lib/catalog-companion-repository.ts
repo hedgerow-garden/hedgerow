@@ -21,6 +21,10 @@ export interface CatalogCompanionInput {
 
 type Row = typeof catalogCompanions.$inferSelect;
 
+/**
+ * The dataset's companion pairs, replaced whole on each catalog import, read by
+ * crop.
+ */
 export class CatalogCompanionRepository {
   constructor(private readonly db: AppDatabase) {}
 

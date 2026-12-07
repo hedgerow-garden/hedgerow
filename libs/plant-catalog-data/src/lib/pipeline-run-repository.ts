@@ -74,6 +74,10 @@ function toSummary(row: {
   };
 }
 
+/**
+ * Catalog import runs: their state, per-source results, and the published
+ * catalog hash. Old runs are pruned.
+ */
 export class PipelineRunRepository {
   constructor(private readonly db: AppDatabase) {}
 

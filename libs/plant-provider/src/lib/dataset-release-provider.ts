@@ -89,6 +89,11 @@ export interface Catalog {
   skipped: number;
 }
 
+/**
+ * Reads and validates a hedgerow-data release file. It must be the pinned
+ * bundled release (by SHA-256) or carry a valid provenance attestation beside
+ * it; throws otherwise, or when the file doesn't match the schema.
+ */
 // ponytail: cognitive complexity 17 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export async function readCatalog(

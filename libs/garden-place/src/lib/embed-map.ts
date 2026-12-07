@@ -6,6 +6,10 @@ export function embedMapReachable(url: string, fetchFn: typeof fetch = fetch): P
   );
 }
 
+/**
+ * An OpenStreetMap embed URL showing about 500 m around a point, with a marker
+ * on it. Latitude and longitude in degrees.
+ */
 export function embedMapUrl(latitude: number, longitude: number): string {
   const pad = 0.005;
   const west = longitude - pad;

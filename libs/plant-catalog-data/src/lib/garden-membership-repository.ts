@@ -3,6 +3,7 @@ import type { GardenRole } from '@hedgerow/shared-types';
 import type { AppDatabase } from './db';
 import { gardenMemberships, users } from './schema';
 
+/** Who is a member of a property, and their role. */
 export class GardenMembershipRepository {
   constructor(private readonly db: AppDatabase) {}
 

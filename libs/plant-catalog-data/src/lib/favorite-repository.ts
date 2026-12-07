@@ -2,6 +2,7 @@ import { and, asc, count, eq } from 'drizzle-orm';
 import type { AppDatabase } from './db';
 import { favorites, plants } from './schema';
 
+/** A member's favorite plants. */
 export class FavoriteRepository {
   constructor(private readonly db: AppDatabase) {}
 
