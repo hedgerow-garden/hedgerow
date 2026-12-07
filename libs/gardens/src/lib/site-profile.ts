@@ -16,8 +16,11 @@ export function validateMonthDay(value: MonthDayDto, label: string): void {
 }
 
 /**
- * Throws a validation error unless a property's hardiness zone is 1 to 13 and
- * its frost dates are real days.
+ * Checks a property's hardiness zone and frost dates.
+ *
+ * @throws `VALIDATION_ERROR` unless the zone is 1 to 13, the frost dates are
+ *   real days, and they are in order: last frost earlier in the calendar year
+ *   than first frost, or the other way round south of the equator.
  */
 export function validateSiteProfile(input: {
   hardinessZone?: number | null;

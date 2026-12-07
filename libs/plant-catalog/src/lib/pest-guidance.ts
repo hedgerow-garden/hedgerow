@@ -14,7 +14,7 @@ export interface MemberPlace {
 
 /**
  * The pests to show on a plant page, each with the regional guidance that
- * fits the member's properties (ADR 0045):
+ * fits the member's properties:
  *
  * - A pest whose countries are known and include none of the member's known
  *   countries is left out (no Colorado potato beetle for a garden in
@@ -24,6 +24,9 @@ export interface MemberPlace {
  *   from the region nearest their zones, labelled with where it is from
  *   (`nearest`). When their countries have guidance for none, no region:
  *   no timing or products from another country (`none`).
+ *
+ * @param places - The member's properties; with none, every pest is kept.
+ * @see ADR 0045
  */
 export function pestsForPlaces(
   pests: readonly CatalogPestDto[],
@@ -42,8 +45,10 @@ export function pestsForPlaces(
 
 /**
  * One pest with the regional guidance that fits these places, chosen as
- * `pestsForPlaces` chooses it. Unlike that list, it never leaves the pest out:
- * a household that has seen it at the property gets its guidance (ADR 0051).
+ * {@link pestsForPlaces} chooses it. Unlike that list, it never leaves the pest
+ * out: a household that has seen it at the property gets its guidance.
+ *
+ * @see ADR 0051
  */
 export function pestGuidance(pest: CatalogPestDto, places: readonly MemberPlace[]): PlantPestDto {
   const countries = new Set(places.flatMap((p) => (p.country ? [p.country] : [])));

@@ -7,9 +7,11 @@ const EVIDENCE_ORDER: Record<CompanionEvidence, number> = {
 };
 
 /**
- * How far a pair's evidence is from the given hardiness zones: 0 when it was
- * shown in one of them, else the fewest zones between. Infinity when it was
- * shown only in places without zones (a greenhouse) or no zones are given.
+ * How far a pair's evidence is from the given hardiness zones.
+ *
+ * @returns 0 when it was shown in one of them, else the fewest zones between;
+ *   `Infinity` when it was shown only in places without zones (a greenhouse)
+ *   or no zones are given.
  */
 export function zoneDistance(pair: CatalogCompanionDto, zones: readonly number[]): number {
   let best = Number.POSITIVE_INFINITY;
@@ -29,8 +31,11 @@ export function zoneDistance(pair: CatalogCompanionDto, zones: readonly number[]
 }
 
 /**
- * Pairs shown nearest the zones first, then stronger evidence, then by name.
- * Nothing is dropped: most pairs were tested in only one or two places (ADR 0030).
+ * Pairs shown nearest the zones first ({@link zoneDistance}), then stronger
+ * evidence, then by name. Nothing is dropped: most pairs were tested in only
+ * one or two places.
+ *
+ * @see ADR 0030
  */
 export function rankCompanions<T extends CatalogCompanionDto>(
   pairs: readonly T[],

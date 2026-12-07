@@ -47,13 +47,15 @@ export function bedWaterFactor(sun: string | null | undefined, mulch: string | n
 }
 
 /**
- * The crop coefficient `day` days after planting, FAO-56 Eq. 66: `initial`
+ * The crop coefficient on a day after planting, FAO-56 Eq. 66: `initial`
  * through the initial stage, rising in a straight line to `mid` across
  * development, `mid` through mid-season, then falling to `end` across the
- * late stage. A crop without stage lengths, or a perennial past its first
- * season's start, stands at `mid`.
+ * late stage. A crop without stage lengths, or a perennial, stands at `mid`.
  * ponytail: perennials get no dormant season; reminders follow the weather,
  * and a dormant tree uses little ET₀ in winter anyway.
+ *
+ * @param day - Days after planting.
+ * @param annual - `false` for a perennial.
  */
 export function kcOnDay(kc: CropCoefficientsDto, day: number, annual = true): number {
   const stages = kc.stageDays;

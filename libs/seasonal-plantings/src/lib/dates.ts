@@ -1,7 +1,8 @@
 import { PLANTING_ERRORS } from './domain-error';
 
 /**
- * Whether `value` is a real calendar date written YYYY-MM-DD (no 30 February).
+ * Whether `value` is a real calendar date written `YYYY-MM-DD`: `2026-02-30`
+ * is not.
  */
 export function isIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -12,8 +13,10 @@ export function isIsoDate(value: string): boolean {
 }
 
 /**
- * Throws unless the planted and harvested dates are real dates and the harvest
- * is not before the planting. Either may be absent.
+ * Checks a planting's planted and harvested dates. Either may be absent.
+ *
+ * @throws `VALIDATION_ERROR` unless each is a real `YYYY-MM-DD` date and the
+ *   harvest is not before the planting.
  */
 export function assertDatePair(
   plantedOn: string | null | undefined,
@@ -30,17 +33,25 @@ export function assertDatePair(
   }
 }
 
-/** Today in UTC, as the server sees it. */
+/**
+ * Today in UTC, as the server sees it.
+ *
+ * @returns `YYYY-MM-DD`.
+ */
 export function utcToday(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
 /**
- * A planting's planned and planted dates (ADR 0040). `plantedOn` is only a
- * day it really happened, so a planted date more than a day after `today` is
- * taken as the plan: an older client, or an edit queued offline before
- * planned dates existed, still sends future sowings there. ponytail: "more
- * than a day" allows for the member's time zone being ahead of UTC.
+ * A planting's planned and planted dates. `plantedOn` is only a day it really
+ * happened, so a planted date more than a day after `today` is taken as the
+ * plan: an older client, or an edit queued offline before planned dates
+ * existed, still sends future sowings there. ponytail: "more than a day"
+ * allows for the member's time zone being ahead of UTC.
+ *
+ * @param today - The server's date, `YYYY-MM-DD`.
+ * @throws `VALIDATION_ERROR` when `plannedOn` is not a real date.
+ * @see ADR 0040
  */
 export function plannedOrPlanted(
   plannedOn: string | null | undefined,
@@ -55,14 +66,23 @@ export function plannedOrPlanted(
 }
 
 /**
- * Whole days from `from` to `to`, both YYYY-MM-DD; negative when `to` is
- * earlier.
+ * Whole days from one day to another.
+ *
+ * @param from - A day, `YYYY-MM-DD`.
+ * @param to - A day, `YYYY-MM-DD`.
+ * @returns Negative when `to` is earlier.
  */
 export function diffDays(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
-/** An ISO date `days` later. */
+/**
+ * A day moved by whole days.
+ *
+ * @param isoDate - A day, `YYYY-MM-DD`.
+ * @param days - Days to move; negative moves back.
+ * @returns The moved day, `YYYY-MM-DD`.
+ */
 export function addDays(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);

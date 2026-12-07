@@ -272,8 +272,10 @@ export function isAreaKind(kind: string): kind is AreaKind {
 }
 
 /**
- * A bed's station as stored: a tree's own bed or a fruit row; null for an
- * ordinary bed.
+ * A bed's station as stored: a tree's own bed (`'tree'`) or a fruit row
+ * (`'berry'`).
+ *
+ * @returns `null` for an ordinary bed, or any other value.
  */
 export function toStation(value: string | null | undefined): BedStation | null {
   return value === 'tree' || value === 'berry' ? value : null;

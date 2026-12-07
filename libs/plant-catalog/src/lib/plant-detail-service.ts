@@ -131,8 +131,9 @@ function cropCoefficientsFromRow(row: {
 }
 
 /**
- * A plant row's sowing windows, in weeks from frost; a window the row has no
- * anchor for is null.
+ * A plant row's sowing windows, in weeks from frost.
+ *
+ * @returns Each window; `null` for one the row has no frost anchor for.
  */
 export function growingGuidanceFromRow(row: {
   indoorFrostAnchor: string | null;

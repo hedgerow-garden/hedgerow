@@ -14,8 +14,10 @@ type Areas = Pick<PlantingAreaRepository, 'getInGarden'>;
 type Tests = Pick<SoilTestRepository, 'insert' | 'delete' | 'latestFor'>;
 
 /**
- * Recording soil tests of an area or a bed (ADR 0033). Members who can change
- * beds can record them. A greenhouse grows in trays, so it takes no test.
+ * Recording soil tests of an area or a bed. Members who can change beds can
+ * record them. A greenhouse grows in trays, so it takes no test.
+ *
+ * @see ADR 0033
  */
 export class SoilTestService {
   constructor(

@@ -23,13 +23,16 @@ export interface ScoutPlantingInput {
 }
 
 /**
- * The crop stages a planting is at on `asOf`, from its FAO stage lengths
- * (ADR 0046): initial is seedling, development vegetative, mid-season
- * flowering and fruit set, late fruiting.
+ * The crop stages a planting is at on a day, from its FAO stage lengths:
+ * initial is seedling, development vegetative, mid-season flowering and fruit
+ * set, late fruiting.
  *
  * ponytail: without stage lengths, or for a perennial (its stages follow the
  * season, not the planting date), every stage counts, so each of its crop's
  * pests is named; the upgrade is a start-of-season date for perennials.
+ *
+ * @param asOf - The day, `YYYY-MM-DD`.
+ * @see ADR 0046
  */
 export function stagesOn(planting: ScoutPlantingInput, asOf: string): readonly ScoutStage[] {
   const d = planting.stageDays;
@@ -42,10 +45,14 @@ export function stagesOn(planting: ScoutPlantingInput, asOf: string): readonly S
 }
 
 /**
- * One weekly Scout task per bed (ADR 0046), naming the pests to look for:
- * those of the bed's growing crops, at the stages they are at, that are known
- * in the property's country or whose range is not known. A bed with none has
- * no task. `events` are the bed's scouting done or dismissed.
+ * One weekly Scout task per bed, naming the pests to look for: those of the
+ * bed's growing crops, at the stages they are at, that are known in the
+ * property's country or whose range is not known. A bed with none has no task.
+ *
+ * @param country - ISO 3166-1 alpha-2; `null` names pests from every country.
+ * @param events - The beds' scouting done or dismissed.
+ * @param asOf - The day, `YYYY-MM-DD`.
+ * @see ADR 0046
  */
 export function deriveScoutTasks(
   plantings: readonly ScoutPlantingInput[],
