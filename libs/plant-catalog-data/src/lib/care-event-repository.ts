@@ -72,7 +72,11 @@ export class CareEventRepository {
       );
   }
 
-  /** The beds' Scout tasks done or dismissed in a property (ADR 0046). */
+  /**
+   * The beds' Scout tasks done or dismissed in a property.
+   *
+   * @see ADR 0046
+   */
   async listScoutsForGarden(
     gardenId: string,
   ): Promise<Array<{ bedId: string; occurrenceOn: string }>> {
@@ -101,7 +105,11 @@ export class CareEventRepository {
       );
   }
 
-  /** Pests marked not a problem at this property (ADR 0047). */
+  /**
+   * Pests marked not a problem at this property.
+   *
+   * @see ADR 0047
+   */
   async listIgnoredPests(gardenId: string): Promise<string[]> {
     const rows = await this.db
       .select({ pestId: gardenIgnoredPests.pestId })

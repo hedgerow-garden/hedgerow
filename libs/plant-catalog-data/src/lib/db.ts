@@ -47,8 +47,10 @@ export function createDb(
 }
 
 /**
- * A `Transaction` port over this database: `repos` builds the repositories
- * on the transaction, and a throw from the work rolls every write back.
+ * A `Transaction` port over this database. A throw from the work rolls every
+ * write back.
+ *
+ * @param repos - Builds the repositories on the transaction.
  */
 export function transactionOn<Repos>(
   db: AppDatabase,

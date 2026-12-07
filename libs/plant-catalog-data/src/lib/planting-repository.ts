@@ -14,11 +14,14 @@ function currentSeasonSql(gardenId: string) {
 }
 
 /**
- * Plantings of a season: its annuals, and every perennial and tree, which
- * persist across seasons (principle VIII). Without a season, the current one.
- * Before a property closes its first season, the current one also keeps
- * annuals from earlier years, as it always has. `withNext` adds the next
- * season's annuals, which are planned (ADR 0040).
+ * A query filter for the plantings of a season: its annuals, and every
+ * perennial and tree, which persist across seasons (principle VIII). Before a
+ * property closes its first season, the current one also keeps annuals from
+ * earlier years, as it always has.
+ *
+ * @param seasonYear - The current season when left out.
+ * @param withNext - Adds the annuals of the season after it, which are planned.
+ * @see ADR 0040
  */
 export function visiblePlantings(gardenId: string, seasonYear?: number, withNext = false) {
   const current = currentSeasonSql(gardenId);
@@ -522,7 +525,11 @@ export class PlantingRepository {
       });
   }
 
-  /** Every harvest of one season at a property, with its crop (ADR 0038). */
+  /**
+   * Every harvest of one season at a property, with its crop.
+   *
+   * @see ADR 0038
+   */
   async listHarvestsForSeason(gardenId: string, seasonYear: number) {
     return this.db
       .select({

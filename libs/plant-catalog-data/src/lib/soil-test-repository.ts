@@ -48,7 +48,11 @@ function latestPerKey(rows: Row[], key: (row: Row) => string | null): Map<string
   return latest;
 }
 
-/** Soil tests of areas and beds (ADR 0033). Callers check the owner belongs to the property. */
+/**
+ * Soil tests of areas and beds. Callers check the owner belongs to the property.
+ *
+ * @see ADR 0033
+ */
 export class SoilTestRepository {
   constructor(private readonly db: AppDatabase) {}
 

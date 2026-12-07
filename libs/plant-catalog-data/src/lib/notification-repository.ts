@@ -80,7 +80,12 @@ export class NotificationRepository {
     }));
   }
 
-  /** Takes the day's slot for this member and channel; false when already taken. */
+  /**
+   * Takes the day's slot for this member and channel.
+   *
+   * @param day - `YYYY-MM-DD`.
+   * @returns `false` when the slot was already taken.
+   */
   async claim(userId: string, channel: string, day: string): Promise<boolean> {
     const rows = await this.db
       .insert(reminderDeliveries)

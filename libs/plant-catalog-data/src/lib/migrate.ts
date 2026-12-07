@@ -29,12 +29,14 @@ export async function runMigrations(
 }
 
 /**
- * The baseline creates every table, so it must run only on an empty database.
- * Two kinds of database cannot upgrade directly; both come only from builds
- * before v0.1.0:
+ * Checks a database can take the migrations. The baseline creates every table,
+ * so it must run only on an empty database. Two kinds of database cannot
+ * upgrade directly; both come only from builds before v0.1.0:
  * - tables but no migration records (the old run-every-file loop), and
  * - records that stop before 0012.
- * Upgrade those with v0.1.0 first, or recreate them.
+ *
+ * @throws An `Error` for either, saying to start v0.1.0 against it first or to
+ *   start again with an empty database.
  */
 export async function assertUpgradeable(db: AppDatabase): Promise<void> {
   const state = await db.execute<{ tracked: boolean; has_tables: boolean }>(sql`
