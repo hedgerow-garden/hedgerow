@@ -4,9 +4,11 @@ import { PlantingRepository, visiblePlantings } from './planting-repository';
 import { gardenPlantings, plants } from './schema';
 
 /**
- * The calendar (ADR 0040): one row per crop with a planting in the season,
- * planned or planted. Adding a crop adds a planned planting; there is no
- * separate list. `seasonYear` undefined is the current season.
+ * The calendar: one row per crop with a planting in the season, planned or
+ * planted. Adding a crop adds a planned planting; there is no separate list.
+ * Where a method takes `seasonYear`, leaving it out means the current season.
+ *
+ * @see ADR 0040
  */
 export class CalendarEntryRepository {
   constructor(private readonly db: AppDatabase) {}

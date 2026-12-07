@@ -40,7 +40,11 @@ export class CatalogPestRepository {
       .orderBy(catalogPests.name);
   }
 
-  /** One pest by its catalog id; null when the catalog lacks it. */
+  /**
+   * One pest by its catalog id.
+   *
+   * @returns `null` when the catalog lacks it.
+   */
   async get(id: string): Promise<CatalogPestDto | null> {
     const [row] = await this.db.select().from(catalogPests).where(eq(catalogPests.id, id)).limit(1);
     return row ? toDto(row) : null;

@@ -512,8 +512,10 @@ export const gardenPlantingHarvests = pgTable(
 
 /**
  * Companion pairs from the dataset, between crops (not varieties). Replaced
- * whenever a catalog import writes plants (ADR 0030). Household pairs stay in
+ * whenever a catalog import writes plants. Household pairs stay in
  * companion_pairs and win for the same two plants.
+ *
+ * @see ADR 0030
  */
 export const catalogCompanions = pgTable(
   'catalog_companions',
@@ -538,8 +540,10 @@ export const catalogCompanions = pgTable(
 
 /**
  * Pests and diseases from the dataset, replaced whenever a catalog import
- * writes plants (ADR 0045). Regional guidance is kept whole: the plant page
+ * writes plants. Regional guidance is kept whole: the plant page
  * picks a region per member.
+ *
+ * @see ADR 0045
  */
 export const catalogPests = pgTable(
   'catalog_pests',
@@ -602,8 +606,10 @@ export const gardenCareEvents = pgTable(
 );
 
 /**
- * A bed's weekly Scout task done or dismissed (ADR 0046). Scouting is per
+ * A bed's weekly Scout task done or dismissed. Scouting is per
  * bed, not per planting, so it has its own table beside the care events.
+ *
+ * @see ADR 0046
  */
 export const gardenScoutEvents = pgTable(
   'garden_scout_events',
@@ -621,9 +627,11 @@ export const gardenScoutEvents = pgTable(
 );
 
 /**
- * Pests a household marked not a problem at its property (ADR 0047). Scout
+ * Pests a household marked not a problem at its property. Scout
  * tasks there leave them out. A pest id, not a reference: the catalog's pests
  * are replaced on each import, and a pest that leaves it is simply not named.
+ *
+ * @see ADR 0047
  */
 export const gardenIgnoredPests = pgTable(
   'garden_ignored_pests',
@@ -638,9 +646,11 @@ export const gardenIgnoredPests = pgTable(
 );
 
 /**
- * Soil tests, as the lab reported them (ADR 0033). A test belongs to an area
+ * Soil tests, as the lab reported them. A test belongs to an area
  * (one sample of its ground) or to a bed whose soil differs, such as a raised
  * bed; the bed's own test wins. The latest one gives advice.
+ *
+ * @see ADR 0033
  */
 export const gardenSoilTests = pgTable(
   'garden_soil_tests',
@@ -666,9 +676,11 @@ export const gardenSoilTests = pgTable(
 );
 
 /**
- * A property's own pests, for anything the shared catalog doesn't list
- * (ADR 0051): a name and the crops it attacks. The shared catalog is never
+ * A property's own pests, for anything the shared catalog doesn't list: a
+ * name and the crops it attacks. The shared catalog is never
  * changed by a household. Names are unique in a property, ignoring case.
+ *
+ * @see ADR 0051
  */
 export const gardenPests = pgTable(
   'garden_pests',
@@ -687,10 +699,12 @@ export const gardenPests = pgTable(
 );
 
 /**
- * A pest seen on a bed on a day (ADR 0051). The pest is exactly one of a
+ * A pest seen on a bed on a day. The pest is exactly one of a
  * shared catalog pest (its id as text, as garden_ignored_pests keeps it, since
  * the catalog is replaced on each import) or one of the property's own pests,
  * which cannot be deleted while it has sightings.
+ *
+ * @see ADR 0051
  */
 export const gardenPestSightings = pgTable(
   'garden_pest_sightings',

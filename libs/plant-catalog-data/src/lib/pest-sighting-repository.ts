@@ -37,7 +37,11 @@ export interface NewPestSighting {
   recordedBy: string;
 }
 
-/** Sightings of pests on beds, and a property's own pests (ADR 0051). */
+/**
+ * Sightings of pests on beds, and a property's own pests.
+ *
+ * @see ADR 0051
+ */
 export class PestSightingRepository {
   constructor(private readonly db: AppDatabase) {}
 
@@ -102,7 +106,11 @@ export class PestSightingRepository {
     return rows.map((row) => ({ ...row, sightings: Number(row.sightings) }));
   }
 
-  /** One of the property's own pests, or null when this property has none by that id. */
+  /**
+   * One of the property's own pests.
+   *
+   * @returns `null` when this property has none by that id.
+   */
   async getGardenPest(gardenId: string, id: string): Promise<GardenPestDto | null> {
     return (await this.listGardenPests(gardenId)).find((pest) => pest.id === id) ?? null;
   }
@@ -142,7 +150,11 @@ export class PestSightingRepository {
     );
   }
 
-  /** One sighting of this property, or null. */
+  /**
+   * One sighting of this property.
+   *
+   * @returns `null` when this property has none by that id.
+   */
   async getSighting(gardenId: string, id: string): Promise<PestSightingDto | null> {
     const [row] = await this.selectSightings(
       and(eq(gardenPestSightings.gardenId, gardenId), eq(gardenPestSightings.id, id)),
