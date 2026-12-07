@@ -268,12 +268,21 @@ export class PlantingService {
   }
 
   /**
-   * Succession planting: copies of a planting sown every `everyWeeks` weeks
-   * after it, up to `until`, in the same season. Each copy keeps the crop and
-   * start method (a transplant's indoor start moves with its sow date) and
-   * starts without a bed or tray, to be placed when it is sown. With a sowing
-   * planner, dates outside the crop's sowing windows and after the last
-   * sowing that ripens before frost are left out (ADR 0037).
+   * Succession planting: copies of a planting sown at a regular interval after
+   * it, in the same season. Each copy keeps the crop and start method (a
+   * transplant's indoor start moves with its sow date) and starts without a
+   * bed or tray, to be placed when it is sown. With a sowing planner, dates
+   * outside the crop's sowing windows and after the last sowing that ripens
+   * before frost are left out. The series is added whole or not at all.
+   *
+   * @param everyWeeks - Weeks between sowings.
+   * @param until - The last day a copy may be sown, `YYYY-MM-DD`.
+   * @returns The new list, with how many copies were added and how many dates
+   *   fell outside the windows or too late.
+   * @throws `NOT_FOUND` for a non-member or an unknown planting; `FORBIDDEN`
+   *   for a viewer; `VALIDATION_ERROR` for a planting with no sow date, one
+   *   that isn't an annual, no date that fits, or too many sowings.
+   * @see ADR 0037
    */
   async repeat(
     userId: string,
@@ -358,8 +367,14 @@ export class PlantingService {
   }
 
   /**
-   * Log a harvest from a planting (ADR 0038). A second one on the same day
-   * adds to it. Returns the planting with its harvests.
+   * Log a harvest from a planting. A second one on the same day adds to it.
+   *
+   * @param harvest - `harvestedOn` is `YYYY-MM-DD`; `grams` and `count` are
+   *   each optional.
+   * @returns The planting with its harvests.
+   * @throws `NOT_FOUND` for a non-member or an unknown planting; `FORBIDDEN`
+   *   for a viewer; `VALIDATION_ERROR` for a harvest before the planting.
+   * @see ADR 0038
    */
   async logHarvest(
     userId: string,
@@ -400,8 +415,13 @@ export class PlantingService {
   }
 
   /**
-   * A season's harvests at a property, by crop with totals (ADR 0038). Any
-   * member may read them. Without `seasonYear`, the latest season with any.
+   * A season's harvests at a property, by crop with totals. Any member may
+   * read them.
+   *
+   * @param seasonYear - When left out, the latest season with any harvests, or
+   *   this year when there are none.
+   * @throws `NOT_FOUND` for a non-member.
+   * @see ADR 0038
    */
   async harvestTotals(
     userId: string,

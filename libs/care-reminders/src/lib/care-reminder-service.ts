@@ -77,7 +77,11 @@ export interface CareEventWriter {
   remove?(plantingId: string, kind: CareKind, occurrenceOn: string): Promise<void>;
 }
 
-/** What a bed's weekly Scout task needs (ADR 0046). */
+/**
+ * What a bed's weekly Scout task needs.
+ *
+ * @see ADR 0046
+ */
 export interface ScoutingSources {
   /** The pests of any of these crops. */
   pests(cropIds: string[]): Promise<CatalogPestDto[]>;
@@ -87,7 +91,12 @@ export interface ScoutingSources {
   listForGarden(gardenId: string): Promise<Array<{ bedId: string; occurrenceOn: string }>>;
   upsert(bedId: string, occurrenceOn: string, action: CareAction): Promise<void>;
   remove(bedId: string, occurrenceOn: string): Promise<void>;
-  /** Pests marked not a problem at the property (ADR 0047). */
+  /**
+   * Pests marked not a problem at the property.
+   *
+   * @returns Catalog pest ids.
+   * @see ADR 0047
+   */
   ignored(gardenId: string): Promise<string[]>;
   ignore(gardenId: string, pestId: string): Promise<void>;
   restore(gardenId: string, pestId: string): Promise<void>;
@@ -247,8 +256,12 @@ export class CareReminderService {
   }
 
   /**
-   * Marks a pest not a problem at this property, or names it again
-   * (`restore`): its Scout tasks there leave it out (ADR 0047).
+   * Marks a pest not a problem at this property, so its Scout tasks there
+   * leave it out, or names it again.
+   *
+   * @param restore - Names the pest again instead.
+   * @throws `NOT_FOUND` for a non-member; `FORBIDDEN` for a viewer.
+   * @see ADR 0047
    */
   async ignorePest(gardenId: string, userId: string, pestId: string, restore = false) {
     gardenAccess(

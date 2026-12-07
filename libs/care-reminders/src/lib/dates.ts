@@ -1,7 +1,8 @@
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Whether `value` is a real calendar date written YYYY-MM-DD (no 30 February).
+ * Whether `value` is a real calendar date written `YYYY-MM-DD`: `2026-02-30`
+ * is not.
  */
 export function isIsoDate(value: string): boolean {
   if (!ISO_DATE.test(value)) return false;
@@ -11,8 +12,11 @@ export function isIsoDate(value: string): boolean {
 }
 
 /**
- * The YYYY-MM-DD date `days` after `iso` (before it, when negative), in UTC so
- * a clock change never shifts it.
+ * A day moved by whole days, in UTC so a clock change never shifts it.
+ *
+ * @param iso - A day, `YYYY-MM-DD`.
+ * @param days - Days to move; negative moves back.
+ * @returns The moved day, `YYYY-MM-DD`.
  */
 export function addIsoDateDays(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number);
@@ -22,8 +26,11 @@ export function addIsoDateDays(iso: string, days: number): string {
 }
 
 /**
- * Whole days from `from` to `to`, both YYYY-MM-DD; negative when `to` is
- * earlier.
+ * Whole days from one day to another.
+ *
+ * @param from - A day, `YYYY-MM-DD`.
+ * @param to - A day, `YYYY-MM-DD`.
+ * @returns Negative when `to` is earlier.
  */
 export function diffIsoDateDays(from: string, to: string): number {
   const [fy, fm, fd] = from.split('-').map(Number);

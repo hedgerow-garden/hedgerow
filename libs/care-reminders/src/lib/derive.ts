@@ -81,8 +81,9 @@ export function openRepeatingDueOn(
 }
 
 /**
- * The most recent care event, by the day it counted for; undefined when there
- * are none.
+ * The most recent care event, by the day it counted for.
+ *
+ * @returns `undefined` when there are none.
  */
 export function greatestCursor(events: DeriveEventInput[]): DeriveEventInput | undefined {
   if (events.length === 0) return undefined;
