@@ -14,5 +14,5 @@
     "libs/**/*.ts",
     "apps/web/src/**/*.spec.ts"
   ],
-  "exclude": ["libs/web-ui/**", "apps/web/src/**/*.component.spec.ts"]
+  "exclude": ["apps/web/src/**/*.component.spec.ts"]
 }
