@@ -52,7 +52,11 @@ function namedLabel(r: NamedRootstockDto): string {
   return `${r.name} (${min === max ? min : `${min}–${max}`}% of standard)`;
 }
 
-/** What a rootstock asks of the household for staking, or null if nothing. */
+/**
+ * What a rootstock asks of the household for staking.
+ *
+ * @returns `null` when it needs no staking, or no named rootstock is chosen.
+ */
 export function rootstockSupportNote(choice: RootstockChoice | null): string | null {
   switch (choice?.named?.support) {
     case 'always':
@@ -78,8 +82,12 @@ export function treeSpacingInches(plant: TreeRootstocks, choice: RootstockChoice
 
 /**
  * A one-tree bed sized to the tree's spacing, in whole feet as a planting's
- * spacing is stored, around the same center. `shiftX`/`shiftY` move plantings
- * already in the bed (bed coordinates) so they keep their place on the plan.
+ * spacing is stored, around the same center.
+ *
+ * @param spacingInches - The tree's spacing, in inches.
+ * @returns The new shape and spacing in feet; `shiftX` and `shiftY`, in the
+ *   bed's own inches, move plantings already in it so they keep their place
+ *   on the plan.
  */
 export function sizeTreeBed(geometry: BedGeometryDto, spacingInches: number) {
   const spacingFeet = Math.max(1, Math.round(spacingInches / INCHES_PER_FOOT));
@@ -100,11 +108,13 @@ export function sizeTreeBed(geometry: BedGeometryDto, spacingInches: number) {
 }
 
 /**
- * The layout with `tree` in the middle of bed `bedId`, the bed sized to
- * `spacingInches` (in whole feet, around the same center), and everything
- * else in the bed kept in its place on the plan. The tree is added if the
- * layout does not have it yet, else replaced. The layout as it was if the bed
- * has no shape.
+ * The layout with a tree in the middle of a bed, the bed sized to the tree's
+ * spacing as {@link sizeTreeBed} sizes it, and everything else in the bed kept
+ * in its place on the plan. The tree is added if the layout does not have it
+ * yet, else replaced.
+ *
+ * @param spacingInches - The tree's spacing, in inches.
+ * @returns The layout as it was if the bed has no shape.
  */
 export function plantTreeInBed(
   layout: GardenLayoutDto,

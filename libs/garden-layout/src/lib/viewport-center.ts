@@ -1,4 +1,9 @@
-/** Plan-inch point at the center of the currently visible Overview. */
+/**
+ * The plan point at the center of the visible Overview.
+ *
+ * @param pxPerInch - Screen pixels per plan inch at a zoom of 1.
+ * @returns Whole plan inches.
+ */
 export function viewportCenterPlan(
   panX: number,
   panY: number,

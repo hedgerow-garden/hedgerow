@@ -7,8 +7,10 @@ export function isOrientation(value: number): value is BedOrientation {
 }
 
 /**
- * Throws a layout error unless a bed's shape is whole inches, at least 1 inch
- * each way, and turned a quarter at a time.
+ * Checks a bed's shape.
+ *
+ * @throws `VALIDATION_ERROR` unless its origin and size are whole inches, it is
+ *   at least 1 inch each way, and it is turned a quarter at a time.
  */
 export function assertCompleteGeometry(input: {
   originXInches: number;

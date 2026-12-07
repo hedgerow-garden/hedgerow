@@ -1,6 +1,11 @@
 import type { SoilPhDto, SoilTestDto } from '@hedgerow/shared-types';
 
-/** The test that speaks for a bed: its own, or else its area's (ADR 0033). */
+/**
+ * The soil test that speaks for a bed: its own, or else its area's.
+ *
+ * @returns `null` when neither has one.
+ * @see ADR 0033
+ */
 export function testForBed(
   bed: { soilTest?: SoilTestDto | null; areaId?: string | null },
   areaTests: readonly SoilTestDto[] = [],
@@ -16,9 +21,12 @@ export const RETEST_AFTER_YEARS = 3;
 const ph = (value: number) => value.toFixed(1);
 
 /**
- * Advice when the tested pH where a plant grows is outside the crop's range (ADR 0033).
+ * Advice when the tested pH where a plant grows is outside the crop's range.
  * Direction only, no rates: those depend on texture and buffer pH, so the
  * lab's recommendation wins.
+ *
+ * @returns `null` when the pH is in range, or the pH or range is unknown.
+ * @see ADR 0033
  */
 export function phAdvice(
   name: string,

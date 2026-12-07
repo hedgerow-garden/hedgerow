@@ -62,12 +62,33 @@ export interface ProviderCompanion {
   shownIn: CompanionPlaceDto[];
 }
 
-/** A pest or disease, with its regional guidance (ADR 0045). */
+/**
+ * A pest or disease, with its regional guidance.
+ *
+ * @see ADR 0045
+ */
 export type ProviderPest = CatalogPestDto;
 
+/**
+ * A source of plant data. Features read sources only through this interface,
+ * never a provider's API (principle III).
+ */
 export interface PlantDataProvider {
+  /** Names the source in catalog records and pipeline runs. */
   readonly id: string;
+  /**
+   * Plants whose name matches the query.
+   *
+   * @param options - `limit` caps the results; each source has its own default.
+   */
   searchByName(query: string, options?: { limit?: number }): Promise<ProviderPlant[]>;
+  /**
+   * One page of the source's whole catalog, for the pipeline.
+   *
+   * @param options - `cursor` is the last page's `nextCursor`; a source may
+   *   ignore `limit` and return everything in one page.
+   * @returns No `nextCursor` on the last page.
+   */
   listPage(options?: { cursor?: string; limit?: number }): Promise<{
     items: ProviderPlant[];
     nextCursor?: string;

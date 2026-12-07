@@ -65,9 +65,14 @@ export class LayoutService {
   ) {}
 
   /**
-   * The plan of a season (ADR 0040): the current one, or the next, which is
-   * planned while this one grows. Beds and areas are the property's and the
-   * same in both; plantings are the season's annuals and every perennial.
+   * The plan of a season: the current one, or the next, which is planned
+   * while this one grows. Beds and areas are the property's and the same in
+   * both; plantings are the season's annuals and every perennial.
+   *
+   * @param season - The current season when left out.
+   * @throws `NOT_FOUND` for a non-member; `VALIDATION_ERROR` for a season
+   *   other than the current one or the next.
+   * @see ADR 0040
    */
   async get(userId: string, gardenId: string, season?: number): Promise<GardenLayoutDto> {
     const membership = await this.memberships.get(gardenId, userId);

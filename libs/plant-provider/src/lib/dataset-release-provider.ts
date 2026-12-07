@@ -33,20 +33,31 @@ export const BUNDLED_CATALOG = {
 
 /**
  * Reads a release of the hedgerow-data catalog
- * (open-garden-catalog-<version>.json) from disk. The file is outside input:
+ * (`open-garden-catalog-<version>.json`) from disk. The file is outside input:
  * it is used only when its SHA-256 is pinned in this app or its provenance
  * attestation (`<file>.sigstore.json`) shows the data repository's release
- * workflow built it, and only after it passes the schema below. See ADR 0019
- * and ADR 0020.
+ * workflow built it, and only after it passes the schema below. Each method
+ * reads the file again, and throws when it fails those checks.
+ *
+ * @see ADR 0019
+ * @see ADR 0020
  */
 export class DatasetReleaseProvider implements PlantDataProvider {
   readonly id = 'dataset';
-  /** `pinned`: SHA-256 hashes trusted without an attestation. */
+  /**
+   * @param file - The release file's path.
+   * @param pinned - SHA-256 hashes trusted without an attestation.
+   */
   constructor(
     private readonly file: string = BUNDLED_CATALOG.file,
     private readonly pinned: readonly string[] = [BUNDLED_CATALOG.sha256],
   ) {}
 
+  /**
+   * Plants whose common name or cultivar contains the query, case ignored.
+   *
+   * @param options - `limit` defaults to 20.
+   */
   async searchByName(query: string, options?: { limit?: number }): Promise<ProviderPlant[]> {
     const q = query.trim().toLowerCase();
     const hits = (await this.load()).plants.filter(
@@ -92,7 +103,11 @@ export interface Catalog {
 /**
  * Reads and validates a hedgerow-data release file. It must be the pinned
  * bundled release (by SHA-256) or carry a valid provenance attestation beside
- * it; throws otherwise, or when the file doesn't match the schema.
+ * it.
+ *
+ * @throws An `Error` saying why when the file can't be read, is neither
+ *   pinned nor attested, its attestation doesn't verify, or it doesn't match
+ *   the schema.
  */
 // ponytail: cognitive complexity 17 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
