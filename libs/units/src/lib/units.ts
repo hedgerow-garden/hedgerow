@@ -26,65 +26,117 @@ export function lengthUnit(units: Units): 'ft' | 'm' {
   return units === 'metric' ? 'm' : 'ft';
 }
 
-/** Input step for a plan length: half feet, or centimetres. */
+/**
+ * Input step for a plan length.
+ *
+ * @returns 0.5 (half feet) in imperial units, or 0.01 (centimetres) in metric.
+ */
 export function lengthStep(units: Units): number {
   return units === 'metric' ? 0.01 : 0.5;
 }
 
-/** A stored length as typed: feet on half-foot steps, or metres to the centimetre. */
+/**
+ * A stored length as the member types it.
+ *
+ * @param inches - The stored length, in inches.
+ * @returns Feet on half-foot steps, or metres to the centimetre.
+ */
 export function lengthInput(inches: number, units: Units): number {
   if (units === 'imperial') return inchesToFeetInput(inches);
   return Math.round(inches * CM_PER_INCH) / 100;
 }
 
-/** A typed plan length (feet or metres) in whole inches; 0 when it is not a number. */
+/**
+ * A typed plan length as stored.
+ *
+ * @param value - Feet or metres, as typed.
+ * @returns Whole inches; 0 when `value` is not a number.
+ */
 export function inchesFromInput(value: string | number, units: Units): number {
   if (units === 'imperial') return feetToInches(value);
   const n = typeof value === 'number' ? value : Number.parseFloat(value);
   return Number.isFinite(n) ? Math.round((n * 100) / CM_PER_INCH) : 0;
 }
 
-/** A typed plan length re-expressed after the member switches units. */
+/**
+ * A typed plan length re-expressed after the member switches units.
+ *
+ * @param value - The length as typed in `from` units: feet or metres.
+ * @returns The same length in `to` units, rounded as {@link lengthInput} rounds.
+ */
 export function convertLength(value: number, from: Units, to: Units): number {
   return from === to ? value : lengthInput(inchesFromInput(value, from), to);
 }
 
-/** A plan length with its unit: "4.5 ft" or "1.37 m". */
+/**
+ * A plan length with its unit: "4.5 ft" or "1.37 m".
+ *
+ * @param inches - The stored length, in inches.
+ */
 export function formatLength(inches: number, units: Units): string {
   return `${lengthInput(inches, units)} ${lengthUnit(units)}`;
 }
 
-/** A temperature in the member's units, to the degree: "16 °C" or "61 °F". */
+/**
+ * A temperature in the member's units, to the degree: "16 °C" or "61 °F".
+ *
+ * @param celsius - The temperature, in degrees Celsius.
+ */
 export function formatTemperature(celsius: number, units: Units): string {
   return units === 'metric'
     ? `${Math.round(celsius)} °C`
     : `${Math.round((celsius * 9) / 5 + 32)} °F`;
 }
 
-/** A temperature range in the member's units: "10–35 °C" or "50–95 °F". */
+/**
+ * A temperature range in the member's units: "10–35 °C" or "50–95 °F".
+ *
+ * @param minC - The low end, in degrees Celsius.
+ * @param maxC - The high end, in degrees Celsius.
+ */
 export function formatTemperatureRange(minC: number, maxC: number, units: Units): string {
   const [low] = formatTemperature(minC, units).split(' ');
   return `${low}–${formatTemperature(maxC, units)}`;
 }
 
-/** A plant's spacing: "12 in" or "30 cm". */
+/**
+ * A plant's spacing: "12 in" or "30 cm".
+ *
+ * @param inches - The spacing, in inches.
+ */
 export function formatSpacing(inches: number, units: Units): string {
   return units === 'metric' ? `${Math.round(inches * CM_PER_INCH)} cm` : `${inches} in`;
 }
 
-/** A tree's spacing, stored in whole feet, as typed: feet, or metres to a tenth. */
+/**
+ * A tree's spacing as the member types it.
+ *
+ * @param feet - The stored spacing, in whole feet.
+ * @returns Feet, or metres to a tenth.
+ */
 export function treeSpacingInput(feet: number, units: Units): number {
   return units === 'metric' ? Math.round((feet / FEET_PER_METRE) * 10) / 10 : feet;
 }
 
-/** A typed tree spacing (feet or metres) in whole feet; 0 when it is not a number. */
+/**
+ * A typed tree spacing as stored.
+ *
+ * @param value - Feet or metres, as typed.
+ * @returns Whole feet; 0 when `value` is not a number.
+ */
 export function feetFromTreeSpacing(value: string | number, units: Units): number {
   const n = typeof value === 'number' ? value : Number.parseFloat(value);
   if (!Number.isFinite(n)) return 0;
   return Math.round(units === 'metric' ? n * FEET_PER_METRE : n);
 }
 
-/** A bed's size on the plan: "8 × 4 ft", with its orientation when given ("8 × 4 ft · 30°"). */
+/**
+ * A bed's size on the plan: "8 × 4 ft", or "8 × 4 ft · 30°" with an orientation.
+ *
+ * @param lengthInches - The bed's length, in inches.
+ * @param widthInches - The bed's width, in inches.
+ * @param orientation - Degrees of rotation; left out of the text when undefined.
+ */
 export function formatPlanSize(
   lengthInches: number,
   widthInches: number,
@@ -98,12 +150,21 @@ export function formatPlanSize(
 
 const GRAMS_PER_POUND = 453.59237;
 
-/** The unit a harvest weight is typed in: pounds or kilograms (ADR 0038). */
+/**
+ * The unit a harvest weight is typed in: pounds or kilograms.
+ *
+ * @see ADR 0038
+ */
 export function weightUnit(units: Units): 'lb' | 'kg' {
   return units === 'metric' ? 'kg' : 'lb';
 }
 
-/** A typed harvest weight (pounds or kilograms) in whole grams; null when blank or not a number. */
+/**
+ * A typed harvest weight as stored.
+ *
+ * @param value - Pounds or kilograms, as typed; `null` or `''` when blank.
+ * @returns Whole grams; `null` when blank, not a number, or negative.
+ */
 export function gramsFromInput(value: string | number | null, units: Units): number | null {
   if (value === null || value === '') return null;
   const n = typeof value === 'number' ? value : Number.parseFloat(value);
@@ -111,7 +172,11 @@ export function gramsFromInput(value: string | number | null, units: Units): num
   return Math.round(units === 'metric' ? n * 1000 : n * GRAMS_PER_POUND);
 }
 
-/** A harvest weight: "2.4 lb" or "6 oz"; "1.2 kg" or "450 g". */
+/**
+ * A harvest weight: "2.4 lb" or "6 oz"; "1.2 kg" or "450 g".
+ *
+ * @param grams - The stored weight, in grams.
+ */
 export function formatWeight(grams: number, units: Units): string {
   if (units === 'metric') {
     return grams >= 1000 ? `${Math.round(grams / 100) / 10} kg` : `${grams} g`;

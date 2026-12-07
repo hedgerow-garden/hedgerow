@@ -195,10 +195,13 @@ parts you touch; do not rewrite it in an unrelated change.
   `sunDisagrees`). Use the glossary's words, the same word for the same thing
   everywhere, and no abbreviations a newcomer would have to look up.
 - **Doc comments.** Every exported function and class in a library has a
-  `/** … */` comment (lint): what it is for, and what the signature cannot
-  say, such as units, ranges, what `null` means, what it throws, or the ADR
-  that decided it. Write sentences, not `@param` or `@returns` tags that repeat
-  the types. In apps, document what is not obvious.
+  `/** … */` comment (lint): a sentence on what it is for, then TSDoc tags
+  for what the signature cannot say (ADR 0054). Use `@param name - …` for
+  units, ranges, and what `null` means for that argument; `@returns` for what
+  an empty or `null` result means; `@throws` for a domain error; `{@link Name}`
+  to point at another export; `@see` for the ADR that decided it; and
+  `@deprecated` with what to use instead. A tag that only repeats the type is
+  noise: leave it out. In apps, document what is not obvious.
 - **Functions.** One job each, at most cognitive complexity 15 (lint). Past
   four parameters, or with two neighbours of the same type that could be
   swapped by mistake, take one options object. Domain rules are pure

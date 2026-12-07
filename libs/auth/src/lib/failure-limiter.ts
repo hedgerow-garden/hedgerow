@@ -15,7 +15,11 @@ export class FailureLimiter {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Milliseconds until `key` may try again; 0 when it may try now. */
+  /**
+   * How long `key` must wait before it may try again.
+   *
+   * @returns Milliseconds; 0 when it may try now.
+   */
   retryAfterMs(key: string): number {
     const recent = this.recent(key);
     if (recent.length < this.max) return 0;

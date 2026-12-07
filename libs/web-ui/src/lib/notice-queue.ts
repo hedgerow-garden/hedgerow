@@ -20,7 +20,8 @@ export type NoticeQueue = {
 
 /**
  * The queue of notices shown one at a time, each dismissed after its time.
- * `opts` replaces the clock, ids, and timer in tests.
+ *
+ * @param opts - Replaces the clock, ids, and timer, for tests.
  */
 export function createNoticeQueue(opts?: {
   now?: () => number;

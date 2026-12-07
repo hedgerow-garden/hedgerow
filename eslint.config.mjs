@@ -225,6 +225,27 @@ export default tseslint.config(
     },
   },
   {
+    // Doc comments are TSDoc (ADR 0054): tags are optional, but a tag that is
+    // there must be one TypeDoc and the IDE read, name a real parameter, and
+    // leave types to TypeScript.
+    files: ['libs/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
+    plugins: { jsdoc },
+    settings: { jsdoc: { mode: 'typescript' } },
+    rules: {
+      'jsdoc/check-tag-names': [
+        'error',
+        { definedTags: ['remarks', 'typeParam', 'privateRemarks', 'defaultValue'] },
+      ],
+      'jsdoc/check-param-names': [
+        'error',
+        { checkDestructured: false, disableMissingParamChecks: true },
+      ],
+      'jsdoc/require-hyphen-before-param-description': ['error', 'always'],
+      'jsdoc/no-types': 'error',
+      'jsdoc/empty-tags': 'error',
+    },
+  },
+  {
     // Vitest's asymmetric matchers and mock.calls are typed any. Test helpers
     // and the live/browser suites follow the same rules as specs.
     files: ['**/*.spec.ts', 'apps/*-e2e/**/*.ts', '**/test-db.ts', '**/test-memory.ts'],

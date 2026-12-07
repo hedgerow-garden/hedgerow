@@ -113,8 +113,9 @@ export class AuthService {
   /**
    * Give an existing account the admin role. Never creates an account: email
    * addresses are not verified, so promoting at sign-up would let whoever
-   * registers the address first become admin. Returns false when no account
-   * has that email yet.
+   * registers the address first become admin.
+   *
+   * @returns `false` when no account has that email yet.
    */
   async promoteToAdmin(email: string): Promise<boolean> {
     const rows = await this.db
@@ -128,8 +129,9 @@ export class AuthService {
   /**
    * Change a member's password after checking the current one, and sign out
    * every other session, so a device someone else may hold loses access.
-   * The session making the change (`keepToken`) stays signed in. False when
-   * the current password is wrong.
+   *
+   * @param keepToken - The session making the change, which stays signed in.
+   * @returns `false` when the current password is wrong.
    */
   async changePassword(
     userId: string,
@@ -188,9 +190,11 @@ export class AuthService {
   }
 
   /**
-   * A one-time reset link token for the account with this email, valid for an
-   * hour; any earlier link for it stops working. Null when no account has the
-   * address (callers must not reveal that to whoever asked).
+   * A one-time reset link token for the account with this email, valid for
+   * {@link RESET_LINK_MS}; any earlier link for it stops working.
+   *
+   * @returns `null` when no account has the address. Callers must not reveal
+   *   that to whoever asked.
    */
   async createPasswordReset(email: string): Promise<{ email: string; token: string } | null> {
     const [user] = await this.db
@@ -213,7 +217,9 @@ export class AuthService {
 
   /**
    * Set a new password from a reset link. The link works once; every session
-   * of the account is signed out. False when the link is unknown or expired.
+   * of the account is signed out.
+   *
+   * @returns `false` when the link is unknown or expired.
    */
   async resetPassword(token: string, newPassword: string): Promise<boolean> {
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);

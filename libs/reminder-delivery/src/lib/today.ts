@@ -19,10 +19,11 @@ export interface TodaySources {
 }
 
 /**
- * What a member has to do on `asOf` (a `YYYY-MM-DD` day), across every
- * property: care that is overdue or due, and crops not yet planted whose
- * sowing or planting window is open this week; and frost or heat ahead for
- * plants in beds.
+ * What a member has to do on a day, across every property: care that is
+ * overdue or due, and crops not yet planted whose sowing or planting window
+ * is open this week; and frost or heat ahead for plants in beds.
+ *
+ * @param asOf - The day, `YYYY-MM-DD`.
  */
 // ponytail: cognitive complexity 32 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity

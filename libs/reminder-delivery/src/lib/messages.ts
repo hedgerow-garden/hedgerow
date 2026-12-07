@@ -13,7 +13,12 @@ function weekday(day: string): string {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
-/** "Frost likely Wed, Nov 18 (low 28 °F)" or "Heat Thu, Jul 2 (high 95 °F)". */
+/**
+ * A weather alert's headline: "Frost likely Wed, Nov 18 (low 28 °F)" or
+ * "Heat Thu, Jul 2 (high 95 °F)".
+ *
+ * @param units - The member's units, for the temperature.
+ */
 export function alertHeadline(alert: WeatherAlertDto, units: Units = 'imperial'): string {
   const temp = formatTemperature(alert.tempC, units);
   return alert.kind === 'frost'
@@ -35,8 +40,12 @@ function careTasks(tasks: TodayTaskDto[]) {
 }
 
 /**
- * One push for the day, or null when no care is due. The shape is what the
- * Angular service worker shows as a notification; a tap opens Today.
+ * One push for the day. A weather alert, when there is one, comes first.
+ *
+ * @param units - The member's units, for an alert's temperature.
+ * @returns The JSON payload the Angular service worker shows as a
+ *   notification, where a tap opens Today; `null` when no care is due and
+ *   there is no alert.
  */
 export function pushMessage(
   tasks: TodayTaskDto[],
@@ -71,7 +80,11 @@ export function pushMessage(
   });
 }
 
-/** The daily email, or null when there is nothing to say. Plain text. */
+/**
+ * The daily email, in plain text.
+ *
+ * @returns `null` when there is nothing to say.
+ */
 // ponytail: cognitive complexity 26 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function digestEmail(
