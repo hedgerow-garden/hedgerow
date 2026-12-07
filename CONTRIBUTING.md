@@ -440,4 +440,15 @@ machine does.
 
 Every library is also `type:lib`. Which tags may use which is in
 [ADR 0053](docs/adr/0053-module-boundaries.md) and enforced by lint; a new
-library takes a scope and a layer from there.
+library takes a scope and a layer from there. `npx nx graph` draws the
+libraries and what each uses, with these tags.
+
+**Your editor.** The workspace recommends VS Code extensions
+(`.vscode/extensions.json`), which it offers when you open the folder:
+
+- Nx Console, to run targets and see the graph;
+- the Angular Language Service, which type-checks templates and jumps from a
+  template to its component;
+- ESLint and Prettier, which show the same problems CI fails on;
+- EditorConfig;
+- the Vitest and Playwright test explorers, to run one test from the editor.
