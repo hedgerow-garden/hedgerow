@@ -16,9 +16,13 @@ export function roleAllows(role: string, access: GardenAccess): boolean {
 }
 
 /**
- * The one permission check (principle V): a non-member gets "Garden not
- * found", so a property's existence does not leak, and a member whose role
- * falls short gets `refused`. Returns the membership for the caller to use.
+ * The one permission check (principle V).
+ *
+ * @param membership - The member's row for the property; null or undefined for a non-member.
+ * @param refused - Builds the error for a member whose role falls short.
+ * @returns The membership, for the caller to use.
+ * @throws A `NOT_FOUND` domain error, "Garden not found", for a non-member, so
+ *   a property's existence does not leak; `refused()` when the role falls short.
  */
 export function gardenAccess<M extends { role: string }>(
   membership: M | null | undefined,

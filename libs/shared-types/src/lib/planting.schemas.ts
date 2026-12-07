@@ -62,7 +62,11 @@ export const plantingCreateSchema = z
     }
   });
 
-/** Log a harvest: the day, and optionally its weight in grams and a count (ADR 0038). */
+/**
+ * Log a harvest: the day, and optionally its weight in grams and a count.
+ *
+ * @see ADR 0038
+ */
 export const harvestLogSchema = z
   .object({
     harvestedOn: isoDate,

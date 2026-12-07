@@ -47,7 +47,11 @@ export interface CalendarEntryDto {
   zoneMax: number;
   zoneMismatch: boolean | null;
   windows: CalendarWindowsDto;
-  /** Has a planned planting this season: not in the ground yet (ADR 0040). */
+  /**
+   * Has a planned planting this season: not in the ground yet.
+   *
+   * @see ADR 0040
+   */
   planned: boolean;
   /** Has a planting in the ground this season. */
   planted: boolean;
@@ -61,7 +65,11 @@ export interface CalendarDto {
   lastFrost: MonthDayDto | null;
   firstFrost: MonthDayDto | null;
   entries: CalendarEntryDto[];
-  /** The season shown (ADR 0040): the current one or the next. */
+  /**
+   * The season shown: the current one or the next.
+   *
+   * @see ADR 0040
+   */
   seasonYear?: number;
   currentSeasonYear?: number;
   page: number;
@@ -75,15 +83,23 @@ export interface CalendarAddDto {
   seasonYear?: number;
 }
 
-/** A month averaging this or warmer seldom sees a frost night (ADR 0025). */
+/**
+ * A month averaging this or warmer seldom sees a frost night.
+ *
+ * @see ADR 0025
+ */
 export const FROST_RARE_MEAN_C = 7;
 
 /**
  * Frost is rare here: twelve monthly mean temperatures, the coldest at least
- * FROST_RARE_MEAN_C. Where this holds and there are no frost dates, sowing
- * windows follow the monthly temperatures instead.
+ * {@link FROST_RARE_MEAN_C}. Where this holds and there are no frost dates,
+ * sowing windows follow the monthly temperatures instead.
  * ponytail: one threshold on the coldest month; a frost-night count per year
  * from the same daily data would be more exact.
+ *
+ * @param monthlyMeanC - Mean daily temperature in each month, January first,
+ *   °C; null, undefined, or fewer than twelve months is not frost-rare.
+ * @see ADR 0025
  */
 export function frostRare(monthlyMeanC: readonly number[] | null | undefined): boolean {
   return monthlyMeanC?.length === 12 && Math.min(...monthlyMeanC) >= FROST_RARE_MEAN_C;

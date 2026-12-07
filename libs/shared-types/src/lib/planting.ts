@@ -26,8 +26,10 @@ export interface NamedBedDto {
 export type NutrientLevel = 'low' | 'medium' | 'high';
 
 /**
- * One soil test (ADR 0033), of an area or of a bed whose soil differs; the
+ * One soil test, of an area or of a bed whose soil differs; the
  * bed's own test wins. Every measurement is optional; a lab may report only some.
+ *
+ * @see ADR 0033
  */
 export interface SoilTestDto {
   id: string;
@@ -69,7 +71,11 @@ export interface PlantingDto {
   cultivar: string | null;
   plantType: PlantType;
   status: PlantStatus;
-  /** The day the household means to sow or plant out (ADR 0040). */
+  /**
+   * The day the household means to sow or plant out.
+   *
+   * @see ADR 0040
+   */
   plannedOn?: IsoDate | null;
   /** The day it was really sown or planted out; null while it is planned. */
   plantedOn: IsoDate | null;
@@ -95,7 +101,11 @@ export interface PlantingDto {
   updatedAt: string;
 }
 
-/** One day's harvest from a planting (ADR 0038): a weight in grams, a count, both, or neither. */
+/**
+ * One day's harvest from a planting: a weight in grams, a count, both, or neither.
+ *
+ * @see ADR 0038
+ */
 export interface HarvestDto {
   harvestedOn: IsoDate;
   grams: number | null;
@@ -118,7 +128,11 @@ export interface HarvestTotalsDto {
   crops: CropHarvestDto[];
 }
 
-/** What a succession series added, and the sowings it left out (ADR 0037). */
+/**
+ * What a succession series added, and the sowings it left out.
+ *
+ * @see ADR 0037
+ */
 export interface PlantingRepeatResultDto {
   list: PlantingListDto;
   added: number;
@@ -133,7 +147,11 @@ export interface PlantingRepeatResultDto {
 export interface PlantingListDto {
   gardenId: string;
   myRole: GardenRole;
-  /** The season listed (ADR 0040): the current one or the next. */
+  /**
+   * The season listed: the current one or the next.
+   *
+   * @see ADR 0040
+   */
   seasonYear?: number;
   currentSeasonYear?: number;
   beds: NamedBedDto[];

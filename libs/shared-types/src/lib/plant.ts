@@ -17,7 +17,11 @@ export const ROOTSTOCK_LABELS: Record<Rootstock, string> = {
 /** A tree's spacing on each rootstock; null where the catalog has none. */
 export type RootstockSpacingDto = Record<Rootstock, number | null>;
 
-/** The three spacing columns as one value, or null for a plant with none. */
+/**
+ * The three spacing columns as one value, in inches.
+ *
+ * @returns Null for a plant with no rootstock spacing at all.
+ */
 export function rootstockSpacing(row: {
   dwarfSpacingInches?: number | null;
   semiDwarfSpacingInches?: number | null;
@@ -38,7 +42,9 @@ export type RootstockSupport = 'none' | 'young' | 'always';
  * A rootstock sold under a name (M.9, Bud 9, Gisela 5), from the dataset.
  * It belongs to one of the three size classes, whose spacing it takes unless
  * it has its own. The name is unique within its crop, and a planting records
- * its rootstock by that name (ADR 0021).
+ * its rootstock by that name.
+ *
+ * @see ADR 0021
  */
 export interface NamedRootstockDto {
   id: string;
@@ -56,7 +62,9 @@ export interface NamedRootstockDto {
 
 /**
  * A tree's rootstock: a size class, and the named rootstock within it when
- * the household picked one. A planting records it by `name` (ADR 0021).
+ * the household picked one. A planting records it by `name`.
+ *
+ * @see ADR 0021
  */
 export interface RootstockChoice {
   sizeClass: Rootstock;
@@ -67,8 +75,12 @@ export interface RootstockChoice {
 
 /**
  * The rootstock a planting's recorded name stands for: a named rootstock of
- * the crop, else a size class by its label. Null for a name that is neither,
- * such as one typed before rootstocks had names.
+ * the crop, else a size class by its label. Names match ignoring case.
+ *
+ * @param name - The planting's recorded rootstock name.
+ * @returns Null for a blank name, or one that is neither, such as one typed
+ *   before rootstocks had names.
+ * @see ADR 0021
  */
 export function rootstockChoice(
   plant: { namedRootstocks?: NamedRootstockDto[] | null },
@@ -97,7 +109,9 @@ export type RootstockCropCoefficientsDto = Partial<
 /**
  * A planting's crop coefficients: its rootstock class's where the catalog
  * gives them, else the crop's own. The growth stages are always the crop's.
- * Null where neither has any.
+ *
+ * @param rootstock - The planting's recorded rootstock name; see {@link rootstockChoice}.
+ * @returns Null where neither the rootstock class nor the crop has any.
  */
 export function rootstockCropCoefficients(
   plant: {
@@ -137,7 +151,9 @@ export interface PlantSummaryDto {
 
 /**
  * Temperatures a crop grows and is sown in, from the dataset. Where there is
- * no frost to anchor windows to, these place them instead (ADR 0025).
+ * no frost to anchor windows to, these place them instead.
+ *
+ * @see ADR 0025
  */
 export interface SowingTemperatureDto {
   /** Air temperature range for growth, °C. */
@@ -206,7 +222,9 @@ export type ScoutStage = 'seedling' | 'vegetative' | 'flowering' | 'fruiting';
 
 /**
  * Controls in IPM order. Products allowed in organic growing come before
- * conventional ones, which are shown only on request (ADR 0044).
+ * conventional ones, which are shown only on request.
+ *
+ * @see ADR 0044
  */
 export interface PestControlsDto {
   cultural: string[];
@@ -228,7 +246,11 @@ export interface PestRegionDto {
   reference: string;
 }
 
-/** A pest or disease from the dataset, as the catalog stores it (ADR 0045). */
+/**
+ * A pest or disease from the dataset, as the catalog stores it.
+ *
+ * @see ADR 0045
+ */
 export interface CatalogPestDto {
   id: string;
   name: string;

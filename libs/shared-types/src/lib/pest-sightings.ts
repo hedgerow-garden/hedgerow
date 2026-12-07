@@ -1,4 +1,8 @@
-/** How bad a pest sighting was (ADR 0051): words a gardener picks at a glance. */
+/**
+ * How bad a pest sighting was: words a gardener picks at a glance.
+ *
+ * @see ADR 0051
+ */
 export type PestSeverity = 'few' | 'spreading' | 'damaging';
 
 export const PEST_SEVERITIES: readonly PestSeverity[] = ['few', 'spreading', 'damaging'];
@@ -20,7 +24,11 @@ export interface PestLookupItemDto {
   attacksBed: boolean;
 }
 
-/** One of a property's own pests, for anything the shared catalog lacks (ADR 0051). */
+/**
+ * One of a property's own pests, for anything the shared catalog lacks.
+ *
+ * @see ADR 0051
+ */
 export interface GardenPestDto {
   id: string;
   name: string;
@@ -29,7 +37,11 @@ export interface GardenPestDto {
   sightings: number;
 }
 
-/** A pest seen on a bed on a day (ADR 0051). */
+/**
+ * A pest seen on a bed on a day.
+ *
+ * @see ADR 0051
+ */
 export interface PestSightingDto {
   id: string;
   bedId: string;
@@ -48,7 +60,11 @@ export interface PestSightingDto {
   recordedBy: string | null;
 }
 
-/** Recording a sighting (ADR 0051): the pest is exactly one catalog or property pest. */
+/**
+ * Recording a sighting: the pest is exactly one catalog or property pest.
+ *
+ * @see ADR 0051
+ */
 export interface PestSightingCreateDto {
   bedId: string;
   plantingId?: string | null;

@@ -9,7 +9,11 @@ const cropId = z
   .max(80)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 
-/** Recording a sighting (ADR 0051): the pest is exactly one catalog or property pest. */
+/**
+ * Recording a sighting: the pest is exactly one catalog or property pest.
+ *
+ * @see ADR 0051
+ */
 export const pestSightingCreateSchema = z.object({
   bedId: z.uuid(),
   plantingId: z.uuid().nullable().optional(),

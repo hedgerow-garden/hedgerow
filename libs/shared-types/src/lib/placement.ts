@@ -110,8 +110,12 @@ export function plantOutPatch(bedId: string): { bedId: string; trayId: null } {
 }
 
 /**
- * Why a plant may not go in a bed, or null. `station` is the bed's: a tree bed
- * holds one tree.
+ * Why a plant may not go in a bed: a mismatch with the area type is a hard
+ * gate, like spacing.
+ *
+ * @param existing - The plantings already in the bed.
+ * @param station - The bed's station; a tree bed holds one tree.
+ * @returns A message to show the household, or null when the plant may go there.
  */
 export function placementRefusal(
   area: AreaKind,

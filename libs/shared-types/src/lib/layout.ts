@@ -58,7 +58,11 @@ export interface LayoutPlantingDto {
   spacingInches: number | null;
   startMethod: StartMethod;
   indoorStartedOn: IsoDate | null;
-  /** The planned sow or planting-out day; drawn as an outline until planted (ADR 0040). */
+  /**
+   * The planned sow or planting-out day; drawn as an outline until planted.
+   *
+   * @see ADR 0040
+   */
   plannedOn?: IsoDate | null;
   /** The day it was really sown or planted out; absent or null while planned. */
   plantedOn?: IsoDate | null;
@@ -112,7 +116,11 @@ export interface LayoutAreaPutDto {
 export interface GardenLayoutDto {
   gardenId: string;
   myRole: GardenRole;
-  /** The season this plan shows (ADR 0040): the current one or the next. */
+  /**
+   * The season this plan shows: the current one or the next.
+   *
+   * @see ADR 0040
+   */
   seasonYear?: number;
   /** The property's current season; the next one can be planned while it grows. */
   currentSeasonYear?: number;
@@ -121,7 +129,11 @@ export interface GardenLayoutDto {
   plantings: LayoutPlantingDto[];
   flags: LayoutFlagDto[];
   priorCrops?: PriorCropDto[];
-  /** Pests seen on each bed the season before, for next season's advice (ADR 0051). */
+  /**
+   * Pests seen on each bed the season before, for next season's advice.
+   *
+   * @see ADR 0051
+   */
   pestHistory?: BedPestDto[];
   pairs?: CompanionPairDto[];
   /** Each area's latest soil test. */
