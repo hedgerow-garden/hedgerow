@@ -50,9 +50,14 @@ export interface WarmClimate {
  * they hang off frost, worked out in real years (last frost in `year`, first
  * frost in the year it falls), so windows that cross 29 February or the year
  * end land on the right day. Without frost dates they follow the monthly
- * temperatures, when the property and the crop have them (ADR 0025).
- * A fall sowing needs the first frost, so it is left out there. Harvest
- * follows the first sowing or planting, not the fall one.
+ * temperatures, when the property and the crop have them. A fall sowing needs
+ * the first frost, so it is left out there. Harvest follows the first sowing
+ * or planting, not the fall one.
+ *
+ * @param year - The season's year; its last frost falls in it.
+ * @param warm - Monthly mean temperatures (°C) and the crop's sowing
+ *   temperatures, for a property without frost dates.
+ * @see ADR 0025
  */
 export function computeWindows(
   frost: GardenFrost,
@@ -160,7 +165,11 @@ function datedWindows(
   };
 }
 
-/** Where a sowing series may land, as ISO dates (ADR 0037). */
+/**
+ * Where a sowing series may land, as `YYYY-MM-DD` dates.
+ *
+ * @see ADR 0037
+ */
 export interface SowingPlan {
   /** The windows a crop goes in this season: sowing (or planting out) and fall sowing. */
   windows: { from: string; to: string }[];
@@ -180,8 +189,16 @@ export const FALL_FACTOR_DAYS = 14;
 /**
  * When a crop goes in during `year`: its sowing (or planting-out) window and
  * any fall sowing, and the last sowing that ripens before first frost. Windows
- * follow the property's frost dates or, without frost, its temperatures
- * (ADR 0025).
+ * follow the property's frost dates or, without frost, its temperatures.
+ *
+ * @param daysToMaturity - Days from sowing to harvest. Without it, or without
+ *   frost dates, the last sowing is the fall window's end, or `null` when
+ *   there is no fall window.
+ * @param frostTender - Adds two weeks to the last sowing's margin, for a crop
+ *   frost kills.
+ * @param startMethod - `'transplant'` uses the planting-out window; anything
+ *   else the sowing window.
+ * @see ADR 0025
  */
 export function sowingPlan(
   frost: GardenFrost,

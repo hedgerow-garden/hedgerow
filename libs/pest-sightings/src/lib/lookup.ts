@@ -9,9 +9,12 @@ export interface CatalogPestEntry {
 }
 
 /**
- * The pests a sighting can name, in the order the lookup offers them (ADR 0051):
- * those attacking a crop growing in the bed first, then the rest, each group A
- * to Z by name. The shared catalog's pests and the property's own are mixed.
+ * The pests a sighting can name, in the order the lookup offers them: those
+ * attacking a crop growing in the bed first, then the rest, each group A to Z
+ * by name. The shared catalog's pests and the property's own are mixed.
+ *
+ * @param bedCrops - Crop ids growing in the bed; empty puts every pest in one group.
+ * @see ADR 0051
  */
 export function pestLookup(
   catalog: CatalogPestEntry[],
@@ -44,9 +47,12 @@ export function pestLookup(
 }
 
 /**
- * Why a name can't be used for one of the property's own pests, or null when it
- * can: it repeats a shared catalog pest's name or alias, or another of the
- * property's pests (`exceptId` is the pest being renamed). Case is ignored.
+ * Why a name can't be used for one of the property's own pests: it repeats a
+ * shared catalog pest's name or alias, or another of the property's pests.
+ * Case is ignored.
+ *
+ * @param exceptId - The pest being renamed, which may keep its own name.
+ * @returns A message safe to show a household; `null` when the name can be used.
  */
 export function pestNameProblem(
   name: string,

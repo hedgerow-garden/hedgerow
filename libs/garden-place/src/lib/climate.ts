@@ -95,7 +95,12 @@ function percentile(values: number[], p: number): number {
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)]!;
 }
 
-/** USDA hardiness zone from a mean annual extreme minimum: 10 °F bands from -60 °F. */
+/**
+ * USDA hardiness zone from a mean annual extreme minimum: 10 °F bands from -60 °F.
+ *
+ * @param celsius - The mean annual extreme minimum, in °C.
+ * @returns A whole zone, 1 to 13.
+ */
 export function zoneFromMinimum(celsius: number): number {
   const fahrenheit = (celsius * 9) / 5 + 32;
   return Math.min(13, Math.max(1, Math.floor((fahrenheit + 60) / 10) + 1));

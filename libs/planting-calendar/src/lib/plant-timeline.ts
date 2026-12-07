@@ -31,8 +31,10 @@ const MONTH_START = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 
 /**
  * A crop's sowing, planting, and harvest windows at one property this
- * season, laid out across the year; null when the property has neither
- * frost dates nor monthly temperatures to place them by.
+ * season, laid out across the year.
+ *
+ * @returns `null` when the property has neither frost dates nor monthly
+ *   temperatures to place them by.
  */
 export function plantTimeline(
   place: GardenFrost & { monthlyMeanC: readonly number[] | null },

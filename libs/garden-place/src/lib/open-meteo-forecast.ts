@@ -34,7 +34,12 @@ export class OpenMeteoForecast {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** The forecast, or null when Open-Meteo cannot be read (a failure is not cached). */
+  /**
+   * The forecast for a point and day, shared for an hour.
+   *
+   * @param asOf - The day, `YYYY-MM-DD`.
+   * @returns `null` when Open-Meteo cannot be read; a failure is not cached.
+   */
   daily(latitude: number, longitude: number, asOf: string): Promise<ForecastBody | null> {
     const key = `${latitude.toFixed(3)},${longitude.toFixed(3)},${asOf}`;
     const hit = this.cache.get(key);

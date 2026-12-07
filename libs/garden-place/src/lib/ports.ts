@@ -40,8 +40,13 @@ export interface DayWater {
 
 export interface WaterOutlook {
   /**
-   * Evapotranspiration and rain keyed by YYYY-MM-DD, from 30 days before
-   * `asOf` to 6 days after. Null when the weather cannot be read.
+   * Evapotranspiration and rain by day, from 30 days before `asOf` to 6 days
+   * after.
+   *
+   * @param latitude - In degrees.
+   * @param longitude - In degrees.
+   * @param asOf - The day, `YYYY-MM-DD`.
+   * @returns Keyed by `YYYY-MM-DD`; `null` when the weather cannot be read.
    */
   daily(
     latitude: number,
@@ -58,8 +63,12 @@ export interface DayTemperatures {
 
 export interface TemperatureOutlook {
   /**
-   * Forecast lows and highs keyed by YYYY-MM-DD, from `asOf` for a few days.
-   * Null when the forecast cannot be read.
+   * Forecast lows and highs by day, from `asOf` for a few days.
+   *
+   * @param latitude - In degrees.
+   * @param longitude - In degrees.
+   * @param asOf - The first day, `YYYY-MM-DD`.
+   * @returns Keyed by `YYYY-MM-DD`; `null` when the forecast cannot be read.
    */
   daily(
     latitude: number,

@@ -19,7 +19,12 @@ export function addWeeks(md: MonthDayDto, weeks: number, year: number): DatedMon
   return addDays(md, weeks * 7, year);
 }
 
-/** `md` in `year`, moved by days; the result keeps its own year. */
+/**
+ * `md` in `year`, moved by days.
+ *
+ * @param days - Days to move; negative moves back.
+ * @returns The moved day with its own year, which may differ from `year`.
+ */
 export function addDays(md: MonthDayDto, days: number, year: number): DatedMonthDay {
   return fromUtc(Date.UTC(year, md.month - 1, md.day) + days * MS_DAY);
 }
