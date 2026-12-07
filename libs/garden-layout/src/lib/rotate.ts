@@ -8,15 +8,21 @@ export type RotatableBed = {
   orientation: BedOrientation;
 };
 
-/** 90° step. Does not swap stored length/width or rewrite local placement coords. */
+/**
+ * The bed turned a further 90°. Its stored length and width, and the
+ * placements inside it, are left as they are.
+ */
 export function rotateBed90<T extends RotatableBed>(bed: T): T {
   const next = ((bed.orientation + 90) % 360) as BedOrientation;
   return { ...bed, orientation: next };
 }
 
 /**
- * A point in a bed's own inches (from its corner, before turning) in plan
- * inches, for the bed's origin and orientation. Not rounded.
+ * A point in a bed's own inches in plan inches, for the bed's origin and
+ * orientation. Not rounded.
+ *
+ * @param localX - Inches from the bed's corner, before turning.
+ * @param localY - Inches from the bed's corner, before turning.
  */
 export function localToPlan(
   bed: RotatableBed,

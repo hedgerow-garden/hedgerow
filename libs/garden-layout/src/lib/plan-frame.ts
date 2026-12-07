@@ -125,9 +125,12 @@ function baseFit(viewport: { width: number; height: number }, plot: PlanFrame) {
 }
 
 /**
- * The zoom and pan that show `area` (in plan inches) centred and as large as
- * fits, within the scale limits. With no room to draw in, the plan is shown
- * as is.
+ * The zoom and pan that show an area of the plan centred and as large as
+ * fits, within the scale limits.
+ *
+ * @param viewport - In screen pixels.
+ * @param area - In plan inches.
+ * @returns A zoom of 1 and no pan when the viewport or the area is empty.
  */
 export function fitView(
   viewport: { width: number; height: number },
@@ -150,7 +153,12 @@ export function fitView(
   return { scale, panX: viewport.width / 2 - scale * cx, panY: viewport.height / 2 - scale * cy };
 }
 
-/** The part of the plan (in inches) a view shows: what to remember and restore. */
+/**
+ * The part of the plan a view shows: what to remember and restore.
+ *
+ * @param viewport - In screen pixels.
+ * @returns In plan inches.
+ */
 export function visibleArea(
   viewport: { width: number; height: number },
   plot: PlanFrame,

@@ -38,8 +38,8 @@ export function classifyGesture(hit: PlanHit): PlanGesture {
 export const CLICK_INCH_THRESHOLD = 4;
 
 /**
- * Whether a pointer that moved from start to end (plan inches) clicked rather
- * than dragged: it moved less than `threshold`.
+ * Whether a pointer that moved from start to end clicked rather than dragged:
+ * it moved less than `threshold`. Every argument is in plan inches.
  */
 export function isClickNotDrag(
   startX: number,

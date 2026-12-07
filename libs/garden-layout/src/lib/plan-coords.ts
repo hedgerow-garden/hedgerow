@@ -1,6 +1,12 @@
 import { localToPlan, type RotatableBed } from './rotate';
 
-/** Inverse of localToPlan. Local inches of a plan-space point relative to a sized bed. */
+/**
+ * A plan point in a bed's own inches: the inverse of {@link localToPlan},
+ * rounded to whole inches.
+ *
+ * @param planX - In plan inches.
+ * @param planY - In plan inches.
+ */
 export function planToLocal(
   bed: RotatableBed,
   planX: number,
@@ -37,7 +43,7 @@ export function planToLocal(
 }
 
 /**
- * A point in a bed's own inches after going to plan inches and back; rounding
+ * A point in a bed's own inches after going to plan inches and back. Rounding
  * can move it by an inch, which a placement must survive.
  */
 export function roundTripLocal(
@@ -49,7 +55,14 @@ export function roundTripLocal(
   return planToLocal(bed, plan.x, plan.y);
 }
 
-/** Map a client (screen) point into plan inches given pan/scale of the viewport. */
+/**
+ * A screen point in plan inches, for the viewport's pan and zoom.
+ *
+ * @param clientX - In screen pixels.
+ * @param clientY - In screen pixels.
+ * @param pxPerInch - Screen pixels per plan inch at a zoom of 1.
+ * @returns Whole plan inches.
+ */
 export function clientToPlanWithPanScale(
   clientX: number,
   clientY: number,

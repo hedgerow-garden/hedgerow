@@ -1,6 +1,9 @@
 /**
- * How far apart two plants must be, in inches: the larger of their spacings.
- * Null when either has none, which never conflicts.
+ * How far apart two plants must be: the larger of their spacings.
+ *
+ * @param a - A spacing, in inches.
+ * @param b - A spacing, in inches.
+ * @returns Inches; `null` when either has none, which never conflicts.
  */
 export function pairRequiredSpacing(a: number | null, b: number | null): number | null {
   if (a === null || b === null) return null;
@@ -53,8 +56,10 @@ export function fitsInBed(
 }
 
 /**
- * Whether a plant at (x, y) in a bed, in bed inches, keeps half its spacing
- * from every edge. Always true for a plant with no spacing (null).
+ * Whether a plant at a point in a bed keeps half its spacing from every edge.
+ * Every argument is in the bed's own inches.
+ *
+ * @param spacingInches - `null` always fits.
  */
 export function placementFits(
   xInches: number,

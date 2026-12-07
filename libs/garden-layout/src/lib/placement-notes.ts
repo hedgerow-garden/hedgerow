@@ -35,8 +35,9 @@ export type NotePlanting = {
 };
 
 /**
- * Free-text sun ("Full sun", "part shade") as full, part, or shade; null when
- * it says none of them.
+ * Free-text sun ("Full sun", "part shade") as full, part, or shade.
+ *
+ * @returns `null` when it is empty or says none of them.
  */
 export function normalizeSun(value: string | null | undefined): 'full' | 'part' | 'shade' | null {
   if (!value) return null;
@@ -61,7 +62,13 @@ export function sunDisagrees(
   return bed !== plant;
 }
 
-/** Feet win for a tree. Catalog inches stay when feet are unset. */
+/**
+ * A planting's spacing: a tree's own, in feet, wins over the catalog's.
+ *
+ * @param spacingFeet - The tree's own spacing, in feet; ignored unless above 0.
+ * @param catalogInches - The crop's catalog spacing, in inches.
+ * @returns Inches; `null` when neither is known.
+ */
 export function spacingInchesFor(
   spacingFeet: number | null | undefined,
   catalogInches: number | null,

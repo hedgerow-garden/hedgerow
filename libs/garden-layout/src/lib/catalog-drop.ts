@@ -7,7 +7,17 @@ export type CatalogDropOutcome = 'ok' | 'miss' | 'spacing' | 'fit';
 
 const PROBE_ID = 'catalog-drop-probe';
 
-/** Outcome for a new catalog-from-panel planting at a plan-inch point in the open bed. */
+/**
+ * What happens when a plant dragged from the catalog panel is dropped on the
+ * open bed.
+ *
+ * @param planX - The drop point, in plan inches.
+ * @param planY - The drop point, in plan inches.
+ * @param spacingInches - The plant's spacing, in inches.
+ * @returns `'miss'` outside the bed (or when it has no shape), `'fit'` too
+ *   close to the bed's edge, `'spacing'` too close to another plant, else
+ *   `'ok'`.
+ */
 export function catalogDropOutcome(
   openBed: LayoutBedDto,
   existing: LayoutPlantingDto[],
