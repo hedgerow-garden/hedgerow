@@ -11,7 +11,12 @@ import type { DayWater, WaterOutlook } from './ports';
 
 export { WATER_FORECAST_DAYS, WATER_PAST_DAYS };
 
-/** Reads Open-Meteo's `et0_fao_evapotranspiration` and `rain_sum` by day. */
+/**
+ * Reads Open-Meteo's `et0_fao_evapotranspiration` and `rain_sum` by day.
+ *
+ * @returns Keyed by `YYYY-MM-DD`, skipping days with a missing value; `null`
+ *   when the series are missing, empty, or of different lengths.
+ */
 export function parseDayWater(body: ForecastBody): Record<string, DayWater> | null {
   const time = body.daily?.time;
   const et0 = body.daily?.et0_fao_evapotranspiration;

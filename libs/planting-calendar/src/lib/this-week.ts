@@ -2,8 +2,9 @@ import type { CalendarWindowsDto, MonthDayDto, SeasonalWindowDto } from '@hedger
 import { mdKey } from './month-day';
 
 /**
- * Whether any of the windows is open on some day of the seven starting
- * `todayLocal` (the member's local date).
+ * Whether any of the windows is open on some day of the seven starting today.
+ *
+ * @param todayLocal - The member's local date; only its day is read.
  */
 export function overlapsThisWeek(
   startWindows: Array<SeasonalWindowDto | null | undefined>,
@@ -32,11 +33,15 @@ function inWindow(day: MonthDayDto, window: SeasonalWindowDto): boolean {
 }
 
 /**
- * The day to plan a crop's sowing or planting out for (ADR 0040): today while
- * one of its start windows is open, else the first day of the next one, in
- * `seasonYear`. A direct seed uses the sowing window, a transplant the
- * planting-out window, and both the fall sowing window. Null when every
- * window of the season has passed, or none is known.
+ * The day to plan a crop's sowing or planting out for: today while one of its
+ * start windows is open, else the first day of the next one. A direct seed
+ * uses the sowing window, a transplant the planting-out window, and both the
+ * fall sowing window.
+ *
+ * @param todayLocal - The member's local date; only its day is read.
+ * @returns `YYYY-MM-DD` in `seasonYear`; `null` when every window of the
+ *   season has passed, or none is known.
+ * @see ADR 0040
  */
 export function suggestedPlannedOn(
   windows: CalendarWindowsDto,

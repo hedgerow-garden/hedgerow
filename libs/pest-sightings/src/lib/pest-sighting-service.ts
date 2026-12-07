@@ -37,7 +37,11 @@ export interface PestMembershipReader {
 /** Where sightings and a property's own pests are kept; the repository implements it. */
 export interface PestSightingStore {
   catalogPests(): Promise<CatalogPestEntry[]>;
-  /** One catalog pest with its controls and regional guidance; null when the catalog lacks it. */
+  /**
+   * One catalog pest with its controls and regional guidance.
+   *
+   * @returns `null` when the catalog lacks it.
+   */
   catalogPest(id: string): Promise<CatalogPestDto | null>;
   /** The property's country and hardiness zone, to choose guidance by. */
   gardenPlace(gardenId: string): Promise<MemberPlace>;
@@ -81,11 +85,20 @@ export interface PestSightingStore {
 /** Beds and plantings of a property, to check what a sighting points at. */
 export interface PestSightingPlaces {
   bedInGarden(gardenId: string, bedId: string): Promise<boolean>;
-  /** The bed a planting of this property is in: null when unplaced, undefined when not found. */
+  /**
+   * The bed a planting of this property is in.
+   *
+   * @returns The bed's id; `null` when the planting is not in a bed;
+   *   `undefined` when the property has no such planting.
+   */
   plantingBed(gardenId: string, plantingId: string): Promise<string | null | undefined>;
 }
 
-/** Names a pest marked "not a problem here" again (ADR 0047). */
+/**
+ * Names a pest marked "not a problem here" again.
+ *
+ * @see ADR 0047
+ */
 export interface IgnoredPestRestorer {
   restore(gardenId: string, pestId: string): Promise<void>;
 }
@@ -110,9 +123,12 @@ function dayAfter(today: string): string {
 }
 
 /**
- * Pest sightings and a property's own pests (ADR 0051). Members read; owners
- * and collaborators write. `today` is the server's date (YYYY-MM-DD); a sighting
- * may be dated up to a day after it, for members in a time zone ahead.
+ * Pest sightings and a property's own pests. Members read; owners and
+ * collaborators write. Where a method takes `today`, it is the server's date
+ * (`YYYY-MM-DD`); a sighting may be dated up to a day after it, for members in
+ * a time zone ahead. Errors are {@link PEST_SIGHTING_ERRORS}.
+ *
+ * @see ADR 0051
  */
 export class PestSightingService {
   constructor(
@@ -135,7 +151,10 @@ export class PestSightingService {
 
   /**
    * What to do about a catalog pest: its controls, with the regional guidance
-   * for the property's country and zone (ADR 0045). Shown after a sighting.
+   * for the property's country and zone. Shown after a sighting.
+   *
+   * @throws `NOT_FOUND` for a non-member, or when the catalog has no such pest.
+   * @see ADR 0045
    */
   async guidance(gardenId: string, userId: string, pestId: string): Promise<PlantPestDto> {
     await this.access(gardenId, userId, 'view');
@@ -166,6 +185,11 @@ export class PestSightingService {
   /**
    * Records a sighting. A catalog pest marked "not a problem here" is named
    * again: the household has just seen it at the property.
+   *
+   * @param today - The server's date, `YYYY-MM-DD`.
+   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member, or an
+   *   unknown bed, planting, or pest; `VALIDATION_ERROR` for a planting in another bed or a day more
+   *   than one after `today`.
    */
   async record(
     gardenId: string,
@@ -196,7 +220,15 @@ export class PestSightingService {
     return (await this.store.getSighting(gardenId, id))!;
   }
 
-  /** Changes a sighting's day, how bad it was, or its note. */
+  /**
+   * Changes a sighting's day, how bad it was, or its note.
+   *
+   * @param patch - Only the fields given change; an empty `note` clears it.
+   * @param today - The server's date, `YYYY-MM-DD`.
+   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or an
+   *   unknown sighting;
+   *   `VALIDATION_ERROR` for a day more than one after `today`.
+   */
   async changeSighting(
     gardenId: string,
     userId: string,

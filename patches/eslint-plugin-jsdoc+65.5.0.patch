@@ -1,0 +1,15 @@
+diff --git a/node_modules/eslint-plugin-jsdoc/src/rules/checkParamNames.js b/node_modules/eslint-plugin-jsdoc/src/rules/checkParamNames.js
+index 7064dbf..d438c06 100644
+--- a/node_modules/eslint-plugin-jsdoc/src/rules/checkParamNames.js
++++ b/node_modules/eslint-plugin-jsdoc/src/rules/checkParamNames.js
+@@ -475,7 +475,9 @@ const validateParameterNames = (
+              * @type {[string|undefined, (import('../jsdocUtils.js').FlattendRootInfo & {
+              *   annotationParamName?: string,
+               })]} */ (item)?.[1]?.names) {
+-          return actualNames[idx];
++          // A named parameter with an inline object type: its own name, not
++          // the tag at its position (which may document another parameter).
++          return item[0] ?? actualNames[idx];
+         }
+ 
+         return item;

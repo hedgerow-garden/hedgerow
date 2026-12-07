@@ -6,7 +6,12 @@ import type { DayTemperatures, TemperatureOutlook } from './ports';
 /** Days of forecast a weather alert looks at: today and the next three. */
 export const ALERT_FORECAST_DAYS = 4;
 
-/** Reads Open-Meteo's `temperature_2m_min` and `temperature_2m_max` by day. */
+/**
+ * Reads Open-Meteo's `temperature_2m_min` and `temperature_2m_max` by day.
+ *
+ * @returns Keyed by `YYYY-MM-DD`, skipping days with a missing value; `null`
+ *   when the series are missing, empty, or of different lengths.
+ */
 export function parseDayTemperatures(body: ForecastBody): Record<string, DayTemperatures> | null {
   const time = body.daily?.time;
   const lows = body.daily?.temperature_2m_min;

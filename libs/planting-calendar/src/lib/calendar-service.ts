@@ -28,7 +28,11 @@ import {
   type WarmClimate,
 } from './windows';
 
-/** The property's current season, for planning the next one (ADR 0040). */
+/**
+ * The property's current season, for planning the next one.
+ *
+ * @see ADR 0040
+ */
 export interface SeasonPort {
   currentYear(gardenId: string): Promise<number>;
 }
@@ -134,9 +138,12 @@ export class CalendarService {
   }
 
   /**
-   * Where a sowing series of a crop may land at a property, for the season
-   * of `firstSowOn` (ADR 0037). The caller has checked the member's access.
-   * Null when the property or the crop is gone.
+   * Where a sowing series of a crop may land at a property, for the season of
+   * its first sowing. The caller has checked the member's access.
+   *
+   * @param firstSowOn - The first sowing, `YYYY-MM-DD`.
+   * @returns `null` when the property or the crop is gone.
+   * @see ADR 0037
    */
   async sowingPlanFor(
     gardenId: string,
@@ -164,9 +171,16 @@ export class CalendarService {
   }
 
   /**
-   * Plans a crop for the season (ADR 0040): a planting with no bed and no
-   * date, which Bed View offers to place. A crop already planned or planted
-   * there is left as it is.
+   * Plans a crop for the season: a planting with no bed and no date, which
+   * Bed View offers to place. A crop already planned or planted there is left
+   * as it is.
+   *
+   * @param seasonYear - This season or the next; the current one when left out.
+   * @returns `created` is `false` when the crop was already there.
+   * @throws `NOT_FOUND` for a non-member or an unknown plant; `FORBIDDEN` for a
+   *   viewer; `VALIDATION_ERROR` when no area takes the plant or the season is
+   *   out of range.
+   * @see ADR 0040
    */
   async add(
     userId: string,

@@ -21,8 +21,8 @@ import type {
  * The hedgerow-data release this app ships with and was tested against.
  * Its SHA-256 is pinned here, not read from beside the file: anyone who can
  * replace the file can replace a checksum next to it. The release's
- * provenance attestation was checked when it was added (`gh attestation
- * verify`); bump all three together.
+ * provenance attestation was checked when it was added
+ * (`gh attestation verify`); bump all three together.
  */
 export const BUNDLED_CATALOG = {
   version: '0.4.0',

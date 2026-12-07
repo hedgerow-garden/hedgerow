@@ -29,18 +29,16 @@ tags in the editor.
    domain error; `{@link Name}` for another export; `@see` for an ADR; and
    `@deprecated` with what to use instead. A tag that only restates the type is
    left out. AGENTS.md, "Clean code and design", states the rule.
-2. **Lint checks the tags with `eslint-plugin-jsdoc`, already installed,** in
-   TypeScript mode, in library and app code:
-   - tag names must be JSDoc or TSDoc ones (`check-tag-names`);
-   - a `@param` must name a real parameter, but not every parameter needs one
-     (`check-param-names`);
-   - `@param` takes TSDoc's hyphen (`require-hyphen-before-param-description`);
-   - no `{type}` in a tag (`no-types`).
-3. **No `eslint-plugin-tsdoc`.** Its current release (0.5.x) depends on
-   `@typescript-eslint/utils` 8.56, whose TypeScript peer is below 6, so it
-   would install a second TypeScript beside the repository's 6.0. The jsdoc
-   rules above catch the same mistakes that matter here: unknown tags, stale
-   parameter names, and JSDoc-style types.
+2. **Lint checks tag syntax with `eslint-plugin-tsdoc`** (`tsdoc/syntax`),
+   the TSDoc project's own parser, in library and app code. It fails on an
+   unknown tag, a `@param` without TSDoc's hyphen, a JSDoc `{type}`, a stray
+   `@` in prose, and a broken code span.
+3. **`eslint-plugin-jsdoc` checks parameter names** (`check-param-names`),
+   which TSDoc does not: a `@param` must name a real parameter, but not every
+   parameter needs one. Its 65.x releases misread a parameter with an inline
+   object type when an earlier one has no tag (#417), so a one-line fix is
+   applied at install with `patch-package` (`patches/`), and the same fix is
+   proposed upstream (gajus/eslint-plugin-jsdoc#2004).
 4. **The comments are converted library by library** (#407), moving wording
    that is already in each summary into tags.
 
@@ -53,3 +51,14 @@ tags in the editor.
   override (GHSA-g3hv-75wg-m249), so #407 tracks adding it.
 - Lint cannot check that a `{@link}` target exists; TypeDoc's validation will
   when it runs.
+- `eslint-plugin-tsdoc` 0.5 brings its own TypeScript 5.9 for
+  `@typescript-eslint/utils`. It stays in the plugin's folder, is used only to
+  define the rule, and does not type-check our code.
+- After a Dependabot bump of `eslint-plugin-jsdoc`, `npm ci` warns that the
+  patch was made for another version, or fails if it no longer applies. Delete `patches/eslint-plugin-jsdoc+*.patch` once
+  a release includes the fix; if the patch is still needed, recreate it with
+  `npx patch-package eslint-plugin-jsdoc`.
+- Amended in #407's second pull request: the first version used three jsdoc
+  rules for tag syntax and rejected `eslint-plugin-tsdoc` for its second
+  TypeScript; that copy turned out to be harmless, and the TSDoc parser found
+  three mistakes the jsdoc rules missed.
