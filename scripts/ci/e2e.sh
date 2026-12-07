@@ -215,12 +215,22 @@ fi
 # so they run one after the other.
 LIVE_STATUS=0
 PW_STATUS=0
-E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
-# These disturb the other live specs (one kills the API's database
-# connections, one starts and stops a second API), so they run alone after them.
-E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.ts --no-file-parallelism \
-  apps/api-e2e/src/db-reconnect-http.spec.ts apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
-npx nx e2e web-e2e --output-style=static || PW_STATUS=$?
+# CI splits Playwright across jobs (E2E_SHARD=1/3 ... 3/3; #410). Each job has
+# its own stack. The live HTTP suites run once, in the last shard: Playwright
+# shards by test order, and the later specs are the lighter ones.
+PW_ARGS=()
+if [[ -n "${E2E_SHARD:-}" ]]; then
+  PW_ARGS=(-- "--shard=${E2E_SHARD}")
+fi
+if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
+  E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
+  # These disturb the other live specs (one kills the API's database
+  # connections, one starts and stops a second API), so they run alone after them.
+  E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.ts --no-file-parallelism \
+    apps/api-e2e/src/db-reconnect-http.spec.ts apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
+fi
+# ${a[@]+...}: an empty array is "unbound" under set -u in macOS bash 3.2.
+npx nx e2e web-e2e --output-style=static ${PW_ARGS[@]+"${PW_ARGS[@]}"} || PW_STATUS=$?
 if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   # Stop the API cleanly so Node writes its coverage, then map it to the sources.
   kill -TERM "${API_PID}" 2>/dev/null || true

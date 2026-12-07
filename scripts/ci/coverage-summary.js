@@ -3,7 +3,8 @@
 // GitHub Actions, the job summary).
 //
 //   node scripts/ci/coverage-summary.js                     unit tests only
-//   node scripts/ci/coverage-summary.js --e2e <file>        add live-test coverage
+//   node scripts/ci/coverage-summary.js --e2e <file>        add live-test coverage;
+//                                                           repeat it for each e2e shard
 //   node scripts/ci/coverage-summary.js --check <floors>    fail if an area dropped
 //   node scripts/ci/coverage-summary.js --write <floors>    record today's numbers
 //   node scripts/ci/coverage-summary.js --diff <base>       fail if under 80% of the
@@ -30,6 +31,15 @@ function areaOf(file, root) {
 }
 
 /** Lines a coverage map ran, by file; empty when there is no map. */
+/** Live-test coverage from each e2e shard (#410) as one; null when there is none. */
+function mergeE2e(jsons) {
+  const present = jsons.filter(Boolean);
+  if (!present.length) return null;
+  const map = libCoverage.createCoverageMap({});
+  for (const json of present) map.merge(json);
+  return map.toJSON();
+}
+
 function linesRun(json) {
   if (!json) return () => ({});
   const map = libCoverage.createCoverageMap(json);
@@ -296,6 +306,15 @@ function selfcheck() {
       '::warning file=libs/a/src/x.ts,line=3,endLine=4::No test runs this changed code.' &&
     diffMarkdown({ rows: [], total: 0, covered: 0 }).includes('No executable lines') &&
     JSON.stringify(runs([1, 2, 3, 5, 7, 8])) === '[[1,3],[5,5],[7,8]]';
+  // Two e2e shards, each running a different line of y.ts: both count.
+  const shardA = { '/r/apps/api/src/y.ts': fileCov('/r/apps/api/src/y.ts', [3, 0]) };
+  const shardB = { '/r/apps/api/src/y.ts': fileCov('/r/apps/api/src/y.ts', [0, 2]) };
+  const merged = tally(unit, mergeE2e([shardA, null, shardB]), root, web).get('apps/api');
+  const shardsOk = merged.combined === 2 && mergeE2e([null]) === null;
+  if (!shardsOk) {
+    console.error('coverage-summary selfcheck failed (e2e shards)', JSON.stringify(merged));
+    process.exit(1);
+  }
   if (!diffOk) {
     console.error('coverage-summary selfcheck failed (diff)', JSON.stringify(dc));
     process.exit(1);
@@ -317,9 +336,13 @@ function main(argv) {
   const unitJson = JSON.parse(
     fs.readFileSync(path.join(root, 'coverage/all/coverage-final.json'), 'utf8'),
   );
-  const e2ePath = opt('--e2e');
-  const e2eJson =
-    e2ePath && fs.existsSync(e2ePath) ? JSON.parse(fs.readFileSync(e2ePath, 'utf8')) : null;
+  const e2eJson = mergeE2e(
+    argv
+      .flatMap((arg, i) => (arg === '--e2e' ? [argv[i + 1]] : []))
+      .map((file) =>
+        file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null,
+      ),
+  );
   const webPath = path.join(root, 'coverage/web/coverage-final.json');
   const webJson = fs.existsSync(webPath) ? JSON.parse(fs.readFileSync(webPath, 'utf8')) : null;
   if (!webJson) {
