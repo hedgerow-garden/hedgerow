@@ -4,7 +4,12 @@ export type DomainErrorCode =
 
 export type DomainError = Error & { code: DomainErrorCode; httpStatus?: number };
 
-/** An error a service throws for the API to answer; `httpStatus` overrides the code's usual one. */
+/**
+ * An error a service throws for the API to answer.
+ *
+ * @param message - Shown to the household as is, so it must be safe to show.
+ * @param httpStatus - Overrides the status the API gives `code`; omit for the usual one.
+ */
 export function domainError(
   code: DomainErrorCode,
   message: string,

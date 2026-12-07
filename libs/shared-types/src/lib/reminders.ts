@@ -1,4 +1,8 @@
-/** `scout` is a bed's weekly look for pests (ADR 0046); the rest are a planting's. */
+/**
+ * `scout` is a bed's weekly look for pests; the rest are a planting's.
+ *
+ * @see ADR 0046
+ */
 export type CareKind = 'water' | 'fertilize' | 'harvest' | 'sow' | 'scout';
 
 /** The task as a verb: "Water", "Fertilize", "Harvest". */
@@ -13,7 +17,11 @@ export type CareAction = 'completed' | 'dismissed';
 export type ReminderUrgency = 'overdue' | 'dueToday' | 'upcoming';
 
 export interface ReminderItemDto {
-  /** The planting the task is for; for a Scout task, its bed (ADR 0046). */
+  /**
+   * The planting the task is for; for a Scout task, its bed.
+   *
+   * @see ADR 0046
+   */
   plantingId: string;
   kind: CareKind;
   dueOn: string;
@@ -35,7 +43,11 @@ export interface ReminderItemDto {
   pests?: ScoutPestDto[];
 }
 
-/** A pest a Scout task names, or one marked not a problem at a property (ADR 0047). */
+/**
+ * A pest a Scout task names, or one marked not a problem at a property.
+ *
+ * @see ADR 0047
+ */
 export interface ScoutPestDto {
   id: string;
   name: string;
@@ -60,7 +72,11 @@ export interface ReminderMutationDto {
   plantingId: string;
   kind: CareKind;
   dueOn: string;
-  /** The member's today, for a done Sow task: the planting was planted on it (ADR 0040). */
+  /**
+   * The member's today, for a done Sow task: the planting was planted on it.
+   *
+   * @see ADR 0040
+   */
   doneOn?: string;
 }
 

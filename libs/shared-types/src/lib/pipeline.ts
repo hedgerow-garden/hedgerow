@@ -1,6 +1,10 @@
 export type PipelineRunStatus = 'running' | 'succeeded' | 'failed' | 'incomplete';
 
-/** `schedule`: runs from the daily scheduler, since removed (ADR 0020); kept for their history. */
+/**
+ * `schedule`: runs from the daily scheduler, since removed; kept for their history.
+ *
+ * @see ADR 0020
+ */
 export type PipelineTriggeredBy = 'operator' | 'schedule';
 
 export type PipelineSourceStatus = 'succeeded' | 'failed';
