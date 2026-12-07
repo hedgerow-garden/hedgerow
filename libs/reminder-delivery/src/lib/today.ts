@@ -25,8 +25,6 @@ export interface TodaySources {
  *
  * @param asOf - The day, `YYYY-MM-DD`.
  */
-// ponytail: cognitive complexity 32 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export async function todayFor(
   sources: TodaySources,
   userId: string,
@@ -34,68 +32,95 @@ export async function todayFor(
 ): Promise<TodayDto> {
   const [year, month, day] = asOf.split('-').map(Number);
   const today = new Date(year!, (month ?? 1) - 1, day ?? 1);
-  const tasks: TodayDto['tasks'] = [];
-  const gardens: TodayDto['gardens'] = [];
-  const alerts: NonNullable<TodayDto['alerts']> = [];
-  for (const garden of await sources.gardens(userId)) {
-    let overdue = 0;
-    let thisWeek = 0;
-    try {
-      for (const item of await sources.reminders(garden.id, userId, asOf)) {
-        if (item.required === false) continue;
-        if (item.urgency === 'overdue') overdue += 1;
-        if (item.urgency !== 'overdue' && item.urgency !== 'dueToday') continue;
-        tasks.push({
-          gardenId: garden.id,
-          gardenName: garden.name,
-          kind: item.urgency,
-          title:
-            item.kind === 'scout'
-              ? `Scout for ${item.commonName}`
-              : `${CARE_VERBS[item.kind]} ${plantName(item)}`,
-          bedName: item.bedName ?? null,
-          reminder: {
-            plantingId: item.plantingId,
-            kind: item.kind,
-            dueOn: item.dueOn,
-            intervalDays: item.intervalDays,
-          },
-          canEdit: garden.myRole !== 'viewer',
-        });
-      }
-    } catch {
-      /* a property the member can no longer open is skipped */
-    }
-    try {
-      for (const entry of await sources.calendar(garden.id, userId)) {
-        // A crop already in the ground is not one to start.
-        // ponytail: that includes a spring crop whose fall sowing is due; a
-        // second planting in one season would need the planting's dates here.
-        if (entry.planted) continue;
-        const { outdoorSow, transplant, fallSow } = entry.windows;
-        if (!overlapsThisWeek([outdoorSow, transplant, fallSow], today)) {
-          continue;
-        }
-        thisWeek += 1;
-        tasks.push({
-          gardenId: garden.id,
-          gardenName: garden.name,
-          kind: 'thisWeek',
-          title: `Start ${plantName(entry)}`,
-          bedName: null,
-        });
-      }
-    } catch {
-      /* calendar windows are optional here */
-    }
-    try {
-      for (const alert of await sources.weather(garden.id, asOf)) {
-        alerts.push({ ...alert, gardenId: garden.id, gardenName: garden.name });
-      }
-    } catch {
-      /* no forecast, no alert: the rest of Today still shows */
-    }
-    gardens.push({ id: garden.id, overdue, thisWeek });
+  // Every property at once, and each property's sources at once: one after
+  // another, 20 properties took seconds (#416). Results keep property order.
+  // ponytail: unbounded; the database pool (10 connections) queues the rest,
+  // so a member with many properties can briefly delay other requests. Batch
+  // the queries behind the sources if that shows.
+  const perGarden = await Promise.all(
+    (await sources.gardens(userId)).map((garden) =>
+      gardenToday(sources, garden, { userId, asOf, today }),
+    ),
+  );
+  return {
+    tasks: perGarden.flatMap((g) => g.tasks),
+    gardens: perGarden.map((g) => g.counts),
+    alerts: perGarden.flatMap((g) => g.alerts),
+  };
+}
+
+type Garden = Awaited<ReturnType<TodaySources['gardens']>>[number];
+type Task = TodayDto['tasks'][number];
+type Alert = NonNullable<TodayDto['alerts']>[number];
+
+async function gardenToday(
+  sources: TodaySources,
+  garden: Garden,
+  day: { userId: string; asOf: string; today: Date },
+): Promise<{ tasks: Task[]; alerts: Alert[]; counts: TodayDto['gardens'][number] }> {
+  const [reminders, calendar, weather] = await Promise.all([
+    // A property the member can no longer open is skipped.
+    sources.reminders(garden.id, day.userId, day.asOf).catch(() => []),
+    // Calendar windows are optional here.
+    sources.calendar(garden.id, day.userId).catch(() => []),
+    // No forecast, no alert: the rest of Today still shows.
+    sources.weather(garden.id, day.asOf).catch(() => []),
+  ]);
+  const care = careTasks(garden, reminders);
+  const starts = startTasks(garden, calendar, day.today);
+  return {
+    tasks: [...care.tasks, ...starts],
+    alerts: weather.map((alert) => ({ ...alert, gardenId: garden.id, gardenName: garden.name })),
+    counts: { id: garden.id, overdue: care.overdue, thisWeek: starts.length },
+  };
+}
+
+/** Required care that is overdue or due today, and how many are overdue. */
+function careTasks(garden: Garden, items: ReminderItemDto[]): { tasks: Task[]; overdue: number } {
+  const tasks: Task[] = [];
+  let overdue = 0;
+  for (const item of items) {
+    if (item.required === false) continue;
+    if (item.urgency === 'overdue') overdue += 1;
+    if (item.urgency !== 'overdue' && item.urgency !== 'dueToday') continue;
+    tasks.push({
+      gardenId: garden.id,
+      gardenName: garden.name,
+      kind: item.urgency,
+      title:
+        item.kind === 'scout'
+          ? `Scout for ${item.commonName}`
+          : `${CARE_VERBS[item.kind]} ${plantName(item)}`,
+      bedName: item.bedName ?? null,
+      reminder: {
+        plantingId: item.plantingId,
+        kind: item.kind,
+        dueOn: item.dueOn,
+        intervalDays: item.intervalDays,
+      },
+      canEdit: garden.myRole !== 'viewer',
+    });
   }
-  return { tasks, gardens, alerts };
+  return { tasks, overdue };
+}
+
+/** Crops not yet planted whose sowing or planting window is open this week. */
+function startTasks(garden: Garden, entries: CalendarEntryDto[], today: Date): Task[] {
+  return (
+    entries
+      // A crop already in the ground is not one to start.
+      // ponytail: that includes a spring crop whose fall sowing is due; a
+      // second planting in one season would need the planting's dates here.
+      .filter((entry) => !entry.planted)
+      .filter(({ windows: { outdoorSow, transplant, fallSow } }) =>
+        overlapsThisWeek([outdoorSow, transplant, fallSow], today),
+      )
+      .map((entry) => ({
+        gardenId: garden.id,
+        gardenName: garden.name,
+        kind: 'thisWeek' as const,
+        title: `Start ${plantName(entry)}`,
+        bedName: null,
+      }))
+  );
 }

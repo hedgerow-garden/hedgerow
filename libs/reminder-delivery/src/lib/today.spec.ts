@@ -164,4 +164,42 @@ describe('todayFor', () => {
     expect(today.alerts).toEqual([{ ...frost, gardenId: 'a', gardenName: 'Home' }]);
     expect(today.tasks.length).toBeGreaterThan(0);
   });
+
+  it('reads every property’s sources at once, and keeps property order', async () => {
+    // Each call waits until all six (2 properties × 3 sources) have started,
+    // so reading them one after another never finishes.
+    const base = sources();
+    let started = 0;
+    let allStarted!: () => void;
+    const gate = new Promise<void>((resolve) => (allStarted = resolve));
+    const gated =
+      <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+      async (...args: A): Promise<R> => {
+        if (++started === 6) allStarted();
+        await gate;
+        // The first property answers last.
+        if (args[0] === 'a') await new Promise((resolve) => setTimeout(resolve, 5));
+        return fn(...args);
+      };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const today = await Promise.race([
+      todayFor(
+        {
+          gardens: (userId) => base.gardens(userId),
+          reminders: gated((id: string, userId: string, asOf: string) =>
+            base.reminders(id, userId, asOf),
+          ),
+          calendar: gated((id: string, userId: string) => base.calendar(id, userId)),
+          weather: gated((id: string, asOf: string) => base.weather(id, asOf)),
+        },
+        'u',
+        '2026-06-01',
+      ),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`only ${started} of 6 reads started`)), 1000);
+      }),
+    ]).finally(() => clearTimeout(timer));
+    expect(today.gardens.map((g) => g.id)).toEqual(['a', 'b']);
+    expect(today.tasks.map((t) => t.gardenName)).toEqual(['Home', 'Home', 'Home', 'Allotment']);
+  });
 });

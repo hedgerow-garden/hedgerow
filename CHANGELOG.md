@@ -37,6 +37,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 - Watering reminders for a peach or sweet cherry follow its rootstock: a dwarf tree, which uses more water for its size, is reminded sooner than a standard one. The plant page lists each rootstock's spacing and crop coefficients (#390).
 - A fall sowing that must live through the winter, such as fava bean's, is no longer suggested where the property's hardiness zone is too cold for it: the planting calendar, "can sow now", and this week's tasks leave it out. Fava bean's fall sowing now needs zone 8 or warmer, from plant catalog v0.4.0 (#391).
+- Today and the property list load faster for a household with many properties: each property's tasks, calendar, and weather are now read at the same time instead of one after another (#416).
 - Generating a database migration now formats its journal and snapshot, so a new migration no longer fails the format check.
 
 
