@@ -24,7 +24,7 @@ const garden = (over: Partial<GardenSummaryDto> = {}): GardenSummaryDto => ({
   ...over,
 });
 
-async function render(gardens: GardenSummaryDto[], today: TodayDto | Error) {
+async function render(gardens: GardenSummaryDto[], today: TodayDto | Error | Promise<TodayDto>) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -79,6 +79,16 @@ describe('GardenListPage property cards', () => {
     expect(view.text()).toContain('Overdue: Water tomato · North');
     expect(view.text()).not.toContain('Sow peas');
     expect(view.el.querySelectorAll('.garden-next')).toHaveLength(1);
+  });
+
+  it('lists properties before Today answers, then adds its counts', async () => {
+    let answer!: (today: TodayDto) => void;
+    const view = await render([garden()], new Promise<TodayDto>((resolve) => (answer = resolve)));
+    expect(view.text()).toContain('Home');
+    expect(view.text()).not.toContain('overdue');
+    answer({ tasks: [], gardens: [{ id: 'g1', overdue: 2, thisWeek: 0 }] });
+    await settled(view.fixture);
+    expect(view.text()).toContain('2 overdue');
   });
 
   it('still lists properties when Today cannot load, and older summaries without a plan', async () => {
