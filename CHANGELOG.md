@@ -44,6 +44,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Bug fixes
 
 - Planting calendar status and warning badges have space before them, so they no longer run into the crop type (#297).
+- Bed View shows each plant's whole name on its mark ("Tomato", not "Tomat"), sized to fit; zoom in to read a small one (#296).
 - A tree given a smaller spacing than its crop's, on the plantings page, no longer stops its plan from saving with "Layout has spacing or fit problems": saving checks the tree's own spacing, as the plan shows it.
 - The plant catalog no longer shows a plant twice, or skips one, when plants that share a name fall where one page ends and the next begins.
 
