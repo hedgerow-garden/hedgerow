@@ -228,8 +228,7 @@ export default tseslint.config(
   {
     // Doc comments are TSDoc (ADR 0054): tags are optional, but a tag that is
     // there must parse as TSDoc (tsdoc/syntax, the TSDoc project's own parser)
-    // and a @param must name a real parameter. eslint-plugin-jsdoc is patched
-    // for parameters with inline object types (patches/, #417).
+    // and a @param must name a real parameter.
     files: ['libs/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
     plugins: { jsdoc, tsdoc },
     settings: { jsdoc: { mode: 'typescript' } },
