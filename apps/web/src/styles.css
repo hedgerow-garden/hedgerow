@@ -759,7 +759,8 @@ og-garden-plan-canvas {
   font-weight: 700;
   fill: #f4efe4;
   stroke: #1a2418;
-  stroke-width: 1.1px;
+  /* In em, so a label shrunk to fit its mark keeps a thin outline. */
+  stroke-width: 0.24em;
   paint-order: stroke fill;
   pointer-events: none;
 }

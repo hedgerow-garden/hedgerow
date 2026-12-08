@@ -9,7 +9,7 @@ import {
   confirmFixtureAddress,
 } from './planner-helpers';
 
-test('Bed View on-mark prefixes, no bed size caption, select shows full name', async ({
+test('Bed View marks show whole names that fit and grow with zoom, no bed size caption', async ({
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -51,10 +51,18 @@ test('Bed View on-mark prefixes, no bed size caption, select shows full name', a
   await expect(owner.getByRole('img', { name: 'Basil (Genovese)' })).toHaveCount(2);
   const labels = owner.getByLabel('Bed plan').locator('.layout-plant-label');
   await expect(labels).toHaveCount(2);
-  const markText = ((await labels.first().textContent()) ?? '').trim();
-  expect(markText.length).toBeGreaterThan(0);
-  expect(markText.length).toBeLessThan('Basil (Genovese)'.length);
-  expect('Basil (Genovese)'.startsWith(markText)).toBe(true);
+  // The whole common name, never a cut prefix ("Bas"), and inside its mark (#296).
+  await expect(labels.first()).toHaveText('Basil');
+  const circle = owner.getByRole('img', { name: 'Basil (Genovese)' }).first().locator('circle');
+  const labelBox = await labels.first().boundingBox();
+  const circleBox = await circle.boundingBox();
+  expect(labelBox && circleBox).toBeTruthy();
+  expect(labelBox!.width).toBeLessThanOrEqual(circleBox!.width);
+  await owner.getByRole('button', { name: 'Zoom in' }).click();
+  await expect
+    .poll(async () => (await labels.first().boundingBox())?.width ?? 0)
+    .toBeGreaterThan(labelBox!.width);
+  await owner.getByRole('button', { name: 'Zoom out' }).click();
 
   const first = owner.getByRole('img', { name: 'Basil (Genovese)' }).first();
   const box = await first.boundingBox();

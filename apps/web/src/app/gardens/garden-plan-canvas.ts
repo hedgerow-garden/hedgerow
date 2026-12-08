@@ -18,7 +18,7 @@ import { plantName } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';
 import {
   originFromGrabOffset,
-  shortenPlantingMarkName,
+  plantingMarkLabel,
   catalogDropOutcome,
   snapHalfFoot,
   formatPlanFrame,
@@ -285,14 +285,16 @@ type Gesture =
                       [class.layout-plant-invalid]="isPreviewInvalid(planting.id)"
                       [attr.data-planting-id]="planting.id"
                     />
+                    @let label = markLabel(planting, m.r);
                     <text
                       [attr.x]="m.x"
                       [attr.y]="m.y"
                       text-anchor="middle"
                       dominant-baseline="central"
                       class="layout-plant-label"
+                      [style.font-size.px]="label.fontSize"
                     >
-                      {{ shortenMark(planting, m.r) }}
+                      {{ label.text }}
                     </text>
                   </g>
                 }
@@ -739,8 +741,8 @@ export class GardenPlanCanvas {
     return { ...center, r: plantingFootprintRadius(planting.spacingInches) };
   }
 
-  shortenMark(planting: LayoutPlantingDto, radiusInches: number) {
-    return shortenPlantingMarkName(planting.commonName, radiusInches);
+  markLabel(planting: LayoutPlantingDto, radiusInches: number) {
+    return plantingMarkLabel(planting.commonName, radiusInches);
   }
 
   isPreviewInvalid(plantingId: string) {
