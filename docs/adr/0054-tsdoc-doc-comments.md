@@ -35,10 +35,9 @@ tags in the editor.
    `@` in prose, and a broken code span.
 3. **`eslint-plugin-jsdoc` checks parameter names** (`check-param-names`),
    which TSDoc does not: a `@param` must name a real parameter, but not every
-   parameter needs one. Its 65.x releases misread a parameter with an inline
-   object type when an earlier one has no tag (#417), so a one-line fix is
-   applied at install with `patch-package` (`patches/`), and the same fix is
-   proposed upstream (gajus/eslint-plugin-jsdoc#2004).
+   parameter needs one. Releases before 65.7.5 misread a parameter with an
+   inline object type when an earlier one has no tag (#417); the fix went
+   upstream (gajus/eslint-plugin-jsdoc#2004), so 65.7.5 is the minimum.
 4. **The comments are converted library by library** (#407), moving wording
    that is already in each summary into tags.
 
@@ -54,11 +53,10 @@ tags in the editor.
 - `eslint-plugin-tsdoc` 0.5 brings its own TypeScript 5.9 for
   `@typescript-eslint/utils`. It stays in the plugin's folder, is used only to
   define the rule, and does not type-check our code.
-- After a Dependabot bump of `eslint-plugin-jsdoc`, `npm ci` warns that the
-  patch was made for another version, or fails if it no longer applies. Delete `patches/eslint-plugin-jsdoc+*.patch` once
-  a release includes the fix; if the patch is still needed, recreate it with
-  `npx patch-package eslint-plugin-jsdoc`.
 - Amended in #407's second pull request: the first version used three jsdoc
   rules for tag syntax and rejected `eslint-plugin-tsdoc` for its second
   TypeScript; that copy turned out to be harmless, and the TSDoc parser found
   three mistakes the jsdoc rules missed.
+- Amended when eslint-plugin-jsdoc 65.7.5 shipped the parameter-name fix:
+  the `patch-package` patch that carried it until then, and `patch-package`
+  itself, were removed.
