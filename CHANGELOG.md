@@ -27,6 +27,41 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+
+### Improvements
+
+
+### Bug fixes
+
+
+### Documentation
+
+
+### Security
+
+
+### Known issues
+
+
+### Deprecated features
+
+## v0.5.0 (2026-12-09)
+
+### Summary
+
+Hedgerow 0.5.0 adds pest tracking and rootstocks. Record a pest you saw on a
+bed and see what to do about it; next season, the plan notes where it was
+seen. Pick a tree's rootstock by the name it was sold under, and its bed takes
+that rootstock's spacing and watering. The plant catalog adds 11 crops, and
+every crop now has watering coefficients.
+
+The images are rebuilt on current base images. The 0.4.0 web image has
+fixable vulnerabilities in its operating-system packages, so upgrade soon.
+The API applies new database migrations when it starts: back up before you
+upgrade.
+
+### New features
+
 - Record a pest you saw on a bed: pick it from a list, starting with pests of the bed's crops, say how bad it was, and see what to do about it next. **Found** on a Scout task opens the bed with that pest chosen, and a pest the list lacks can be added to the property (#299).
 - The plan notes where a pest was seen last season: put a crop it attacks in that bed, and the plan suggests protecting it early or growing something else there. Advice only; it never stops a save (#299).
 - Pick a tree's rootstock by the name it was sold under, such as M.9, Bud 9, or Gisela 5, in Bed View and on the plantings page. The tree's bed takes that rootstock's spacing, and the rootstock's staking needs and notes show beside it. A rootstock typed in before is kept (#300).
