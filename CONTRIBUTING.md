@@ -204,13 +204,25 @@ release may include breaking changes; say so in its Summary. Use a release
 candidate (`0.4.0-rc.1`, marked pre-release) only to try a release first; it
 does not move the `latest` image tag or the README install link.
 
-**What goes in a release:** the next minor release has a
-[milestone](https://github.com/hedgerow-garden/hedgerow/milestones) (`0.5.0`)
-holding the user-facing issues it ships; CI and tooling work ships whenever
-it is done and stays out of milestones. Plan only the next release in detail:
-everything else waits in Next or Later on the
-[roadmap](https://github.com/orgs/hedgerow-garden/projects/1). When a release
-is cut, close its milestone and open the next one, filled from Next. The
+**What goes in a release:** the next two minor releases each have a
+[milestone](https://github.com/hedgerow-garden/hedgerow/milestones) holding
+the issues they ship, CI and tooling work included. On the
+[roadmap](https://github.com/orgs/hedgerow-garden/projects/1) the next
+release (for example `0.6.0`) is in Now, the one after (`0.7.0`) in Next, and
+everything else waits in Later. When a release is cut, close its milestone, move the
+next one's issues to Now, and open the one after, filled from Later.
+
+Only the app has milestones; hedgerow-data releases whenever a batch is
+ready. A data issue the app depends on joins an app release as a sub-issue
+of an app issue in its milestone:
+
+- under the feature that reads it, when the app needs new code for it
+  (ADR 0049);
+- under the release's "Ship hedgerow-data X in the app" issue, when it
+  changes only what the catalog holds (crops, varieties, pests, values).
+
+Data work households never see, such as its pipeline and checks, stays out
+of app milestones. The
 [v1.0 milestone](https://github.com/hedgerow-garden/hedgerow/milestone/1) holds
 only work that blocks 1.0; its criteria are in
 [#361](https://github.com/hedgerow-garden/hedgerow/issues/361).
