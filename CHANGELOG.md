@@ -49,6 +49,16 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Summary
 
+Hedgerow 0.5.0 adds pest tracking and rootstocks. Record a pest you saw on a
+bed and see what to do about it; next season, the plan notes where it was
+seen. Pick a tree's rootstock by the name it was sold under, and its bed takes
+that rootstock's spacing and watering. The plant catalog adds 11 crops, and
+every crop now has watering coefficients.
+
+The images are rebuilt on current base images. The 0.4.0 web image has
+fixable vulnerabilities in its operating-system packages, so upgrade soon.
+The API applies new database migrations when it starts: back up before you
+upgrade.
 
 ### New features
 
