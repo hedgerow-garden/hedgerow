@@ -36,7 +36,7 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
   }
 
   async function findPlant(request: LiveClient, name: string) {
-    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
+    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
     expect(res.ok()).toBeTruthy();
     const body = (await res.json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;
@@ -159,10 +159,10 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
       data: { email: viewerUser.email, role: 'viewer' },
     });
     // Next spring at the test address (frost Apr 15 and Oct 20): radish sows
-    // Mar 11 to Apr 29 and again Sep 8 to Oct 6, which is also its last sowing.
+    // Mar 18 to Apr 29 and again Sep 8 to Sep 22, which is also its last sowing.
     const y = new Date().getFullYear() + 1;
     const radish = await findPlant(owner, 'Radish');
-    const firstId = await addPlanting(owner, garden.id, radish.id, `${y}-03-11`);
+    const firstId = await addPlanting(owner, garden.id, radish.id, `${y}-03-18`);
     const repeatUrl = `/api/gardens/${garden.id}/plantings/${firstId}/repeat`;
 
     const asViewer = await viewer.post(repeatUrl, { data: { everyWeeks: 2, until: `${y}-10-31` } });
@@ -170,7 +170,7 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
     const badWeeks = await owner.post(repeatUrl, { data: { everyWeeks: 0, until: `${y}-10-31` } });
     expect(badWeeks.status()).toBe(400);
     const plan = await owner.get(repeatUrl);
-    expect(await plan.json()).toEqual({ lastSowOn: `${y}-10-06` });
+    expect(await plan.json()).toEqual({ lastSowOn: `${y}-09-22` });
 
     const repeated = await owner.post(repeatUrl, { data: { everyWeeks: 2, until: `${y}-10-31` } });
     expect(repeated.status(), await repeated.text()).toBe(201);
@@ -180,13 +180,13 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
       outOfWindow: number;
       tooLate: number;
     };
-    // Every two weeks: three in spring, none in the summer gap, two in fall,
-    // and the two in October after the last useful sowing left out.
-    expect(result).toMatchObject({ added: 5, outOfWindow: 9, tooLate: 2 });
+    // Every two weeks: three in spring, none in the summer gap, one in fall,
+    // and the three after the last useful sowing left out.
+    expect(result).toMatchObject({ added: 4, outOfWindow: 9, tooLate: 3 });
     const copies = result.list.plantings.filter((p) => p.id !== firstId);
     // Each copy is a sowing still to come (ADR 0040).
     expect(copies.map((p) => p.plannedOn).sort()).toEqual(
-      ['03-25', '04-08', '04-22', '09-09', '09-23'].map((d) => `${y}-${d}`),
+      ['04-01', '04-15', '04-29', '09-16'].map((d) => `${y}-${d}`),
     );
 
     const sow = (

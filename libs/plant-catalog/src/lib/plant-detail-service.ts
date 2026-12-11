@@ -68,7 +68,7 @@ export class PlantDetailService {
       illustrationUrl: null,
       growingGuidance: growingGuidanceFromRow(row),
       sowingTemperature:
-        row.growMinC != null && row.growMaxC != null
+        (row.growMinC != null && row.growMaxC != null) || row.sowSoilMinC != null
           ? { minC: row.growMinC, maxC: row.growMaxC, minSoilC: row.sowSoilMinC }
           : null,
       soilPh:

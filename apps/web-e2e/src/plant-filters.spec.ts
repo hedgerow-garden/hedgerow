@@ -40,20 +40,21 @@ test('family and "can sow now" narrow the catalog', async ({ browser }) => {
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Radish (Cherry Belle)')).toBeVisible();
 
-  // Radish is sown from five weeks before to two weeks after the last frost (15 April).
+  // Radish is sown from four weeks before to two weeks after the last frost (15 April).
   await page
     .getByRole('combobox', { name: 'Can sow now' })
     .selectOption({ label: 'Can sow this week at Sow now plot' });
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Radish (Cherry Belle)')).toBeVisible();
-  // Tomato starts indoors in February and goes out after this week.
+  // Tomato starts indoors in March and goes out after this week.
   await search.fill('Tomato');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Nothing opens to sow or plant there this week')).toBeVisible();
 
   await page.getByRole('combobox', { name: 'Can sow now' }).selectOption({ label: 'Any time' });
   await page.getByRole('combobox', { name: 'Family' }).selectOption('Cabbage family');
-  await search.fill('');
+  // "Cherry" matches both; the family keeps only the radish.
+  await search.fill('Cherry');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Radish (Cherry Belle)')).toBeVisible();
   await expect(page.getByText('Tomato (Cherry)')).toHaveCount(0);

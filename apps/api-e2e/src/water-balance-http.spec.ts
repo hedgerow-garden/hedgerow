@@ -19,7 +19,7 @@ describe.skipIf(!liveEnabled)('watering by water balance http', () => {
   }
 
   async function plantId(client: LiveClient, name: string) {
-    const res = await client.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
+    const res = await client.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
     const body = (await res.json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;
     };

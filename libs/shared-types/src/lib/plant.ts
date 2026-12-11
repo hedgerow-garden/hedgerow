@@ -156,9 +156,9 @@ export interface PlantSummaryDto {
  * @see ADR 0025
  */
 export interface SowingTemperatureDto {
-  /** Air temperature range for growth, °C. */
-  minC: number;
-  maxC: number;
+  /** Air temperature range for growth, °C; null where the dataset gives none. */
+  minC: number | null;
+  maxC: number | null;
   /** Soil temperature needed to sow, °C. */
   minSoilC: number | null;
 }

@@ -34,7 +34,7 @@ describe.skipIf(!liveEnabled)('pest sightings http', () => {
         data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
       })
     ).json()) as { id: string };
-    const search = (await (await owner.get('/api/plants?q=Potato&pageSize=20')).json()) as {
+    const search = (await (await owner.get('/api/plants?q=Potato&pageSize=100')).json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;
     };
     const potato = search.items.find((p) => p.commonName === 'Potato' && !p.cultivar)!;

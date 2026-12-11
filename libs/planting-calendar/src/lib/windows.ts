@@ -103,9 +103,11 @@ export function windowsAvailable(frost: GardenFrost, monthlyMeanC: readonly numb
 function warmMonths(warm: WarmClimate, year: number): DatedWindow | null {
   const means = warm.monthlyMeanC;
   const t = warm.sowingTemperature;
-  if (!means || !frostRare(means) || !t) return null;
-  const floor = Math.max(t.minC, t.minSoilC ?? t.minC);
-  const ok = means.map((mean) => mean >= floor && mean <= t.maxC);
+  // Without a growing range there is no upper limit, so no warm window.
+  if (!means || !frostRare(means) || t?.minC == null || t.maxC == null) return null;
+  const { minC, maxC } = t;
+  const floor = Math.max(minC, t.minSoilC ?? minC);
+  const ok = means.map((mean) => mean >= floor && mean <= maxC);
   if (ok.every(Boolean)) {
     return { earliest: { year, month: 1, day: 1 }, latest: { year, month: 12, day: 31 } };
   }

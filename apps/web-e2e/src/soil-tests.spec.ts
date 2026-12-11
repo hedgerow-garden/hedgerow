@@ -14,7 +14,7 @@ test('an area’s soil test gives pH advice, and a bed’s own test overrides it
       data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
     })
   ).json()) as { id: string };
-  const plants = (await (await page.request.get('/api/plants?q=Tomato&pageSize=20')).json()) as {
+  const plants = (await (await page.request.get('/api/plants?q=Tomato&pageSize=100')).json()) as {
     items: { id: string; commonName: string; cultivar: string | null }[];
   };
   const tomato = plants.items.find((p) => p.commonName === 'Tomato' && !p.cultivar)!;
@@ -43,7 +43,7 @@ test('an area’s soil test gives pH advice, and a bed’s own test overrides it
   await page.goto(`/gardens/${garden.id}`);
   await expect(page.getByRole('heading', { name: 'Garden Overview' })).toBeVisible();
   const note = page.getByText(
-    'Tomato needs pH 6.0–7.0; the soil here tested 7.2: lower it with sulfur over a season',
+    'Tomato needs pH 5.5–7.0; the soil here tested 7.2: lower it with sulfur over a season',
   );
 
   // One test of the whole vegetable garden covers its beds.

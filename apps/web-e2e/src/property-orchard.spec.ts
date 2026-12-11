@@ -89,18 +89,18 @@ test('a tree bed takes the tree’s spacing on its rootstock', async ({ browser 
   await expect(page.getByRole('img', { name: 'Apple (Honeycrisp)' })).toHaveCount(1);
   await saveLayout(page);
 
-  // A standard apple needs about 25 ft; the planting records its rootstock.
+  // A standard apple needs about 20 ft; the planting records its rootstock.
   await page.getByRole('link', { name: 'Back to overview' }).click();
   await expect(
-    page.locator('li').filter({ hasText: 'Tree' }).getByText('25 × 25 ft'),
+    page.locator('li').filter({ hasText: 'Tree' }).getByText('20 × 20 ft'),
   ).toBeVisible();
 
   // Named later as M.9, a dwarfing rootstock: the bed shrinks to a dwarf
-  // apple's 8 ft, and M.9's brittle roots need a stake for life.
+  // apple's 7 ft, and M.9's brittle roots need a stake for life.
   await page.getByRole('button', { name: 'Open bed Tree' }).click();
   await page.getByLabel('Rootstock').selectOption('M.9');
   await expect(page.getByText('Stake or trellis it for life.')).toBeVisible();
   await saveLayout(page);
   await page.getByRole('link', { name: 'Back to overview' }).click();
-  await expect(page.locator('li').filter({ hasText: 'Tree' }).getByText('8 × 8 ft')).toBeVisible();
+  await expect(page.locator('li').filter({ hasText: 'Tree' }).getByText('7 × 7 ft')).toBeVisible();
 });

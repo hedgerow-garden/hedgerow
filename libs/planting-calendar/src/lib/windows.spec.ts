@@ -347,6 +347,14 @@ describe('windows where it rarely frosts', () => {
     expect(computeWindows(noFrost, tomatoGuidance, 65, 2026)).toEqual(empty);
   });
 
+  it('gives no warm window from a soil temperature alone, without a growing range', () => {
+    const w = computeWindows(noFrost, tomatoGuidance, 65, 2026, {
+      monthlyMeanC: warm,
+      sowingTemperature: { minC: null, maxC: null, minSoilC: 16 },
+    });
+    expect(w.transplant).toBeNull();
+  });
+
   it('uses frost dates whenever the property has both', () => {
     const w = computeWindows(typicalFrost, tomatoGuidance, 65, 2024, {
       monthlyMeanC: warm,

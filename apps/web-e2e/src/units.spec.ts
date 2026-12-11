@@ -46,9 +46,9 @@ test('a member who picks metric types and reads lengths in metres', async ({ bro
   ).items;
   const id = items.find((p) => p.commonName === 'Tomato' && !p.cultivar)!.id;
   await page.goto(`/plants/${id}`);
-  await expect(page.getByText('50–95 °F')).toBeVisible();
+  await expect(page.getByText('64–81 °F')).toBeVisible();
   await expect(page.getByText('61 °F or warmer')).toBeVisible();
   await units.selectOption('metric');
-  await expect(page.getByText('10–35 °C')).toBeVisible();
+  await expect(page.getByText('18–27 °C')).toBeVisible();
   await expect(page.getByText('16 °C or warmer')).toBeVisible();
 });

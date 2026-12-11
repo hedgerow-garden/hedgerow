@@ -55,7 +55,7 @@ test('the plan outlines each area, and a viewer reads each area’s beds and pla
     },
   });
   expect(placed.status(), await placed.text()).toBe(200);
-  const plants = (await (await api.get('/api/plants?q=Tomato&pageSize=20')).json()) as {
+  const plants = (await (await api.get('/api/plants?q=Tomato&pageSize=100')).json()) as {
     items: { id: string; commonName: string; cultivar: string | null }[];
   };
   const tomato = plants.items.find((p) => p.commonName === 'Tomato' && !p.cultivar)!;

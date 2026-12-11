@@ -10,9 +10,8 @@ import {
   openAdd,
 } from './planner-helpers';
 
-// Eight weeks before a 15 April last frost: 19 February in a leap year, else
-// the 18th (windows are counted in the season's real year).
-const INDOOR_TOMATO = /Indoor Feb 1[89] – Mar 4/;
+// Six to four weeks before a 15 April last frost.
+const INDOOR_TOMATO = 'Indoor Mar 4 – Mar 18';
 
 async function createFrostGarden(page: Page, name: string) {
   await page.goto('/gardens');
@@ -62,16 +61,16 @@ test('calendar ranges follow last vs first frost and keep unavailable plants', a
   await addFromCatalog(owner, 'Radish (Cherry Belle)');
 
   await expect(owner.getByText(INDOOR_TOMATO)).toBeVisible();
-  await expect(owner.getByText(/Sow Oct 6 – Nov 17/)).toBeVisible();
+  await expect(owner.getByText(/Sow Oct 27 – Nov 3/)).toBeVisible();
   await expect(
     owner
       .locator('article')
       .filter({ hasText: 'Apple (Honeycrisp)' })
       .getByText(/Indoor unavailable/),
   ).toBeVisible();
-  // Radish is sown again for fall, 6 to 2 weeks before a 20 October first frost.
+  // Radish is sown again for fall, 6 to 4 weeks before a 20 October first frost.
   const radish = owner.locator('article').filter({ hasText: 'Radish (Cherry Belle)' });
-  await expect(radish.getByText('Fall sow Sep 8 – Oct 6')).toBeVisible();
+  await expect(radish.getByText('Fall sow Sep 8 – Sep 22')).toBeVisible();
   const tomato = owner.locator('article').filter({ hasText: 'Tomato (Cherry)' });
   await expect(tomato.getByText(/Fall sow/)).toHaveCount(0);
 
@@ -80,8 +79,8 @@ test('calendar ranges follow last vs first frost and keep unavailable plants', a
   await owner.locator('input[name="lastDay"]').fill('29');
   await saveGarden(owner);
   await owner.getByRole('link', { name: 'Calendar' }).click();
-  await expect(owner.getByText(/Indoor Mar 4 – Mar 18/)).toBeVisible();
-  await expect(owner.getByText(/Sow Oct 6 – Nov 17/)).toBeVisible();
+  await expect(owner.getByText(/Indoor Mar 18 – Apr 1/)).toBeVisible();
+  await expect(owner.getByText(/Sow Oct 27 – Nov 3/)).toBeVisible();
 
   await owner.getByRole('link', { name: 'Settings', exact: true }).click();
   await owner.locator('select[name="lastMonth"]').selectOption('4');
@@ -91,7 +90,7 @@ test('calendar ranges follow last vs first frost and keep unavailable plants', a
   await saveGarden(owner);
   await owner.getByRole('link', { name: 'Calendar' }).click();
   await expect(owner.getByText(INDOOR_TOMATO)).toBeVisible();
-  await expect(owner.getByText(/Sow Oct 20 – Dec 1/)).toBeVisible();
+  await expect(owner.getByText(/Sow Nov 10 – Nov 17/)).toBeVisible();
 
   await owner.getByRole('link', { name: 'Settings', exact: true }).click();
   await owner.locator('input[name="inviteEmail"]').fill(`cal-view-friend-${stamp}@example.com`);

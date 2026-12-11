@@ -119,6 +119,12 @@ describe('DatasetReleaseProvider', () => {
     expect(items.find((p) => p.externalId === 'plain')?.sowingTemperature).toBeNull();
   });
 
+  it('reads a soil temperature to sow at when the release gives no growing range', async () => {
+    const borage = { ...tomato, id: 'borage', varieties: [], minSoilTemperatureC: 10 };
+    const { items } = await pinned(catalog([borage])).listPage();
+    expect(items[0]?.sowingTemperature).toEqual({ minC: null, maxC: null, minSoilC: 10 });
+  });
+
   it('reads soil pH and a fall sowing, when the release has them', async () => {
     const lettuce = {
       ...tomato,
@@ -407,15 +413,15 @@ describe('the bundled hedgerow-data release', () => {
       expect.objectContaining({ crops: ['tomato', 'potato'], kind: 'hinders' }),
     );
     expect(items.find((p) => p.varietyKey === 'dataset:blueberry')?.soilPh).toEqual({
-      min: 4.5,
+      min: 4,
       max: 5.5,
     });
     expect(items.find((p) => p.varietyKey === 'dataset:lettuce')?.growingGuidance?.fallSow).toEqual(
-      { frostAnchor: 'first', weeksEarliest: -8, weeksLatest: -4 },
+      { frostAnchor: 'first', weeksEarliest: -13, weeksLatest: -9 },
     );
     expect(items.find((p) => p.varietyKey === 'dataset:tomato')?.sowingTemperature).toEqual({
-      minC: 10,
-      maxC: 35,
+      minC: 18,
+      maxC: 27,
       minSoilC: 16,
     });
     // v0.2.3: coefficients for herbs and kale, and borage's soil temperature.
@@ -444,7 +450,7 @@ describe('the bundled hedgerow-data release', () => {
     // v0.4.0: a fall sowing names the coldest zone it works in; quince and others join.
     expect(
       items.find((p) => p.varietyKey === 'dataset:fava-bean')?.growingGuidance?.fallSow,
-    ).toEqual({ frostAnchor: 'first', weeksEarliest: -7, weeksLatest: -3, minZone: 8 });
+    ).toEqual({ frostAnchor: 'first', weeksEarliest: -9, weeksLatest: -5, minZone: 8 });
     expect(items.find((p) => p.varietyKey === 'dataset:quince')?.plantType).toBe('tree');
     // Named rootstocks, by size class, with what each asks of the household.
     const apple = items.find((p) => p.varietyKey === 'dataset:apple');
@@ -454,7 +460,11 @@ describe('the bundled hedgerow-data release', () => {
     expect(items.find((p) => p.varietyKey === 'dataset:fig')?.namedRootstocks).toBeNull();
     // Crop coefficients by rootstock class, where the dataset has them.
     const peach = items.find((p) => p.varietyKey === 'dataset:peach');
-    expect(peach?.rootstockCropCoefficients?.dwarf).toEqual({ initial: 0.45, mid: 1.05, end: 0.7 });
+    expect(peach?.rootstockCropCoefficients?.semiDwarf).toEqual({
+      initial: 0.45,
+      mid: 0.95,
+      end: 0.6,
+    });
     expect(apple?.rootstockCropCoefficients).toBeNull();
   });
 

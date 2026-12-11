@@ -72,7 +72,8 @@ test('Bed View marks show whole names that fit and grow with zoom, no bed size c
 
   const planBox = await owner.getByLabel('Bed plan').boundingBox();
   expect(planBox).toBeTruthy();
-  await owner.mouse.click(planBox!.x + 8, planBox!.y + 8);
+  // Bottom-left ground: the top edge can sit under the sticky toolbar once the page scrolls.
+  await owner.mouse.click(planBox!.x + 8, planBox!.y + planBox!.height - 8);
   await expect(owner.getByRole('status').filter({ hasText: 'Basil (Genovese)' })).toHaveCount(0);
 
   await saveLayout(owner);

@@ -30,9 +30,11 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- **Plant catalog v0.5.0:** every crop's values now come from a cited source, and checking them corrected many, such as blueberry's soil pH (4.0 to 5.5), tomato's growing temperatures (18 to 27 °C), and lettuce's and fava bean's fall sowing dates. Values no source gives are gone rather than guessed. Nine more crops show a soil pH, and fava bean, rutabaga, collards, and endive show the soil temperature to sow at. Red Russian and White Russian kale say they are a different species (#430).
 
 ### Bug fixes
 
+- A plant page shows the soil temperature to sow at even when the catalog gives no air temperature range for the crop; before, it showed neither (#430).
 
 ### Documentation
 

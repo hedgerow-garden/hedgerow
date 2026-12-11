@@ -12,7 +12,7 @@ test('watering a tomato in a bed says how far the soil is short', async ({ brows
       data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
     })
   ).json()) as { id: string };
-  const plants = (await (await page.request.get('/api/plants?q=Tomato&pageSize=20')).json()) as {
+  const plants = (await (await page.request.get('/api/plants?q=Tomato&pageSize=100')).json()) as {
     items: { id: string; commonName: string; cultivar: string | null }[];
   };
   const tomato = plants.items.find((p) => p.commonName === 'Tomato' && !p.cultivar)!;

@@ -17,7 +17,7 @@ test('a bed’s weekly Scout task names its pests on Today and the Tasks page', 
       data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
     })
   ).json()) as { id: string };
-  const { items } = (await (await api.get('/api/plants?q=Potato&pageSize=20')).json()) as {
+  const { items } = (await (await api.get('/api/plants?q=Potato&pageSize=100')).json()) as {
     items: Array<{ id: string; commonName: string; cultivar: string | null }>;
   };
   const potato = items.find((p) => p.commonName === 'Potato' && !p.cultivar)!;

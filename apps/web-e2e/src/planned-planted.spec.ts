@@ -22,7 +22,7 @@ test('a planned planting has only a Sow task until it is marked planted (ADR 004
       data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
     })
   ).json()) as { id: string };
-  const plants = (await (await page.request.get('/api/plants?q=Lettuce&pageSize=20')).json()) as {
+  const plants = (await (await page.request.get('/api/plants?q=Lettuce&pageSize=100')).json()) as {
     items: { id: string; commonName: string; cultivar: string | null }[];
   };
   const lettuce = plants.items.find((p) => p.commonName === 'Lettuce' && !p.cultivar)!;
