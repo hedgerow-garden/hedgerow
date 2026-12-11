@@ -270,8 +270,14 @@ export class PlantRepository {
       .select()
       .from(plants)
       .where(where)
-      // The id breaks ties, so plants sharing a name keep their order from page to page.
-      .orderBy(asc(plants.commonName), asc(plants.id))
+      // A crop's own entry before its varieties, then varieties by name; the id
+      // breaks any tie left, so the order holds from page to page.
+      .orderBy(
+        asc(plants.commonName),
+        sql`${plants.cultivar} nulls first`,
+        asc(plants.cultivar),
+        asc(plants.id),
+      )
       .limit(filters.pageSize)
       .offset(offset);
 

@@ -186,6 +186,17 @@ describe('PlantRepository', () => {
     expect(new Set(ids).size).toBe(keys.length);
   });
 
+  it('searches list a crop before its varieties, and varieties by name (#436)', async () => {
+    await plantsRepo.upsertManyByVarietyKey([
+      variety('order-herb-zeta', { commonName: 'Order Herb', cultivar: 'Zeta' }),
+      variety('order-herb-alpha', { commonName: 'Order Herb', cultivar: 'Alpha' }),
+      variety('order-herb', { commonName: 'Order Herb', cultivar: null }),
+      variety('order-herb-mid', { commonName: 'Order Herb', cultivar: 'Mid' }),
+    ]);
+    const { items } = await plantsRepo.list({ page: 1, pageSize: 10, q: 'Order Herb' });
+    expect(items.map((p) => p.cultivar)).toEqual([null, 'Alpha', 'Mid', 'Zeta']);
+  });
+
   it('lists one crop’s active entries, the crop itself first', async () => {
     await plantsRepo.upsertManyByVarietyKey([
       variety('crop-bean-roma', { commonName: 'Crop Bean', cultivar: 'Roma', cropId: 'crop-bean' }),

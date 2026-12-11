@@ -36,7 +36,7 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
   }
 
   async function findPlant(request: LiveClient, name: string) {
-    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
+    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
     expect(res.ok()).toBeTruthy();
     const body = (await res.json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;

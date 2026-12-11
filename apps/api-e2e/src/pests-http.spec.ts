@@ -16,7 +16,7 @@ describe.skipIf(!liveEnabled)('pests http', () => {
   test("a plant's pests come with guidance for the member's country", async () => {
     const client = new LiveClient();
     await client.register(uniqueEmail('pests'));
-    const search = await client.get('/api/plants?q=Potato&pageSize=100');
+    const search = await client.get('/api/plants?q=Potato&pageSize=20');
     expect(search.ok()).toBe(true);
     const { items } = (await search.json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;
@@ -59,7 +59,7 @@ describe.skipIf(!liveEnabled)('pests http', () => {
         data: { id: crypto.randomUUID(), name: 'North', lengthInches: 96, widthInches: 48 },
       })
     ).json()) as { id: string };
-    const search = (await (await owner.get('/api/plants?q=Potato&pageSize=100')).json()) as {
+    const search = (await (await owner.get('/api/plants?q=Potato&pageSize=20')).json()) as {
       items: Array<{ id: string; commonName: string; cultivar: string | null }>;
     };
     const potato = search.items.find((p) => p.commonName === 'Potato' && !p.cultivar)!;

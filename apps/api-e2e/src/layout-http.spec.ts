@@ -45,7 +45,7 @@ describe.skipIf(!liveEnabled)('layout http', () => {
   }
 
   async function findPlant(request: LiveClient, name: string) {
-    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
+    const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
     expect(res.ok()).toBeTruthy();
     const body = (await res.json()) as {
       items: Array<{

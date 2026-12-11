@@ -10,7 +10,7 @@ type Planting = {
 
 describe.skipIf(!liveEnabled)('harvests http (ADR 0038)', () => {
   async function plantTomato(owner: LiveClient, gardenId: string) {
-    const search = await owner.get('/api/plants?q=Tomato&pageSize=100');
+    const search = await owner.get('/api/plants?q=Tomato&pageSize=20');
     const plant = (
       (await search.json()) as { items: { id: string; cultivar: string | null }[] }
     ).items.find((p) => !p.cultivar)!;

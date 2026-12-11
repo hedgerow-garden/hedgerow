@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import { signedInPage } from './session';
 
 async function findPlant(request: APIRequestContext, name: string) {
-  const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
+  const res = await request.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
   expect(res.ok()).toBeTruthy();
   const body = (await res.json()) as {
     items: Array<{ id: string; commonName: string }>;

@@ -8,7 +8,7 @@ describe.skipIf(!liveEnabled)('property, season, and session http', () => {
   type Plant = { id: string; commonName: string; cultivar: string | null };
 
   async function plantId(client: LiveClient, name: string, cultivar: string): Promise<string> {
-    const res = await client.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=100`);
+    const res = await client.get(`/api/plants?q=${encodeURIComponent(name)}&pageSize=20`);
     expect(res.ok()).toBe(true);
     const { items } = (await res.json()) as { items: Plant[] };
     const plant = items.find((p) => p.commonName === name && p.cultivar === cultivar);

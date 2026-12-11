@@ -34,6 +34,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Bug fixes
 
+- Searching the catalog lists a crop before its varieties, and its varieties by name. Before, the crop could land anywhere among them, and with basil's 25 varieties a search could leave out the one you wanted (#436).
 - A plant page shows the soil temperature to sow at even when the catalog gives no air temperature range for the crop; before, it showed neither (#430).
 
 ### Documentation

@@ -120,7 +120,7 @@ test('rain covers Washington watering and leaves other gardens required', async 
   const stranger = await signedInPage(browser, `rain-stranger-${stamp}@example.com`);
   const asOf = today();
 
-  const plants = await owner.request.get('/api/plants?q=Basil&pageSize=100');
+  const plants = await owner.request.get('/api/plants?q=Basil&pageSize=20');
   expect(plants.ok()).toBeTruthy();
   const herb = (
     (await plants.json()) as {
