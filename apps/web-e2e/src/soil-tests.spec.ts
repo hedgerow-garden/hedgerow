@@ -43,7 +43,7 @@ test('an area’s soil test gives pH advice, and a bed’s own test overrides it
   await page.goto(`/gardens/${garden.id}`);
   await expect(page.getByRole('heading', { name: 'Garden Overview' })).toBeVisible();
   const note = page.getByText(
-    'Tomato needs pH 6.0–7.0; the soil here tested 7.2: lower it with sulfur over a season',
+    'Tomato needs pH 5.5–7.0; the soil here tested 7.2: lower it with sulfur over a season',
   );
 
   // One test of the whole vegetable garden covers its beds.

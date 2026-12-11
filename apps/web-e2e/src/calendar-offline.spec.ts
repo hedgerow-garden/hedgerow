@@ -7,9 +7,8 @@ import {
   confirmFixtureAddress,
 } from './planner-helpers';
 
-// Eight weeks before a 15 April last frost: 19 February in a leap year, else
-// the 18th (windows are counted in the season's real year).
-const INDOOR_TOMATO = /Indoor Feb 1[89] – Mar 4/;
+// Six to four weeks before a 15 April last frost.
+const INDOOR_TOMATO = 'Indoor Mar 4 – Mar 18';
 
 async function createFrostGarden(page: Page, name: string) {
   await page.goto('/gardens');
@@ -59,12 +58,12 @@ test('cached calendar stays readable when calendar API is aborted', async ({ bro
   await saveGarden(page);
   await page.unroute('**/api/gardens/**/calendar**');
   await page.getByRole('link', { name: 'Calendar' }).click();
-  await expect(page.getByText(/Indoor Mar 4 – Mar 18/)).toBeVisible();
+  await expect(page.getByText(/Indoor Mar 18 – Apr 1/)).toBeVisible();
 });
 
 test('this-week emphasis follows view-time date on a cached calendar', async ({ browser }) => {
   const page = await newUser(browser, `cal-clock-${Date.now()}@example.com`);
-  await page.clock.install({ time: new Date('2026-02-20T15:00:00') });
+  await page.clock.install({ time: new Date('2026-03-10T15:00:00') });
   await createFrostGarden(page, 'Clock bed');
   await addFromCatalog(page, 'Tomato (Cherry)');
   await expect(
@@ -72,7 +71,7 @@ test('this-week emphasis follows view-time date on a cached calendar', async ({ 
   ).toBeVisible();
 
   await page.route('**/api/gardens/**/calendar**', (route) => route.abort());
-  await page.clock.setFixedTime(new Date('2026-06-28T15:00:00'));
+  await page.clock.setFixedTime(new Date('2026-06-01T15:00:00'));
   await page.reload({ waitUntil: 'domcontentloaded' });
   const tomato = page.locator('article').filter({ hasText: 'Tomato (Cherry)' });
   await expect(tomato).toBeVisible();

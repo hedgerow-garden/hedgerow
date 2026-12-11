@@ -92,8 +92,10 @@ const BENEFIT_LABELS: Record<CatalogCompanionDto['benefits'][number], string> = 
         <dt>Days to maturity</dt>
         <dd>{{ p.daysToMaturity ?? 'Unavailable' }}</dd>
         @if (p.sowingTemperature; as t) {
-          <dt>Grows in</dt>
-          <dd>{{ formatTemperatureRange(t.minC, t.maxC, units()) }}</dd>
+          @if (t.minC != null && t.maxC != null) {
+            <dt>Grows in</dt>
+            <dd>{{ formatTemperatureRange(t.minC, t.maxC, units()) }}</dd>
+          }
           @if (t.minSoilC != null) {
             <dt>Soil to sow</dt>
             <dd>{{ formatTemperature(t.minSoilC, units()) }} or warmer</dd>

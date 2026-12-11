@@ -25,10 +25,10 @@ import type {
  * (`gh attestation verify`); bump all three together.
  */
 export const BUNDLED_CATALOG = {
-  version: '0.4.0',
+  version: '0.5.0',
   /** Relative to the working directory: the repository root, or /app in the API image. */
-  file: 'libs/plant-provider/catalog/open-garden-catalog-0.4.0.json',
-  sha256: '02df8da878cdee1c719b4d4d67d2ded695a3df49ebb300e0998c9966befd58ba',
+  file: 'libs/plant-provider/catalog/open-garden-catalog-0.5.0.json',
+  sha256: '50f9964d82655675a7166547a90426fff6f426461b2f1bdda7f7ed5fb90f227c',
 } as const;
 
 /**
@@ -422,13 +422,15 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
     rootstockSpacingInches: rootstocks(crop.rootstocks),
     namedRootstocks: namedRootstocks(crop.rootstocks),
     rootstockCropCoefficients: rootstockCoefficients(crop.rootstocks),
-    sowingTemperature: crop.temperatureC
-      ? {
-          minC: crop.temperatureC.min,
-          maxC: crop.temperatureC.max,
-          minSoilC: crop.minSoilTemperatureC ?? null,
-        }
-      : null,
+    // A crop may give a soil temperature to sow at without an air range to grow in.
+    sowingTemperature:
+      crop.temperatureC || crop.minSoilTemperatureC !== undefined
+        ? {
+            minC: crop.temperatureC?.min ?? null,
+            maxC: crop.temperatureC?.max ?? null,
+            minSoilC: crop.minSoilTemperatureC ?? null,
+          }
+        : null,
     soilPh: crop.soilPh ? { min: crop.soilPh.min, max: crop.soilPh.max } : null,
     cropCoefficients: crop.cropCoefficients
       ? {

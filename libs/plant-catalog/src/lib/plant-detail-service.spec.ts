@@ -6,6 +6,42 @@ const noCompanions = { pairs: { listForCrops: async () => [] }, zonesForUser: as
 /** No pests in the catalog. */
 const noPests = { catalog: { listForCrops: async () => [] }, placesForUser: async () => [] };
 
+const tomatoRow = {
+  id: 'p1',
+  commonName: 'Tomato',
+  species: 'Solanum lycopersicum',
+  cultivar: null,
+  plantType: 'vegetable',
+  family: 'Nightshade family',
+  cropId: 'tomato',
+  zoneMin: 5,
+  zoneMax: 10,
+  sunRequirements: 'full',
+  waterNeeds: 'medium',
+  daysToMaturity: 70,
+  spacingInches: 24,
+  status: 'active',
+  indoorFrostAnchor: 'last',
+  indoorWeeksEarliest: -8,
+  indoorWeeksLatest: -6,
+  sowFrostAnchor: null,
+  sowWeeksEarliest: null,
+  sowWeeksLatest: null,
+  transplantFrostAnchor: 'last',
+  transplantWeeksEarliest: 1,
+  transplantWeeksLatest: 2,
+  growMinC: 10,
+  growMaxC: 35,
+  sowSoilMinC: 16,
+  kcInitial: 0.6,
+  kcMid: 1.15,
+  kcEnd: 0.8,
+  stageDaysInitial: 35,
+  stageDaysDevelopment: 40,
+  stageDaysMid: 50,
+  stageDaysLate: 30,
+};
+
 describe('PlantDetailService', () => {
   it('returns null when plant missing', async () => {
     const plants = { getById: vi.fn().mockResolvedValue(null) };
@@ -17,41 +53,7 @@ describe('PlantDetailService', () => {
 
   it('maps row and favorite flag', async () => {
     const plants = {
-      getById: vi.fn().mockResolvedValue({
-        id: 'p1',
-        commonName: 'Tomato',
-        species: 'Solanum lycopersicum',
-        cultivar: null,
-        plantType: 'vegetable',
-        family: 'Nightshade family',
-        cropId: 'tomato',
-        zoneMin: 5,
-        zoneMax: 10,
-        sunRequirements: 'full',
-        waterNeeds: 'medium',
-        daysToMaturity: 70,
-        spacingInches: 24,
-        status: 'active',
-        indoorFrostAnchor: 'last',
-        indoorWeeksEarliest: -8,
-        indoorWeeksLatest: -6,
-        sowFrostAnchor: null,
-        sowWeeksEarliest: null,
-        sowWeeksLatest: null,
-        transplantFrostAnchor: 'last',
-        transplantWeeksEarliest: 1,
-        transplantWeeksLatest: 2,
-        growMinC: 10,
-        growMaxC: 35,
-        sowSoilMinC: 16,
-        kcInitial: 0.6,
-        kcMid: 1.15,
-        kcEnd: 0.8,
-        stageDaysInitial: 35,
-        stageDaysDevelopment: 40,
-        stageDaysMid: 50,
-        stageDaysLate: 30,
-      }),
+      getById: vi.fn().mockResolvedValue(tomatoRow),
       listByCrop: vi.fn().mockResolvedValue([]),
     };
     const favorites = { isFavorite: vi.fn().mockResolvedValue(true) };
@@ -74,6 +76,17 @@ describe('PlantDetailService', () => {
       end: 0.8,
       stageDays: { initial: 35, development: 40, mid: 50, late: 30 },
     });
+  });
+
+  it('gives the soil temperature to sow at without a growing range', async () => {
+    const plants = {
+      getById: vi.fn().mockResolvedValue({ ...tomatoRow, growMinC: null, growMaxC: null }),
+      listByCrop: vi.fn().mockResolvedValue([]),
+    };
+    const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
+    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const detail = await svc.getById('p1', 'user-1');
+    expect(detail?.sowingTemperature).toEqual({ minC: null, maxC: null, minSoilC: 16 });
   });
 
   it('gives crop coefficients without stages, and none without coefficients', async () => {

@@ -101,6 +101,15 @@ describe('PlantDetailPage', () => {
     expect(el.querySelector('section.companions')).toBeNull();
   });
 
+  it('shows the soil temperature to sow at without a growing range', async () => {
+    const el = await render(
+      tomato({ sowingTemperature: { minC: null, maxC: null, minSoilC: 10 } }),
+    );
+    const terms = [...el.querySelectorAll('dt')].map((dt) => dt.textContent.trim());
+    expect(terms).toContain('Soil to sow');
+    expect(terms).not.toContain('Grows in');
+  });
+
   it('shows a tree’s spacing and crop coefficients on each rootstock', async () => {
     const el = await render(
       tomato({

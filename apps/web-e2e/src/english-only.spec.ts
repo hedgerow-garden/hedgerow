@@ -16,9 +16,9 @@ test('the app stays in English in a browser set to another language', async ({ b
   await page.getByRole('textbox', { name: 'Search catalog to add' }).fill('Tomato');
   await page.getByRole('button', { name: 'Search catalog' }).click();
   await page.getByRole('button', { name: 'Add Tomato (Cherry)' }).click();
-  // Eight to six weeks before 15 April, in English although the browser is
-  // German (ADR 0029): "Feb 18 – Mar 4" (19th in a leap year).
-  await expect(page.getByText(/Indoor Feb 1[89] – Mar 4/)).toBeVisible();
+  // Six to four weeks before 15 April, in English although the browser is
+  // German (ADR 0029).
+  await expect(page.getByText('Indoor Mar 4 – Mar 18')).toBeVisible();
   await openConfiguration(page);
   await expect(page.locator('select[name="lastMonth"] option[value="4"]')).toHaveText('April');
 });

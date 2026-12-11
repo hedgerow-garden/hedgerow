@@ -22,7 +22,7 @@ test.describe('plant catalog', () => {
     await page.getByRole('link', { name: /Tomato \(Cherry\)/i }).click();
     await expect(page.getByText(/Zones|Sun|Water/i).first()).toBeVisible();
     await expect(page.getByText('Soil pH')).toBeVisible();
-    await expect(page.getByText('6.0–7.0')).toBeVisible();
+    await expect(page.getByText('5.5–7.0')).toBeVisible();
     // Cherry tomato carries the tomato's crop coefficients (Pereira et al. 2021, fresh market).
     await expect(
       page.getByText(/0\.60 young, 1\.10 at full growth,\s+1\.00 at harvest/),
@@ -42,9 +42,9 @@ test.describe('plant catalog', () => {
     await page.getByRole('button', { name: 'Apply' }).click();
     await page.getByRole('link', { name: /Peach/ }).first().click();
     // Peach's Kc by rootstock vigour (López-Urrea et al. 2024).
-    await expect(page.getByText('Dwarf rootstock', { exact: true })).toBeVisible();
+    await expect(page.getByText('Semi-dwarf rootstock', { exact: true })).toBeVisible();
     await expect(
-      page.getByText(/apart; crop coefficient 0\.45 young, 1\.05 at full growth/),
+      page.getByText(/apart; crop coefficient 0\.45 young, 0\.95 at full growth/),
     ).toBeVisible();
     await expect(
       page.getByText(/apart; crop coefficient 0\.35 young, 0\.80 at full growth/),
@@ -105,8 +105,8 @@ test.describe('plant catalog', () => {
     await page.getByRole('link', { name: /Tomato \(Cherry\)/i }).click();
     const timeline = page.getByRole('region', { name: 'When to sow' });
     await expect(timeline.getByRole('combobox', { name: 'Property' })).toHaveValue(/.+/);
-    // Eight to six weeks before the last frost (15 April).
-    await expect(timeline.getByText(/Start indoors\s+Feb 1[89] – Mar 4/)).toBeVisible();
+    // Six to four weeks before the last frost (15 April).
+    await expect(timeline.getByText(/Start indoors\s+Mar 4 – Mar 18/)).toBeVisible();
     await expect(timeline.getByText(/Harvest\s+\w{3} \d/)).toBeVisible();
 
     await timeline.getByRole('button', { name: 'Add to plan' }).click();

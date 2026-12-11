@@ -85,7 +85,7 @@ describe.skipIf(!liveEnabled)('soil tests http', () => {
       id: test.id,
       ph: 7.2,
     });
-    expect(layout.plantings.find((p) => p.id === tomato.id)?.soilPh).toEqual({ min: 6, max: 7 });
+    expect(layout.plantings.find((p) => p.id === tomato.id)?.soilPh).toEqual({ min: 5.5, max: 7 });
 
     const strangerDelete = await stranger.delete(`${path}/${test.id}`);
     expect(strangerDelete.status()).toBe(404);
