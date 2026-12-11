@@ -127,6 +127,8 @@ test('website screenshots', async ({ browser }) => {
     .getByRole('link', { name: 'Tasks', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
+  // The list loads after the heading; wait for a Scout task's Found link.
+  await expect(page.getByRole('link', { name: /^Found / }).first()).toBeVisible();
   await shoot(page, 'tasks');
 
   await page.goto('/today');
