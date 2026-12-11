@@ -458,6 +458,11 @@ describe('the bundled hedgerow-data release', () => {
       expect.objectContaining({ id: 'm9', name: 'M.9', sizeClass: 'dwarf', support: 'always' }),
     );
     expect(items.find((p) => p.varietyKey === 'dataset:fig')?.namedRootstocks).toBeNull();
+    // v0.5.0: a named rootstock may give the coldest zone it survives (#395).
+    expect(apple?.namedRootstocks).toContainEqual(
+      expect.objectContaining({ id: 'bud-9', minZone: 4 }),
+    );
+    expect(apple?.namedRootstocks?.find((r) => r.name === 'M.9')?.minZone).toBeNull();
     // Crop coefficients by rootstock class, where the dataset has them.
     const peach = items.find((p) => p.varietyKey === 'dataset:peach');
     expect(peach?.rootstockCropCoefficients?.semiDwarf).toEqual({

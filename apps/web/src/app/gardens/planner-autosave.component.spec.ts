@@ -77,6 +77,50 @@ const moveBasil = (x: number) => (l: GardenLayoutDto) => ({
   plantings: l.plantings.map((p) => (p.id === 'basil' ? seed('basil', x) : p)),
 });
 
+describe('PlannerDraftService loading while a draft is kept', () => {
+  /** A promise the test settles, to make an edit while a request is out. */
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((r) => (resolve = r));
+    return { promise, resolve };
+  }
+
+  it('keeps an edit made while the cached layout is read', async () => {
+    const { planner, layoutApi, edit } = setup();
+    const peek = deferred<GardenLayoutDto>();
+    Object.assign(layoutApi, { peek: () => peek.promise, get: async () => start() });
+    const loading = planner.load('g1', { reuseDirty: true });
+    edit(moveBasil(30));
+    peek.resolve(start());
+    await loading;
+    expect(planner.draft()!.plantings[0]?.placement?.xInches).toBe(30);
+    expect(planner.canUndo()).toBe(true);
+  });
+
+  it('keeps an edit made while waiting transplants are fetched', async () => {
+    const { planner, layoutApi, edit } = setup();
+    const transplants = deferred<{ plantings: LayoutPlantingDto[] }>();
+    Object.assign(layoutApi, { getTransplants: () => transplants.promise });
+    const syncing = planner.syncWaitingTransplants();
+    edit(moveBasil(30));
+    const tomato = {
+      ...seed('tomato', 0),
+      bedId: null,
+      startMethod: 'transplant' as const,
+      placement: null,
+    };
+    transplants.resolve({ plantings: [tomato] });
+    await syncing;
+    const placed = new Map(planner.draft()!.plantings.map((p) => [p.id, p.placement?.xInches]));
+    expect(placed).toEqual(
+      new Map([
+        ['basil', 30],
+        ['tomato', undefined],
+      ]),
+    );
+  });
+});
+
 describe('PlannerDraftService autosave', () => {
   it('saves an edit shortly after it, then reports all saved', async () => {
     const { planner, layoutApi, edit, saved } = setup();

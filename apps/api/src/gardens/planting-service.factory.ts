@@ -2,6 +2,7 @@ import { openCalendarService } from './calendar-service.factory';
 import {
   BedRepository,
   GardenMembershipRepository,
+  GardenRepository,
   PlantingAreaRepository,
   PlantingRepository,
   PlantRepository,
@@ -33,6 +34,7 @@ export function openPlantingService(db: AppDatabase) {
     { plan: (...args) => calendar.sowingPlanFor(...args) },
     new YearRecordRepository(db),
     transactionOn(db, (tx) => ({ plantings: new PlantingRepository(tx) })),
+    new GardenRepository(db),
   );
 }
 

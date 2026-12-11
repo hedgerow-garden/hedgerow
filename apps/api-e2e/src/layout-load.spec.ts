@@ -37,6 +37,7 @@ describe.skipIf(!databaseUrl)('layout assembly budget', () => {
       plantings: new PlantingRepository(tx),
       areas: new AreaRepository(tx),
     })),
+    new GardenRepository(db),
   );
   const plants = new PlantRepository(db);
   const beds = new BedRepository(db);

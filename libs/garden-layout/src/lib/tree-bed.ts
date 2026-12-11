@@ -69,6 +69,31 @@ export function rootstockSupportNote(choice: RootstockChoice | null): string | n
 }
 
 /**
+ * A warning that a tree may not survive the property's winters: the property
+ * is colder than the less hardy of the crop and its named rootstock. Advice,
+ * never a block.
+ *
+ * @param input - The tree's name, to start the warning with; its chosen
+ *   rootstock; the crop's coldest USDA zone (null when unknown); and the
+ *   property's USDA zone (null when not set).
+ * @returns `null` when the tree is hardy there, the property has no zone, or
+ *   no named rootstock with a zone is chosen.
+ * @see ADR 0052
+ */
+export function rootstockHardinessNote(input: {
+  name: string;
+  choice: RootstockChoice | null;
+  cropZoneMin: number | null | undefined;
+  propertyZone: number | null | undefined;
+}): string | null {
+  const named = input.choice?.named;
+  if (named?.minZone == null || input.propertyZone == null) return null;
+  const hardyTo = Math.max(named.minZone, input.cropZoneMin ?? named.minZone);
+  if (input.propertyZone >= hardyTo) return null;
+  return `${input.name} on ${named.name} is hardy to zone ${hardyTo}; this property is zone ${input.propertyZone}, so it may not survive the winter.`;
+}
+
+/**
  * A tree's spacing on a rootstock: the named rootstock's own, else its size
  * class's, else the crop's catalog spacing.
  */

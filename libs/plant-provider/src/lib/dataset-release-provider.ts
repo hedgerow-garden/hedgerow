@@ -203,6 +203,7 @@ const rootstockClass = z.object({
         spacingCm: spacing.optional(),
         support: z.enum(['none', 'young', 'always']).optional(),
         notes: z.string().max(300).optional(),
+        minZone: zoneNumber.optional(),
       }),
     )
     .optional(),
@@ -504,6 +505,7 @@ function namedRootstocks(r: Crop['rootstocks']): NamedRootstockDto[] | null {
       spacingInches: n.spacingCm ? inches(n.spacingCm.inRow) : null,
       support: n.support ?? null,
       notes: n.notes ?? null,
+      minZone: n.minZone ?? null,
     })),
   );
   return named.length ? named : null;

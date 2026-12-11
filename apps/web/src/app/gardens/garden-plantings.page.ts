@@ -150,6 +150,7 @@ import { errorMessage } from '../ui/error-message';
                     <og-planting-editor
                       [planting]="p"
                       [beds]="list()!.beds"
+                      [hardinessZone]="list()!.hardinessZone"
                       [saving]="notices.busyMap().has('save-planting-' + p.id)"
                       (save)="save(p, $event)"
                       (sowAgain)="sowAgain(p)"

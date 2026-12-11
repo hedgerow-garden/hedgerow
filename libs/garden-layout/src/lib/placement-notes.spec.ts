@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { placementNotes, spacingInchesFor, sunDisagrees } from './placement-notes';
+import {
+  placementNotes,
+  spacingInchesFor,
+  sunDisagrees,
+  type NotePlanting,
+} from './placement-notes';
 
 describe('placement notes', () => {
   it('flags full sun against shade and still allows the placement', () => {
@@ -172,6 +177,44 @@ describe('placement notes', () => {
     expect(flags.find((flag) => flag.kind === 'companion')?.message).toBe(
       'Basil helps Tomato — scent',
     );
+  });
+
+  it('notes a tree whose rootstock the property is too cold for, as advice (#395)', () => {
+    const bud9 = {
+      id: 'bud-9',
+      name: 'Bud 9',
+      sizeClass: 'dwarf' as const,
+      sizePercent: null,
+      spacingInches: null,
+      support: null,
+      notes: null,
+      minZone: 4,
+    };
+    const tree: NotePlanting = {
+      id: 'p1',
+      plantId: 'apple',
+      commonName: 'Apple',
+      spacingInches: 94,
+      rootstock: 'Bud 9',
+      namedRootstocks: [bud9],
+      zoneMin: 3,
+      placement: { bedId: 'bed' },
+    };
+    const notes = (hardinessZone: number | null, planting = tree) =>
+      placementNotes({ beds: [{ id: 'bed' }], plantings: [planting], hardinessZone });
+    expect(notes(3)).toEqual([
+      {
+        kind: 'hardiness',
+        plantingIds: ['p1'],
+        blocking: false,
+        message:
+          'Apple on Bud 9 is hardy to zone 4; this property is zone 3, so it may not survive the winter.',
+      },
+    ]);
+    expect(notes(4)).toEqual([]);
+    expect(notes(null)).toEqual([]);
+    // A tree not yet on the plan is not flagged.
+    expect(notes(3, { ...tree, placement: null })).toEqual([]);
   });
 
   it('uses foot spacing for a tree and catalog inches otherwise', () => {

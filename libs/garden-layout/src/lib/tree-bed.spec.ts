@@ -7,6 +7,7 @@ import {
 } from '@hedgerow/shared-types';
 import {
   plantTreeInBed,
+  rootstockHardinessNote,
   rootstockOptions,
   rootstockSupportNote,
   sizeTreeBed,
@@ -80,6 +81,28 @@ describe('tree beds sized by rootstock', () => {
     expect(rootstockSupportNote(choose('M.9'))).toBe('Stake or trellis it for life.');
     expect(rootstockSupportNote(choose('G.890'))).toBe('Stake it while it is young.');
     expect(rootstockSupportNote(choose('Dwarf'))).toBeNull();
+  });
+
+  it('warns when the property is colder than the tree on its rootstock survives (#395)', () => {
+    const bud9 = { ...m9, id: 'bud-9', name: 'Bud 9', minZone: 4 };
+    const hardy = { namedRootstocks: [m9, bud9] };
+    const note = (name: string, propertyZone: number | null, cropZoneMin = 3) =>
+      rootstockHardinessNote({
+        name: 'Apple',
+        choice: rootstockChoice(hardy, name),
+        cropZoneMin,
+        propertyZone,
+      });
+    expect(note('Bud 9', 3)).toBe(
+      'Apple on Bud 9 is hardy to zone 4; this property is zone 3, so it may not survive the winter.',
+    );
+    expect(note('Bud 9', 4)).toBeNull();
+    // The less hardy of the crop and its rootstock decides.
+    expect(note('Bud 9', 4, 5)).toContain('hardy to zone 5; this property is zone 4');
+    // No zone for the property, no zone for the rootstock, or no named rootstock: no warning.
+    expect(note('Bud 9', null)).toBeNull();
+    expect(note('M.9', 1)).toBeNull();
+    expect(note('Dwarf', 1)).toBeNull();
   });
 
   it('resizes around the center in whole feet and keeps plantings in place', () => {

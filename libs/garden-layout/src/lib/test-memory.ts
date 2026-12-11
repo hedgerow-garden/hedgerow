@@ -42,6 +42,7 @@ const maple = {
   status: 'deprecated' as const,
   spacingInches: 36,
   dwarfSpacingInches: 24,
+  zoneMin: 3,
   namedRootstocks: [
     {
       id: 'small',
@@ -51,6 +52,7 @@ const maple = {
       spacingInches: null,
       support: 'young' as const,
       notes: null,
+      minZone: 5,
     },
   ],
 };
@@ -73,6 +75,7 @@ export function createLayoutMemory() {
       soilPhMin?: number;
       soilPhMax?: number;
       dwarfSpacingInches?: number;
+      zoneMin?: number;
       namedRootstocks?: typeof maple.namedRootstocks;
     }
   >([
@@ -254,6 +257,8 @@ export function createLayoutMemory() {
   };
 
   const soilTests = { areas: new Map<string, SoilTestDto>(), beds: new Map<string, SoilTestDto>() };
+  /** The property; a test sets its hardiness zone. */
+  const garden = { hardinessZone: null as number | null };
   /** The property's typed areas; a bed in none of them counts as in a vegetable garden. */
   const plantingAreas: { id: string; kind: string }[] = [];
   const service = new LayoutService(
@@ -269,6 +274,7 @@ export function createLayoutMemory() {
     { listByGarden: async () => plantingAreas },
     // In memory there is nothing to roll back; the db specs test that.
     (work) => work({ beds: bedRepo, plantings: plantingRepo, areas: areaRepo } as never),
+    { getById: async () => garden } as never,
   );
 
   function addBed(name: string, id?: string) {
@@ -321,6 +327,7 @@ export function createLayoutMemory() {
     addBed,
     addPlanting,
     soilTests,
+    garden,
     plantingAreas,
     plantings: plantingRepo,
     tomato,

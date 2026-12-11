@@ -23,6 +23,7 @@ import type {
   AreaRepository,
   BedRepository,
   GardenMembershipRepository,
+  GardenRepository,
   PlantingRepository,
   SoilTestRepository,
   YearRecordRepository,
@@ -62,6 +63,8 @@ export class LayoutService {
     },
     /** A layout save writes beds, placements, and areas; all of it or none. */
     private readonly transaction: Transaction<LayoutWrites>,
+    /** The property, for its hardiness zone. */
+    private readonly gardens: Pick<GardenRepository, 'getById'>,
   ) {}
 
   /**
@@ -246,10 +249,11 @@ export class LayoutService {
       this.plantings.listAllForLayout(gardenId, seasons.query),
       this.areas.listByGarden(gardenId),
     ]);
-    const [advice, soilTests, plantingAreaRows] = await Promise.all([
+    const [advice, soilTests, plantingAreaRows, garden] = await Promise.all([
       this.years.layoutAdvice(gardenId, seasons.year),
       this.soilTests.latestByGarden(gardenId),
       this.plantingAreas.listByGarden(gardenId),
+      this.gardens.getById(gardenId),
     ]);
     const areaKinds = new Map(plantingAreaRows.map((row) => [row.id, row.kind]));
     const beds = bedRows.map((row): LayoutBedDto => ({
@@ -312,6 +316,7 @@ export class LayoutService {
       myRole: role,
       seasonYear: seasons.year,
       currentSeasonYear: seasons.current,
+      hardinessZone: garden?.hardinessZone ?? null,
       beds,
       areas,
       plantings,
@@ -341,12 +346,17 @@ function treeRootstocks(row: {
   semiDwarfSpacingInches?: number | null;
   standardSpacingInches?: number | null;
   namedRootstocks?: NamedRootstockDto[] | null;
-}): Pick<LayoutPlantingDto, 'rootstock' | 'rootstockSpacingInches' | 'namedRootstocks'> {
+  zoneMin?: number | null;
+}): Pick<
+  LayoutPlantingDto,
+  'rootstock' | 'rootstockSpacingInches' | 'namedRootstocks' | 'zoneMin'
+> {
   if (row.life !== 'tree') return {};
   return {
     rootstock: row.rootstock ?? null,
     rootstockSpacingInches: rootstockSpacing(row),
     namedRootstocks: row.namedRootstocks ?? null,
+    zoneMin: row.zoneMin ?? null,
   };
 }
 

@@ -49,6 +49,30 @@ describe('PlantingEditor', () => {
     });
   });
 
+  it('warns beside the rootstock when the property is too cold for it (#395)', async () => {
+    const bud9 = {
+      id: 'bud-9',
+      name: 'Bud 9',
+      sizeClass: 'dwarf' as const,
+      sizePercent: null,
+      spacingInches: null,
+      support: null,
+      notes: null,
+      minZone: 4,
+    };
+    const view = await render(
+      planting({ commonName: 'Apple', life: 'tree', namedRootstocks: [bud9], zoneMin: 3 }),
+    );
+    view.fixture.componentRef.setInput('hardinessZone', 3);
+    await view.type('rootstock-p1', 'Bud 9');
+    expect(view.el.querySelector('.needs-attention')?.textContent).toContain(
+      'Apple on Bud 9 is hardy to zone 4; this property is zone 3',
+    );
+    view.fixture.componentRef.setInput('hardinessZone', 5);
+    await settled(view.fixture);
+    expect(view.el.querySelector('.needs-attention')).toBeNull();
+  });
+
   it('records a tree with rootstock, years to fruit, and spacing in feet', async () => {
     const view = await render(
       planting({

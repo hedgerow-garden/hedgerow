@@ -407,4 +407,17 @@ describe('LayoutService soil', () => {
     const tomato = layout.plantings.find((p) => p.commonName === 'Cherry Tomato');
     expect(tomato).not.toHaveProperty('namedRootstocks');
   });
+
+  it('sends the property’s zone and a tree’s coldest zone, for the hardiness warning (#395)', async () => {
+    const mem = createLayoutMemory();
+    const tree = mem.addPlanting('plant-maple', null, { life: 'tree', rootstock: 'Small' });
+    mem.addPlanting(mem.tomato.id);
+    expect((await mem.service.get(mem.ownerId, mem.gardenId)).hardinessZone).toBeNull();
+    mem.garden.hardinessZone = 4;
+    const layout = await mem.service.get(mem.ownerId, mem.gardenId);
+    expect(layout.hardinessZone).toBe(4);
+    expect(layout.plantings.find((p) => p.id === tree.id)?.zoneMin).toBe(3);
+    const tomato = layout.plantings.find((p) => p.commonName === 'Cherry Tomato');
+    expect(tomato).not.toHaveProperty('zoneMin');
+  });
 });

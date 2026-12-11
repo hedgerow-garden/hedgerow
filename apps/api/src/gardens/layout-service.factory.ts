@@ -3,6 +3,7 @@ import {
   AreaRepository,
   BedRepository,
   GardenMembershipRepository,
+  GardenRepository,
   PlantingAreaRepository,
   PlantingRepository,
   SoilTestRepository,
@@ -25,5 +26,6 @@ export function openLayoutService(db: AppDatabase): LayoutService {
       plantings: new PlantingRepository(tx),
       areas: new AreaRepository(tx),
     })),
+    new GardenRepository(db),
   );
 }
