@@ -101,12 +101,15 @@ export class PlannerDraftService {
     if (gardenId !== this.gardenId) this.season.set(null);
     this.gardenId = gardenId;
     const season = this.season();
+    // A draft kept from another page can be edited while the cache is read:
+    // the cached layout must not replace that edit.
+    const beforePeek = this.draft();
     const cached = season ? null : await this.api.peek(gardenId);
-    if (cached) {
+    if (!cached) {
+      this.loading.set(true);
+    } else if (freshLayoutApplies(beforePeek, this.draft(), this.dirty())) {
       this.hydrate(cached);
       this.loading.set(false);
-    } else {
-      this.loading.set(true);
     }
     const shown = this.draft();
     const layout = await this.api.get(gardenId, season);
@@ -238,10 +241,11 @@ export class PlannerDraftService {
    * place them even when the draft was kept across that navigation.
    */
   async syncWaitingTransplants(): Promise<void> {
-    const d = this.draft();
-    if (!d || !this.gardenId) return;
+    if (!this.draft() || !this.gardenId) return;
     const list = await this.api.getTransplants(this.gardenId);
-    if (!list) return;
+    // Read the draft after the request, so an edit made meanwhile is kept.
+    const d = this.draft();
+    if (!list || !d) return;
     const next = mergeWaitingTransplants(d.plantings, list.plantings);
     if (next === d.plantings) return;
     this.setDraft({ ...d, plantings: next });

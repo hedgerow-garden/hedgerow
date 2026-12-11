@@ -93,6 +93,8 @@ export interface PlantingDto {
   rootstock?: string | null;
   /** Trees only: the crop's rootstocks sold under a name, to pick from. */
   namedRootstocks?: NamedRootstockDto[] | null;
+  /** Trees only: the crop's coldest USDA hardiness zone, for the rootstock hardiness warning. */
+  zoneMin?: number | null;
   yearsToFruit?: number | null;
   spacingFeet?: number | null;
   /** Each day something was picked from this planting, oldest first. */
@@ -154,6 +156,8 @@ export interface PlantingListDto {
    */
   seasonYear?: number;
   currentSeasonYear?: number;
+  /** The property's USDA hardiness zone, for the rootstock hardiness warning; null if not set. */
+  hardinessZone?: number | null;
   beds: NamedBedDto[];
   plantings: PlantingDto[];
   areas?: PropertyAreaDto[];

@@ -42,10 +42,17 @@ appears only in the notes' wording; no rootstock has a zone field.
    picked with Place.
 4. **Staking and notes** show under the list: "Stake it while it is young"
    or "Stake or trellis it for life", then the rootstock's notes.
-5. **No zone warning yet.** #300 asked for a warning when the property is
-   colder than the rootstock is hardy. The data has no zone to compare, and
-   reading zones out of notes would be guessing. hedgerow-data#112 adds
-   `minZone` to named rootstocks; #395 adds the warning once it ships.
+5. **A zone warning, from the data's zone only.** #300 asked for a warning
+   when the property is colder than the rootstock is hardy. Reading zones
+   out of notes would be guessing, so the warning waited for
+   hedgerow-data#112, which gives a named rootstock a `minZone` (v0.5.0).
+   Since #395, a tree whose property is colder than the less hardy of its
+   crop and its named rootstock gets a warning beside the Rootstock list in
+   Bed View and the planting editor, and in the plan's advice. Like
+   companions, it is advice and never blocks a save. A rootstock without a
+   `minZone`, a size class, or a property without a zone gives no warning.
+   The layout and the plantings list carry the property's zone, and each
+   tree the crop's coldest zone, so the plan can check offline.
 
 ## Consequences
 
@@ -54,4 +61,5 @@ appears only in the notes' wording; no rootstock has a zone field.
 + The plantings page and Bed View offer the same list.
 - Changing a rootstock on the plantings page records it but does not resize
   the bed; Bed View does (as ADR 0021 left it).
-- Hardiness by rootstock is in the notes only until #395.
+- Only rootstocks the dataset gives a zone for are checked; the rest stay
+  in the notes until the data has a zone for them.

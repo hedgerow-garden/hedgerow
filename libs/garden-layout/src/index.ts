@@ -49,6 +49,7 @@ export { phAdvice, soilTestNotes, testForBed } from './lib/soil-advice';
 export {
   rootstockOptions,
   plantTreeInBed,
+  rootstockHardinessNote,
   rootstockSupportNote,
   sizeTreeBed,
   treeSpacingInches,

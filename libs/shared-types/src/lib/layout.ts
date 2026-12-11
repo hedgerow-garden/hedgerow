@@ -81,12 +81,23 @@ export interface LayoutPlantingDto {
   rootstockSpacingInches?: RootstockSpacingDto | null;
   /** Trees only: the crop's rootstocks sold under a name. */
   namedRootstocks?: NamedRootstockDto[] | null;
+  /** Trees only: the crop's coldest USDA hardiness zone, for the rootstock hardiness warning. */
+  zoneMin?: number | null;
   /** The crop's soil pH range from the dataset, for soil test advice. */
   soilPh?: SoilPhDto | null;
 }
 
 export type LayoutFlagKind =
-  'spacing' | 'fit' | 'unavailable' | 'sun' | 'repeat' | 'companion' | 'area' | 'soil' | 'pest';
+  | 'spacing'
+  | 'fit'
+  | 'unavailable'
+  | 'sun'
+  | 'repeat'
+  | 'companion'
+  | 'area'
+  | 'soil'
+  | 'pest'
+  | 'hardiness';
 
 export interface LayoutFlagDto {
   kind: LayoutFlagKind;
@@ -124,6 +135,8 @@ export interface GardenLayoutDto {
   seasonYear?: number;
   /** The property's current season; the next one can be planned while it grows. */
   currentSeasonYear?: number;
+  /** The property's USDA hardiness zone, for the rootstock hardiness warning; null if not set. */
+  hardinessZone?: number | null;
   beds: LayoutBedDto[];
   areas: LayoutAreaDto[];
   plantings: LayoutPlantingDto[];

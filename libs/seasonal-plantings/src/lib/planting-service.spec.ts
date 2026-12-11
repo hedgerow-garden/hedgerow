@@ -43,6 +43,7 @@ type Parts = {
   trays?: object;
   sowing?: Deps[6];
   seasons?: Deps[7];
+  gardens?: Deps[9];
 };
 
 /**
@@ -96,6 +97,7 @@ function buildService(parts: Parts): PlantingService {
     parts.sowing ?? { plan: async () => null },
     parts.seasons ?? { currentYear: async () => new Date().getUTCFullYear() },
     (work) => work(f as never),
+    parts.gardens ?? { getById: async () => null },
   );
 }
 
@@ -743,6 +745,45 @@ describe('PlantingService area check after a catalog update', () => {
     await expect(service.update('u', 'g', apple.id, { bedId: 'veg2' })).rejects.toMatchObject({
       message: 'A tree belongs in a fruit garden',
     });
+  });
+});
+
+describe('PlantingService rootstock hardiness (#395)', () => {
+  const row = (life: string) => ({
+    id: `planting-${life}`,
+    gardenId: 'g',
+    plantId: `plant-${life}`,
+    commonName: life,
+    species: 'x',
+    cultivar: null,
+    plantType: life === 'tree' ? 'tree' : 'vegetable',
+    status: 'active',
+    plantedOn: null,
+    harvestedOn: null,
+    bedId: null,
+    life,
+    zoneMin: 3,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  it('lists the property’s zone, and a tree’s coldest zone', async () => {
+    const service = buildService({
+      memberships: { get: async () => ({ role: 'owner' }) },
+      plantings: {
+        listByGarden: async () => ({
+          items: [row('tree'), row('annual')],
+          page: 1,
+          pageSize: 200,
+          totalCount: 2,
+        }),
+      },
+      gardens: { getById: async () => ({ hardinessZone: 4 }) as never },
+    });
+    const list = await service.list('u', 'g');
+    expect(list.hardinessZone).toBe(4);
+    expect(list.plantings.find((p) => p.life === 'tree')?.zoneMin).toBe(3);
+    expect(list.plantings.find((p) => p.life === 'annual')).not.toHaveProperty('zoneMin');
   });
 });
 

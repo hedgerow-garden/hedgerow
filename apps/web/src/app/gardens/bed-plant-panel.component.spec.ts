@@ -132,6 +132,26 @@ describe('BedPlantPanel', () => {
     expect(view.el.textContent).toContain('Brittle roots');
   });
 
+  it('warns beside the rootstock when the property is too cold for it (#395)', async () => {
+    const view = await render({ station: 'tree' });
+    const source = {
+      commonName: 'Apple',
+      zoneMin: 3,
+      namedRootstocks: [{ ...m9, name: 'Bud 9', minZone: 4 }],
+    };
+    view.fixture.componentRef.setInput('rootstockSource', source);
+    view.fixture.componentRef.setInput('rootstockGroups', rootstockOptions(source));
+    view.fixture.componentRef.setInput('rootstock', 'Bud 9');
+    view.fixture.componentRef.setInput('zone', 3);
+    await settled(view.fixture);
+    expect(view.el.querySelector('.needs-attention')?.textContent).toContain(
+      'Apple on Bud 9 is hardy to zone 4; this property is zone 3',
+    );
+    view.fixture.componentRef.setInput('zone', 4);
+    await settled(view.fixture);
+    expect(view.el.querySelector('.needs-attention')).toBeNull();
+  });
+
   it('keeps a rootstock recorded before the list, so saving does not lose it', async () => {
     const view = await render({ station: 'tree' });
     view.fixture.componentRef.setInput('rootstockGroups', rootstockOptions({}));

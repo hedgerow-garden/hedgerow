@@ -27,6 +27,7 @@ import {
 import type {
   BedRepository,
   GardenMembershipRepository,
+  GardenRepository,
   PlantingAreaRepository,
   PlantingRepository,
   PlantRepository,
@@ -70,6 +71,8 @@ export class PlantingService {
     private readonly seasons: { currentYear(gardenId: string): Promise<number> },
     /** A succession series is added whole or not at all. */
     private readonly transaction: Transaction<{ plantings: Pick<PlantingRepository, 'insert'> }>,
+    /** The property, for its hardiness zone. */
+    private readonly gardens: Pick<GardenRepository, 'getById'>,
   ) {}
 
   /**
@@ -102,12 +105,16 @@ export class PlantingService {
       this.areas ? this.areas.listByGarden(gardenId) : Promise.resolve([]),
       this.trays ? this.trays.listByGarden(gardenId) : Promise.resolve([]),
     ]);
-    const harvests = await this.harvestsByPlanting(gardenId);
+    const [harvests, garden] = await Promise.all([
+      this.harvestsByPlanting(gardenId),
+      this.gardens.getById(gardenId),
+    ]);
     return {
       gardenId,
       myRole: membership.role as GardenRole,
       seasonYear: season.year,
       currentSeasonYear: season.current,
+      hardinessZone: garden?.hardinessZone ?? null,
       beds: bedRows.map(toBedDto),
       plantings: result.items.map((row) => ({
         ...toPlantingDto(row),
@@ -562,6 +569,7 @@ function toPlantingDto(row: {
   plantedYear?: number | null;
   rootstock?: string | null;
   namedRootstocks?: NamedRootstockDto[] | null;
+  zoneMin?: number | null;
   yearsToFruit?: number | null;
   spacingFeet?: number | null;
   createdAt: Date;
@@ -590,6 +598,7 @@ function toPlantingDto(row: {
     plantedYear: row.plantedYear ?? null,
     rootstock: row.rootstock ?? null,
     namedRootstocks: row.namedRootstocks ?? null,
+    ...(life === 'tree' ? { zoneMin: row.zoneMin ?? null } : {}),
     yearsToFruit: row.yearsToFruit ?? null,
     spacingFeet: row.spacingFeet ?? null,
     createdAt: row.createdAt.toISOString(),

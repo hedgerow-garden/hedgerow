@@ -1,16 +1,19 @@
 import {
   allowsPlant,
+  rootstockChoice,
   bedAreaKind,
   type AreaKind,
   type BedPestDto,
   type BedStation,
   type CompanionPairDto,
   type LayoutFlagDto,
+  type NamedRootstockDto,
   type PriorCropDto,
   type SoilPhDto,
   type SoilTestDto,
 } from '@hedgerow/shared-types';
 import { phAdvice, testForBed } from './soil-advice';
+import { rootstockHardinessNote } from './tree-bed';
 
 export type NoteBed = {
   id: string;
@@ -31,6 +34,9 @@ export type NotePlanting = {
   spacingInches: number | null;
   spacingFeet?: number | null;
   soilPh?: SoilPhDto | null;
+  rootstock?: string | null;
+  namedRootstocks?: NamedRootstockDto[] | null;
+  zoneMin?: number | null;
   placement: { bedId: string } | null;
 };
 
@@ -79,8 +85,11 @@ export function spacingInchesFor(
 
 /**
  * Advice on the plan, never blocking (principle VIII): sun, rotation after last
- * year's crops, pests seen in a bed, companions, and soil pH, one flag per
- * planting and reason.
+ * year's crops, pests seen in a bed, companions, soil pH, and a tree's
+ * rootstock too tender for the property, one flag per planting and reason.
+ *
+ * @param input - The plan, with the property's USDA `hardinessZone` (null when
+ *   not set).
  */
 // ponytail: cognitive complexity 27 (limit 15); split it when it next changes.
 // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -91,6 +100,7 @@ export function placementNotes(input: {
   pestHistory?: BedPestDto[];
   pairs?: CompanionPairDto[];
   areaSoilTests?: SoilTestDto[];
+  hardinessZone?: number | null;
 }): LayoutFlagDto[] {
   const flags: LayoutFlagDto[] = [];
   const bedSun = new Map(input.beds.map((bed) => [bed.id, bed.sun ?? null]));
@@ -174,7 +184,11 @@ export function placementNotes(input: {
     });
   }
 
-  return [...flags, ...pestNotes(placed, input.pestHistory ?? [])];
+  return [
+    ...flags,
+    ...pestNotes(placed, input.pestHistory ?? []),
+    ...hardinessNotes(placed, input.hardinessZone),
+  ];
 }
 
 const MONTHS = [
@@ -215,4 +229,22 @@ function pestNotes(placed: NotePlanting[], history: BedPestDto[]): LayoutFlagDto
     }
   }
   return flags;
+}
+
+/** A tree placed on the plan whose rootstock the property is too cold for (#395). */
+function hardinessNotes(
+  placed: NotePlanting[],
+  propertyZone: number | null | undefined,
+): LayoutFlagDto[] {
+  return placed.flatMap((planting) => {
+    const message = rootstockHardinessNote({
+      name: planting.commonName ?? 'Plant',
+      choice: rootstockChoice(planting, planting.rootstock),
+      cropZoneMin: planting.zoneMin,
+      propertyZone,
+    });
+    return message
+      ? [{ kind: 'hardiness' as const, plantingIds: [planting.id], blocking: false, message }]
+      : [];
+  });
 }

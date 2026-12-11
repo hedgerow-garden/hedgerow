@@ -58,6 +58,11 @@ export interface NamedRootstockDto {
   support: RootstockSupport | null;
   /** Hardiness, disease, and soil notes in the dataset's words; null if none. */
   notes: string | null;
+  /**
+   * The coldest USDA hardiness zone a tree on it survives; null or absent
+   * where the dataset gives none.
+   */
+  minZone?: number | null;
 }
 
 /**

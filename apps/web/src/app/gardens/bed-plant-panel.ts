@@ -9,7 +9,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { rootstockSupportNote, type RootstockOptionGroup } from '@hedgerow/garden-layout';
+import {
+  rootstockHardinessNote,
+  rootstockSupportNote,
+  type RootstockOptionGroup,
+} from '@hedgerow/garden-layout';
 import { RouterLink } from '@angular/router';
 import {
   allowsPlant,
@@ -61,6 +65,9 @@ import { errorMessage } from '../ui/error-message';
           </select>
         </label>
         <p class="muted">The tree's bed takes its spacing on this rootstock.</p>
+        @if (hardinessNote(); as warning) {
+          <p class="needs-attention">{{ warning }}</p>
+        }
         @if (supportNote(); as note) {
           <p>{{ note }}</p>
         }
@@ -174,10 +181,20 @@ export class BedPlantPanel implements OnInit {
   /** The rootstocks to offer, by size class. */
   rootstockGroups = input<RootstockOptionGroup[]>([]);
   /** The tree whose named rootstocks are offered, for their notes; null before one is picked. */
-  rootstockSource = input<Pick<PlantSummaryDto, 'namedRootstocks'> | null>(null);
+  rootstockSource = input<
+    (Pick<PlantSummaryDto, 'namedRootstocks' | 'commonName'> & { zoneMin?: number | null }) | null
+  >(null);
   rootstockChange = output<string>();
   readonly choice = computed(() => rootstockChoice(this.rootstockSource() ?? {}, this.rootstock()));
   readonly supportNote = computed(() => rootstockSupportNote(this.choice()));
+  readonly hardinessNote = computed(() =>
+    rootstockHardinessNote({
+      name: this.rootstockSource()?.commonName ?? 'This tree',
+      choice: this.choice(),
+      cropZoneMin: this.rootstockSource()?.zoneMin,
+      propertyZone: this.zone(),
+    }),
+  );
   /** A rootstock recorded before it could be picked from a list, kept so it is not lost. */
   readonly unlisted = computed(() => {
     const value = this.rootstock();

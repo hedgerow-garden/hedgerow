@@ -27,6 +27,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Rootstock hardiness:** a fruit tree on a rootstock that can't survive the property's winters gets a warning beside its rootstock in Bed View and on the plantings page, and in the plan's advice. For example, an apple on Bud 9 in zone 3 is warned about, because Bud 9 is hardy only to zone 4. The tree is still saved; the warning is advice. It covers the twelve rootstocks the catalog gives a zone for, including Bud 9, G.11, MM.111, and Gisela 3 (#395).
 
 ### Improvements
 
@@ -34,6 +35,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Bug fixes
 
+- Bed View no longer undoes a plant you place while it is still loading. A plant dragged in just after the page opened could go back to Waiting transplants (#439).
 - Searching the catalog lists a crop before its varieties, and its varieties by name. Before, the crop could land anywhere among them, and with basil's 25 varieties a search could leave out the one you wanted (#436).
 - A plant page shows the soil temperature to sow at even when the catalog gives no air temperature range for the crop; before, it showed neither (#430).
 

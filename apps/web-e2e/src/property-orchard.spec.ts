@@ -6,6 +6,7 @@ import {
   openAdd,
   saveLayout,
 } from './planner-helpers';
+import { fixturePlace } from './fixture-place';
 
 test('a tree gets its own mulched bed and stays out of a vegetable bed search', async ({
   browser,
@@ -103,4 +104,44 @@ test('a tree bed takes the tree’s spacing on its rootstock', async ({ browser 
   await saveLayout(page);
   await page.getByRole('link', { name: 'Back to overview' }).click();
   await expect(page.locator('li').filter({ hasText: 'Tree' }).getByText('7 × 7 ft')).toBeVisible();
+});
+
+test('a tree on a rootstock too tender for the property is warned about, not blocked (#395)', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const page = await newUser(browser, `hardiness-${Date.now()}@example.com`);
+  const created = await page.request.post('/api/gardens', {
+    data: { name: 'Cold place', place: fixturePlace },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: string };
+  const zoned = await page.request.patch(`/api/gardens/${id}`, { data: { hardinessZone: 3 } });
+  expect(zoned.ok()).toBeTruthy();
+
+  await page.goto(`/gardens/${id}/layout`);
+  await openAdd(page, 'Add tree');
+  await saveLayout(page);
+  await page.getByRole('button', { name: 'Open bed Tree' }).click();
+  await page.getByLabel('Rootstock').selectOption({ label: 'Standard' });
+  await page.getByLabel('Zone').selectOption({ label: 'Any zone' });
+  await page.getByLabel('Search plants').fill('Apple');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page
+    .getByRole('button', { name: 'Place Apple (Honeycrisp)' })
+    .dragTo(page.locator('[data-bed-name="Tree"]'));
+  await expect(page.getByRole('img', { name: 'Apple (Honeycrisp)' })).toHaveCount(1);
+  await saveLayout(page);
+
+  // An apple survives zone 3, but on Bud 9 only zone 4: a warning beside
+  // the rootstock, and the plan still saves.
+  const warning =
+    'Apple on Bud 9 (B.9) is hardy to zone 4; this property is zone 3, so it may not survive the winter.';
+  await page.getByLabel('Rootstock').selectOption('Bud 9 (B.9)');
+  await expect(page.locator('og-bed-plant-panel').getByText(warning)).toBeVisible();
+  await saveLayout(page);
+
+  // The plan lists it with its other advice.
+  await page.getByRole('link', { name: 'Back to overview' }).click();
+  await expect(page.locator('.planner-alerts').getByText(warning)).toBeVisible();
 });

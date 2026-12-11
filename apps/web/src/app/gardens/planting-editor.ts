@@ -10,7 +10,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { rootstockOptions, rootstockSupportNote } from '@hedgerow/garden-layout';
+import {
+  rootstockHardinessNote,
+  rootstockOptions,
+  rootstockSupportNote,
+} from '@hedgerow/garden-layout';
 import {
   feetFromTreeSpacing,
   gramsFromInput,
@@ -113,6 +117,9 @@ type Life = NonNullable<ClientPlanting['life']>;
             }
           </select>
         </label>
+        @if (rootstockHardiness(); as warning) {
+          <p class="needs-attention">{{ warning }}</p>
+        }
         @if (rootstockSupport(); as note) {
           <p>{{ note }}</p>
         }
@@ -292,6 +299,8 @@ export class PlantingEditor {
 
   planting = input.required<ClientPlanting>();
   beds = input<ClientBed[]>([]);
+  /** The property's USDA hardiness zone, for the rootstock hardiness warning; null if not set. */
+  hardinessZone = input<number | null | undefined>(null);
   saving = input(false);
   save = output<PlantingPatchDto>();
   sowAgain = output();
@@ -329,6 +338,14 @@ export class PlantingEditor {
     rootstockChoice(this.planting(), this.rootstock() ?? this.planting().rootstock),
   );
   readonly rootstockSupport = computed(() => rootstockSupportNote(this.rootstockPicked()));
+  readonly rootstockHardiness = computed(() =>
+    rootstockHardinessNote({
+      name: this.planting().commonName,
+      choice: this.rootstockPicked(),
+      cropZoneMin: this.planting().zoneMin,
+      propertyZone: this.hardinessZone(),
+    }),
+  );
   /** A rootstock typed before they were picked from a list, kept so it is not lost. */
   readonly unlistedRootstock = computed(() => {
     const saved = this.planting().rootstock;
