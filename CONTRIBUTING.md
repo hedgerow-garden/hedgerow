@@ -158,10 +158,13 @@ npm run api:sync-plants         # migrate, seed, and import the bundled plant ca
 
 The plant catalog is the hedgerow-data release in
 `libs/plant-provider/catalog/`, pinned by SHA-256 in
-`libs/plant-provider/src/lib/dataset-release-provider.ts`. To move to a newer
-release, replace both files there (the JSON and its `.sigstore.json`), run
-`gh attestation verify <file> --owner hedgerow-garden`, update `BUNDLED_CATALOG`,
-and update the e2e specs if crops they use changed. The import also runs from
+`libs/plant-provider/src/lib/dataset-release-provider.ts`. The daily Dataset
+compatibility workflow imports the latest release and, when it is newer, opens
+a pull request that bundles it: both files (the JSON and its `.sigstore.json`),
+checked with `gh attestation verify`, and `BUNDLED_CATALOG`. Run it from the
+Actions tab to open that pull request at once. On that pull request, add the
+changelog line, which starts CI, and update the e2e specs if crops they use
+changed. The import also runs from
 the admin page (`/admin/pipeline`) or `POST /api/admin/pipeline/runs`. See
 [docs/catalog-pipeline-checks.md](docs/catalog-pipeline-checks.md) and
 [ADR 0020](docs/adr/0020-dataset-as-the-catalog.md).
@@ -188,7 +191,7 @@ documentation, editor or formatter config, the lockfile, development
 dependencies, or workflow pins (`scripts/ci/e2e-needed.js`). A failed run
 uploads the Playwright report and traces.
 
-Outside pull requests, [Scorecard](.github/workflows/scorecard.yml) checks supply-chain practices on every push to `main` and weekly, [Image scan](.github/workflows/image-scan.yml) scans the published images and the images built from `main` every day, keeps one `security` issue up to date with what it finds and which allowed base image would fix it ([ADR 0041](docs/adr/0041-base-image-vulnerabilities.md)), and [Dataset compatibility](.github/workflows/dataset-compat.yml) imports the latest hedgerow-data release every day, so a release this app cannot read is caught before anyone upgrades to it.
+Outside pull requests, [Scorecard](.github/workflows/scorecard.yml) checks supply-chain practices on every push to `main` and weekly, [Image scan](.github/workflows/image-scan.yml) scans the published images and the images built from `main` every day, keeps one `security` issue up to date with what it finds and which allowed base image would fix it ([ADR 0041](docs/adr/0041-base-image-vulnerabilities.md)), and [Dataset compatibility](.github/workflows/dataset-compat.yml) imports the latest hedgerow-data release every day, so a release this app cannot read is caught before anyone upgrades to it, and opens a pull request that bundles a newer one.
 
 Actions are pinned by commit SHA. Dependabot opens weekly updates for npm,
 GitHub Actions, and the Docker images; patch and minor updates merge on their
