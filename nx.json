@@ -24,7 +24,12 @@
     },
     "lint": {
       "cache": true,
-      "inputs": ["default"]
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tsconfig.eslint.json"
+      ]
     },
     "e2e": {
       "cache": false

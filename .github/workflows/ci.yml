@@ -25,6 +25,10 @@ jobs:
     permissions:
       contents: read
       actions: read
+    env:
+      # Nx keeps its cache outside the workspace by default; here it is the
+      # path the Nx cache step saves.
+      NX_CACHE_DIRECTORY: ${{ github.workspace }}/.nx/cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +37,15 @@ jobs:
           filter: 'tree:0'
       - uses: ./.github/actions/setup-node
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+      - name: Nx cache
+        # Lint, build, and the web component tests skip projects that have not
+        # changed. Keyed by the lockfile: a dependency change starts cold, so a
+        # new ESLint or Angular never reuses an old result.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nx/cache
+          key: nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Formatting
         run: npm run format:check
       - name: Lint
