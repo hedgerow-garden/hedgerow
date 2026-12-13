@@ -207,14 +207,18 @@ function annotations(rows) {
   return out;
 }
 
-/** Ratchet: every area's unit coverage must stay at or above its recorded floor. */
-function check(areas, floors) {
+/**
+ * Ratchet: every area's unit coverage must stay at or above its recorded floor,
+ * less `tolerance` points. Floors are CI's numbers; Angular's coverage reads a
+ * little lower on some machines, so a local run allows one point (#378).
+ */
+function check(areas, floors, tolerance = 0) {
   const problems = [];
   for (const [area, floor] of Object.entries(floors)) {
     const v = areas.get(area);
     if (!v) continue;
     const now = pct(v.unit, v.total);
-    if (now + 1e-9 < floor)
+    if (now + tolerance + 1e-9 < floor)
       problems.push(`${area}: ${now.toFixed(1)}% is below its floor of ${floor}%`);
   }
   return problems;
@@ -277,6 +281,8 @@ function selfcheck() {
     markdown(areas, true).includes('| `apps/api` | 2 | 0% | 50% |') &&
     check(areas, { 'libs/a': 50 }).length === 0 &&
     check(areas, { 'libs/a': 51 }).length === 1 &&
+    check(areas, { 'libs/a': 51 }, 1).length === 0 &&
+    check(areas, { 'libs/a': 52 }, 1).length === 1 &&
     floorsFrom(areas)['libs/a'] === 50 &&
     raisable(areas, { 'libs/a': 48 }).length === 1 &&
     raisable(areas, { 'libs/a': 49 }).length === 0;
@@ -363,7 +369,11 @@ function main(argv) {
   }
   const checkPath = opt('--check');
   if (checkPath) {
-    const problems = check(areas, JSON.parse(fs.readFileSync(checkPath, 'utf8')));
+    const problems = check(
+      areas,
+      JSON.parse(fs.readFileSync(checkPath, 'utf8')),
+      process.env.CI ? 0 : 1,
+    );
     if (problems.length) {
       console.error('Coverage dropped below the recorded floor:');
       for (const p of problems) console.error(`  ${p}`);
