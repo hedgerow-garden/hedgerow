@@ -3,7 +3,16 @@ name: Dependabot auto-merge
 # Patch and minor updates merge on their own once every required check passes.
 # Major updates (breaking by semver, and the most likely place for a hijacked
 # release to land) wait for a human review.
-on: pull_request
+#
+# main has a merge queue. Auto-merge turned on with this workflow's token never
+# adds the pull request to it (#435), so the `enqueue` job adds it once the
+# required checks have passed. Auto-merge still marks which updates may merge.
+on:
+  pull_request:
+  # The workflows behind main's required checks and code scanning.
+  workflow_run: # zizmor: ignore[dangerous-triggers] reads PR state only; never checks out or runs PR code
+    workflows: [CI, Changelog, Dependencies, CodeQL]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     # The PR author, not the actor: a human re-running the job must not turn
     # their own PR into an auto-merged one, and vice versa.
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
       contents: write
       pull-requests: write
@@ -55,3 +64,64 @@ jobs:
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
           DEPS: ${{ steps.meta.outputs.dependency-names }}
         run: echo "Not auto-merging ${DEPS} (${UPDATE_TYPE:-unknown update type}); needs review."
+
+  enqueue:
+    name: enqueue
+    runs-on: ubuntu-latest
+    # A workflow that passed on a Dependabot branch, whoever started the run (a
+    # re-run of a flaky check counts). The pull request's own author and state
+    # below decide; only the commit is taken from the triggering run.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Add the pull request to the merge queue once it can merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # GraphQL variables, not shell ones. `gh pr view` has no isInMergeQueue.
+          LOOKUP: >-
+            query($owner: String!, $name: String!, $number: Int!) {
+            repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+            id author { login } autoMergeRequest { enabledAt } mergeStateStatus
+            isInMergeQueue headRefOid } } }
+          # expectedHeadOid refuses a commit newer than the one whose checks passed.
+          ENQUEUE: >-
+            mutation($id: ID!, $head: GitObjectID!) {
+            enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $head}) {
+            mergeQueueEntry { position } } }
+        run: |
+          number="$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" \
+            --jq '[.[] | select(.state == "open" and .user.login == "dependabot[bot]")][0].number // empty')"
+          if [[ -z "$number" ]]; then
+            echo "No open Dependabot pull request at ${HEAD_SHA}."
+            exit 0
+          fi
+          read -r id author auto state queued head < <(gh api graphql -f query="$LOOKUP" \
+            -f owner="$OWNER" -f name="$NAME" -F number="$number" \
+            --jq '.data.repository.pullRequest | [.id, .author.login, (.autoMergeRequest != null), .mergeStateStatus, .isInMergeQueue, .headRefOid] | @tsv')
+          # Only updates the automerge job marked (patch, minor, base-image
+          # digest), still at the commit whose checks passed, and ready: every
+          # required check green. The last workflow to finish gets here.
+          if [[ "$author" != "dependabot" || "$auto" != "true" || "$head" != "$HEAD_SHA" ]]; then
+            echo "#${number}: not marked for auto-merge, or a newer commit; leaving it."
+            exit 0
+          fi
+          if [[ "$queued" == "true" ]]; then
+            echo "#${number} is already in the merge queue."
+            exit 0
+          fi
+          if [[ "$state" != "CLEAN" ]]; then
+            echo "#${number} is ${state}; waiting for its other checks."
+            exit 0
+          fi
+          gh api graphql -f query="$ENQUEUE" -f id="$id" -f head="$HEAD_SHA" \
+            --jq '"#'"${number}"' queued at position \(.data.enqueuePullRequest.mergeQueueEntry.position)"'
