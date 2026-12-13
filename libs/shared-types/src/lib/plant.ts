@@ -111,6 +111,17 @@ export type RootstockCropCoefficientsDto = Partial<
   Record<Rootstock, Omit<CropCoefficientsDto, 'stageDays'>>
 >;
 
+/** How tall a tree grows on one rootstock class, and how soon it fruits (#397). */
+export interface RootstockClassGrowthDto {
+  /** Mature height in metres; null where the dataset gives none. */
+  heightM: { min: number; max: number } | null;
+  /** Years from planting to the first crop; null where the dataset gives none. */
+  yearsToFruit: { min: number; max: number } | null;
+}
+
+/** A tree's height and years to fruit by rootstock class, where the dataset has them. */
+export type RootstockGrowthDto = Partial<Record<Rootstock, RootstockClassGrowthDto>>;
+
 /**
  * A planting's crop coefficients: its rootstock class's where the catalog
  * gives them, else the crop's own. The growth stages are always the crop's.
@@ -148,6 +159,8 @@ export interface PlantSummaryDto {
   rootstockSpacingInches?: RootstockSpacingDto | null;
   /** Trees only: the rootstocks sold under a name, by size class. */
   namedRootstocks?: NamedRootstockDto[] | null;
+  /** Trees only: height and years to fruit by rootstock class. */
+  rootstockGrowth?: RootstockGrowthDto | null;
   /** Botanical family by its common name, for rotation advice. */
   family?: string | null;
   /** The dataset crop this entry belongs to; names its icon. Null outside the dataset. */
@@ -308,6 +321,8 @@ export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
   cropCoefficients: CropCoefficientsDto | null;
   /** Trees only: crop coefficients by rootstock class, where the dataset has them. */
   rootstockCropCoefficients: RootstockCropCoefficientsDto | null;
+  /** Trees only: height and years to fruit by rootstock class, where the dataset has them. */
+  rootstockGrowth: RootstockGrowthDto | null;
   /**
    * Companion pairs for this plant's crop, those shown nearest the member's
    * properties first (by USDA hardiness zone).

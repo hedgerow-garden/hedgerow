@@ -40,8 +40,14 @@ appears only in the notes' wording; no rootstock has a zone field.
    checks a bed against its tree's saved spacing. Before a tree is placed,
    the list offers the classes, and also the named rootstocks of a tree
    picked with Place.
-4. **Staking and notes** show under the list: "Stake it while it is young"
-   or "Stake or trellis it for life", then the rootstock's notes.
+4. **Size, staking, and notes** show under the list. First comes how tall
+   the tree grows and how soon it fruits, from its size class, where the
+   dataset gives either: "About 8–14 ft tall; first fruit in 2–3 years"
+   (#397). Then "Stake it while it is young" or "Stake or trellis it for
+   life", then the rootstock's notes. The plant page lists the same height
+   and years beside each class's spacing. Both are stored per class in one
+   `plants.rootstock_growth` JSON column (migration 0031), like the crop
+   coefficients by class.
 5. **A zone warning, from the data's zone only.** #300 asked for a warning
    when the property is colder than the rootstock is hardy. Reading zones
    out of notes would be guessing, so the warning waited for

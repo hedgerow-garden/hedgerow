@@ -12,6 +12,7 @@ import {
   type LayoutPlantingDto,
   type LayoutPutDto,
   type NamedRootstockDto,
+  type RootstockGrowthDto,
   type PlantStatus,
   type PlantType,
   type SoilPhDto,
@@ -347,9 +348,10 @@ function treeRootstocks(row: {
   standardSpacingInches?: number | null;
   namedRootstocks?: NamedRootstockDto[] | null;
   zoneMin?: number | null;
+  rootstockGrowth?: RootstockGrowthDto | null;
 }): Pick<
   LayoutPlantingDto,
-  'rootstock' | 'rootstockSpacingInches' | 'namedRootstocks' | 'zoneMin'
+  'rootstock' | 'rootstockSpacingInches' | 'namedRootstocks' | 'zoneMin' | 'rootstockGrowth'
 > {
   if (row.life !== 'tree') return {};
   return {
@@ -357,6 +359,7 @@ function treeRootstocks(row: {
     rootstockSpacingInches: rootstockSpacing(row),
     namedRootstocks: row.namedRootstocks ?? null,
     zoneMin: row.zoneMin ?? null,
+    rootstockGrowth: row.rootstockGrowth ?? null,
   };
 }
 

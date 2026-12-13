@@ -78,6 +78,7 @@ export class PlantDetailService {
       cropCoefficients: cropCoefficientsFromRow(row),
       rootstockSpacingInches: rootstockSpacing(row),
       rootstockCropCoefficients: row.rootstockCropCoefficients ?? null,
+      rootstockGrowth: row.rootstockGrowth ?? null,
       companions,
       companionZones,
       pests,

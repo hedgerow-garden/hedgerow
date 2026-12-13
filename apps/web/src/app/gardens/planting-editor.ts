@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  rootstockGrowthNote,
   rootstockHardinessNote,
   rootstockOptions,
   rootstockSupportNote,
@@ -119,6 +120,9 @@ type Life = NonNullable<ClientPlanting['life']>;
         </label>
         @if (rootstockHardiness(); as warning) {
           <p class="needs-attention">{{ warning }}</p>
+        }
+        @if (rootstockGrowth(); as note) {
+          <p>{{ note }}</p>
         }
         @if (rootstockSupport(); as note) {
           <p>{{ note }}</p>
@@ -338,6 +342,9 @@ export class PlantingEditor {
     rootstockChoice(this.planting(), this.rootstock() ?? this.planting().rootstock),
   );
   readonly rootstockSupport = computed(() => rootstockSupportNote(this.rootstockPicked()));
+  readonly rootstockGrowth = computed(() =>
+    rootstockGrowthNote(this.rootstockPicked(), this.planting().rootstockGrowth, this.units()),
+  );
   readonly rootstockHardiness = computed(() =>
     rootstockHardinessNote({
       name: this.planting().commonName,

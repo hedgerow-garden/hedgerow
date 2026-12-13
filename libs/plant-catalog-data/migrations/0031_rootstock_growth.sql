@@ -1,0 +1,1 @@
+ALTER TABLE "plants" ADD COLUMN "rootstock_growth" jsonb;

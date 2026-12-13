@@ -21,6 +21,7 @@ import type {
   PestControlsDto,
   PestRegionDto,
   RootstockCropCoefficientsDto,
+  RootstockGrowthDto,
 } from '@hedgerow/shared-types';
 
 export const users = pgTable('users', {
@@ -130,6 +131,8 @@ export const plants = pgTable(
     rootstockCropCoefficients: jsonb(
       'rootstock_crop_coefficients',
     ).$type<RootstockCropCoefficientsDto>(),
+    /** Trees only: height and years to fruit by rootstock class (#397). */
+    rootstockGrowth: jsonb('rootstock_growth').$type<RootstockGrowthDto>(),
     /** Air temperature range for growth and soil temperature to sow, °C (ADR 0025). */
     growMinC: real('grow_min_c'),
     growMaxC: real('grow_max_c'),

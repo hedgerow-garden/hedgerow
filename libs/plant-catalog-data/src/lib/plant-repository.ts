@@ -19,6 +19,7 @@ import type {
   FrostTolerance,
   NamedRootstockDto,
   RootstockCropCoefficientsDto,
+  RootstockGrowthDto,
   RootstockSpacingDto,
   SoilPhDto,
   SowingTemperatureDto,
@@ -46,6 +47,7 @@ export interface PlantUpsertInput {
   rootstockSpacingInches?: RootstockSpacingDto | null;
   namedRootstocks?: NamedRootstockDto[] | null;
   rootstockCropCoefficients?: RootstockCropCoefficientsDto | null;
+  rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
   cropCoefficients?: CropCoefficientsDto | null;
@@ -175,6 +177,7 @@ export class PlantRepository {
           standardSpacingInches: sql`excluded.standard_spacing_inches`,
           namedRootstocks: sql`excluded.named_rootstocks`,
           rootstockCropCoefficients: sql`excluded.rootstock_crop_coefficients`,
+          rootstockGrowth: sql`excluded.rootstock_growth`,
           growMinC: sql`excluded.grow_min_c`,
           growMaxC: sql`excluded.grow_max_c`,
           sowSoilMinC: sql`excluded.sow_soil_min_c`,
@@ -366,6 +369,7 @@ function catalogColumns(input: {
   rootstockSpacingInches?: RootstockSpacingDto | null;
   namedRootstocks?: NamedRootstockDto[] | null;
   rootstockCropCoefficients?: RootstockCropCoefficientsDto | null;
+  rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
   cropCoefficients?: CropCoefficientsDto | null;
@@ -399,6 +403,7 @@ function catalogColumns(input: {
     standardSpacingInches: r?.standard ?? null,
     namedRootstocks: input.namedRootstocks?.length ? input.namedRootstocks : null,
     rootstockCropCoefficients: input.rootstockCropCoefficients ?? null,
+    rootstockGrowth: input.rootstockGrowth ?? null,
   };
 }
 

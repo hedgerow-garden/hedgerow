@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatHeightRange,
   convertLength,
   formatWeight,
   gramsFromInput,
@@ -104,5 +105,14 @@ describe('harvest weights (ADR 0038)', () => {
     expect(formatWeight(170, 'imperial')).toBe('6 oz');
     expect(formatWeight(1200, 'metric')).toBe('1.2 kg');
     expect(formatWeight(450, 'metric')).toBe('450 g');
+  });
+});
+
+describe('tree heights (#397)', () => {
+  it('shows a height range in metres to a tenth, or in whole feet', () => {
+    expect(formatHeightRange({ min: 2.4, max: 4.3 }, 'metric')).toBe('2.4–4.3 m');
+    expect(formatHeightRange({ min: 2.4, max: 4.3 }, 'imperial')).toBe('8–14 ft');
+    expect(formatHeightRange({ min: 9, max: 9 }, 'metric')).toBe('9 m');
+    expect(formatHeightRange({ min: 9, max: 9 }, 'imperial')).toBe('30 ft');
   });
 });

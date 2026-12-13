@@ -302,6 +302,7 @@ function toUpsert(
     rootstockSpacingInches: plant.rootstockSpacingInches,
     namedRootstocks: plant.namedRootstocks,
     rootstockCropCoefficients: plant.rootstockCropCoefficients,
+    rootstockGrowth: plant.rootstockGrowth,
     sowingTemperature: plant.sowingTemperature,
     soilPh: plant.soilPh,
     cropCoefficients: plant.cropCoefficients,

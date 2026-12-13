@@ -45,6 +45,7 @@ const tomato = (over: Partial<PlantDetailDto> = {}): PlantDetailDto => ({
   soilPh: { min: 6, max: 7 },
   cropCoefficients: null,
   rootstockCropCoefficients: null,
+  rootstockGrowth: null,
   companions: [],
   companionZones: [],
   varieties: [],
@@ -117,6 +118,9 @@ describe('PlantDetailPage', () => {
         plantType: 'tree',
         rootstockSpacingInches: { dwarf: 118, semiDwarf: 177, standard: null },
         rootstockCropCoefficients: { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } },
+        rootstockGrowth: {
+          semiDwarf: { heightM: { min: 3, max: 4.5 }, yearsToFruit: { min: 3, max: 4 } },
+        },
       }),
     );
     const facts = [...el.querySelectorAll('dt')].map(
@@ -127,7 +131,11 @@ describe('PlantDetailPage', () => {
         /^Dwarf rootstock: .+ apart; crop coefficient 0\.45 young, 1\.05 at full growth, 0\.70 at harvest$/,
       ),
     );
-    expect(facts).toContainEqual(expect.stringMatching(/^Semi-dwarf rootstock: [^;]+ apart$/));
+    expect(facts).toContainEqual(
+      expect.stringMatching(
+        /^Semi-dwarf rootstock: [^;]+ apart; 10–15 ft tall; first fruit in 3–4 years$/,
+      ),
+    );
     expect(facts.some((f) => f.startsWith('Standard rootstock'))).toBe(false);
   });
 

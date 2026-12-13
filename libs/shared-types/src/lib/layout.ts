@@ -1,6 +1,7 @@
 import type { GardenRole } from './garden';
 import type {
   NamedRootstockDto,
+  RootstockGrowthDto,
   PlantStatus,
   PlantType,
   RootstockSpacingDto,
@@ -83,6 +84,8 @@ export interface LayoutPlantingDto {
   namedRootstocks?: NamedRootstockDto[] | null;
   /** Trees only: the crop's coldest USDA hardiness zone, for the rootstock hardiness warning. */
   zoneMin?: number | null;
+  /** Trees only: height and years to fruit by rootstock class. */
+  rootstockGrowth?: RootstockGrowthDto | null;
   /** The crop's soil pH range from the dataset, for soil test advice. */
   soilPh?: SoilPhDto | null;
 }

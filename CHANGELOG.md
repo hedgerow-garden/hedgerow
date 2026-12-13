@@ -27,6 +27,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Tree size and first fruit by rootstock:** picking a rootstock for a fruit tree now says how tall it grows and how many years until it first fruits, for example "About 8–14 ft tall; first fruit in 2–3 years" for a dwarf apple. This shows in Bed View and on the plantings page, and a tree's plant page lists both for each rootstock. The catalog gives years to fruit for most rootstock classes, and heights for apple, pear, peach, sweet cherry, pawpaw, and quince (#397).
 - **Rootstock hardiness:** a fruit tree on a rootstock that can't survive the property's winters gets a warning beside its rootstock in Bed View and on the plantings page, and in the plan's advice. For example, an apple on Bud 9 in zone 3 is warned about, because Bud 9 is hardy only to zone 4. The tree is still saved; the warning is advice. It covers the twelve rootstocks the catalog gives a zone for, including Bud 9, G.11, MM.111, and Gisela 3 (#395).
 
 ### Improvements

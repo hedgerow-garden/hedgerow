@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  rootstockGrowthNote,
   rootstockHardinessNote,
   rootstockSupportNote,
   type RootstockOptionGroup,
@@ -26,6 +27,7 @@ import {
   type FavoriteListItemDto,
   type PlantSummaryDto,
 } from '@hedgerow/shared-types';
+import { AuthApiService } from '../auth/auth-api.service';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
 import { PlantPicker } from '../plants/plant-picker';
 import { EmptyState } from '../ui/empty-state';
@@ -67,6 +69,9 @@ import { errorMessage } from '../ui/error-message';
         <p class="muted">The tree's bed takes its spacing on this rootstock.</p>
         @if (hardinessNote(); as warning) {
           <p class="needs-attention">{{ warning }}</p>
+        }
+        @if (growthNote(); as note) {
+          <p>{{ note }}</p>
         }
         @if (supportNote(); as note) {
           <p>{{ note }}</p>
@@ -182,11 +187,18 @@ export class BedPlantPanel implements OnInit {
   rootstockGroups = input<RootstockOptionGroup[]>([]);
   /** The tree whose named rootstocks are offered, for their notes; null before one is picked. */
   rootstockSource = input<
-    (Pick<PlantSummaryDto, 'namedRootstocks' | 'commonName'> & { zoneMin?: number | null }) | null
+    | (Pick<PlantSummaryDto, 'namedRootstocks' | 'commonName' | 'rootstockGrowth'> & {
+        zoneMin?: number | null;
+      })
+    | null
   >(null);
   rootstockChange = output<string>();
   readonly choice = computed(() => rootstockChoice(this.rootstockSource() ?? {}, this.rootstock()));
   readonly supportNote = computed(() => rootstockSupportNote(this.choice()));
+  private readonly units = inject(AuthApiService).units;
+  readonly growthNote = computed(() =>
+    rootstockGrowthNote(this.choice(), this.rootstockSource()?.rootstockGrowth, this.units()),
+  );
   readonly hardinessNote = computed(() =>
     rootstockHardinessNote({
       name: this.rootstockSource()?.commonName ?? 'This tree',

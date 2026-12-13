@@ -218,6 +218,13 @@
       "when": 1796563998470,
       "tag": "0030_rootstock_crop_coefficients",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797173216426,
+      "tag": "0031_rootstock_growth",
+      "breakpoints": true
     }
   ]
 }
