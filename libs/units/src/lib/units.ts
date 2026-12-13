@@ -109,6 +109,18 @@ export function formatSpacing(inches: number, units: Units): string {
 }
 
 /**
+ * A tree's mature height range: "2.4–4.3 m" or "8–14 ft".
+ *
+ * @param metres - The range, in metres; a single value where min and max agree.
+ */
+export function formatHeightRange(metres: { min: number; max: number }, units: Units): string {
+  const show = (m: number) =>
+    units === 'metric' ? String(Math.round(m * 10) / 10) : String(Math.round(m * FEET_PER_METRE));
+  const [low, high] = [show(metres.min), show(metres.max)];
+  return `${low === high ? low : `${low}–${high}`} ${units === 'metric' ? 'm' : 'ft'}`;
+}
+
+/**
  * A tree's spacing as the member types it.
  *
  * @param feet - The stored spacing, in whole feet.

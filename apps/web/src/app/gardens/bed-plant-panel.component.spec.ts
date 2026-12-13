@@ -152,6 +152,25 @@ describe('BedPlantPanel', () => {
     expect(view.el.querySelector('.needs-attention')).toBeNull();
   });
 
+  it('says how tall the tree grows on its rootstock and when it first fruits (#397)', async () => {
+    const view = await render({ station: 'tree' });
+    const source = {
+      commonName: 'Apple',
+      namedRootstocks: [m9],
+      rootstockGrowth: {
+        dwarf: { heightM: { min: 2.4, max: 4.3 }, yearsToFruit: { min: 2, max: 3 } },
+      },
+    };
+    view.fixture.componentRef.setInput('rootstockSource', source);
+    view.fixture.componentRef.setInput('rootstockGroups', rootstockOptions(source));
+    view.fixture.componentRef.setInput('rootstock', 'M.9');
+    await settled(view.fixture);
+    expect(view.el.textContent).toMatch(/About [\d.–]+ (ft|m) tall; first fruit in 2–3 years\./);
+    view.fixture.componentRef.setInput('rootstock', 'Standard');
+    await settled(view.fixture);
+    expect(view.el.textContent).not.toContain('first fruit');
+  });
+
   it('keeps a rootstock recorded before the list, so saving does not lose it', async () => {
     const view = await render({ station: 'tree' });
     view.fixture.componentRef.setInput('rootstockGroups', rootstockOptions({}));

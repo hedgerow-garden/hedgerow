@@ -7,6 +7,7 @@ import {
 } from '@hedgerow/shared-types';
 import {
   plantTreeInBed,
+  rootstockGrowthNote,
   rootstockHardinessNote,
   rootstockOptions,
   rootstockSupportNote,
@@ -103,6 +104,24 @@ describe('tree beds sized by rootstock', () => {
     expect(note('Bud 9', null)).toBeNull();
     expect(note('M.9', 1)).toBeNull();
     expect(note('Dwarf', 1)).toBeNull();
+  });
+
+  it('says how tall a tree grows on its rootstock and when it first fruits (#397)', () => {
+    const growth = {
+      dwarf: { heightM: { min: 2.4, max: 4.3 }, yearsToFruit: { min: 2, max: 3 } },
+      semiDwarf: { heightM: null, yearsToFruit: { min: 4, max: 4 } },
+      standard: { heightM: { min: 9, max: 9 }, yearsToFruit: null },
+    };
+    const note = (name: string) => rootstockGrowthNote(choose(name), growth, 'imperial');
+    // A named rootstock takes its size class's values.
+    expect(note('M.9')).toBe('About 8–14 ft tall; first fruit in 2–3 years.');
+    expect(rootstockGrowthNote(choose('Dwarf'), growth, 'metric')).toBe(
+      'About 2.4–4.3 m tall; first fruit in 2–3 years.',
+    );
+    expect(note('G.890')).toBe('First fruit in 4 years.');
+    expect(note('Standard')).toBe('About 30 ft tall.');
+    expect(rootstockGrowthNote(choose('M.9'), null, 'imperial')).toBeNull();
+    expect(rootstockGrowthNote(null, growth, 'imperial')).toBeNull();
   });
 
   it('resizes around the center in whole feet and keeps plantings in place', () => {

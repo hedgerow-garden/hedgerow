@@ -43,6 +43,7 @@ const maple = {
   spacingInches: 36,
   dwarfSpacingInches: 24,
   zoneMin: 3,
+  rootstockGrowth: { dwarf: { heightM: { min: 2, max: 3 }, yearsToFruit: null } },
   namedRootstocks: [
     {
       id: 'small',
@@ -76,6 +77,7 @@ export function createLayoutMemory() {
       soilPhMax?: number;
       dwarfSpacingInches?: number;
       zoneMin?: number;
+      rootstockGrowth?: typeof maple.rootstockGrowth;
       namedRootstocks?: typeof maple.namedRootstocks;
     }
   >([

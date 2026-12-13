@@ -1,6 +1,6 @@
 import type { GardenRole } from './garden';
 import type { AreaKind, BedSite, BedStation, Mulch } from './placement';
-import type { NamedRootstockDto, PlantStatus, PlantType } from './plant';
+import type { NamedRootstockDto, PlantStatus, PlantType, RootstockGrowthDto } from './plant';
 
 /** Household calendar date `YYYY-MM-DD`, or null when unset. */
 export type IsoDate = string;
@@ -95,6 +95,8 @@ export interface PlantingDto {
   namedRootstocks?: NamedRootstockDto[] | null;
   /** Trees only: the crop's coldest USDA hardiness zone, for the rootstock hardiness warning. */
   zoneMin?: number | null;
+  /** Trees only: height and years to fruit by rootstock class. */
+  rootstockGrowth?: RootstockGrowthDto | null;
   yearsToFruit?: number | null;
   spacingFeet?: number | null;
   /** Each day something was picked from this planting, oldest first. */

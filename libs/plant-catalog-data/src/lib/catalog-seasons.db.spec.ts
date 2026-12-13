@@ -255,6 +255,14 @@ describe('PlantRepository', () => {
     expect((await plantsRepo.getById(row!.id))?.rootstockCropCoefficients).toEqual(kc);
   });
 
+  it('stores height and years to fruit by rootstock class (#397)', async () => {
+    const growth = { dwarf: { heightM: { min: 2.4, max: 4.3 }, yearsToFruit: { min: 2, max: 3 } } };
+    const [row] = await plantsRepo.upsertManyByVarietyKey([
+      variety('growth-apple', { rootstockGrowth: growth }),
+    ]);
+    expect((await plantsRepo.getById(row!.id))?.rootstockGrowth).toEqual(growth);
+  });
+
   it('treats % and _ in a search as literal characters', async () => {
     await plantsRepo.upsertByVarietyKey(variety('pct', { commonName: 'Odd 100% Plant' }));
     await plantsRepo.upsertByVarietyKey(variety('pct2', { commonName: 'Odd 1000 Plant' }));

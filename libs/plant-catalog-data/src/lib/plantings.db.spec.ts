@@ -164,6 +164,7 @@ describe('PlantingRepository', () => {
         namedRootstocks: named,
         dwarfSpacingInches: 94,
         rootstockCropCoefficients: { dwarf: { initial: 0.45, mid: 1.05, end: 0.7 } },
+        rootstockGrowth: { dwarf: { heightM: null, yearsToFruit: { min: 2, max: 3 } } },
       })
       .where(eq(plants.id, plant.id));
     const tree = await plantings.insert({
@@ -179,16 +180,20 @@ describe('PlantingRepository', () => {
     const [forLayout] = (await plantings.listAllForLayout(garden.id)).filter(
       (r) => r.id === tree.id,
     );
+    const growth = { dwarf: { heightM: null, yearsToFruit: { min: 2, max: 3 } } };
     expect(forLayout).toMatchObject({
       rootstock: 'M.9',
       dwarfSpacingInches: 94,
       namedRootstocks: named,
+      rootstockGrowth: growth,
     });
     const listed = (await plantings.listByGarden(garden.id, 1, 50)).items.find(
       (r) => r.id === tree.id,
     );
     expect(listed?.namedRootstocks).toEqual(named);
+    expect(listed?.rootstockGrowth).toEqual(growth);
     expect((await plantings.getInGarden(garden.id, tree.id))?.namedRootstocks).toEqual(named);
+    expect((await plantings.getInGarden(garden.id, tree.id))?.rootstockGrowth).toEqual(growth);
     const [forReminders] = (await plantings.listAllForReminders(garden.id)).filter(
       (r) => r.id === tree.id,
     );

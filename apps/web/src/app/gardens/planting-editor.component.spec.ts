@@ -88,10 +88,12 @@ describe('PlantingEditor', () => {
             notes: 'Sensitive to fire blight.',
           },
         ],
+        rootstockGrowth: { dwarf: { heightM: null, yearsToFruit: { min: 2, max: 3 } } },
       }),
     );
     await view.type('life-p1', 'tree');
     await view.type('rootstock-p1', 'M.26');
+    expect(view.el.textContent).toContain('First fruit in 2–3 years.');
     expect(view.el.textContent).toContain('Stake it while it is young.');
     expect(view.el.textContent).toContain('Sensitive to fire blight.');
     await view.type('years-p1', '3');

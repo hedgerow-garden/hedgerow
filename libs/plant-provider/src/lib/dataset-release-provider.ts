@@ -6,6 +6,7 @@ import {
   type NamedRootstockDto,
   type PlantType,
   type RootstockCropCoefficientsDto,
+  type RootstockGrowthDto,
   type RootstockSpacingDto,
 } from '@hedgerow/shared-types';
 import { z } from 'zod';
@@ -192,6 +193,8 @@ const coefficients = z.object({ initial: z.number(), mid: z.number(), end: z.num
 const rootstockClass = z.object({
   spacingCm: spacing,
   cropCoefficients: coefficients.optional(),
+  heightM: z.object({ min: z.number().positive(), max: z.number().positive() }).optional(),
+  yearsToFruit: dayRange.optional(),
   named: z
     .array(
       z.object({
@@ -423,6 +426,7 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
     rootstockSpacingInches: rootstocks(crop.rootstocks),
     namedRootstocks: namedRootstocks(crop.rootstocks),
     rootstockCropCoefficients: rootstockCoefficients(crop.rootstocks),
+    rootstockGrowth: rootstockGrowth(crop.rootstocks),
     // A crop may give a soil temperature to sow at without an air range to grow in.
     sowingTemperature:
       crop.temperatureC || crop.minSoilTemperatureC !== undefined
@@ -489,6 +493,20 @@ function rootstockCoefficients(r: Crop['rootstocks']): RootstockCropCoefficients
     ROOTSTOCKS.flatMap((sizeClass) => {
       const kc = r?.[sizeClass]?.cropCoefficients;
       return kc ? [[sizeClass, { initial: kc.initial, mid: kc.mid, end: kc.end }]] : [];
+    }),
+  );
+  return Object.keys(byClass).length ? byClass : null;
+}
+
+/** Each class's height and years to fruit, where it has either; null if no class has. */
+function rootstockGrowth(r: Crop['rootstocks']): RootstockGrowthDto | null {
+  const byClass = Object.fromEntries(
+    ROOTSTOCKS.flatMap((sizeClass) => {
+      const stock = r?.[sizeClass];
+      if (!stock?.heightM && !stock?.yearsToFruit) return [];
+      return [
+        [sizeClass, { heightM: stock.heightM ?? null, yearsToFruit: stock.yearsToFruit ?? null }],
+      ];
     }),
   );
   return Object.keys(byClass).length ? byClass : null;

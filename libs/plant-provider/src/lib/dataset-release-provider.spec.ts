@@ -471,6 +471,15 @@ describe('the bundled hedgerow-data release', () => {
       end: 0.6,
     });
     expect(apple?.rootstockCropCoefficients).toBeNull();
+    // Height and years to first fruit by rootstock class (#397).
+    expect(apple?.rootstockGrowth?.dwarf).toEqual({
+      heightM: { min: 2.4, max: 4.3 },
+      yearsToFruit: { min: 2, max: 3 },
+    });
+    expect(items.find((p) => p.varietyKey === 'dataset:apricot')?.rootstockGrowth).toEqual({
+      standard: { heightM: null, yearsToFruit: { min: 4, max: 4 } },
+    });
+    expect(items.find((p) => p.varietyKey === 'dataset:persimmon')?.rootstockGrowth).toBeNull();
   });
 
   it('is accepted on its provenance attestation alone', async () => {

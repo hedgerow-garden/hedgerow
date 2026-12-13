@@ -11,6 +11,7 @@ import { NoticeService } from '../ui/notice.service';
 import { SowingTimeline } from './sowing-timeline';
 import { PlantIcon } from '../ui/plant-icon';
 import { PestGuidance } from './pest-guidance';
+import { rootstockGrowthFacts } from '@hedgerow/garden-layout';
 
 const EVIDENCE_LABELS: Record<CatalogCompanionDto['evidence'], string> = {
   research: 'Research',
@@ -261,8 +262,9 @@ export class PlantDetailPage implements OnInit {
 
   /** What tells a variety apart at a glance: days to maturity and spacing. */
   /**
-   * A tree's spacing on each rootstock class, and the crop coefficients the
-   * water balance uses for it where they differ by rootstock (#390).
+   * A tree's spacing on each rootstock class, its height and years to first
+   * fruit (#397), and the crop coefficients the water balance uses for it
+   * where they differ by rootstock (#390).
    */
   rootstockFacts(p: PlantDetailDto): Array<{ label: string; facts: string }> {
     return ROOTSTOCKS.flatMap((sizeClass) => {
@@ -270,6 +272,7 @@ export class PlantDetailPage implements OnInit {
       const kc = p.rootstockCropCoefficients?.[sizeClass];
       const facts = [
         spacing != null ? `${formatSpacing(spacing, this.units())} apart` : null,
+        ...rootstockGrowthFacts(p.rootstockGrowth?.[sizeClass], this.units()),
         kc
           ? `crop coefficient ${kc.initial.toFixed(2)} young, ${kc.mid.toFixed(2)} at full growth, ${kc.end.toFixed(2)} at harvest`
           : null,

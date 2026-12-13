@@ -763,11 +763,12 @@ describe('PlantingService rootstock hardiness (#395)', () => {
     bedId: null,
     life,
     zoneMin: 3,
+    rootstockGrowth: { dwarf: { heightM: null, yearsToFruit: { min: 2, max: 3 } } },
     createdAt: new Date(),
     updatedAt: new Date(),
   });
 
-  it('lists the property’s zone, and a tree’s coldest zone', async () => {
+  it('lists the property’s zone, and a tree’s coldest zone and growth by rootstock', async () => {
     const service = buildService({
       memberships: { get: async () => ({ role: 'owner' }) },
       plantings: {
@@ -782,8 +783,12 @@ describe('PlantingService rootstock hardiness (#395)', () => {
     });
     const list = await service.list('u', 'g');
     expect(list.hardinessZone).toBe(4);
-    expect(list.plantings.find((p) => p.life === 'tree')?.zoneMin).toBe(3);
-    expect(list.plantings.find((p) => p.life === 'annual')).not.toHaveProperty('zoneMin');
+    const tree = list.plantings.find((p) => p.life === 'tree');
+    expect(tree?.zoneMin).toBe(3);
+    expect(tree?.rootstockGrowth?.dwarf?.yearsToFruit).toEqual({ min: 2, max: 3 });
+    const annual = list.plantings.find((p) => p.life === 'annual');
+    expect(annual).not.toHaveProperty('zoneMin');
+    expect(annual).not.toHaveProperty('rootstockGrowth');
   });
 });
 

@@ -8,6 +8,7 @@ import type {
   FrostTolerance,
   NamedRootstockDto,
   RootstockCropCoefficientsDto,
+  RootstockGrowthDto,
   RootstockSpacingDto,
   SoilPhDto,
   SowingTemperatureDto,
@@ -38,6 +39,8 @@ export interface ProviderPlant {
   namedRootstocks?: NamedRootstockDto[] | null;
   /** Trees only: crop coefficients by rootstock class, where the dataset has them. */
   rootstockCropCoefficients?: RootstockCropCoefficientsDto | null;
+  /** Trees only: height and years to fruit by rootstock class, where the dataset has them. */
+  rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
   cropCoefficients?: CropCoefficientsDto | null;

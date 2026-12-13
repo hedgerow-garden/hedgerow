@@ -7,9 +7,12 @@ import {
   type NamedRootstockDto,
   type Rootstock,
   type RootstockChoice,
+  type RootstockClassGrowthDto,
+  type RootstockGrowthDto,
+  type Units,
   type RootstockSpacingDto,
 } from '@hedgerow/shared-types';
-import { INCHES_PER_FOOT } from '@hedgerow/units';
+import { formatHeightRange, INCHES_PER_FOOT } from '@hedgerow/units';
 import { bedPlanSize } from './rotate';
 
 /** A tree's rootstocks as the catalog gives them. */
@@ -91,6 +94,47 @@ export function rootstockHardinessNote(input: {
   const hardyTo = Math.max(named.minZone, input.cropZoneMin ?? named.minZone);
   if (input.propertyZone >= hardyTo) return null;
   return `${input.name} on ${named.name} is hardy to zone ${hardyTo}; this property is zone ${input.propertyZone}, so it may not survive the winter.`;
+}
+
+/**
+ * A rootstock class's mature height and years to first fruit, as short
+ * phrases: ["8–14 ft tall", "first fruit in 2–3 years"].
+ *
+ * @returns An empty list when the class has neither.
+ */
+export function rootstockGrowthFacts(
+  growth: RootstockClassGrowthDto | null | undefined,
+  units: Units,
+): string[] {
+  return [
+    growth?.heightM ? `${formatHeightRange(growth.heightM, units)} tall` : null,
+    growth?.yearsToFruit ? `first fruit in ${yearsText(growth.yearsToFruit)}` : null,
+  ].filter((fact): fact is string => fact !== null);
+}
+
+/**
+ * How tall a tree grows on its rootstock and how soon it fruits, from its
+ * size class: "About 8–14 ft tall; first fruit in 2–3 years."
+ *
+ * @param growth - The crop's height and years to fruit by rootstock class.
+ * @returns `null` when no rootstock is chosen, or its class has neither.
+ * @see ADR 0052
+ */
+export function rootstockGrowthNote(
+  choice: RootstockChoice | null,
+  growth: RootstockGrowthDto | null | undefined,
+  units: Units,
+): string | null {
+  const byClass = choice ? growth?.[choice.sizeClass] : null;
+  const text = rootstockGrowthFacts(byClass, units).join('; ');
+  if (!text) return null;
+  return byClass?.heightM ? `About ${text}.` : `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}
+
+/** "2–3 years", "4 years", or "1 year". */
+function yearsText(years: { min: number; max: number }): string {
+  if (years.min === years.max) return `${years.min} year${years.min === 1 ? '' : 's'}`;
+  return `${years.min}–${years.max} years`;
 }
 
 /**
