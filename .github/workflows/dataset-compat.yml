@@ -1,7 +1,12 @@
 name: Dataset compatibility
 
 # Imports the latest hedgerow-data release with this app's importer, so a
-# release the app cannot read is caught within a day (ADR 0020).
+# release the app cannot read is caught within a day (ADR 0020). When that
+# release imports and is newer than the bundled one, opens a pull request that
+# bundles it.
+#
+# The pull request is opened with the workflow's own token, so GitHub runs no
+# CI on it until someone pushes to it: the changelog line does that.
 on:
   schedule:
     - cron: '17 5 * * *'
@@ -9,6 +14,11 @@ on:
 
 permissions:
   contents: read
+
+# One at a time: two runs would both try to push the same branch.
+concurrency:
+  group: dataset-compat
+  cancel-in-progress: false
 
 env:
   NX_DAEMON: false
@@ -18,24 +28,157 @@ jobs:
     name: latest dataset release
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.download.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-node
       - name: Download the latest release
+        id: download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          tag="$(gh release view --repo hedgerow-garden/hedgerow-data --json tagName --jq .tagName)"
           mkdir -p "${RUNNER_TEMP}/catalog"
-          gh release download --repo hedgerow-garden/hedgerow-data \
+          gh release download "${tag}" --repo hedgerow-garden/hedgerow-data \
             --pattern 'open-garden-catalog-*.json' \
             --pattern 'open-garden-catalog-*.json.sigstore.json' \
             --dir "${RUNNER_TEMP}/catalog"
           ls "${RUNNER_TEMP}/catalog"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
       - name: Import it
         run: |
           for f in "${RUNNER_TEMP}"/catalog/open-garden-catalog-*.json; do
             case "$f" in *.sigstore.json) ;; *) file="$f" ;; esac
           done
           LATEST_CATALOG_FILE="${file:?no catalog file downloaded}" npx vitest run libs/plant-provider/src/lib/latest-release.spec.ts
+
+  bundle:
+    name: bundle a newer release
+    needs: latest-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.bundle.outputs.version }}
+      branch: ${{ steps.bundle.outputs.branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bundle the release on a branch, if it is newer
+        id: bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.latest-release.outputs.tag }}
+        run: |
+          provider=libs/plant-provider/src/lib/dataset-release-provider.ts
+          version="${TAG#v}"
+          if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag ${TAG} is not a plain version; leaving it for a person." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bundled="$(sed -nE "s/^  version: '([^']+)',$/\1/p" "${provider}")"
+          newest="$(printf '%s\n%s\n' "${bundled:?no bundled version found}" "${version}" | sort -V | tail -n1)"
+          if [[ "${version}" == "${bundled}" || "${newest}" != "${version}" ]]; then
+            echo "The bundled catalog (v${bundled}) is the latest release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="catalog/v${version}"
+          if git ls-remote --exit-code --heads origin "refs/heads/${branch}" >/dev/null 2>&1; then
+            echo "Branch ${branch} already exists." >> "$GITHUB_STEP_SUMMARY"
+            echo "version=${version}" >> "$GITHUB_OUTPUT"
+            echo "branch=${branch}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          dir=libs/plant-provider/catalog
+          file="${dir}/open-garden-catalog-${version}.json"
+          git rm --quiet "${dir}"/open-garden-catalog-*.json
+          gh release download "${TAG}" --repo hedgerow-garden/hedgerow-data \
+            --pattern "open-garden-catalog-${version}.json" \
+            --pattern "open-garden-catalog-${version}.json.sigstore.json" \
+            --dir "${dir}"
+          gh attestation verify "${file}" --repo hedgerow-garden/hedgerow-data \
+            --bundle "${file}.sigstore.json"
+
+          sha="$(sha256sum "${file}" | cut -d' ' -f1)"
+          sed -i -E \
+            -e "s/^(  version: ')[^']+(',)$/\1${version}\2/" \
+            -e "s#^(  file: '${dir}/open-garden-catalog-)[^']+(\.json',)\$#\1${version}\2#" \
+            -e "s/^(  sha256: ')[0-9a-f]{64}(',)$/\1${sha}\2/" \
+            "${provider}"
+          changed="$(git diff --numstat -- "${provider}" | cut -f1)"
+          if [[ "${changed}" != 3 ]]; then
+            echo "Expected to change 3 lines of BUNDLED_CATALOG, changed ${changed:-0}" >&2
+            exit 1
+          fi
+
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "${branch}"
+          git add "${dir}" "${provider}"
+          git diff --cached --stat
+          git commit -m "Bundle hedgerow-data v${version}"
+          git push --set-upstream origin "${branch}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
+
+  pull-request:
+    name: open catalog PR
+    needs: bundle
+    if: needs.bundle.outputs.branch != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      VERSION: ${{ needs.bundle.outputs.version }}
+      BRANCH: ${{ needs.bundle.outputs.branch }}
+    steps:
+      - name: Find or create the catalog pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing_pr="$(
+            gh pr list --repo "${GITHUB_REPOSITORY}" \
+              --head "${BRANCH}" --base main --state open \
+              --json url --jq '.[0].url // empty'
+          )"
+          if [[ -n "${existing_pr}" ]]; then
+            echo "Catalog PR already exists: ${existing_pr}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cat > pr-body.md <<EOF
+          ## What and why
+
+          Bundle hedgerow-data **v${VERSION}**
+          ([release notes](https://github.com/hedgerow-garden/hedgerow-data/releases/tag/v${VERSION})).
+
+          The release imported with this app's importer, its provenance
+          attestation passed \`gh attestation verify\`, and \`BUNDLED_CATALOG\`
+          pins its SHA-256.
+
+          ## To finish
+
+          - [ ] Add a line under **Unreleased**, Improvements, in
+            \`CHANGELOG.md\` saying what households will notice. That push
+            starts CI: GitHub runs none on a pull request a workflow opened.
+          - [ ] Update the e2e specs if crops they use changed
+          - [ ] Required CI checks pass
+          EOF
+
+          pr_url="$(
+            gh pr create \
+              --repo "${GITHUB_REPOSITORY}" \
+              --base main \
+              --head "${BRANCH}" \
+              --title "Bundle hedgerow-data v${VERSION}" \
+              --body-file pr-body.md
+          )"
+          echo "Catalog PR: ${pr_url}" >> "$GITHUB_STEP_SUMMARY"
