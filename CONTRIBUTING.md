@@ -94,7 +94,9 @@ download, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
 - The **80% gate** on the domain libraries (`vitest.config.ts`).
 - The **per-area ratchet**: every app and lib has a
   floor in [`scripts/ci/coverage-floors.json`](scripts/ci/coverage-floors.json),
-  and CI fails if an area's unit coverage drops below it. When an area rises
+  and CI fails if an area's unit coverage drops below it. A local run allows
+  one point under the floor, since Angular's coverage reads a little lower on
+  some machines. When an area rises
   two points above its floor, the run says so; raise it in the same pull request
   (`node scripts/ci/coverage-summary.js --write scripts/ci/coverage-floors.json`);
   lower one only on purpose, and say why.

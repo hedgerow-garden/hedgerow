@@ -1,5 +1,6 @@
 import { fixturePlace } from './fixture-place';
 import { expect, test } from '@playwright/test';
+import { expectBestOfThree } from './load-budget';
 import { signedInPage } from './session';
 
 test('20-garden list shows counts within 2s without per-row data GETs', async ({ browser }) => {
@@ -19,19 +20,13 @@ test('20-garden list shows counts within 2s without per-row data GETs', async ({
     if (/\/api\/gardens\/[0-9a-f-]{36}(\?|$)/i.test(url)) extra.push(url);
   });
 
-  // Best of up to three loads: a shared runner adds a few hundred ms to some
-  // loads (2023 and 2124 ms on main), a slower page slows every load. Stops at
-  // the first load inside the 2 s budget (ADR 0013).
   const link = page.getByRole('link', { name: /Load garden 00/ });
-  const timings: number[] = [];
-  for (let attempt = 0; attempt < 3 && !timings.some((ms) => ms < 2000); attempt++) {
-    const started = Date.now();
-    await page.goto('/gardens');
-    await expect(link).toBeVisible();
-    timings.push(Date.now() - started);
-  }
-  const interactiveMs = Math.min(...timings);
-  expect(interactiveMs, `garden list interactive_ms=${timings.join(',')}`).toBeLessThan(2000);
+  await expectBestOfThree('garden list interactive', {
+    run: async () => {
+      await page.goto('/gardens');
+      await expect(link).toBeVisible();
+    },
+  });
   await expect(page.getByText(/0 beds/)).toHaveCount(20);
   await expect(page.getByText(/0 plants in beds/)).toHaveCount(20);
   expect(extra, extra.join('\n')).toEqual([]);
