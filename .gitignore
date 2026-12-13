@@ -49,3 +49,7 @@ test-results/
 
 # The website screenshots (npm run screenshots)
 apps/web-e2e/screenshots/out/
+
+# Claude Code: personal settings and worktrees, never committed.
+.claude/settings.local.json
+.claude/worktrees
