@@ -7,7 +7,8 @@ name: Image scan
 #   CRITICAL finding, rebuild it on each allowed base-image tag
 #   (.github/base-images.json) to find a base that is clean;
 # - keep one issue, labelled security, up to date with what was found and
-#   which base would fix it, and close it once main's images are clean.
+#   which base would fix it, and close it once main's images are clean;
+# - keep a second one for the released images, closed once they are clean.
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -39,8 +40,19 @@ jobs:
           ignore-unfixed: true
           scanners: vuln
           trivyignores: .trivyignore
-          exit-code: '1'
-          format: table
+          # The report job fails the run on a finding, after recording it.
+          exit-code: '0'
+          format: json
+          output: trivy-released.json
+      - name: Write the report
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: scripts/ci/image-watch.sh released "${IMAGE}" trivy-released.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-released-${{ matrix.image }}
+          path: image-released-${{ matrix.image }}.md
+          retention-days: 7
 
   main:
     name: main (${{ matrix.image }})
@@ -86,8 +98,8 @@ jobs:
 
   report:
     name: report
-    needs: main
-    # Also when a main job failed: the report then says so and closes nothing.
+    needs: [released, main]
+    # Also when a scan job failed: the report then says so and closes nothing.
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -96,7 +108,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - name: Open, update, or close the issue
+      - name: Open, update, or close the issues
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -104,35 +116,49 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           shopt -s nullglob
-          gh run download "$RUN_ID" --repo "$REPO" --pattern 'image-watch-*' --dir reports || true
-          reports=(reports/*/image-watch-*.md)
-          title="Fixable vulnerabilities in the images built from main"
-          findings=0
-          for f in "${reports[@]}"; do
-            n=$(sed -nE '1s/^<!-- findings: ([0-9]+) -->$/\1/p' "$f")
-            findings=$((findings + ${n:-0}))
-          done
-          {
-            echo "The daily [Image scan](${RUN_URL}) builds the images from \`main\` and scans them (ADR 0041)."
-            echo
-            for f in "${reports[@]}"; do tail -n +2 "$f"; echo; done
-            if (( ${#reports[@]} < 2 )); then echo "An image did not build or scan; see the run."; fi
-          } > body.md
-          existing=$(gh issue list --repo "$REPO" --state open --label security \
-            --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
-          if (( findings > 0 )); then
-            gh label create security --repo "$REPO" --color b60205 \
-              --description "Security findings" 2>/dev/null || true
-            if [[ -n "$existing" ]]; then
-              gh issue edit "$existing" --repo "$REPO" --body-file body.md
-            else
-              gh issue create --repo "$REPO" --title "$title" --label security --body-file body.md
+          gh run download "$RUN_ID" --repo "$REPO" --pattern 'image-*' --dir reports || true
+          gh label create security --repo "$REPO" --color b60205 \
+            --description "Security findings" 2>/dev/null || true
+          failed=0
+
+          # One issue per kind of image: report <artifact prefix> <title> <intro> <fix>
+          report() {
+            local prefix="$1" title="$2" intro="$3" fix="$4" findings=0 n existing
+            local reports=(reports/"${prefix}"-*/"${prefix}"-*.md)
+            for f in "${reports[@]}"; do
+              n=$(sed -nE '1s/^<!-- findings: ([0-9]+) -->$/\1/p' "$f")
+              findings=$((findings + ${n:-0}))
+            done
+            {
+              echo "${intro}"
+              echo
+              for f in "${reports[@]}"; do tail -n +2 "$f"; echo; done
+              if (( ${#reports[@]} < 2 )); then echo "An image did not build or scan; see the run."; fi
+              if [[ -n "${fix}" ]]; then echo; echo "${fix}"; fi
+            } > body.md
+            existing=$(gh issue list --repo "$REPO" --state open --label security \
+              --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
+            if (( findings > 0 )); then
+              if [[ -n "$existing" ]]; then
+                gh issue edit "$existing" --repo "$REPO" --body-file body.md
+              else
+                gh issue create --repo "$REPO" --title "$title" --label security --body-file body.md
+              fi
+              failed=1
+              return
             fi
-            exit 1
-          fi
-          # Close only when both images were built and scanned clean.
-          if [[ -n "$existing" ]] && (( ${#reports[@]} == 2 )); then
-            gh issue close "$existing" --repo "$REPO" \
-              --comment "The images built from \`main\` scan clean ([run](${RUN_URL}))."
-          fi
-          if (( ${#reports[@]} < 2 )); then exit 1; fi
+            # Close only when both images were scanned clean.
+            if (( ${#reports[@]} < 2 )); then
+              failed=1
+            elif [[ -n "$existing" ]]; then
+              gh issue close "$existing" --repo "$REPO" \
+                --comment "Both images scan clean ([run](${RUN_URL}))."
+            fi
+          }
+
+          report image-watch "Fixable vulnerabilities in the images built from main" \
+            "The daily [Image scan](${RUN_URL}) builds the images from \`main\` and scans them (ADR 0041)." ""
+          report image-released "Fixable vulnerabilities in the released images" \
+            "The daily [Image scan](${RUN_URL}) scans the \`latest\` images on ghcr.io, which households run (ADR 0041)." \
+            "**Fix:** once the images built from \`main\` scan clean, cut a patch release (CONTRIBUTING.md, \"Releasing\"). Its images are built on that day's OS packages."
+          exit "$failed"

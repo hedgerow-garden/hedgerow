@@ -33,6 +33,9 @@ with six fixed CVEs:
    - With a finding, it opens one issue labelled `security` (or updates the
      open one) listing each vulnerability, package, and fixed version.
    - It closes that issue once both images from `main` scan clean.
+   - It keeps a second issue the same way for the released images, which
+     households run (#429). A patch release, cut once `main` is clean,
+     fixes those.
 2. **Fixed by the next base when one exists.** Dependabot checks the base
    images daily. A digest-only bump (the same tag, rebuilt) merges on its own
    once every required check passes, like patch and minor updates.
