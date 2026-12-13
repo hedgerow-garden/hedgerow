@@ -7,8 +7,41 @@
 # Writes image-watch-$IMAGE.md for the report job; its first line is
 # "<!-- findings: N -->". Exits 0 unless the scan itself cannot run.
 #
+# With "released", writes image-released-$IMAGE.md in the same form from a
+# Trivy JSON scan of the released image (#429).
+#
 #   scripts/ci/image-watch.sh api|web YYYY-MM-DD
+#   scripts/ci/image-watch.sh released api|web trivy.json
 set -euo pipefail
+
+count() { jq '[.Results[]?.Vulnerabilities[]?] | length'; }
+rows() {
+  jq -r '.Results[]?.Vulnerabilities[]?
+    | "| \(.PkgName) | \(.VulnerabilityID) | \(.Severity) | \(.InstalledVersion) | \(.FixedVersion) |"' |
+    sort -u
+}
+
+if [[ "$1" == released ]]; then
+  image="$2"
+  report="$(cat "$3")"
+  found="$(count <<<"${report}")"
+  out="image-released-${image}.md"
+  {
+    echo "<!-- findings: ${found} -->"
+    echo "### ${image}"
+    echo
+    if [[ "${found}" == 0 ]]; then
+      echo "No fixable HIGH or CRITICAL vulnerabilities in the released ${image} image."
+      exit 0
+    fi
+    echo "${found} fixable HIGH or CRITICAL vulnerabilities in the released ${image} image:"
+    echo
+    echo "| Package | Vulnerability | Severity | Installed | Fixed in |"
+    echo "|---|---|---|---|---|"
+    rows <<<"${report}"
+  } >"${out}"
+  exit 0
+fi
 
 image="$1"
 today="$2"
@@ -18,12 +51,6 @@ dockerfile="Dockerfile.${image}"
 scan() {
   trivy image --quiet --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln \
     --ignorefile .trivyignore --format json "$1"
-}
-count() { jq '[.Results[]?.Vulnerabilities[]?] | length'; }
-rows() {
-  jq -r '.Results[]?.Vulnerabilities[]?
-    | "| \(.PkgName) | \(.VulnerabilityID) | \(.Severity) | \(.InstalledVersion) | \(.FixedVersion) |"' |
-    sort -u
 }
 
 report="$(scan "hedgerow-${image}:main")"
