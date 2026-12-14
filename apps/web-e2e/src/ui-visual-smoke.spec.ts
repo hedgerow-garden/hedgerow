@@ -1,4 +1,5 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import { test } from './browser-coverage';
 import {
   newUser,
   openOverview,

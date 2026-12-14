@@ -192,6 +192,10 @@ if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   mkdir -p coverage/e2e/v8
   API_ENV+=("NODE_V8_COVERAGE=${ROOT}/coverage/e2e/v8")
   API_NODE_ARGS+=(--import ./scripts/ci/coverage-flush.mjs)
+  # And which web app code Playwright runs in Chromium (#365): the same
+  # production build, with source maps the page never references.
+  export E2E_WEB_COVERAGE_DIR="${ROOT}/coverage/e2e/web"
+  WEB_CONFIGURATION=production-sourcemaps
 fi
 # The API logs every request. Written to the job log, those lines slowed every
 # request in CI (a slow pipe) and buried the test output, so they go to a file:
@@ -200,7 +204,7 @@ API_LOG="${ROOT}/e2e-api.log"
 env "${API_ENV[@]}" node "${API_NODE_ARGS[@]}" dist/api-runtime/main.js >"${API_LOG}" 2>&1 &
 API_PID=$!
 
-PORT=4200 npx nx serve web --configuration=production --host=0.0.0.0 --port=4200 &
+PORT=4200 npx nx serve web --configuration="${WEB_CONFIGURATION:-production}" --host=0.0.0.0 --port=4200 &
 WEB_PID=$!
 
 wait_for_services
@@ -232,11 +236,13 @@ fi
 # ${a[@]+...}: an empty array is "unbound" under set -u in macOS bash 3.2.
 npx nx e2e web-e2e --output-style=static ${PW_ARGS[@]+"${PW_ARGS[@]}"} || PW_STATUS=$?
 if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
-  # Stop the API cleanly so Node writes its coverage, then map it to the sources.
+  # Stop the API cleanly so Node writes its coverage, then map it and the
+  # browser's to the sources (the web server is still up to serve source maps).
   kill -TERM "${API_PID}" 2>/dev/null || true
   wait "${API_PID}" 2>/dev/null || true
   API_PID=""
-  node scripts/ci/coverage-e2e.mjs coverage/e2e/v8 coverage/e2e/coverage-final.json || true
+  node scripts/ci/coverage-e2e.mjs coverage/e2e/v8 coverage/e2e/coverage-final.json \
+    "${E2E_WEB_COVERAGE_DIR}" || true
 fi
 if [[ "${LIVE_STATUS}" -ne 0 || "${PW_STATUS}" -ne 0 ]]; then
   show_api_log

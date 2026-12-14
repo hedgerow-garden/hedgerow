@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './browser-coverage';
 import { TEST_PASSWORD, uniqueEmail } from './session';
 
 test('signing up with an email that already has an account says so', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { saveCoverage, startCoverage } from './browser-coverage';
 
 export const TEST_PASSWORD = 'password123';
 const ORIGIN = 'http://localhost:4200';
@@ -14,6 +15,7 @@ const opened = new Map<BrowserContext, string>();
 async function closeContexts(which: (testId: string) => boolean) {
   const done = [...opened].filter(([, testId]) => which(testId)).map(([context]) => context);
   for (const context of done) opened.delete(context);
+  await Promise.all(done.flatMap((context) => context.pages().map(saveCoverage)));
   await Promise.all(done.map((context) => context.close()));
 }
 
@@ -99,6 +101,7 @@ export async function signedInPage(
   const context = await newContext(browser, locale);
   await registerContext(context, email);
   const page = await context.newPage();
+  await startCoverage(page);
   await page.goto('/gardens');
   await expect(page.getByRole('heading', { name: 'Properties' })).toBeVisible();
   return page;
@@ -118,6 +121,7 @@ export async function signedInViaLoginForm(browser: Browser, email = uniqueEmail
   await context.clearCookies();
 
   const page = await context.newPage();
+  await startCoverage(page);
   await page.goto('/login');
   await page.getByPlaceholder('Email').fill(email);
   await page.getByPlaceholder('Password').fill(TEST_PASSWORD);

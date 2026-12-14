@@ -13,6 +13,9 @@
         },
         "production": {
           "buildTarget": "web:build:production"
+        },
+        "production-sourcemaps": {
+          "buildTarget": "web:build:production,sourcemaps"
         }
       },
       "defaultConfiguration": "development",
@@ -62,6 +65,14 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "sourcemaps": {
+          "sourceMap": {
+            "scripts": true,
+            "styles": false,
+            "vendor": false,
+            "hidden": true
+          }
         }
       },
       "defaultConfiguration": "production"

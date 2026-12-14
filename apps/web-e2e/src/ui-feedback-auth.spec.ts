@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './browser-coverage';
 import { signedInPage, uniqueEmail } from './session';
 import { confirmFixtureAddress } from './planner-helpers';
 
