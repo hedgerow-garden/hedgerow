@@ -173,8 +173,7 @@ the admin page (`/admin/pipeline`) or `POST /api/admin/pipeline/runs`. See
 
 ## Continuous integration
 
-GitHub Actions runs on every pull request, in the merge queue, and on pushes
-to `main`. Each check below must pass before a pull request merges; CodeQL's
+GitHub Actions runs on every pull request and on pushes to `main`. Each check below must pass before a pull request merges; CodeQL's
 through the ruleset's code-scanning rule, the rest as required checks.
 
 | Check | What it does |
@@ -387,9 +386,8 @@ one, open an issue first so we can agree on the approach.
 7. **Review.** A maintainer reviews, usually within a few days, and may ask
    for changes or make small ones on your branch (leave "Allow edits by
    maintainers" ticked).
-8. **Merge.** A maintainer adds the pull request to the merge queue, which
-   tests it against the latest `main` and merges it. You don't need to click
-   "Update branch" when `main` moves on.
+8. **Merge.** A maintainer merges it once every check passes. You don't need
+   to click "Update branch" when `main` moves on, unless a maintainer asks.
 
 By contributing, you agree your contribution is licensed under the project's
 license, [AGPL-3.0-or-later](LICENSE).
@@ -403,8 +401,10 @@ check can't judge.
 - A first contribution's CI waits until a maintainer approves it.
 - Pull request CI has no secrets and a read-only token, so even approved code
   can't push, publish, or read credentials.
-- Nothing reaches `main` but through the merge queue, which tests the exact
-  commit.
+- Nothing reaches `main` but through a pull request whose required checks
+  passed. (There is no merge queue since #435: re-testing on the latest
+  `main` caught little here, and entries added by a workflow never started
+  their checks.)
 - `dependencies` fails on a new package with a known high or critical
   vulnerability or a malware advisory, lists every package added, and keeps
   every package on the npm registry with a sha512 hash.

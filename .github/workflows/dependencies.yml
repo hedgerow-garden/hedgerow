@@ -4,11 +4,9 @@ name: Dependencies
 # new package with a known high or critical vulnerability or a malware advisory,
 # and lists every addition in the job summary, so none hides in a long lockfile
 # diff. The lockfile check keeps every package on the npm registry with a
-# sha512 hash. Needs no secrets, so pull requests from forks get it too. In the
-# merge queue it compares the queue's base and head commits.
+# sha512 hash. Needs no secrets, so pull requests from forks get it too.
 on:
   pull_request:
-  merge_group:
 
 permissions:
   contents: read
@@ -35,5 +33,5 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: never
-          base-ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
-          head-ref: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
+          base-ref: ${{ github.event.pull_request.base.sha }}
+          head-ref: ${{ github.event.pull_request.head.sha }}

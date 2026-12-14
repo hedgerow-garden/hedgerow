@@ -6,10 +6,6 @@ name: Changelog
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
-  # In the merge queue only the well-formed check runs; the line was checked
-  # on the pull request. No run on pushes to main: main's commit is the one
-  # the queue just checked.
-  merge_group:
 
 # No concurrency group (#412). A pull request opened with a label fires
 # `opened` and `labeled` together; cancelling one could leave the required
@@ -41,9 +37,7 @@ jobs:
         # (scripts/ci/changelog-needed.js): CI, tests, contributor docs, and
         # package.json scripts need none. Contributors from forks cannot add
         # labels, so the skip-changelog label is only a maintainer's override.
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
