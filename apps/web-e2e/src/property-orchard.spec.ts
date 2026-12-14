@@ -37,7 +37,7 @@ test('a tree gets its own mulched bed and stays out of a vegetable bed search', 
   await page.getByLabel('Search plants').fill('Tomato');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('button', { name: 'Place Tomato (Cherry)' })).toBeVisible();
-  await page.getByLabel('Search plants').fill('Apple');
+  await page.getByLabel('Search plants').fill('Honeycrisp');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('button', { name: 'Place Apple (Honeycrisp)' })).toHaveCount(0);
 });
@@ -82,7 +82,7 @@ test('a tree bed takes the tree’s spacing on its rootstock', async ({ browser 
   await page.getByRole('button', { name: 'Open bed Tree' }).click();
   await page.getByLabel('Rootstock').selectOption({ label: 'Standard' });
   await page.getByLabel('Zone').selectOption({ label: 'Any zone' });
-  await page.getByLabel('Search plants').fill('Apple');
+  await page.getByLabel('Search plants').fill('Honeycrisp');
   await page.getByRole('button', { name: 'Apply' }).click();
   await page
     .getByRole('button', { name: 'Place Apple (Honeycrisp)' })
@@ -127,7 +127,7 @@ test('a tree on a rootstock too tender for the property is warned about, not blo
   await page.getByRole('button', { name: 'Open bed Tree' }).click();
   await page.getByLabel('Rootstock').selectOption({ label: 'Standard' });
   await page.getByLabel('Zone').selectOption({ label: 'Any zone' });
-  await page.getByLabel('Search plants').fill('Apple');
+  await page.getByLabel('Search plants').fill('Honeycrisp');
   await page.getByRole('button', { name: 'Apply' }).click();
   await page
     .getByRole('button', { name: 'Place Apple (Honeycrisp)' })

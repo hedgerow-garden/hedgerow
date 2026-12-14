@@ -30,11 +30,9 @@ async function createFrostGarden(page: Page, name: string) {
   await expect(page.getByRole('heading', { name: 'Planting calendar' })).toBeVisible();
 }
 
-async function addFromCatalog(page: Page, name: string) {
-  await page
-    .getByRole('textbox', { name: 'Search catalog to add' })
-    // Search by common name; a variety reads "Tomato (Cherry)".
-    .fill(name.replace(/ \(.*\)$/, ''));
+/** `search` defaults to the common name; a variety reads "Tomato (Cherry)". */
+async function addFromCatalog(page: Page, name: string, search = name.replace(/ \(.*\)$/, '')) {
+  await page.getByRole('textbox', { name: 'Search catalog to add' }).fill(search);
   await page.getByRole('button', { name: 'Search catalog' }).click();
   await page.getByRole('button', { name: `Add ${name}` }).click();
   await expect(page.getByText(name).first()).toBeVisible();
@@ -57,7 +55,8 @@ test('calendar ranges follow last vs first frost and keep unavailable plants', a
   await saveLayout(owner);
   await owner.locator('nav[aria-label="Garden"]').getByRole('link', { name: 'Calendar' }).click();
   await expect(owner.getByRole('heading', { name: 'Planting calendar' })).toBeVisible();
-  await addFromCatalog(owner, 'Apple (Honeycrisp)');
+  // More apples than one page of results; search for the variety itself.
+  await addFromCatalog(owner, 'Apple (Honeycrisp)', 'Honeycrisp');
   await addFromCatalog(owner, 'Radish (Cherry Belle)');
 
   await expect(owner.getByText(INDOOR_TOMATO)).toBeVisible();

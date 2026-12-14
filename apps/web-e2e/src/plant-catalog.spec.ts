@@ -40,7 +40,8 @@ test.describe('plant catalog', () => {
     await page.goto('/plants');
     await page.getByPlaceholder('Search name / species / variety').fill('Peach');
     await page.getByRole('button', { name: 'Apply' }).click();
-    await page.getByRole('link', { name: /Peach/ }).first().click();
+    // The crop itself: "Peach" is also a Chinese chestnut cultivar.
+    await page.getByRole('link', { name: /^Peach — / }).click();
     // Peach's Kc by rootstock vigour (López-Urrea et al. 2024).
     await expect(page.getByText('Semi-dwarf rootstock', { exact: true })).toBeVisible();
     await expect(
