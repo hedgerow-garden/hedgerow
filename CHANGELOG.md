@@ -49,6 +49,14 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Summary
 
+Hedgerow 0.6.0 helps you pick a fruit tree's rootstock: it says how tall the
+tree will grow and how soon it fruits, and warns when the rootstock can't
+survive your winters. Plant catalog v0.6.0 adds nine crops, among them pecan,
+walnuts, Chinese chestnut, black currant, and black raspberry, and 49 apple
+and pear varieties for cold winters.
+
+The API applies a new database migration when it starts: back up before you
+upgrade.
 
 ### New features
 
