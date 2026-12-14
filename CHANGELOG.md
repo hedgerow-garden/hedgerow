@@ -33,6 +33,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Improvements
 
 - **Plant catalog v0.5.0:** every crop's values now come from a cited source, and checking them corrected many, such as blueberry's soil pH (4.0 to 5.5), tomato's growing temperatures (18 to 27 °C), and lettuce's and fava bean's fall sowing dates. Values no source gives are gone rather than guessed. Nine more crops show a soil pH, and fava bean, rutabaga, collards, and endive show the soil temperature to sow at. Red Russian and White Russian kale say they are a different species (#430).
+- **Plant catalog v0.6.0:** nine more crops to plant, each with its own icon: four nut trees (Chinese chestnut, English and black walnut, and pecan), four fruit bushes (black currant, jostaberry, lingonberry, and goji), and black raspberry. Apple and pear gain 49 varieties for cold winters, and blackberry gains boysenberry, loganberry, and other Oregon State cultivars. A pecan is spaced 27 m apart, as its guides advise. See the [hedgerow-data v0.6.0 release notes](https://github.com/hedgerow-garden/hedgerow-data/releases/tag/v0.6.0) (#451).
 
 ### Bug fixes
 
