@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  # The merge queue runs the required checks again on its merge commit.
-  merge_group:
   push:
     branches: [main]
 
@@ -122,8 +120,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          # In the merge queue there is no push "before"; compare with the queue's base.
-          BEFORE_SHA: ${{ github.event.before || github.event.merge_group.base_sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           present=false
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
@@ -253,8 +250,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          # In the merge queue there is no push "before"; compare with the queue's base.
-          BEFORE_SHA: ${{ github.event.before || github.event.merge_group.base_sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           base=""
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
@@ -334,8 +330,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          # In the merge queue there is no push "before"; compare with the queue's base.
-          BEFORE_SHA: ${{ github.event.before || github.event.merge_group.base_sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           node scripts/ci/e2e-needed.js selfcheck
           base=""
@@ -477,8 +472,8 @@ jobs:
         # Unit coverage comes from verify's coverage-all artifact (same commit)
         # instead of running every unit test again. On a pull request, at least
         # 80% of the changed executable lines must run in a unit, component, or
-        # live test; uncovered ones are annotated on the diff. The merge queue
-        # and main get the report only: the pull request was gated.
+        # live test; uncovered ones are annotated on the diff. main gets the
+        # report only: the pull request was gated.
         if: needs.e2e-plan.outputs.run == 'run'
         env:
           GH_TOKEN: ${{ github.token }}
