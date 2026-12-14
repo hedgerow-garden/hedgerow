@@ -117,11 +117,32 @@ jobs:
             exit 1
           fi
 
+          # The release's crop icons replace the bundled ones, and CROP_ICONS
+          # lists the crops that have one (every icon but the generic ones).
+          icons="${RUNNER_TEMP}/icons"
+          gh release download "${TAG}" --repo hedgerow-garden/hedgerow-data \
+            --pattern "open-garden-icons-${version}.zip" \
+            --pattern "open-garden-icons-${version}.zip.sha256" \
+            --dir "${icons}"
+          (cd "${icons}" && sha256sum --check --strict "open-garden-icons-${version}.zip.sha256")
+          assets=apps/web/src/assets/crops
+          git rm --quiet "${assets}"/*.svg
+          unzip -q "${icons}/open-garden-icons-${version}.zip" '*.svg' -d "${assets}"
+          crop_icons=apps/web/src/app/ui/crop-icons.ts
+          for f in "${assets}"/*.svg; do basename "$f" .svg; done | grep -v '^generic-' | LC_ALL=C sort |
+            sed "s/.*/  '&',/" > "${icons}/crops.txt"
+          awk -v list="${icons}/crops.txt" '
+            /^export const CROP_ICONS = new Set\(\[$/ { print; while ((getline line < list) > 0) print line; skip = 1; next }
+            skip && /^\]\);$/ { skip = 0 }
+            !skip
+          ' "${crop_icons}" > "${icons}/crop-icons.ts"
+          mv "${icons}/crop-icons.ts" "${crop_icons}"
+
           gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "${branch}"
-          git add "${dir}" "${provider}"
+          git add "${dir}" "${provider}" "${assets}" "${crop_icons}"
           git diff --cached --stat
           git commit -m "Bundle hedgerow-data v${version}"
           git push --set-upstream origin "${branch}"
@@ -162,7 +183,9 @@ jobs:
 
           The release imported with this app's importer, its provenance
           attestation passed \`gh attestation verify\`, and \`BUNDLED_CATALOG\`
-          pins its SHA-256.
+          pins its SHA-256. Its crop icons, checked against their SHA-256,
+          replace those in \`apps/web/src/assets/crops\`, and \`CROP_ICONS\`
+          lists them.
 
           ## To finish
 
