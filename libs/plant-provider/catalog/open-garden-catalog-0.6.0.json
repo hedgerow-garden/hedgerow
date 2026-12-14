@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "CC0-1.0",
   "units": {
     "length": "cm",
@@ -87,9 +87,19 @@
       "commonName": "Legume family (bean, pea)"
     },
     {
+      "id": "fagaceae",
+      "name": "Fagaceae",
+      "commonName": "Beech family (chestnut)"
+    },
+    {
       "id": "grossulariaceae",
       "name": "Grossulariaceae",
       "commonName": "Currant family (currant, gooseberry)"
+    },
+    {
+      "id": "juglandaceae",
+      "name": "Juglandaceae",
+      "commonName": "Walnut family (walnut, pecan)"
     },
     {
       "id": "lamiaceae",
@@ -579,32 +589,32 @@
         {
           "id": "apple-honeycrisp",
           "name": "Honeycrisp",
-          "notes": "Extremely crisp and juicy, slow to brown, and keeps seven months or more; very cold hardy, but less suited to hot summers."
+          "notes": "Extremely crisp and juicy, slow to brown, and keeps seven months or more; very cold hardy, but less suited to hot summers. Zones 3 to 6; ripens mid September to early October; moderately resists fire blight (Utah State)."
         },
         {
           "id": "apple-williams-pride",
           "name": "Williams Pride",
-          "notes": "Resists apple scab; the earliest to ripen of Cornell's picks."
+          "notes": "Resists apple scab and fire blight; the earliest to ripen of Cornell's picks, in mid August, and keeps less long than most (Minnesota)."
         },
         {
           "id": "apple-sansa",
           "name": "Sansa",
-          "notes": "Resists apple scab; easy to prune and sets fruit most years."
+          "notes": "Resists apple scab; easy to prune and sets fruit most years. Zones 5 to 7; ripens mid to late August and keeps 6 to 8 weeks; prone to fire blight (Utah State)."
         },
         {
           "id": "apple-gala",
           "name": "Gala",
-          "notes": "Especially prone to fire blight."
+          "notes": "Especially prone to fire blight. Zones 4 to 8; ripens September (Utah State)."
         },
         {
           "id": "apple-jonamac",
           "name": "Jonamac",
-          "notes": "Easy to prune and sets fruit most years."
+          "notes": "Easy to prune and sets fruit most years. Tarter than McIntosh; zones 4 to 8; ripens late September to October (Utah State)."
         },
         {
           "id": "apple-freedom",
           "name": "Freedom",
-          "notes": "Resists apple scab, so it needs less spraying than McIntosh."
+          "notes": "Immune to apple scab, so it needs less spraying than McIntosh, and moderately resists fire blight. Ripens in September; fair to good in zones 3 and 4 (Minnesota)."
         },
         {
           "id": "apple-priscilla",
@@ -614,17 +624,17 @@
         {
           "id": "apple-liberty",
           "name": "Liberty",
-          "notes": "Resists apple scab and is very resistant to cedar-apple rust; Cornell suggests it in place of McIntosh."
+          "notes": "Immune to apple scab and very resistant to cedar-apple rust; Cornell suggests it in place of McIntosh. Ripens early October and resists fire blight; fair to good in zones 3 and 4 (Minnesota)."
         },
         {
           "id": "apple-empire",
           "name": "Empire",
-          "notes": "Easy to prune and sets fruit most years."
+          "notes": "Easy to prune and sets fruit most years. Zones 4 to 8; ripens late September and keeps 3 to 4 months; moderately resists fire blight (Utah State)."
         },
         {
           "id": "apple-golden-delicious",
           "name": "Golden Delicious",
-          "notes": "Easy to prune and sets fruit most years, but prone to cedar-apple rust."
+          "notes": "Easy to prune and sets fruit most years, but prone to cedar-apple rust. Partly self-fruitful; zones 4 to 8; ripens late September to October (Utah State)."
         },
         {
           "id": "apple-keepsake",
@@ -634,7 +644,212 @@
         {
           "id": "apple-goldrush",
           "name": "GoldRush",
-          "notes": "Resists apple scab; the latest to ripen of Cornell's picks, and sets fruit most years."
+          "notes": "Resists apple scab; the latest to ripen of Cornell's picks, and sets fruit most years. Zones 4 to 8; keeps several months and moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-yellow-transparent",
+          "name": "Yellow Transparent",
+          "notes": "An early summer apple, sweet and good for sauce, that does not keep. Zones 3 to 8, so it suits cold valleys; ripens late July to early August; prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-lodi",
+          "name": "Lodi",
+          "notes": "A summer apple for eating fresh, pies, sauce, or cider; it does not keep. Zones 4 to 7, sometimes 3; ripens August to early September; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-zestar",
+          "name": "Zestar!",
+          "notes": "Large, crunchy, sweet-tart fruit, crisper than other summer apples; fresh or cooked; keeps 6 to 8 weeks. Ripens late August to early September. Zones 3 to 6 (Utah State). Prone to apple scab (Minnesota); its fire blight resistance is rated some (Minnesota) to very high (Utah State)."
+        },
+        {
+          "id": "apple-ginger-gold",
+          "name": "Ginger Gold",
+          "notes": "Like Golden Delicious, sweet with some tartness and slow to brown, but it does not keep. Zones 4 to 8; ripens late August to September; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-earligold",
+          "name": "Earligold",
+          "notes": "A summer apple that tastes better and keeps longer than older ones; it may need picking more than once. Zones 4 to 7; ripens late August to early September; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-chestnut",
+          "name": "Chestnut",
+          "notes": "A large crab apple with russeted skin and a rich, nutty taste, for eating fresh or sauce; keeps about a month. Ripens early to mid September. Very hardy in zones 3 and 4; moderately resists apple scab and fire blight (Minnesota)."
+        },
+        {
+          "id": "apple-wealthy",
+          "name": "Wealthy",
+          "notes": "Slightly tart fruit for eating fresh or cooking; ripens early September and keeps less long than most. Fair to good in zones 3 and 4; resists apple scab and fire blight (Minnesota)."
+        },
+        {
+          "id": "apple-akane",
+          "name": "Akane",
+          "notes": "Tart, for cooking, with a taste like Jonathan; it does not keep. Zones 4 to 8; ripens September; moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-paula-red",
+          "name": "Paula Red",
+          "notes": "An early apple with a balanced flavor for eating fresh, cooking, or processing; it does not keep. Zones 4 to 8; ripens September; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-cortland",
+          "name": "Cortland",
+          "notes": "Sweet-tart like McIntosh and slow to brown when cut; fresh, cooked, or in salads. Ripens late September. Fair to good in zones 3 and 4 (Minnesota), zones 4 to 7 (Utah State); prone to apple scab and fire blight."
+        },
+        {
+          "id": "apple-prima",
+          "name": "Prima",
+          "notes": "An early apple that resists fire blight, so worth trying where it keeps coming back; it does not keep. Zones 4 to 7; blooms late and ripens mid September (Utah State)."
+        },
+        {
+          "id": "apple-crimson-crisp",
+          "name": "Crimson Crisp",
+          "notes": "Moderately tart, keeps well, and makes good juice; resists disease, though prone to fire blight. Zones 4 to 7; ripens mid September (Utah State)."
+        },
+        {
+          "id": "apple-autumn-crisp",
+          "name": "Autumn Crisp",
+          "notes": "Crisp like Honeycrisp, slow to brown, and less inclined to drop. Zones 4 to 7; ripens mid September; its fire blight resistance is not known (Utah State)."
+        },
+        {
+          "id": "apple-sweet-sixteen",
+          "name": "Sweet Sixteen",
+          "notes": "Very sweet, crisp, and spicy, with a cherry-candy taste, for eating fresh; keeps 5 to 8 weeks. Ripens mid to late September. Good to very good in zones 3 and 4; some resistance to apple scab and fire blight (Minnesota). Zones 3 to 7 (Utah State)."
+        },
+        {
+          "id": "apple-triumph",
+          "name": "Triumph",
+          "notes": "Tart, balanced fruit, best fresh, that keeps well. Ripens late September. Very good in zone 4 but not for zone 3; tolerates apple scab very well (Minnesota)."
+        },
+        {
+          "id": "apple-frostbite",
+          "name": "Frostbite",
+          "notes": "Small, very sweet, firm fruit for eating fresh or cider; keeps 3 to 4 months. One of the hardiest apples, for places too cold for others. Ripens late September to mid October; some resistance to apple scab and fire blight (Minnesota)."
+        },
+        {
+          "id": "apple-haralson",
+          "name": "Haralson",
+          "notes": "Striped red, tart fruit, a classic for pie and good fresh; keeps 4 to 5 months. Hardy into zone 3; some resistance to apple scab and fire blight. Ripens late September to early October, late enough that an early freeze can catch it (Minnesota)."
+        },
+        {
+          "id": "apple-honeygold",
+          "name": "Honeygold",
+          "notes": "Golden, crisp, sweet fruit, best fresh; keeps 2 to 3 months. Ripens early October; the yellowing-background test for ripeness does not apply to it. Fair to good in zones 3 and 4; prone to apple scab and fire blight (Minnesota)."
+        },
+        {
+          "id": "apple-jonathan",
+          "name": "Jonathan",
+          "notes": "Sweet-tart and juicy, for eating fresh, baking, or freezing; keeps up to 3 months. Zones 4 to 8; ripens mid September to mid October; among the most prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-acey-mac",
+          "name": "Acey Mac",
+          "notes": "Tastes like McIntosh, but firmer, better colored, and keeps longer. Zones 4 to 8; ripens late September to mid October; moderately prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-golden-supreme",
+          "name": "Golden Supreme",
+          "notes": "Like Golden Delicious but a few weeks earlier, less given to cropping every other year, and free of russet. Zones 4 to 8; ripens late September to early October (Utah State)."
+        },
+        {
+          "id": "apple-jonagold",
+          "name": "Jonagold",
+          "notes": "For eating fresh, salads, pies, or baking. Its pollen sets no fruit on other apples, and Golden Delicious cannot pollinate it. Zones 4 to 8; ripens late September to mid October; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-topaz",
+          "name": "Topaz",
+          "notes": "Tart and distinctive, and keeps very well; a choice where Granny Smith will not ripen. Zones 4 to 8; ripens late September to mid October; moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-idared",
+          "name": "Idared",
+          "notes": "Tastes like Jonathan; for sauce and processing; keeps 2 to 3 months. Zones 4 to 6; ripens early October; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-regent",
+          "name": "Regent",
+          "notes": "Red-striped, crisp, juicy, and balanced; fresh or cooked; keeps 4 to 5 months. Ripens early to mid October. Fair to good in zones 3 and 4; prone to apple scab and fire blight (Minnesota)."
+        },
+        {
+          "id": "apple-snowsweet",
+          "name": "SnowSweet",
+          "notes": "Large, sweet, low-acid fruit with a bronze-red blush, slow to brown; fresh, cooked, or in salads; keeps up to 2 months. Ripens mid October, late enough that an early freeze can catch it. Bred for cold winters; zones 4 to 6 (Utah State). Moderately prone to apple scab (Minnesota)."
+        },
+        {
+          "id": "apple-mcintosh",
+          "name": "McIntosh",
+          "notes": "Best soon after picking, though it keeps; too watery for pies but good for sauce. Zones 5 to 8; ripens October; prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-northern-spy",
+          "name": "Northern Spy",
+          "notes": "An heirloom for baking and desserts that keeps well but bruises easily. Zones 5 to 8, sometimes 4; blooms late and ripens October (Utah State)."
+        },
+        {
+          "id": "apple-red-delicious",
+          "name": "Red Delicious",
+          "notes": "Modern all-red strains lost flavor; look for older strains striped with green. Zones 4 to 8; ripens October; resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-rome-beauty",
+          "name": "Rome Beauty",
+          "notes": "Slightly tart, mainly for baking; a choice where Granny Smith will not ripen. Zones 5 to 8; blooms late and ripens October; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-winesap",
+          "name": "Winesap",
+          "notes": "Tart, with a wine-like taste; for cider and salads. Its pollen sets no fruit on other apples. Zones 5 to 8; blooms late and ripens October; moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-fortune",
+          "name": "Fortune",
+          "notes": "A spicy pie apple, slow to brown, and also good for sauce. Zones 5 to 8; ripens mid to late October; moderately prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-suncrisp",
+          "name": "Suncrisp",
+          "notes": "Like Golden Delicious with more spice. Zones 4 to 7; ripens mid to late October; prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-arkansas-black",
+          "name": "Arkansas Black",
+          "notes": "Very crisp and tart at harvest, and better after a few months in storage. Zones 5 to 8, sometimes 4; ripens mid to late October; moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-candy-crisp",
+          "name": "Candy Crisp",
+          "notes": "Mild but flavorful; plant where cold air drains away. Ripens late October, so it may need a warm spot. Zones 5 to 8; moderately resists fire blight (Utah State)."
+        },
+        {
+          "id": "apple-fuji",
+          "name": "Fuji",
+          "notes": "Keeps up to 6 months. Ripens October into early November, so choose an early strain in cold areas and give it a warm spot. Zones 5 to 8, sometimes 4; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-braeburn",
+          "name": "Braeburn",
+          "notes": "Sweet and complex; keeps several months. Fruit may drop early in hot summers, which thinning helps. Ripens late October and needs a warm spot. Zones 5 to 8 (Utah State)."
+        },
+        {
+          "id": "apple-snapp-stayman",
+          "name": "Snapp Stayman",
+          "notes": "Very tart and flavorful; keeps up to 7 months. Its pollen sets no fruit on other apples. Ripens late October and needs a warm spot. Zones 5 to 8 (Utah State)."
+        },
+        {
+          "id": "apple-cameo",
+          "name": "Cameo",
+          "notes": "Keeps a long time; good in desserts. Ripens late October and needs a warm spot. Zones 5 to 8; moderately prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-granny-smith",
+          "name": "Granny Smith",
+          "notes": "Tart and excellent for cooking. Ripens late even in warm valleys, so it is not for cold mountain valleys. Zones 5 to 8; very prone to fire blight (Utah State)."
+        },
+        {
+          "id": "apple-mutsu",
+          "name": "Mutsu (Crispin)",
+          "notes": "Very sweet, crisp, and juicy; fresh, baked, or in sauce. Its pollen sets no fruit on other apples. Ripens late October to early November and needs a warm spot. Zones 5 to 9 (Utah State)."
         }
       ],
       "notes": "The rootstock sets the final size, so check it when buying; the default spacing is for a semi-dwarf tree. Most apples need a second variety within about 30 m that blooms at the same time; plant three, as a few (Jonagold, Rhode Island Greening) give pollen that sets no fruit. Dwarf trees bear in 2 or 3 years, standard ones in up to 8. Thin marble-size fruit to one per cluster, 10 to 15 cm apart, or the tree crops only every other year. Crop coefficients from López-Urrea et al. (2024).",
@@ -2220,6 +2435,323 @@
       ]
     },
     {
+      "id": "black-currant",
+      "names": {
+        "en": "Black currant"
+      },
+      "scientificName": "Ribes nigrum",
+      "wikidataId": "Q146604",
+      "family": "grossulariaceae",
+      "habit": "shrub",
+      "use": "fruit",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 3,
+        "max": 8
+      },
+      "sun": "part",
+      "water": "moderate",
+      "feeding": "heavy",
+      "spacingCm": {
+        "inRow": 135,
+        "betweenRows": 240
+      },
+      "soilPh": {
+        "min": 5.5,
+        "max": 6.5
+      },
+      "cropCoefficients": {
+        "initial": 0.3,
+        "mid": 1.05,
+        "end": 0.5
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "black-currant-titania",
+          "name": "Titania",
+          "notes": "Vigorous, to about 2 m, with large, good berries; bears within three years and is self-fertile. Immune to blister rust and resists powdery mildew (Minnesota). Branches can snap under snow or a heavy crop (Wisconsin)."
+        },
+        {
+          "id": "black-currant-ben-sarek",
+          "name": "Ben Sarek",
+          "notes": "Compact, under 1 m, with heavy crops of large berries for its size; copes with some frost in bloom and highly resists blister rust, but is prone to powdery mildew (Minnesota). A little milder than most, and berries drop when fully ripe (Wisconsin)."
+        },
+        {
+          "id": "black-currant-crandall",
+          "name": "Crandall",
+          "notes": "Milder than other black currants and very resistant to blister rust; clove-scented spring flowers and bright fall color. Weak canes can bend to the ground under a full crop, so it may need support (Minnesota)."
+        },
+        {
+          "id": "black-currant-crusader",
+          "name": "Crusader",
+          "notes": "Immune to blister rust, with large berries of only fair quality on a vigorous bush. Not self-fertile, so plant another black currant with it (Minnesota)."
+        },
+        {
+          "id": "black-currant-ben-lomond",
+          "name": "Ben Lomond",
+          "notes": "Upright, about 1.3 m tall, with high yields of large, firm, intensely flavored berries that ripen together. Prone to blister rust and leaf spot (Wisconsin)."
+        },
+        {
+          "id": "black-currant-swedish-black",
+          "name": "Swedish Black",
+          "notes": "Sold as sweeter than most, but in Wisconsin's trial it caught leaf disease, made few new canes, and gave small, sparse, plain fruit (Wisconsin)."
+        },
+        {
+          "id": "black-currant-blackcomb",
+          "name": "Blackcomb",
+          "notes": "Resists blister rust; one of the top yielders in a Midwest trial, about 1.2 m tall, ripening in mid July (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-cheakamus",
+          "name": "Cheakamus",
+          "notes": "Resists blister rust; one of the top yielders in a Midwest trial, about 1.2 m tall and spreading, with some cane dieback (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-tiben",
+          "name": "Tiben",
+          "notes": "Moderately prone to blister rust; one of the top yielders in a Midwest trial, about 1.1 m tall, ripening in mid July (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-nicola",
+          "name": "Nicola",
+          "notes": "Resists blister rust; good yields and the first to ripen in a Midwest trial, around July 1, about 1.3 m tall, with some cane dieback (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-stikine",
+          "name": "Stikine",
+          "notes": "Resists blister rust while keeping good fruit, but prone to cane dieback in a Midwest trial (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-tahsis",
+          "name": "Tahsis",
+          "notes": "Resists blister rust; a spreading bush about 1.1 m tall with modest yields and some cane dieback (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-whistler",
+          "name": "Whistler",
+          "notes": "Resists blister rust; about 1 m tall with fair yields and some cane dieback (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-tofino",
+          "name": "Tofino",
+          "notes": "Resists blister rust; the last to leaf out, bloom, and ripen in a Midwest trial, in late July, with low yields (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-consort",
+          "name": "Consort",
+          "notes": "An early rust-resistant hybrid (Cornell), with poor fruit and low yields in a Midwest trial (Savanna Institute)."
+        },
+        {
+          "id": "black-currant-coronet",
+          "name": "Coronet",
+          "notes": "An early rust-resistant hybrid with poor fruit and modest yields in a Midwest trial (Savanna Institute)."
+        }
+      ],
+      "notes": "A bush 1.2 to 1.8 m tall, wider-spaced than red currant. Most varieties set fruit alone, but a second variety raises yield and berry size. Bears in year 3, fully by year 5, mostly on 1- and 2-year-old wood. Plain Ribes nigrum is very prone to white pine blister rust, and some states, New York among them, still ban black currants; choose resistant varieties and check local rules. Crop coefficients from FAO-56 (berries, bushes).",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "umn-currants-gooseberries",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "spacingCm",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "savanna-black-currant",
+          "fields": [
+            "hardinessZones",
+            "sun",
+            "soilPh",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "cornell-fruit-guide",
+          "fields": [
+            "sun",
+            "water",
+            "feeding",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "csu-currants",
+          "fields": [
+            "spacingCm"
+          ]
+        },
+        {
+          "id": "wisc-uncommon-black-currant",
+          "fields": [
+            "varieties"
+          ]
+        },
+        {
+          "id": "fao-56",
+          "fields": [
+            "cropCoefficients",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-raspberry",
+      "names": {
+        "en": "Black raspberry"
+      },
+      "scientificName": "Rubus occidentalis",
+      "wikidataId": "Q7376217",
+      "family": "rosaceae",
+      "habit": "cane",
+      "use": "fruit",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 4,
+        "max": 8
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "moderate",
+      "spacingCm": {
+        "inRow": 120,
+        "betweenRows": 275
+      },
+      "soilPh": {
+        "min": 5.5,
+        "max": 6.5
+      },
+      "cropCoefficients": {
+        "initial": 0.3,
+        "mid": 1.05,
+        "end": 0.5
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "black-raspberry-allen",
+          "name": "Allen",
+          "notes": "Black, early; very productive, with large, firm berries of fair quality; moderately hardy (Cornell)."
+        },
+        {
+          "id": "black-raspberry-bristol",
+          "name": "Bristol",
+          "notes": "Black, early; the least hardy of Cornell's blacks, with firm berries of the best quality (Cornell). Vigorous, upright canes and big clusters; fair to poor in zones 3 and 4 (Minnesota)."
+        },
+        {
+          "id": "black-raspberry-alleghany",
+          "name": "Alleghany",
+          "notes": "Black, early; moderately hardy, with firm berries, but low yields and poor quality (Cornell)."
+        },
+        {
+          "id": "black-raspberry-jewel",
+          "name": "Jewel",
+          "notes": "Black, early; moderately hardy and productive, with firm berries of fair quality (Cornell)."
+        },
+        {
+          "id": "black-raspberry-huron",
+          "name": "Huron",
+          "notes": "Black, a little later than the others; moderately hardy, with firm berries, but low yields and poor quality (Cornell)."
+        },
+        {
+          "id": "black-raspberry-black-hawk",
+          "name": "Black Hawk",
+          "notes": "Black; vigorous and productive, with rich, sweet, firm berries; resists disease and tolerates heat. Fair to poor in zones 3 and 4 (Minnesota)."
+        },
+        {
+          "id": "black-raspberry-brandywine",
+          "name": "Brandywine",
+          "notes": "Purple, a red and black hybrid; midseason; hardy, but the berries are of poor quality (Cornell)."
+        },
+        {
+          "id": "black-raspberry-royalty",
+          "name": "Royalty",
+          "notes": "Purple, a red and black hybrid; midseason; productive, with large berries of good quality, and immune to the aphid that spreads mosaic virus (Cornell). Pick it red for a bright taste or purple for a sweeter one (Minnesota)."
+        }
+      ],
+      "notes": "New canes grow only from the crown, so plants stay in a hill rather than suckering, but cane tips that touch soil take root; keep canes tied up. Pinch new canes at about 60 cm; in early spring cut side branches to 30 to 45 cm and keep 4 or 5 canes. Cut out fruited canes after harvest. Very prone to mosaic virus, so keep away from red raspberries not known to be virus-free. Purple raspberries grow the same way. Crop coefficients from FAO-56 (berry bushes).",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "ncsu-black-raspberry",
+          "fields": [
+            "names",
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "cornell-fruit-guide",
+          "fields": [
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "soilPh",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "umn-raspberry",
+          "fields": [
+            "spacingCm",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "fao-56",
+          "fields": [
+            "cropCoefficients",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
       "id": "black-salsify",
       "names": {
         "en": "Black salsify"
@@ -2324,6 +2856,105 @@
       ]
     },
     {
+      "id": "black-walnut",
+      "names": {
+        "en": "Black walnut"
+      },
+      "scientificName": "Juglans nigra",
+      "wikidataId": "Q852572",
+      "family": "juglandaceae",
+      "habit": "tree",
+      "use": "nut",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 4,
+        "max": 9
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "light",
+      "spacingCm": {
+        "inRow": 1220,
+        "betweenRows": 1220
+      },
+      "rootstocks": {
+        "standard": {
+          "spacingCm": {
+            "inRow": 1220,
+            "betweenRows": 1220
+          },
+          "yearsToFruit": {
+            "min": 7,
+            "max": 8
+          }
+        }
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "black-walnut-kwik-krop",
+          "name": "Kwik Krop",
+          "notes": "Grown for its nuts, but hard to buy (Utah State)."
+        },
+        {
+          "id": "black-walnut-snyder",
+          "name": "Snyder",
+          "notes": "Grown for its nuts, but hard to buy (Utah State)."
+        },
+        {
+          "id": "black-walnut-sparrow",
+          "name": "Sparrow",
+          "notes": "Grown for its nuts, but hard to buy (Utah State)."
+        },
+        {
+          "id": "black-walnut-thomas",
+          "name": "Thomas",
+          "notes": "Easy to buy, but does not ripen nuts every year where seasons are short (Utah State)."
+        }
+      ],
+      "notes": "A tree about 15 m tall and wide, with very hard shells and stronger-flavored kernels than English walnut. Plant two cultivars together. Bears at 7 or 8 years, fully by about 15. Its roots, leaves, and husks give off chemicals that harm many nearby plants; compost fallen leaves fully before using them. Thousand cankers disease, spread by a twig beetle, kills black walnuts within a few years; remove infected trees. Watch for walnut husk fly.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "ncsu-black-walnut",
+          "fields": [
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "usu-walnut",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "rootstocks",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
       "id": "blackberry",
       "names": {
         "en": "Blackberry"
@@ -2366,7 +2997,7 @@
         {
           "id": "blackberry-triple-crown",
           "name": "Triple Crown",
-          "notes": "Thornless and semi-erect; canes are hurt at about -23 to -26 °C, but it yields well enough to crop after some damage (Cornell). The highest yields in Utah State's trial, with large berries mid-season; a taste-test favorite."
+          "notes": "Thornless and semi-erect; canes are hurt at about -23 to -26 °C, but it yields well enough to crop after some damage (Cornell). The highest yields in Utah State's trial, with large berries mid-season; a taste-test favorite. Zones 5 or 6 to 9; excellent flavor (Oregon State)."
         },
         {
           "id": "blackberry-chester",
@@ -2406,12 +3037,12 @@
         {
           "id": "blackberry-navaho",
           "name": "Navaho",
-          "notes": "Thornless and erect; wintered very well in Utah, but small berries and low yields."
+          "notes": "Thornless and erect; wintered very well in Utah, but small berries and low yields. Zones 5 or 6 to 9; excellent flavor (Oregon State)."
         },
         {
           "id": "blackberry-ouachita",
           "name": "Ouachita",
-          "notes": "Thornless; large, late berries that keep well, but it scored low in Utah's taste tests."
+          "notes": "Thornless; large, late berries that keep well, but it scored low in Utah's taste tests. Zones 5 or 6 to 9 (Oregon State)."
         },
         {
           "id": "blackberry-doyles-thornless",
@@ -2421,7 +3052,7 @@
         {
           "id": "blackberry-kiowa",
           "name": "Kiowa",
-          "notes": "Thorny; very large berries, but the least hardy in Utah State's trial."
+          "notes": "Thorny; very large berries, but the least hardy in Utah State's trial. Zones 6 to 9 (Oregon State)."
         },
         {
           "id": "blackberry-prime-jim",
@@ -2437,6 +3068,66 @@
           "id": "blackberry-fort-kent-king",
           "name": "Fort Kent King",
           "notes": "A selection from Maine with small but very tasty berries (Wisconsin)."
+        },
+        {
+          "id": "blackberry-marion",
+          "name": "Marion",
+          "notes": "Trailing and thorny; excellent flavor. Zones 6 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-columbia-star",
+          "name": "Columbia Star",
+          "notes": "Trailing and thornless; very good flavor. Zones 5 or 6 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-halls-beauty",
+          "name": "Hall's Beauty",
+          "notes": "Trailing and thornless, with maroon berries of good flavor. Zones 6 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-columbia-giant",
+          "name": "Columbia Giant",
+          "notes": "Trailing and thornless; mild flavor. Zones 6 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-boysen",
+          "name": "Boysen (boysenberry)",
+          "notes": "A trailing raspberry and blackberry hybrid with maroon berries of excellent flavor. Thornless plants can turn thorny again over the years. Zones 6 to 9, and less hardy than erect or semi-erect types (Oregon State)."
+        },
+        {
+          "id": "blackberry-logan",
+          "name": "Logan (loganberry)",
+          "notes": "A trailing raspberry and blackberry hybrid with dark red berries; some plants are thornless. Prone to cane disease. Zones 6 to 9, and less hardy than erect or semi-erect types (Oregon State)."
+        },
+        {
+          "id": "blackberry-caddo",
+          "name": "Caddo",
+          "notes": "Erect and thornless; good flavor. Zones 5 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-prime-ark-freedom",
+          "name": "Prime-Ark Freedom",
+          "notes": "Erect and thornless; fruits on first-year canes as well, so it can give two crops a year; fair to good flavor. Zones 5 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-black-gem",
+          "name": "Black Gem",
+          "notes": "Erect and thornless; fruits on first-year canes as well, for two crops a year. Zones 5 to 8 (Oregon State)."
+        },
+        {
+          "id": "blackberry-galaxy",
+          "name": "Galaxy",
+          "notes": "Semi-erect and thornless; good flavor. Zones 5 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-eclipse",
+          "name": "Eclipse",
+          "notes": "Semi-erect and thornless; good flavor. Zones 5 to 9 (Oregon State)."
+        },
+        {
+          "id": "blackberry-twilight",
+          "name": "Twilight",
+          "notes": "Semi-erect and thornless; excellent flavor. Zones 5 to 9 (Oregon State)."
         }
       ],
       "notes": "Canes fruit in their second year, then die; cut them out after harvest. Primocane types such as Prime Jim also fruit on first-year canes. Thornless types are only marginally hardy in the Northeast, so plant them in a sheltered spot. Erect types can stand alone; semi-erect and trailing ones need a trellis. Expect a real crop in the second year. Rubus fruticosus names the wider blackberry group; garden blackberries are hybrids within it. Crop coefficients from López-Urrea et al. (2024).",
@@ -2470,6 +3161,12 @@
             "windows",
             "varieties",
             "notes"
+          ]
+        },
+        {
+          "id": "osu-ec1303",
+          "fields": [
+            "varieties"
           ]
         },
         {
@@ -4967,6 +5664,120 @@
       ]
     },
     {
+      "id": "chinese-chestnut",
+      "names": {
+        "en": "Chinese chestnut"
+      },
+      "scientificName": "Castanea mollissima",
+      "wikidataId": "Q699584",
+      "family": "fagaceae",
+      "habit": "tree",
+      "use": "nut",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 4,
+        "max": 8
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "moderate",
+      "spacingCm": {
+        "inRow": 1370,
+        "betweenRows": 1370
+      },
+      "rootstocks": {
+        "standard": {
+          "spacingCm": {
+            "inRow": 1370,
+            "betweenRows": 1370
+          },
+          "yearsToFruit": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      },
+      "soilPh": {
+        "min": 5.5,
+        "max": 6.5
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "chinese-chestnut-gideon",
+          "name": "Gideon",
+          "notes": "Spreading; hardier than most Chinese chestnuts, with steady, high yields of even, easy-peeling nuts of excellent flavor. Nuts fall in early October (Missouri)."
+        },
+        {
+          "id": "chinese-chestnut-sleeping-giant",
+          "name": "Sleeping Giant",
+          "notes": "A larger, upright hybrid with Japanese and American chestnut in it; proven blight resistance and excellent nuts over a short season, late September (Missouri)."
+        },
+        {
+          "id": "chinese-chestnut-qing",
+          "name": "Qing",
+          "notes": "Spreading, with a compact crown and good branch angles; heavy crops of sweet, shiny mahogany nuts that keep well, sometimes too many. Nuts fall in early October (Missouri)."
+        },
+        {
+          "id": "chinese-chestnut-mossbarger",
+          "name": "Mossbarger",
+          "notes": "Spreading; steady, moderate crops of large, dark nuts that fall free of the bur early, from late September, and peel and keep well (Missouri)."
+        },
+        {
+          "id": "chinese-chestnut-peach",
+          "name": "Peach",
+          "notes": "Large nuts every year, but no real crop until about year 15 (Missouri)."
+        },
+        {
+          "id": "chinese-chestnut-eaton",
+          "name": "Eaton",
+          "notes": "Excellent nuts, but no longer recommended, as many grafts fail 7 or 8 years after grafting (Missouri)."
+        }
+      ],
+      "notes": "A spreading tree 10 to 12 m tall. Not self-fruitful; plant at least three trees, of different cultivars if grafted, within about 60 m, as the wind carries the pollen. Grafted trees bear in 2 or 3 years; seedlings take longer and give smaller nuts. Wet or heavy soil brings root rot, and frost pockets kill opening buds. Keep children and pets clear of the spiny burs. Chestnut weevils may find a planting after 10 to 15 years, so pick up nuts promptly.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "ncsu-chinese-chestnut",
+          "fields": [
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "mu-af1007",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "rootstocks",
+            "soilPh",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
       "id": "chives",
       "names": {
         "en": "Chives"
@@ -6630,6 +7441,145 @@
       ]
     },
     {
+      "id": "english-walnut",
+      "names": {
+        "en": "English walnut"
+      },
+      "scientificName": "Juglans regia",
+      "wikidataId": "Q46871",
+      "family": "juglandaceae",
+      "habit": "tree",
+      "use": "nut",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 3,
+        "max": 7
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "light",
+      "spacingCm": {
+        "inRow": 1220,
+        "betweenRows": 1220
+      },
+      "rootstocks": {
+        "standard": {
+          "spacingCm": {
+            "inRow": 1220,
+            "betweenRows": 1220
+          },
+          "yearsToFruit": {
+            "min": 7,
+            "max": 8
+          }
+        }
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "english-walnut-ambassador",
+          "name": "Ambassador",
+          "notes": "Carpathian; large kernels and medium to high, reliable yields; sets nuts alone; mid-season (Utah State)."
+        },
+        {
+          "id": "english-walnut-bedco-1",
+          "name": "Bedco #1",
+          "notes": "Carpathian; large kernels, medium yields, good cold hardiness; needs a pollinizer; mid-season (Utah State)."
+        },
+        {
+          "id": "english-walnut-champion",
+          "name": "Champion",
+          "notes": "Carpathian; large, very flavorful kernels, low to medium yields; needs a pollinizer; early (Utah State)."
+        },
+        {
+          "id": "english-walnut-colby",
+          "name": "Colby",
+          "notes": "Carpathian; medium kernels and steady yearly crops, but not for the coldest areas; sets nuts alone; early (Utah State)."
+        },
+        {
+          "id": "english-walnut-hansen",
+          "name": "Hansen",
+          "notes": "Carpathian; small kernels on a smaller tree, 9 to 12 m; sets nuts alone; early (Utah State)."
+        },
+        {
+          "id": "english-walnut-idaho",
+          "name": "Idaho",
+          "notes": "Carpathian; medium kernels and high, reliable yields; sets nuts alone; mid-season (Utah State)."
+        },
+        {
+          "id": "english-walnut-kaiser",
+          "name": "Kaiser",
+          "notes": "Carpathian; very large kernels, medium yields; needs a pollinizer; ripens late, so not for cold areas (Utah State)."
+        },
+        {
+          "id": "english-walnut-lake",
+          "name": "Lake",
+          "notes": "Carpathian; large kernels, somewhat frost-resistant, and a fine pollinizer for many others; needs one itself; mid-season (Utah State)."
+        },
+        {
+          "id": "english-walnut-mesa",
+          "name": "Mesa",
+          "notes": "Carpathian; large kernels; takes winter cold and summer heat, best in warmer spots; sets nuts alone; mid to late season (Utah State)."
+        },
+        {
+          "id": "english-walnut-northern-prize",
+          "name": "Northern Prize",
+          "notes": "Carpathian; hardier than most, on a smaller tree, 9 to 12 m; medium kernels; needs a pollinizer; early to mid-season (Utah State)."
+        },
+        {
+          "id": "english-walnut-somers",
+          "name": "Somers",
+          "notes": "Carpathian; medium kernels and high, steady yearly crops; needs a pollinizer; early (Utah State)."
+        },
+        {
+          "id": "english-walnut-utah-giant",
+          "name": "Utah Giant",
+          "notes": "Carpathian; large kernels that come out easily, and better cold hardiness than most; needs a pollinizer; mid-season (Utah State)."
+        }
+      ],
+      "notes": "Also called Persian walnut; a tree about 15 m tall and wide. Carpathian types take about -23 to -29 °C; grow others only in warm places. Late spring and early fall frosts can cost the crop, so pick late-blooming, early-ripening cultivars. Plant two cultivars together. Bears at 7 or 8 years, fully by about 15. Prune in late summer or fall to avoid bleeding. Fallen leaves hold chemicals that harm nearby plants; compost them fully. Watch for walnut husk fly.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "ncsu-english-walnut",
+          "fields": [
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "usu-walnut",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "rootstocks",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
       "id": "fava-bean",
       "names": {
         "en": "Fava bean"
@@ -7579,6 +8529,87 @@
           "id": "pereira-2024-herbs",
           "fields": [
             "cropCoefficients",
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goji",
+      "names": {
+        "en": "Goji"
+      },
+      "scientificName": "Lycium barbarum",
+      "wikidataId": "Q196332",
+      "family": "solanaceae",
+      "habit": "shrub",
+      "use": "fruit",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 4,
+        "max": 7
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "light",
+      "spacingCm": {
+        "inRow": 90,
+        "betweenRows": 210
+      },
+      "soilPh": {
+        "min": 7,
+        "max": 8
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "goji-crimson-star",
+          "name": "Crimson Star",
+          "notes": "Also sold as Ningxia No. 1; bears 1 to 2 years after planting, fully in 3 to 5 (Utah State)."
+        },
+        {
+          "id": "goji-phoenix-tears",
+          "name": "Phoenix Tears",
+          "notes": "Bears 1 to 2 years after planting, fully in 3 to 5 (Utah State)."
+        },
+        {
+          "id": "goji-wolfberry-agrodevco",
+          "name": "Wolfberry Agrodevco",
+          "notes": "Hard to find (Utah State)."
+        }
+      ],
+      "notes": "Kept 1 to 2 m tall by pruning, up to 3.5 m if not; most plants are spiny. Self-fertile. Fruit grows on this year's wood, so prune each winter and pinch shoot tips in early summer. After about 3 years it suckers, and it can spread by seed, so dig out suckers. Avoid acid or waterlogged soil; uneven watering brings blossom end rot. Bears from year 2, fully in 3 to 5, with berries from mid summer to fall, picked by hand. Watch for goji gall mite.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "usu-goji",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "hardinessZones",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "soilPh",
+            "windows",
+            "varieties",
             "notes"
           ]
         }
@@ -8712,6 +9743,104 @@
           "id": "baker-creek-pepper-cayenne",
           "fields": [
             "varieties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jostaberry",
+      "names": {
+        "en": "Jostaberry"
+      },
+      "scientificName": "Ribes ×nidigrolaria",
+      "wikidataId": "Q1079241",
+      "family": "grossulariaceae",
+      "habit": "shrub",
+      "use": "fruit",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 3,
+        "max": 8
+      },
+      "sun": "part",
+      "water": "moderate",
+      "feeding": "moderate",
+      "spacingCm": {
+        "inRow": 120,
+        "betweenRows": 210
+      },
+      "soilPh": {
+        "min": 6,
+        "max": 7
+      },
+      "cropCoefficients": {
+        "initial": 0.3,
+        "mid": 1.05,
+        "end": 0.5
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "notes": "A thornless cross of black currant and gooseberry, with large, nearly black berries that look like gooseberries and taste mildly of black currant; pick them soft and fully colored. Resists powdery mildew and white pine blister rust; excellent to very good in zones 3 to 5 (Minnesota). Fruit sets best with both black and red forms (Colorado State). Some areas restrict all currants. Crop coefficients from FAO-56 (berries, bushes).",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "umn-currants-gooseberries",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "sun",
+            "windows",
+            "notes"
+          ]
+        },
+        {
+          "id": "umn-edible-fruits-nuts",
+          "fields": [
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "csu-currants",
+          "fields": [
+            "water",
+            "feeding",
+            "spacingCm",
+            "soilPh",
+            "notes"
+          ]
+        },
+        {
+          "id": "wisc-uncommon-jostaberry",
+          "fields": [
+            "notes"
+          ]
+        },
+        {
+          "id": "cornell-fruit-guide",
+          "fields": [
+            "notes"
+          ]
+        },
+        {
+          "id": "fao-56",
+          "fields": [
+            "cropCoefficients",
+            "notes"
           ]
         }
       ]
@@ -10371,6 +11500,164 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lingonberry",
+      "names": {
+        "en": "Lingonberry"
+      },
+      "scientificName": "Vaccinium vitis-idaea",
+      "wikidataId": "Q93235",
+      "family": "ericaceae",
+      "habit": "shrub",
+      "use": "fruit",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 2,
+        "max": 7
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "light",
+      "spacingCm": {
+        "inRow": 30,
+        "betweenRows": 90
+      },
+      "soilPh": {
+        "min": 4.3,
+        "max": 5.5
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "lingonberry-erntesegen",
+          "name": "Erntesegen",
+          "notes": "Vigorous and upright, 30 to 38 cm; the highest yields and the sweetest, largest berries in Oregon's trial. From Germany."
+        },
+        {
+          "id": "lingonberry-ida",
+          "name": "Ida",
+          "notes": "Low, 13 to 18 cm, flowering heavily after two years; high yields of the largest, dark red berries, overripe by mid November. From Sweden."
+        },
+        {
+          "id": "lingonberry-erntekrone",
+          "name": "Erntekrone",
+          "notes": "Upright and vigorous, 20 to 30 cm, with rounded leaves; good summer and fall crops of medium to large berries. From Germany."
+        },
+        {
+          "id": "lingonberry-erntedank",
+          "name": "Erntedank",
+          "notes": "36 to 41 cm and spreading from year 3; good summer and fall crops of small to medium, bright red berries. From Germany."
+        },
+        {
+          "id": "lingonberry-ammerland",
+          "name": "Ammerland",
+          "notes": "Vigorous, 30 to 36 cm, with high yields of medium to large berries; one of the oldest cultivars. From the Netherlands."
+        },
+        {
+          "id": "lingonberry-masovia",
+          "name": "Masovia",
+          "notes": "High-yielding and fast-spreading, 20 to 30 cm, with medium, bright red berries. From Poland."
+        },
+        {
+          "id": "lingonberry-koralle",
+          "name": "Koralle",
+          "notes": "Bushy and upright, 30 to 36 cm, easy to pick, but slow to spread; tangy, pale to medium red berries. Prone to root rot in heavy, wet soil and sensitive to heavy feeding. From the Netherlands."
+        },
+        {
+          "id": "lingonberry-koralle-german",
+          "name": "Koralle (German)",
+          "notes": "A German form of Koralle, 30 to 38 cm, with moderate summer and fall crops of large, evenly bright red berries borne high on the bush."
+        },
+        {
+          "id": "lingonberry-sanna",
+          "name": "Sanna",
+          "notes": "Compact and upright, 15 to 23 cm, slow to spread; crops well in summer but poorly in fall, with dark red berries that ripen evenly. From Sweden."
+        },
+        {
+          "id": "lingonberry-linnea",
+          "name": "Linnea",
+          "notes": "Low, 13 to 23 cm, with medium, very dark red berries, very ripe by November; too new for yield figures. From Sweden."
+        },
+        {
+          "id": "lingonberry-splendor",
+          "name": "Splendor",
+          "notes": "15 to 25 cm; bears early and heavily from year 3, with flowers somewhat tolerant of frost and small berries high in anthocyanins. From the U.S."
+        },
+        {
+          "id": "lingonberry-european-red",
+          "name": "European Red",
+          "notes": "Low, 13 to 20 cm, and fast-spreading, with modest yields of small, light red berries; a good ornamental. From the U.S."
+        },
+        {
+          "id": "lingonberry-scarlet",
+          "name": "Scarlet",
+          "notes": "Vigorous, 10 to 20 cm, with moderate yields and plenty of pollen; often planted as an ornamental. From Norway."
+        },
+        {
+          "id": "lingonberry-regal",
+          "name": "Regal",
+          "notes": "Very low, 5 to 10 cm, with dark leaves, some frost resistance, and few small, dull red berries; mainly ornamental. From the U.S."
+        },
+        {
+          "id": "lingonberry-red-pearl",
+          "name": "Red Pearl",
+          "notes": "A pollinizer, 33 to 38 cm and upright; low yields of small to medium berries, and sensitive to heavy feeding. From the Netherlands."
+        },
+        {
+          "id": "lingonberry-sussi",
+          "name": "Sussi",
+          "notes": "A pollinizer, 18 to 25 cm and spreading, with a moderate mid-October crop; some resistance to root rot. From Sweden."
+        }
+      ],
+      "notes": "An evergreen ground cover 15 to 45 cm tall that spreads by rhizomes to fill a bed in 4 or 5 years. Needs acid, well-drained soil rich in organic matter; very sensitive to salt, so feed lightly with chloride-free fertilizer. Flowers twice on last year's growth, for crops in late summer and mid fall. A pollinizer variety gives bigger berries. Without snow, cover plants below about -12 °C. First fruit in 2 or 3 years.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "osu-pnw583",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "frostTolerance",
+            "water",
+            "feeding",
+            "spacingCm",
+            "soilPh",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "umass-lingonberry",
+          "fields": [
+            "sun",
+            "spacingCm",
+            "windows",
+            "notes"
+          ]
+        },
+        {
+          "id": "umn-edible-fruits-nuts",
+          "fields": [
+            "hardinessZones"
           ]
         }
       ]
@@ -13746,7 +15033,7 @@
       "lifeCycle": "perennial",
       "frostTolerance": "hardy",
       "hardinessZones": {
-        "min": 4,
+        "min": 3,
         "max": 8
       },
       "sun": "full",
@@ -13889,7 +15176,7 @@
         {
           "id": "pear-bartlett",
           "name": "Bartlett",
-          "notes": "Recommended by Cornell; prone to fire blight, and D'Anjou pollinates it (Oklahoma)."
+          "notes": "Recommended by Cornell; prone to fire blight, and D'Anjou pollinates it (Oklahoma). Not hardy enough for most Minnesota gardens (Minnesota)."
         },
         {
           "id": "pear-gorham",
@@ -13899,15 +15186,55 @@
         {
           "id": "pear-bosc",
           "name": "Bosc",
-          "notes": "Recommended by Cornell, the latest of its picks; partly self-fruitful (Oklahoma)."
+          "notes": "Recommended by Cornell, the latest of its picks; partly self-fruitful (Oklahoma). Not hardy enough for most Minnesota gardens (Minnesota)."
         },
         {
           "id": "pear-seckel",
           "name": "Seckel",
           "notes": "The one pear Cornell does not call very prone to fire blight; sets fruit alone but crops better with a partner (Oklahoma)."
+        },
+        {
+          "id": "pear-summercrisp",
+          "name": "Summercrisp",
+          "notes": "Crisp and mild, like an Asian pear. Pick it in mid August while still green with a red blush, and eat it without ripening. Resists fire blight; Juicy Jewel can pollinate it (Minnesota)."
+        },
+        {
+          "id": "pear-juicy-jewel",
+          "name": "Juicy Jewel",
+          "notes": "An Asian-type pear, eaten crisp from the tree once its background turns yellow-green; ripens mid August. Very good in zone 4, not for zone 3. It and Summercrisp pollinate each other (Minnesota)."
+        },
+        {
+          "id": "pear-parker",
+          "name": "Parker",
+          "notes": "Like Bartlett in size and taste; ripens mid August and may set some fruit alone. Prone to fire blight, and may fail in winters north of Minneapolis and Saint Paul (Minnesota)."
+        },
+        {
+          "id": "pear-ure",
+          "name": "Ure",
+          "notes": "Small, well-flavored Bartlett-type fruit on a smaller tree, to about 4.5 m; ripens mid August. Hardy where other pears fail, with Golden Spice for pollen; prone to fire blight (Minnesota)."
+        },
+        {
+          "id": "pear-golden-spice",
+          "name": "Golden Spice",
+          "notes": "Small fruit, good for canning, on a tree to about 6 m; ripens late August. Very hardy and very resistant to fire blight. The pollen partner for Ure where other pears cannot grow; in zone 4, a better-tasting pear is the better choice (Minnesota)."
+        },
+        {
+          "id": "pear-patten",
+          "name": "Patten",
+          "notes": "Large, Bartlett-like fruit, very good fresh; ripens mid to late September. A little hardier than Parker and may set some fruit alone; prone to fire blight (Minnesota)."
+        },
+        {
+          "id": "pear-gourmet",
+          "name": "Gourmet",
+          "notes": "Sweet, juicy, crisp fruit; ripens mid to late September and tolerates fire blight. Its pollen sets no fruit on another pear (Minnesota)."
+        },
+        {
+          "id": "pear-luscious",
+          "name": "Luscious",
+          "notes": "Small to medium fruit with Bartlett's flavor, firm but melting; ripens mid to late September and tolerates fire blight. Its pollen sets no fruit on another pear; Parker pollinates it (Minnesota)."
         }
       ],
-      "notes": "Needs a second variety nearby for pollination. Pick European pears mature but still firm and let them ripen indoors; tree-ripened pears turn gritty. Starts fruiting in 3 to 10 years. All but Seckel are very prone to fire blight, so avoid wet, very acid, or overfed soil. The dwarf and semi-dwarf spacing is scaled from the standard tree's. Varieties from Cornell. Crop coefficients from López-Urrea et al. (2024).",
+      "notes": "Needs a second variety nearby for pollination. Pick European pears mature but still firm and let them ripen indoors; tree-ripened pears turn gritty. Starts fruiting in 3 to 10 years. Cornell's picks but Seckel are very prone to fire blight; avoid wet, very acid, or overfed soil. In zone 3, grow Ure with Golden Spice (Minnesota). The dwarf and semi-dwarf spacing is scaled from the standard tree's. Varieties from Cornell and Minnesota. Crop coefficients from López-Urrea et al. (2024).",
       "references": [
         {
           "id": "wikidata",
@@ -13931,11 +15258,13 @@
         {
           "id": "umn-pear",
           "fields": [
+            "hardinessZones",
             "sun",
             "water",
             "feeding",
             "rootstocks",
             "soilPh",
+            "varieties",
             "notes"
           ]
         },
@@ -13991,6 +15320,227 @@
           "id": "fedco-trees-ohxf-97",
           "fields": [
             "rootstocks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pecan",
+      "names": {
+        "en": "Pecan"
+      },
+      "scientificName": "Carya illinoinensis",
+      "wikidataId": "Q333877",
+      "family": "juglandaceae",
+      "habit": "tree",
+      "use": "nut",
+      "lifeCycle": "perennial",
+      "frostTolerance": "hardy",
+      "hardinessZones": {
+        "min": 5,
+        "max": 9
+      },
+      "sun": "full",
+      "water": "moderate",
+      "feeding": "moderate",
+      "spacingCm": {
+        "inRow": 2740,
+        "betweenRows": 2740
+      },
+      "rootstocks": {
+        "standard": {
+          "spacingCm": {
+            "inRow": 2740,
+            "betweenRows": 2740
+          },
+          "yearsToFruit": {
+            "min": 5,
+            "max": 7
+          }
+        }
+      },
+      "windows": {
+        "transplant": {
+          "frost": "last",
+          "weeksEarliest": -4,
+          "weeksLatest": -2
+        }
+      },
+      "varieties": [
+        {
+          "id": "pecan-burkett",
+          "name": "Burkett",
+          "notes": "Type II. Prized in home plantings for well-flavored, large, round nuts, but slow to bear, modest crops, and late to ripen, so it needs a long, hot season (New Mexico State)."
+        },
+        {
+          "id": "pecan-creek",
+          "name": "Creek",
+          "notes": "Type I. Bears very young and heavily, with large, thick-shelled nuts (New Mexico State)."
+        },
+        {
+          "id": "pecan-cheyenne",
+          "name": "Cheyenne",
+          "notes": "Type I. Bears young and heavily, with tasty, light-colored kernels, but crops are often heavy one year and light the next, and aphids favor it (New Mexico State)."
+        },
+        {
+          "id": "pecan-harper",
+          "name": "Harper",
+          "notes": "Type II. Leafs out a little after Western, so late frosts hurt it less; larger nuts, ten days earlier, and steadier crops (New Mexico State)."
+        },
+        {
+          "id": "pecan-ideal",
+          "name": "Ideal",
+          "notes": "Type II, also sold as Bradley. Small, well-filled nuts of superb flavor, ripening 10 to 14 days before Western; young trees suffer in hard freezes (New Mexico State)."
+        },
+        {
+          "id": "pecan-kanza",
+          "name": "Kanza",
+          "notes": "Type II. Small, thick-shelled, well-filled nuts that ripen early; good where winters are cold and seasons short, and a pollinizer for Pawnee (New Mexico State). Resists scab; a home-planting pick (Alabama)."
+        },
+        {
+          "id": "pecan-lakota",
+          "name": "Lakota",
+          "notes": "Type II. Medium, very high-quality nuts with light kernels, two weeks after Pawnee; suits cooler, shorter seasons. Overbearing weakens its winter hardiness (New Mexico State). Resists scab (Alabama)."
+        },
+        {
+          "id": "pecan-lipan",
+          "name": "Lipan",
+          "notes": "Type I. Large nuts on young trees, ripening about two weeks after Pawnee; still little tested (New Mexico State)."
+        },
+        {
+          "id": "pecan-nacono",
+          "name": "Nacono",
+          "notes": "Type II. Very large, very high-quality nuts with light kernels, but late to ripen, so best where seasons are long; aphids favor it (New Mexico State)."
+        },
+        {
+          "id": "pecan-navaho",
+          "name": "Navaho",
+          "notes": "Type I. Bears very young and heavily, with good nuts (New Mexico State)."
+        },
+        {
+          "id": "pecan-pawnee",
+          "name": "Pawnee",
+          "notes": "Type I. Large, attractive, flavorful nuts that ripen weeks before Western and Wichita, so it suits shorter seasons; lighter crops, and more prone to zinc shortage (New Mexico State)."
+        },
+        {
+          "id": "pecan-rincon",
+          "name": "Rincon",
+          "notes": "Type II. Hardy and vigorous; slow to start bearing but steady once it does, with large nuts (New Mexico State)."
+        },
+        {
+          "id": "pecan-salopek",
+          "name": "Salopek",
+          "notes": "Type II. Large, thin-shelled nuts of excellent flavor, ripening with Wichita; less prone to zinc shortage than Wichita (New Mexico State)."
+        },
+        {
+          "id": "pecan-san-saba-improved",
+          "name": "San Saba Improved",
+          "notes": "Type I. Small, well-filled nuts of excellent flavor, two to three weeks before Western, but slow to bear and light crops (New Mexico State)."
+        },
+        {
+          "id": "pecan-sullivan",
+          "name": "Sullivan",
+          "notes": "Type II. Elongated, thin-shelled nuts that ripen earlier than other New Mexico cultivars, so it may suit shorter seasons (New Mexico State)."
+        },
+        {
+          "id": "pecan-waco",
+          "name": "Waco",
+          "notes": "Type I. A handsome, dense shade tree with large, high-quality nuts and good crops so far (New Mexico State)."
+        },
+        {
+          "id": "pecan-western",
+          "name": "Western",
+          "notes": "Type I, also sold as Western Schley. Reliable heavy crops of medium nuts from year 6 or 7, but late to ripen; less prone to zinc shortage. Pair it with a Type II such as Wichita or Ideal (New Mexico State)."
+        },
+        {
+          "id": "pecan-wichita",
+          "name": "Wichita",
+          "notes": "Type II. Bears from year 5 or 6 and very heavily, with larger nuts than Western, but weak branches, a high zinc need, and several nut disorders (New Mexico State)."
+        },
+        {
+          "id": "pecan-amling",
+          "name": "Amling",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-adams-5",
+          "name": "Adams 5",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-miss-l",
+          "name": "Miss L",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-prilop",
+          "name": "Prilop",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-headquarters",
+          "name": "Headquarters",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-mcmillan",
+          "name": "McMillan",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-elliott",
+          "name": "Elliott",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-avalon",
+          "name": "Avalon",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        },
+        {
+          "id": "pecan-gafford",
+          "name": "Gafford",
+          "notes": "Resists scab; one of Alabama's picks for home planting, where trees cannot be sprayed (Alabama)."
+        }
+      ],
+      "notes": "A very large tree; give it 24 to 30 m. Wind carries the pollen and most cultivars cannot pollinate themselves, so plant a Type I (sheds pollen first) near a Type II (receptive first). Bears in year 5 to 7, often heavily one year and lightly the next. Needs a long, hot season; where it is short, pick early cultivars. Needs much zinc, scarce in alkaline soil. Where scab is common and spraying is impractical, choose a scab-resistant cultivar. Water in late summer.",
+      "references": [
+        {
+          "id": "wikidata",
+          "fields": [
+            "scientificName",
+            "family"
+          ]
+        },
+        {
+          "id": "ncsu-pecan",
+          "fields": [
+            "hardinessZones"
+          ]
+        },
+        {
+          "id": "aces-pecan",
+          "fields": [
+            "names",
+            "habit",
+            "use",
+            "lifeCycle",
+            "sun",
+            "water",
+            "feeding",
+            "spacingCm",
+            "windows",
+            "varieties",
+            "notes"
+          ]
+        },
+        {
+          "id": "nmsu-h659",
+          "fields": [
+            "frostTolerance",
+            "rootstocks",
+            "varieties",
+            "notes"
           ]
         }
       ]
@@ -25257,6 +26807,82 @@
       "url": "https://plants.ces.ncsu.edu/plants/malus-domestica/"
     },
     {
+      "id": "ncsu-black-raspberry",
+      "title": "Rubus occidentalis (Extension Gardener Plant Toolbox)",
+      "publisher": "NC State Extension",
+      "kind": "extension",
+      "url": "https://plants.ces.ncsu.edu/plants/rubus-occidentalis/"
+    },
+    {
+      "id": "osu-ec1303",
+      "title": "Growing blackberries in your home garden (EC 1303)",
+      "publisher": "Oregon State University Extension Service",
+      "authors": "B. Strik, E. Dixon, A. J. Detweiler, N. Sanchez",
+      "kind": "extension",
+      "url": "https://extension.oregonstate.edu/sites/default/files/catalog/auto/EC1303.pdf"
+    },
+    {
+      "id": "ncsu-chinese-chestnut",
+      "title": "Castanea mollissima (Extension Gardener Plant Toolbox)",
+      "publisher": "NC State Extension",
+      "kind": "extension",
+      "url": "https://plants.ces.ncsu.edu/plants/castanea-mollissima/"
+    },
+    {
+      "id": "ncsu-english-walnut",
+      "title": "Juglans regia (Extension Gardener Plant Toolbox)",
+      "publisher": "NC State Extension",
+      "kind": "extension",
+      "url": "https://plants.ces.ncsu.edu/plants/juglans-regia/"
+    },
+    {
+      "id": "ncsu-black-walnut",
+      "title": "Juglans nigra (Extension Gardener Plant Toolbox)",
+      "publisher": "NC State Extension",
+      "kind": "extension",
+      "url": "https://plants.ces.ncsu.edu/plants/juglans-nigra/"
+    },
+    {
+      "id": "ncsu-pecan",
+      "title": "Carya illinoinensis (Extension Gardener Plant Toolbox)",
+      "publisher": "NC State Extension",
+      "kind": "extension",
+      "url": "https://plants.ces.ncsu.edu/plants/carya-illinoinensis/"
+    },
+    {
+      "id": "mu-af1007",
+      "title": "Growing and marketing Chinese chestnuts (AF1007)",
+      "publisher": "University of Missouri Center for Agroforestry",
+      "authors": "R. Revord, M. Gold, N. Meier, J. B. Webber, K. Hunt, M. Warmund",
+      "year": 2022,
+      "kind": "extension",
+      "url": "https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/agguides/agroforestry/af1007.pdf"
+    },
+    {
+      "id": "usu-walnut",
+      "title": "Walnuts in the home orchard",
+      "publisher": "Utah State University Extension",
+      "kind": "extension",
+      "url": "https://extension.usu.edu/yardandgarden/research/walnuts-in-the-home-orchard"
+    },
+    {
+      "id": "aces-pecan",
+      "title": "Pecan management",
+      "publisher": "Alabama Cooperative Extension System",
+      "authors": "C. East",
+      "year": 2024,
+      "kind": "extension",
+      "url": "https://www.aces.edu/blog/topics/crop-production/pecan-management/"
+    },
+    {
+      "id": "nmsu-h659",
+      "title": "Pecan cultivars for New Mexico (Guide H-659)",
+      "publisher": "New Mexico State University Cooperative Extension Service",
+      "authors": "R. Heerema",
+      "kind": "extension",
+      "url": "https://pubs.nmsu.edu/_h/H659.pdf"
+    },
+    {
       "id": "ncsu-pear",
       "title": "Pyrus communis (Extension Gardener Plant Toolbox)",
       "publisher": "NC State Extension",
@@ -25589,6 +27215,68 @@
       "publisher": "University of Minnesota Extension",
       "kind": "extension",
       "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden"
+    },
+    {
+      "id": "umn-edible-fruits-nuts",
+      "title": "Growing edible fruits and nuts",
+      "publisher": "University of Minnesota Extension",
+      "authors": "G. Wyatt",
+      "year": 2021,
+      "kind": "extension",
+      "url": "https://extension.umn.edu/agriculture/farm-operations-and-systems/agroforestry/growing-edible-fruits-and-nuts"
+    },
+    {
+      "id": "savanna-black-currant",
+      "title": "Black currant grower's guide for the Midwestern US",
+      "publisher": "Savanna Institute, published by University of Wisconsin-Madison Division of Extension",
+      "year": 2023,
+      "kind": "extension",
+      "url": "https://cropsandsoils.extension.wisc.edu/files/2023/07/2023-SI-BlackCurrant-GrowersGuide_ENGLISH_web.pdf"
+    },
+    {
+      "id": "wisc-uncommon-black-currant",
+      "title": "European black currant (Uncommon Fruits)",
+      "publisher": "University of Wisconsin-Madison, Center for Integrated Agricultural Systems",
+      "kind": "extension",
+      "url": "https://uncommonfruit.cias.wisc.edu/european-black-currant/"
+    },
+    {
+      "id": "wisc-uncommon-jostaberry",
+      "title": "Jostaberry (Uncommon Fruits)",
+      "publisher": "University of Wisconsin-Madison, Center for Integrated Agricultural Systems",
+      "kind": "extension",
+      "url": "https://uncommonfruit.cias.wisc.edu/jostaberry/"
+    },
+    {
+      "id": "csu-currants",
+      "title": "Currants, gooseberries, and jostaberries",
+      "publisher": "Colorado State University Extension",
+      "kind": "extension",
+      "url": "https://extension.colostate.edu/resource/currants-gooseberries-and-jostaberries/"
+    },
+    {
+      "id": "osu-pnw583",
+      "title": "Lingonberry production guide for the Pacific Northwest (PNW 583)",
+      "publisher": "Oregon State University Extension Service",
+      "authors": "R. Penhallegon",
+      "kind": "extension",
+      "url": "https://extension.oregonstate.edu/sites/default/files/catalog/auto/PNW583.pdf"
+    },
+    {
+      "id": "umass-lingonberry",
+      "title": "Lingonberry: an attractive landscape plant and a unique small fruit",
+      "publisher": "UMass Amherst Center for Agriculture, Food, and the Environment",
+      "year": 2012,
+      "kind": "extension",
+      "url": "https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/lingonberry-attractive-landscape-plant-unique-small-fruit"
+    },
+    {
+      "id": "usu-goji",
+      "title": "Goji in the garden",
+      "publisher": "Utah State University Extension",
+      "year": 2015,
+      "kind": "extension",
+      "url": "https://extension.usu.edu/yardandgarden/research/goji-in-the-garden"
     },
     {
       "id": "wisc-uncommon-red-currant",
