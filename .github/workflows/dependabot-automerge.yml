@@ -31,17 +31,20 @@ jobs:
       - name: Read update metadata
         id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      # A base image bumped to a newer digest of the same tag (Bump node from
+      # A base image bumped to a newer digest of the same tag (bump node from
       # `01d566e` to `dc26ae9`): the rebuild that usually fixes what the image
       # scan found (ADR 0041). It still waits for every required check.
+      # fetch-metadata reports such a bump with no previous version and the tag
+      # as the new one (#447), so the digests are read from Dependabot's title.
       - name: Is it a digest-only base-image bump?
         id: digest
         env:
           ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
-          PREVIOUS: ${{ steps.meta.outputs.previous-version }}
-          NEW: ${{ steps.meta.outputs.new-version }}
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if [[ "$ECOSYSTEM" == docker && "$PREVIOUS" =~ ^[0-9a-f]{7,64}$ && "$NEW" =~ ^[0-9a-f]{7,64}$ ]]; then
+          # shellcheck disable=SC2016 # the backticks are the title's own
+          digests='from `[0-9a-f]{7,64}` to `[0-9a-f]{7,64}`$'
+          if [[ "$ECOSYSTEM" == docker && "$TITLE" =~ $digests ]]; then
             echo "only=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Enable auto-merge (patch, minor, and base-image digests only)
