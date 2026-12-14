@@ -163,7 +163,9 @@ The plant catalog is the hedgerow-data release in
 `libs/plant-provider/src/lib/dataset-release-provider.ts`. The daily Dataset
 compatibility workflow imports the latest release and, when it is newer, opens
 a pull request that bundles it: both files (the JSON and its `.sigstore.json`),
-checked with `gh attestation verify`, and `BUNDLED_CATALOG`. Run it from the
+checked with `gh attestation verify`, and `BUNDLED_CATALOG`, plus the
+release's crop icons (`open-garden-icons-<version>.zip`, checked against its
+`.sha256`) in `apps/web/src/assets/crops` and `CROP_ICONS`. Run it from the
 Actions tab to open that pull request at once. On that pull request, add the
 changelog line, which starts CI, and update the e2e specs if crops they use
 changed. The import also runs from

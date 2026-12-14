@@ -2,7 +2,9 @@
  * Crops with an icon in `assets/crops`, named by dataset crop id. The icons
  * are copied from the hedgerow-data release the catalog is pinned to
  * (`open-garden-icons-<version>.zip`; CC0, many from OpenFarm's
- * open-crop-icons), which has one per crop: copy them across with the catalog.
+ * open-crop-icons), which has one per crop. The Dataset compatibility workflow
+ * copies them and rewrites this list with the catalog: keep it one quoted id a
+ * line, sorted.
  */
 export const CROP_ICONS = new Set([
   'almond',
