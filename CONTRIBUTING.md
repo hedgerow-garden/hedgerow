@@ -105,12 +105,14 @@ download, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
   component, or live test. Untested ones are annotated on the diff and listed
   in the job summary. Check locally with
   `node scripts/ci/coverage-summary.js --diff origin/main` after `npm test`
-  (unit and component tests only, so API code the live suites cover may show
-  as missed).
+  (unit and component tests only, so code the live suites cover may show as
+  missed).
 
 `E2E_COVERAGE=1 npm run e2e` also records which API code the live HTTP and
-Playwright suites run; CI reports *unit* and *unit + live* coverage per area in
-the `e2e` job summary.
+Playwright suites run, and which web app code Playwright runs in Chromium; CI
+reports *unit* and *unit + live* coverage per area in the `e2e` job summary.
+A Playwright page is measured when it comes from the `page` fixture of `test`
+in `apps/web-e2e/src/browser-coverage.ts`, or from the helpers in `session.ts`.
 
 Expectations for new code (from [AGENTS.md](AGENTS.md)):
 

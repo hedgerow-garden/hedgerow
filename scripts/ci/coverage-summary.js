@@ -13,7 +13,8 @@
 // Unit coverage comes from coverage/all/coverage-final.json (Vitest), plus the
 // web app's Angular component tests from coverage/web/coverage-final.json
 // (`npx nx test web` writes it; CI runs that first). Live-test
-// coverage (--e2e) is the API's V8 coverage from scripts/ci/e2e.sh. The two use
+// coverage (--e2e) is the API's and the web app's V8 coverage from
+// scripts/ci/e2e.sh, the web app's measured in Chromium (#365). The two use
 // different statement maps, so they are combined line by line: Vitest's
 // executable lines are the denominator, and a line counts as covered when either
 // run executed it.
@@ -94,7 +95,7 @@ function markdown(areas, withLive) {
       ? `| \`${area}\` | ${v.total} | ${fmt(v.unit, v.total)} | ${fmt(v.combined, v.total)} |`
       : `| \`${area}\` | ${v.total} | ${fmt(v.unit, v.total)} |`;
   const headline = withLive
-    ? `**Unit tests: ${fmt(sum.unit, sum.total)} · unit + live tests: ${fmt(sum.combined, sum.total)} of ${sum.total} lines.** Live tests are the API process during the live HTTP and Playwright suites; unit tests include the web app's component tests.`
+    ? `**Unit tests: ${fmt(sum.unit, sum.total)} · unit + live tests: ${fmt(sum.combined, sum.total)} of ${sum.total} lines.** Live tests are the API process during the live HTTP and Playwright suites, and the web app in Chromium during the Playwright suite; unit tests include the web app's component tests.`
     : `**${fmt(sum.unit, sum.total)} of ${sum.total} lines.** The 80% gate covers the domain libraries only; this table shows everything, the web app's component tests included.`;
   return [
     '### Whole-codebase coverage (report only)',
