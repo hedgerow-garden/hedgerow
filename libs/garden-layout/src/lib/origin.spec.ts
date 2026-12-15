@@ -13,13 +13,13 @@ describe('originFromCenter', () => {
 describe('originFromGrabOffset', () => {
   it('keeps grab offset and does not snap the center onto the pointer', () => {
     // Origin 0,0; grab at 10,0 (a corner-ish point); move pointer to 40,20
-    expect(originFromGrabOffset(0, 0, 10, 0, 40, 20)).toEqual({
-      originXInches: 30,
-      originYInches: 20,
+    const moved = originFromGrabOffset({
+      origin: { x: 0, y: 0 },
+      grabbedAt: { x: 10, y: 0 },
+      pointer: { x: 40, y: 20 },
     });
+    expect(moved).toEqual({ originXInches: 30, originYInches: 20 });
     // Center-snap would have set origin so center is at 40,20
-    expect(originFromGrabOffset(0, 0, 10, 0, 40, 20).originXInches).not.toBe(
-      originFromCenter(40, 20, 96, 48).originXInches,
-    );
+    expect(moved.originXInches).not.toBe(originFromCenter(40, 20, 96, 48).originXInches);
   });
 });

@@ -295,7 +295,12 @@ export class GardenBedViewPage implements OnInit {
       const canvas = this.canvas();
       if (canvas?.containsPoint(ev.clientX, ev.clientY)) {
         const plan = canvas.clientToPlan(ev.clientX, ev.clientY);
-        const hit = hitTestPlan(this.bedList(), d.plantings, plan.x, plan.y, 8);
+        const hit = hitTestPlan({
+          beds: this.bedList(),
+          plantings: d.plantings,
+          point: plan,
+          handleInches: 8,
+        });
         const target = dropTargetAt(hit, d.plantings, plan);
         if (target.kind === 'empty') this.onMissedBed();
         this.applyDrop(drag.plantingId, drag.before, target);
@@ -696,14 +701,14 @@ export class GardenBedViewPage implements OnInit {
   private applyDrop(plantingId: string, before: LayoutPlantingDto, target: DropTarget) {
     const d = this.draft();
     if (!d) return;
-    const plantings = applyPlantingDrop(
-      d.plantings,
-      d.beds,
+    const plantings = applyPlantingDrop({
+      plantings: d.plantings,
+      beds: d.beds,
       plantingId,
       before,
       target,
-      this.bedId,
-    );
+      selectedBedId: this.bedId,
+    });
     if (target.kind === 'bed') {
       const outcome = plantingDropOutcome(d.beds, plantings, plantingId);
       if (outcome !== 'ok') {

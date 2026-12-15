@@ -784,15 +784,14 @@ export class GardenPlanCanvas {
       this.gesture = { type: 'place-catalog' };
       return;
     }
-    const hit = hitTestPlan(
-      this.drawnBeds(),
-      this.plantings(),
-      plan.x,
-      plan.y,
-      HANDLE_INCHES,
-      this.allowBedGeometry() ? this.drawnAreas() : [],
-      this.allowPlantingDrag(),
-    );
+    const hit = hitTestPlan({
+      beds: this.drawnBeds(),
+      plantings: this.plantings(),
+      areas: this.allowBedGeometry() ? this.drawnAreas() : [],
+      point: plan,
+      handleInches: HANDLE_INCHES,
+      includePlantings: this.allowPlantingDrag(),
+    });
     if (!this.canEdit()) {
       if (this.allowBedGeometry() && (hit.kind === 'bed' || hit.kind === 'bed-handle')) {
         const bed = this.drawnBeds().find((b) => b.id === hit.bedId);
@@ -937,7 +936,11 @@ export class GardenPlanCanvas {
       if (!this.canEdit()) return;
       const area = this.areas().find((a) => a.id === g.areaId);
       if (!area) return;
-      const next = originFromGrabOffset(g.originX, g.originY, g.startX, g.startY, plan.x, plan.y);
+      const next = originFromGrabOffset({
+        origin: { x: g.originX, y: g.originY },
+        grabbedAt: { x: g.startX, y: g.startY },
+        pointer: plan,
+      });
       const origin = clampOriginToPlot(
         this.plot(),
         snapHalfFoot(next.originXInches),
@@ -978,7 +981,11 @@ export class GardenPlanCanvas {
     if (!bed?.geometry) return;
     if (g.type === 'move-bed') {
       if (!this.allowBedGeometry() || !this.canEdit()) return;
-      const next = originFromGrabOffset(g.originX, g.originY, g.startX, g.startY, plan.x, plan.y);
+      const next = originFromGrabOffset({
+        origin: { x: g.originX, y: g.originY },
+        grabbedAt: { x: g.startX, y: g.startY },
+        pointer: plan,
+      });
       const size = bedPlanSize(bed.geometry);
       const origin = clampOriginToPlot(
         this.plot(),
@@ -1061,7 +1068,12 @@ export class GardenPlanCanvas {
       const overTray = Boolean(
         document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.unplaced-tray'),
       );
-      const hit = hitTestPlan(this.drawnBeds(), this.plantings(), plan.x, plan.y, HANDLE_INCHES);
+      const hit = hitTestPlan({
+        beds: this.drawnBeds(),
+        plantings: this.plantings(),
+        point: plan,
+        handleInches: HANDLE_INCHES,
+      });
       const target: DropTarget = overTray
         ? { kind: 'tray' }
         : dropTargetAt(hit, this.plantings(), plan);
@@ -1094,7 +1106,12 @@ export class GardenPlanCanvas {
 
   private emitPlantingSelect(clientX: number, clientY: number) {
     const plan = this.clientToPlan(clientX, clientY);
-    const hit = hitTestPlan(this.drawnBeds(), this.plantings(), plan.x, plan.y, HANDLE_INCHES, []);
+    const hit = hitTestPlan({
+      beds: this.drawnBeds(),
+      plantings: this.plantings(),
+      point: plan,
+      handleInches: HANDLE_INCHES,
+    });
     this.selectPlanting.emit(hit.kind === 'planting' ? hit.plantingId : null);
   }
 }

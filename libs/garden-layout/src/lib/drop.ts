@@ -14,14 +14,17 @@ export type DropTarget =
  * or back where it was (`before`) when dropped on empty ground or a bed without
  * a shape.
  */
-export function applyPlantingDrop(
-  plantings: LayoutPlantingDto[],
-  beds: LayoutBedDto[],
-  plantingId: string,
-  before: LayoutPlantingDto,
-  target: DropTarget,
-  selectedBedId?: string | null,
-): LayoutPlantingDto[] {
+export function applyPlantingDrop(drop: {
+  plantings: LayoutPlantingDto[];
+  beds: LayoutBedDto[];
+  plantingId: string;
+  /** The planting as it was before the drag, to put back. */
+  before: LayoutPlantingDto;
+  target: DropTarget;
+  /** The bed open in Bed View, which wins where the drop is inside it. */
+  selectedBedId?: string | null;
+}): LayoutPlantingDto[] {
+  const { plantings, beds, plantingId, before, target, selectedBedId } = drop;
   return plantings.map((planting) => {
     if (planting.id !== plantingId) return planting;
     if (target.kind === 'empty') {

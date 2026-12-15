@@ -101,7 +101,13 @@ export class CalendarService {
       lastFrost,
       firstFrost,
       entries: result.items.map((row) =>
-        toEntry(row, garden.hardinessZone, lastFrost, firstFrost, year, monthlyMeanC),
+        toEntry(row, {
+          gardenZone: garden.hardinessZone,
+          lastFrost,
+          firstFrost,
+          year,
+          monthlyMeanC,
+        }),
       ),
       seasonYear: season.year,
       currentSeasonYear: season.current,
@@ -164,15 +170,15 @@ export class CalendarService {
       lastFrost: pair(garden.lastFrostMonth, garden.lastFrostDay),
       firstFrost: pair(garden.firstFrostMonth, garden.firstFrostDay),
     };
-    return sowingPlan(
+    return sowingPlan({
       frost,
-      guidanceFromRow(plant, garden.hardinessZone),
-      plant.daysToMaturity,
-      plant.frostTolerance === 'tender',
+      guidance: guidanceFromRow(plant, garden.hardinessZone),
+      daysToMaturity: plant.daysToMaturity,
+      frostTender: plant.frostTolerance === 'tender',
       startMethod,
-      windowYear(frost, localDateOf(firstSowOn)),
-      warmClimate(plant, garden.monthlyMeanC ?? null),
-    );
+      year: windowYear(frost, localDateOf(firstSowOn)),
+      warm: warmClimate(plant, garden.monthlyMeanC ?? null),
+    });
   }
 
   /**
@@ -266,13 +272,18 @@ type EntryRow = GuidanceRow & {
   planted?: boolean;
 };
 
+/** The property's climate and the season year a calendar entry's windows are worked out for. */
+interface EntryClimate {
+  gardenZone: number | null;
+  lastFrost: MonthDayDto | null;
+  firstFrost: MonthDayDto | null;
+  year: number;
+  monthlyMeanC: number[] | null;
+}
+
 function toEntry(
   row: EntryRow,
-  gardenZone: number | null,
-  lastFrost: MonthDayDto | null,
-  firstFrost: MonthDayDto | null,
-  year: number,
-  monthlyMeanC: number[] | null,
+  { gardenZone, lastFrost, firstFrost, year, monthlyMeanC }: EntryClimate,
 ): CalendarEntryDto {
   const guidance = guidanceFromRow(row, gardenZone);
   const windows: CalendarWindowsDto = computeWindows(
