@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { plantName } from '@hedgerow/shared-types';
+import { plantingName } from '@hedgerow/shared-types';
 import type { LayoutPlantingDto } from '@hedgerow/shared-types';
 
 @Component({
@@ -43,7 +43,7 @@ export class PlantingTray {
   readonly offlineRequired = output();
 
   label(p: LayoutPlantingDto) {
-    return p.status === 'active' ? plantName(p) : `${plantName(p)} (removed from catalog)`;
+    return plantingName(p);
   }
 
   onPointerDown(ev: PointerEvent, planting: LayoutPlantingDto) {

@@ -1,6 +1,12 @@
 import type { GardenRole } from './garden';
 import type { AreaKind, BedSite, BedStation, Mulch } from './placement';
-import type { NamedRootstockDto, PlantStatus, PlantType, RootstockGrowthDto } from './plant';
+import type {
+  NamedRootstockDto,
+  PlantReplacementDto,
+  PlantStatus,
+  PlantType,
+  RootstockGrowthDto,
+} from './plant';
 
 /** Household calendar date `YYYY-MM-DD`, or null when unset. */
 export type IsoDate = string;
@@ -71,6 +77,8 @@ export interface PlantingDto {
   cultivar: string | null;
   plantType: PlantType;
   status: PlantStatus;
+  /** What the catalog offers instead of its retired plant; null or absent if nothing. */
+  replacement?: PlantReplacementDto | null;
   /**
    * The day the household means to sow or plant out.
    *
@@ -192,6 +200,8 @@ export interface PlantingCreateDto {
 }
 
 export interface PlantingPatchDto {
+  /** Move it to the plant the catalog offers instead of its retired one; no other plant is taken. */
+  plantId?: string;
   plannedOn?: IsoDate | null;
   plantedOn?: IsoDate | null;
   harvestedOn?: IsoDate | null;

@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm';
 import type {
   GrowingGuidanceDto,
+  PlantStatus,
   PlantType,
   CropCoefficientsDto,
   FrostTolerance,
@@ -55,6 +56,8 @@ export interface PlantUpsertInput {
   cropId?: string | null;
   frostTolerance?: FrostTolerance | null;
   perennial?: boolean | null;
+  /** Set when the source retired it: it is stored as deprecated, with the reason. */
+  retirement?: { reason: string; replacedByKey: string | null } | null;
 }
 
 export interface PlantListFilters {
@@ -96,7 +99,7 @@ export class PlantRepository {
         fertilizeIntervalDays: input.fertilizeIntervalDays ?? null,
         provider: input.provider,
         providerExternalId: input.providerExternalId,
-        status: 'active',
+        status: statusOf(input),
         updatedAt: new Date(),
         lastSyncedAt: new Date(),
         ...guidance,
@@ -118,7 +121,7 @@ export class PlantRepository {
           fertilizeIntervalDays: input.fertilizeIntervalDays ?? null,
           provider: input.provider,
           providerExternalId: input.providerExternalId,
-          status: 'active',
+          status: statusOf(input),
           updatedAt: new Date(),
           lastSyncedAt: new Date(),
           ...guidance,
@@ -148,7 +151,7 @@ export class PlantRepository {
         fertilizeIntervalDays: input.fertilizeIntervalDays ?? null,
         provider: input.provider,
         providerExternalId: input.providerExternalId,
-        status: 'active' as const,
+        status: statusOf(input),
         updatedAt: new Date(),
         lastSyncedAt: new Date(),
         ...guidance,
@@ -194,6 +197,8 @@ export class PlantRepository {
           cropId: sql`excluded.crop_id`,
           frostTolerance: sql`excluded.frost_tolerance`,
           perennial: sql`excluded.perennial`,
+          retiredReason: sql`excluded.retired_reason`,
+          replacedByKey: sql`excluded.replaced_by_key`,
           provider: sql`excluded.provider`,
           providerExternalId: sql`excluded.provider_external_id`,
           status: sql`excluded.status`,
@@ -218,6 +223,22 @@ export class PlantRepository {
 
   async getById(id: string) {
     const [row] = await this.db.select().from(plants).where(eq(plants.id, id)).limit(1);
+    return row ?? null;
+  }
+
+  /**
+   * The plant offered in place of a retired one.
+   *
+   * @param varietyKey - The retired plant's `replacedByKey`; null gives null.
+   * @returns Null when there is none, or when it is no longer offered either.
+   */
+  async getReplacement(varietyKey: string | null) {
+    if (!varietyKey) return null;
+    const [row] = await this.db
+      .select({ id: plants.id, commonName: plants.commonName, cultivar: plants.cultivar })
+      .from(plants)
+      .where(and(eq(plants.varietyKey, varietyKey), eq(plants.status, 'active')))
+      .limit(1);
     return row ?? null;
   }
 
@@ -377,6 +398,7 @@ function catalogColumns(input: {
   cropId?: string | null;
   frostTolerance?: FrostTolerance | null;
   perennial?: boolean | null;
+  retirement?: PlantUpsertInput['retirement'];
 }) {
   const r = input.rootstockSpacingInches;
   const t = input.sowingTemperature;
@@ -404,7 +426,14 @@ function catalogColumns(input: {
     namedRootstocks: input.namedRootstocks?.length ? input.namedRootstocks : null,
     rootstockCropCoefficients: input.rootstockCropCoefficients ?? null,
     rootstockGrowth: input.rootstockGrowth ?? null,
+    retiredReason: input.retirement?.reason ?? null,
+    replacedByKey: input.retirement?.replacedByKey ?? null,
   };
+}
+
+/** A plant its source retired is stored as deprecated, so it is no longer offered. */
+function statusOf(input: PlantUpsertInput): PlantStatus {
+  return input.retirement ? 'deprecated' : 'active';
 }
 
 function isZone(zone: number | undefined): zone is number {

@@ -1,5 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
-import { plantName, type LayoutPlantingDto } from '@hedgerow/shared-types';
+import { plantName, plantingName, type LayoutPlantingDto } from '@hedgerow/shared-types';
 import { formatDay } from '@hedgerow/web-ui';
 
 /**
@@ -67,7 +67,7 @@ export class BedPlantingsList {
   confirmId = signal<string | null>(null);
 
   label(p: LayoutPlantingDto) {
-    const name = p.status === 'active' ? plantName(p) : `${plantName(p)} (removed from catalog)`;
+    const name = plantingName(p);
     if (p.plantedOn) return name;
     return p.plannedOn ? `${name} · planned for ${formatDay(p.plannedOn)}` : `${name} · planned`;
   }

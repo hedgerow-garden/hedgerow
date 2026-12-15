@@ -314,6 +314,10 @@ export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
   waterIntervalDays: number | null;
   fertilizeIntervalDays: number | null;
   status: PlantStatus;
+  /** Why the dataset retired it, in its words; null if it is not retired there. */
+  retiredReason: string | null;
+  /** What the dataset offers instead of a retired plant; null if nothing, or if that is retired too. */
+  replacement: PlantReplacementDto | null;
   isFavorite: boolean;
   growingGuidance: import('./calendar').GrowingGuidanceDto;
   sowingTemperature: SowingTemperatureDto | null;
@@ -334,6 +338,13 @@ export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
   pests: PlantPestDto[];
   /** The other catalog entries of the same crop (the crop itself and its varieties), A to Z. */
   varieties: PlantVarietyDto[];
+}
+
+/** The plant to grow instead of a retired one, so a planting can move to it. */
+export interface PlantReplacementDto {
+  id: string;
+  commonName: string;
+  cultivar: string | null;
 }
 
 /** A catalog entry of the same crop, with what tells it apart. */
@@ -412,4 +423,17 @@ export const PLANT_TYPES: readonly PlantType[] = [
  */
 export function plantName(plant: { commonName: string; cultivar: string | null }): string {
   return plant.cultivar ? `${plant.commonName} (${plant.cultivar})` : plant.commonName;
+}
+
+/**
+ * A planting's name: its plant's, marked when the catalog no longer offers
+ * that plant, so the household knows not to look for it there.
+ */
+export function plantingName(planting: {
+  commonName: string;
+  cultivar: string | null;
+  status: PlantStatus;
+}): string {
+  const name = plantName(planting);
+  return planting.status === 'active' ? name : `${name} (no longer offered)`;
 }

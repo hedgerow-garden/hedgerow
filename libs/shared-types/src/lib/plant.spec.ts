@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { plantName, rootstockChoice, rootstockCropCoefficients, rootstockSpacing } from './plant';
+import {
+  plantName,
+  plantingName,
+  rootstockChoice,
+  rootstockCropCoefficients,
+  rootstockSpacing,
+} from './plant';
 
 describe('plantName', () => {
   it('adds the variety, so a crop and its variety read differently', () => {
     expect(plantName({ commonName: 'Tomato', cultivar: 'Cherry' })).toBe('Tomato (Cherry)');
     expect(plantName({ commonName: 'Tomato', cultivar: null })).toBe('Tomato');
+  });
+});
+
+describe('plantingName', () => {
+  it('marks a planting whose plant the catalog no longer offers', () => {
+    const okra = { commonName: 'Okra', cultivar: 'Clemson', status: 'active' as const };
+    expect(plantingName(okra)).toBe('Okra (Clemson)');
+    expect(plantingName({ ...okra, status: 'deprecated' })).toBe(
+      'Okra (Clemson) (no longer offered)',
+    );
   });
 });
 

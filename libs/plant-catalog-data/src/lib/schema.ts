@@ -172,6 +172,10 @@ export const plants = pgTable(
     provider: text('provider'),
     providerExternalId: text('provider_external_id'),
     status: text('status').notNull().default('active'),
+    /** Why the dataset retired it, in its words; null if it is not retired there. */
+    retiredReason: text('retired_reason'),
+    /** The variety key of the plant the dataset offers instead; null if none. */
+    replacedByKey: text('replaced_by_key'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),

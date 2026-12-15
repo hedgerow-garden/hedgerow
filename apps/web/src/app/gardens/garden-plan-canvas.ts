@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { plantName } from '@hedgerow/shared-types';
+import { plantingName } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';
 import {
   originFromGrabOffset,
@@ -751,7 +751,7 @@ export class GardenPlanCanvas {
   }
 
   plantingLabel(p: LayoutPlantingDto) {
-    const name = p.status === 'active' ? plantName(p) : `${plantName(p)} (removed from catalog)`;
+    const name = plantingName(p);
     // Not in the ground yet (ADR 0040): drawn as an outline, and said so.
     return p.plantedOn ? name : `${name}, planned`;
   }

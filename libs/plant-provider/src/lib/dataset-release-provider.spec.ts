@@ -100,6 +100,32 @@ describe('DatasetReleaseProvider', () => {
     expect(cherry).toMatchObject({ daysToMaturity: 55, spacingInches: 18 }); // 45 cm
   });
 
+  it('reads why a crop or variety is retired and what replaces it', async () => {
+    const carrot = {
+      ...tomato,
+      id: 'carrot',
+      varieties: [
+        {
+          id: 'carrot-merida',
+          name: 'Merida',
+          deprecated: 'Not sold.',
+          replacedBy: 'carrot-napoli',
+        },
+        { id: 'carrot-napoli', name: 'Napoli' },
+      ],
+    };
+    const oldCrop = { ...tomato, id: 'old', deprecated: 'Mislabelled.', replacedBy: 'carrot' };
+    const { items } = await pinned(catalog([carrot, oldCrop])).listPage();
+    expect(Object.fromEntries(items.map((p) => [p.varietyKey, p.retirement]))).toEqual({
+      'dataset:carrot': null,
+      'dataset:carrot-merida': { reason: 'Not sold.', replacedByKey: 'dataset:carrot-napoli' },
+      'dataset:carrot-napoli': null,
+      'dataset:old': { reason: 'Mislabelled.', replacedByKey: 'dataset:carrot' },
+      // A variety of a retired crop is retired with it.
+      'dataset:tomato-cherry': { reason: 'Mislabelled.', replacedByKey: 'dataset:carrot' },
+    });
+  });
+
   it('leaves the fertilize interval unset when a release has no feeding class', async () => {
     const noFeeding = { ...tomato, feeding: undefined }; // dropped when written as JSON
     const { items } = await pinned(catalog([noFeeding])).listPage();

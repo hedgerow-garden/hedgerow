@@ -1,5 +1,5 @@
 import { buildVarietyKey } from '@hedgerow/plant-catalog';
-import type { ProviderPlant } from '@hedgerow/plant-provider';
+import type { PlantRetirement, ProviderPlant } from '@hedgerow/plant-provider';
 import type {
   GrowingGuidanceDto,
   PlantType,
@@ -38,6 +38,7 @@ const MERGE_FIELDS = [
   'cropId',
   'frostTolerance',
   'perennial',
+  'retirement',
 ] as const;
 
 export type MergeField = (typeof MERGE_FIELDS)[number];
@@ -68,6 +69,7 @@ export interface MergedPlant {
   cropId: string | null;
   frostTolerance: FrostTolerance | null;
   perennial: boolean | null;
+  retirement: PlantRetirement | null;
   provider: string;
   providerExternalId: string;
   contributingSources: string[];
@@ -187,6 +189,7 @@ export function mergeCatalogRecords(
       cropId: row.values.cropId ?? null,
       frostTolerance: row.values.frostTolerance ?? null,
       perennial: row.values.perennial ?? null,
+      retirement: row.values.retirement ?? null,
       provider: last?.sourceId ?? row.contributingSources[row.contributingSources.length - 1] ?? '',
       providerExternalId: last?.externalId ?? '',
       contributingSources: row.contributingSources,
@@ -224,6 +227,7 @@ function applyFields(row: Acc, plant: ProviderPlant, sourceId: string) {
     cropId: plant.cropId ?? null,
     frostTolerance: plant.frostTolerance ?? null,
     perennial: plant.perennial ?? null,
+    retirement: plant.retirement ?? null,
   };
   for (const field of MERGE_FIELDS) {
     const value = incoming[field];

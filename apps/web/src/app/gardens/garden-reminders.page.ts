@@ -42,7 +42,7 @@ import { errorMessage } from '../ui/error-message';
                 <div>
                   <strong>{{ plantName(item) }}</strong>
                   @if (item.status !== 'active') {
-                    <span class="badge">Unavailable variety</span>
+                    <span class="badge">No longer offered</span>
                   }
                   <p>
                     <span class="badge">{{ kindLabel(item.kind) }}</span>

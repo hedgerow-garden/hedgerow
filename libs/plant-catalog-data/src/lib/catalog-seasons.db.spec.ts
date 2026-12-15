@@ -134,6 +134,35 @@ describe('PlantRepository', () => {
     expect(await plantsRepo.getById(row!.id)).toMatchObject({ soilPhMin: 4.5, soilPhMax: 5.5 });
   });
 
+  it('stores a retired plant as deprecated with its reason, and offers it again once restored', async () => {
+    const retirement = { reason: 'Not sold.', replacedByKey: 'cat-napoli' };
+    const [row] = await plantsRepo.upsertManyByVarietyKey([variety('cat-merida', { retirement })]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      status: 'deprecated',
+      retiredReason: 'Not sold.',
+      replacedByKey: 'cat-napoli',
+    });
+    await plantsRepo.upsertManyByVarietyKey([variety('cat-merida')]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      status: 'active',
+      retiredReason: null,
+      replacedByKey: null,
+    });
+  });
+
+  it('finds a replacement only while it is still offered', async () => {
+    const [napoli] = await plantsRepo.upsertManyByVarietyKey([variety('cat-repl')]);
+    expect(await plantsRepo.getReplacement('cat-repl')).toEqual({
+      id: napoli!.id,
+      commonName: 'Name cat-repl',
+      cultivar: null,
+    });
+    const retirement = { reason: 'Gone too.', replacedByKey: null };
+    await plantsRepo.upsertManyByVarietyKey([variety('cat-repl', { retirement })]);
+    expect(await plantsRepo.getReplacement('cat-repl')).toBeNull();
+    expect(await plantsRepo.getReplacement(null)).toBeNull();
+  });
+
   it('stores frost tolerance', async () => {
     const [row] = await plantsRepo.upsertManyByVarietyKey([
       variety('cat-frost', { frostTolerance: 'half-hardy' }),

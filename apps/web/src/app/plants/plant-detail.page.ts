@@ -81,6 +81,16 @@ const BENEFIT_LABELS: Record<CatalogCompanionDto['benefits'][number], string> = 
           · Variety {{ p.cultivar }}
         }
       </p>
+      @if (p.status === 'deprecated') {
+        <p class="banner">
+          <strong>No longer offered.</strong>
+          {{ p.retiredReason ?? 'It has left the plant catalog.' }}
+          @if (p.replacement; as r) {
+            Grow <a [routerLink]="['/plants', r.id]">{{ plantName(r) }}</a> instead; a planting of
+            this one can switch to it on Plantings.
+          }
+        </p>
+      }
       <dl class="plant-facts">
         <dt>Type</dt>
         <dd>{{ p.plantType }}</dd>

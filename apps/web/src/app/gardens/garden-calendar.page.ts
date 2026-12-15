@@ -140,7 +140,7 @@ import { errorMessage } from '../ui/error-message';
                   <strong>{{ plantName(e) }}</strong>
                   <span class="muted"> · {{ e.plantType }}</span>
                   @if (e.status !== 'active') {
-                    <span class="badge">Unavailable variety</span>
+                    <span class="badge">No longer offered</span>
                   }
                   @if (e.zoneMismatch) {
                     <span class="badge">Zone mismatch</span>

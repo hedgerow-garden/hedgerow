@@ -110,7 +110,7 @@ export class PlantingsOfflineQueue {
           continue;
         }
         if (item.op === 'create' && item.body && 'plantId' in item.body) {
-          const body = item.body;
+          const body = item.body as PlantingCreateDto;
           const existing = plantings.get(id);
           plantings.set(id, {
             id,
@@ -134,10 +134,12 @@ export class PlantingsOfflineQueue {
           continue;
         }
         const current = plantings.get(id);
-        if (current && item.body && !('plantId' in item.body) && !('name' in item.body)) {
+        // An update may carry a plantId too: a move to a retired plant's replacement.
+        if (current && item.op === 'update' && item.body && !('name' in item.body)) {
           const patch = item.body;
           plantings.set(id, {
             ...current,
+            plantId: patch.plantId ?? current.plantId,
             plannedOn: patch.plannedOn !== undefined ? patch.plannedOn : current.plannedOn,
             plantedOn: patch.plantedOn !== undefined ? patch.plantedOn : current.plantedOn,
             harvestedOn: patch.harvestedOn !== undefined ? patch.harvestedOn : current.harvestedOn,

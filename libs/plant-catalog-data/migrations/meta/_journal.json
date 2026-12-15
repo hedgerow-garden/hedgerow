@@ -225,6 +225,13 @@
       "when": 1797173216426,
       "tag": "0031_rootstock_growth",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797337900832,
+      "tag": "0032_plant_retirement",
+      "breakpoints": true
     }
   ]
 }

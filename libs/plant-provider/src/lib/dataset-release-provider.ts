@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { verifyCatalogAttestation } from './catalog-attestation';
 import type {
   PlantDataProvider,
+  PlantRetirement,
   ProviderCompanion,
   ProviderPest,
   ProviderPlant,
@@ -212,8 +213,15 @@ const rootstockClass = z.object({
     .optional(),
 });
 
+// Why the dataset retired a crop or variety, and what to offer instead (hedgerow-data #57).
+const retirement = {
+  deprecated: z.string().min(1).max(300).optional(),
+  replacedBy: slug.optional(),
+};
+
 const cropSchema = z.object({
   id: slug,
+  ...retirement,
   names: z.object({ en: z.string().min(1) }),
   scientificName: z.string().min(1),
   habit: z.enum(['herbaceous', 'vine', 'cane', 'shrub', 'tree']),
@@ -267,6 +275,7 @@ const cropSchema = z.object({
         name: z.string().min(1),
         daysToMaturity: dayRange.optional(),
         spacingCm: spacing.optional(),
+        ...retirement,
       }),
     )
     .optional(),
@@ -447,6 +456,7 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
       : null,
     family,
     cropId: crop.id,
+    retirement: retiredAs(crop),
     frostTolerance: crop.frostTolerance ?? null,
     perennial: crop.lifeCycle === 'perennial',
     growingGuidance: {
@@ -465,8 +475,19 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
       cultivar: v.name,
       daysToMaturity: v.daysToMaturity?.min ?? base.daysToMaturity,
       spacingInches: v.spacingCm ? inches(v.spacingCm.inRow) : base.spacingInches,
+      // A variety of a retired crop is retired with it.
+      retirement: retiredAs(v) ?? base.retirement,
     })),
   ];
+}
+
+/** A retired record's reason and replacement, by variety key; null if it is offered. */
+function retiredAs(record: { deprecated?: string; replacedBy?: string }): PlantRetirement | null {
+  if (record.deprecated === undefined) return null;
+  return {
+    reason: record.deprecated,
+    replacedByKey: record.replacedBy ? `dataset:${record.replacedBy}` : null,
+  };
 }
 
 /**

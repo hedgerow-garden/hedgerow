@@ -52,6 +52,16 @@ export interface ProviderPlant {
   frostTolerance?: FrostTolerance | null;
   /** Lives for years (asparagus, rhubarb), so its planting outlives a season. */
   perennial?: boolean | null;
+  /** Set when the source retired it: no longer offered for new plantings. */
+  retirement?: PlantRetirement | null;
+}
+
+/** Why a source retired a plant, and the plant to offer instead. */
+export interface PlantRetirement {
+  /** The source's reason, in a sentence a gardener could read. */
+  reason: string;
+  /** The replacement's variety key; null if the source names none. */
+  replacedByKey: string | null;
 }
 
 /** A companion pair between two crops, by dataset crop id. */

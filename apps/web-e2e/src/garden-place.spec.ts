@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { Client } from 'pg';
 import { signedInPage } from './session';
 import { inviteViewer, openConfiguration, saveGarden } from './planner-helpers';
+import { e2eDatabase } from './e2e-database';
 import { fixturePlace } from './fixture-place';
 
 const WASHINGTON = '1600 Pennsylvania Avenue NW, Washington, DC';
@@ -180,11 +180,7 @@ test('rain covers Washington watering and leaves other gardens required', async 
     rainNote: null,
   });
 
-  const client = new Client({
-    connectionString:
-      process.env['DATABASE_URL'] ??
-      'postgresql://open_garden:open_garden@localhost:5432/open_garden_e2e',
-  });
+  const client = e2eDatabase();
   await client.connect();
   await client.query(
     `update gardens set formatted_address = null, latitude = null, longitude = null, place_id = null where id = $1`,

@@ -190,8 +190,12 @@ export class CatalogPipelineService {
           .map((row) => row.sourceId),
       );
       const deprecateKeys = varietiesToDeprecate(previous, mergedKeys, confirming);
+      // A plant the source still retires stays deprecated: it is not reactivated.
+      const offeredKeys = new Set(
+        merge.merged.filter((plant) => !plant.retirement).map((plant) => plant.varietyKey),
+      );
       const reactivated = previous.filter(
-        (plant) => plant.status === 'deprecated' && mergedKeys.has(plant.varietyKey),
+        (plant) => plant.status === 'deprecated' && offeredKeys.has(plant.varietyKey),
       ).length;
 
       for (const row of sourceRows) {
@@ -310,6 +314,7 @@ function toUpsert(
     cropId: plant.cropId,
     frostTolerance: plant.frostTolerance,
     perennial: plant.perennial,
+    retirement: plant.retirement,
     sourceLinks: plant.sourceLinks,
   };
 }

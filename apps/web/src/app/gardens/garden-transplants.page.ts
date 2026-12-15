@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { formatDay } from '@hedgerow/web-ui';
-import { plantName } from '@hedgerow/shared-types';
+import { plantName, plantingName } from '@hedgerow/shared-types';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -176,7 +176,7 @@ export class GardenTransplantsPage implements OnInit {
   }
 
   plantingLabel(p: TransplantListDto['plantings'][0]) {
-    return p.status === 'active' ? plantName(p) : `${plantName(p)} (removed from catalog)`;
+    return plantingName(p);
   }
 
   async load() {

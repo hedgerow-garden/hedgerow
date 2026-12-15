@@ -78,6 +78,28 @@ describe('PlantDetailService', () => {
     });
   });
 
+  it('says why a retired plant is retired and what to grow instead', async () => {
+    const napoli = { id: 'p2', commonName: 'Carrot', cultivar: 'Napoli' };
+    const plants = {
+      getById: vi.fn().mockResolvedValue({
+        ...tomatoRow,
+        status: 'deprecated',
+        retiredReason: 'Not sold.',
+        replacedByKey: 'dataset:carrot-napoli',
+      }),
+      listByCrop: vi.fn().mockResolvedValue([]),
+      getReplacement: vi.fn().mockResolvedValue(napoli),
+    };
+    const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
+    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    expect(await svc.getById('p1', 'user-1')).toMatchObject({
+      status: 'deprecated',
+      retiredReason: 'Not sold.',
+      replacement: napoli,
+    });
+    expect(plants.getReplacement).toHaveBeenCalledWith('dataset:carrot-napoli');
+  });
+
   it('gives the soil temperature to sow at without a growing range', async () => {
     const plants = {
       getById: vi.fn().mockResolvedValue({ ...tomatoRow, growMinC: null, growMaxC: null }),

@@ -99,7 +99,7 @@ import { errorMessage } from '../ui/error-message';
                       <span class="muted"> · {{ p.species }}</span>
                       <p class="chips">
                         @if (p.status !== 'active') {
-                          <span class="badge">Unavailable variety</span>
+                          <span class="badge">No longer offered</span>
                         }
                         <span class="badge">{{ lifeLabel(p.life) }}</span>
                         @if (p.startMethod === 'transplant') {
@@ -122,6 +122,19 @@ import { errorMessage } from '../ui/error-message';
                           <span class="needs-attention">needs-attention: {{ p.syncMessage }}</span>
                         }
                       </p>
+                      @if (canEdit() && p.replacement; as replacement) {
+                        <p class="muted">
+                          The catalog offers {{ plantName(replacement) }} in its place.
+                          <button
+                            type="button"
+                            class="btn btn-secondary"
+                            [disabled]="notices.busyMap().has('save-planting-' + p.id)"
+                            (click)="save(p, { plantId: replacement.id })"
+                          >
+                            Switch to {{ plantName(replacement) }}
+                          </button>
+                        </p>
+                      }
                       @if (showPlantOut(p)) {
                         <label>
                           Plant out
