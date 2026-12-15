@@ -16,9 +16,9 @@ planting marks that must not be editable.
 ## Decision
 
 1. **Screen mapping**: `GardenPlanCanvas.clientToPlan` / `viewportCenterPlan()`
-   using SVG `getScreenCTM()` is the only UI mapping. Do not import
-   `clientToPlanWithPanScale` or lib `viewportCenterPlan` from
-   `@open-garden/garden-layout` for placement.
+   using SVG `getScreenCTM()` is the only UI mapping. (The library's own
+   pan-and-scale mappings, `clientToPlanWithPanScale` and `viewportCenterPlan`,
+   were never used for placement and were removed in #374.)
 2. **Overview create**: rectangle **center** at the visible viewport
    (`originFromCenter`). **Move** uses `originFromGrabOffset` (no center-snap).
 3. **Overview marks**: draw footprints (`showPlantingMarks`);

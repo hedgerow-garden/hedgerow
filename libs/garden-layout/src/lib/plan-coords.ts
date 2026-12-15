@@ -54,28 +54,3 @@ export function roundTripLocal(
   const plan = localToPlan(bed, localX, localY);
   return planToLocal(bed, plan.x, plan.y);
 }
-
-/**
- * A screen point in plan inches, for the viewport's pan and zoom.
- *
- * @param clientX - In screen pixels.
- * @param clientY - In screen pixels.
- * @param pxPerInch - Screen pixels per plan inch at a zoom of 1.
- * @returns Whole plan inches.
- */
-export function clientToPlanWithPanScale(
-  clientX: number,
-  clientY: number,
-  viewportLeft: number,
-  viewportTop: number,
-  panX: number,
-  panY: number,
-  scale: number,
-  pxPerInch: number,
-): { x: number; y: number } {
-  const inchesPerPx = 1 / (pxPerInch * scale);
-  return {
-    x: Math.round((-panX + (clientX - viewportLeft)) * inchesPerPx),
-    y: Math.round((-panY + (clientY - viewportTop)) * inchesPerPx),
-  };
-}

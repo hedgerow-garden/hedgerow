@@ -11,17 +11,23 @@ export function originFromCenter(
   };
 }
 
-/** Origin so the grabbed plan point stays under the pointer (move, no center-snap). */
-export function originFromGrabOffset(
-  originX: number,
-  originY: number,
-  startX: number,
-  startY: number,
-  currentX: number,
-  currentY: number,
-): { originXInches: number; originYInches: number } {
+type PlanPoint = { x: number; y: number };
+
+/**
+ * Origin so the grabbed plan point stays under the pointer (move, no
+ * center-snap). Every point is in plan inches.
+ */
+export function originFromGrabOffset(move: {
+  /** Where the shape's origin was when the drag began. */
+  origin: PlanPoint;
+  /** Where the pointer grabbed it. */
+  grabbedAt: PlanPoint;
+  /** Where the pointer is now. */
+  pointer: PlanPoint;
+}): { originXInches: number; originYInches: number } {
+  const { origin, grabbedAt, pointer } = move;
   return {
-    originXInches: Math.round(originX + (currentX - startX)),
-    originYInches: Math.round(originY + (currentY - startY)),
+    originXInches: Math.round(origin.x + (pointer.x - grabbedAt.x)),
+    originYInches: Math.round(origin.y + (pointer.y - grabbedAt.y)),
   };
 }

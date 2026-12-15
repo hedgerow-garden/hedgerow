@@ -31,35 +31,57 @@ const planting: LayoutPlantingDto = {
 
 describe('hitTestPlan', () => {
   it('hits a planting footprint before the bed body', () => {
-    expect(hitTestPlan([bed], [planting], 20, 20, 8)).toEqual({
+    expect(
+      hitTestPlan({ beds: [bed], plantings: [planting], point: { x: 20, y: 20 }, handleInches: 8 }),
+    ).toEqual({
       kind: 'planting',
       plantingId: 'p1',
     });
   });
 
   it('hits the bed, not the mark, when includePlantings is false', () => {
-    expect(hitTestPlan([bed], [planting], 20, 20, 8, [], false)).toEqual({
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [planting],
+        areas: [],
+        point: { x: 20, y: 20 },
+        handleInches: 8,
+        includePlantings: false,
+      }),
+    ).toEqual({
       kind: 'bed',
       bedId: 'bed-1',
     });
   });
 
   it('hits the southeast resize handle before the bed body', () => {
-    expect(hitTestPlan([bed], [], 95, 47, 8)).toEqual({
+    expect(
+      hitTestPlan({ beds: [bed], plantings: [], point: { x: 95, y: 47 }, handleInches: 8 }),
+    ).toEqual({
       kind: 'bed-handle',
       bedId: 'bed-1',
     });
   });
 
   it('hits the bed body when not on a planting or handle', () => {
-    expect(hitTestPlan([bed], [planting], 80, 10, 8)).toEqual({
+    expect(
+      hitTestPlan({ beds: [bed], plantings: [planting], point: { x: 80, y: 10 }, handleInches: 8 }),
+    ).toEqual({
       kind: 'bed',
       bedId: 'bed-1',
     });
   });
 
   it('returns empty outside beds', () => {
-    expect(hitTestPlan([bed], [planting], 200, 200, 8)).toEqual({ kind: 'empty' });
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [planting],
+        point: { x: 200, y: 200 },
+        handleInches: 8,
+      }),
+    ).toEqual({ kind: 'empty' });
   });
 
   it('hits area handle, then area body, then bed handle, then bed', () => {
@@ -71,19 +93,51 @@ describe('hitTestPlan', () => {
       lengthInches: 24,
       widthInches: 16,
     };
-    expect(hitTestPlan([bed], [], 113, 55, 8, [area])).toEqual({
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [],
+        areas: [area],
+        point: { x: 113, y: 55 },
+        handleInches: 8,
+      }),
+    ).toEqual({
       kind: 'area-handle',
       areaId: 'path',
     });
-    expect(hitTestPlan([bed], [], 100, 48, 8, [area])).toEqual({
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [],
+        areas: [area],
+        point: { x: 100, y: 48 },
+        handleInches: 8,
+      }),
+    ).toEqual({
       kind: 'area',
       areaId: 'path',
     });
-    expect(hitTestPlan([bed], [], 95, 47, 8, [])).toEqual({
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [],
+        areas: [],
+        point: { x: 95, y: 47 },
+        handleInches: 8,
+      }),
+    ).toEqual({
       kind: 'bed-handle',
       bedId: 'bed-1',
     });
-    expect(hitTestPlan([bed], [], 10, 10, 8, [area])).toEqual({
+    expect(
+      hitTestPlan({
+        beds: [bed],
+        plantings: [],
+        areas: [area],
+        point: { x: 10, y: 10 },
+        handleInches: 8,
+      }),
+    ).toEqual({
       kind: 'bed',
       bedId: 'bed-1',
     });

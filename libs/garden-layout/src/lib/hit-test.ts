@@ -51,66 +51,65 @@ export function isClickNotDrag(
   return Math.hypot(endX - startX, endY - startY) < threshold;
 }
 
+/** What a plan hit-test looks at, and where. */
+export interface PlanHitQuery {
+  beds: LayoutBedDto[];
+  plantings: LayoutPlantingDto[];
+  areas?: LayoutAreaDto[];
+  /** The point, in plan inches. */
+  point: { x: number; y: number };
+  /** How far from a corner a resize handle reaches, in plan inches. */
+  handleInches: number;
+  /** False on Overview, where planting marks are drawn but not dragged. */
+  includePlantings?: boolean;
+}
+
 /**
  * Hit-test in plan inches.
  * Order: planting, area handle, area body, bed handle, bed body, empty.
  * Later beds/areas/plantings win when overlapping (drawn on top).
  */
-// ponytail: cognitive complexity 28 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
-export function hitTestPlan(
-  beds: LayoutBedDto[],
-  plantings: LayoutPlantingDto[],
-  planX: number,
-  planY: number,
-  handleInches: number,
-  areas: LayoutAreaDto[] = [],
-  includePlantings = true,
-): PlanHit {
-  if (includePlantings) {
-    for (const planting of [...plantings].reverse()) {
-      const place = planting.placement;
-      if (!place) continue;
-      const bed = beds.find((b) => b.id === place.bedId && b.geometry);
-      if (!bed?.geometry) continue;
-      const center = localToPlan(bed.geometry, place.xInches, place.yInches);
-      const r = plantingFootprintRadius(planting.spacingInches);
-      const dx = planX - center.x;
-      const dy = planY - center.y;
-      if (dx * dx + dy * dy <= r * r) {
-        return { kind: 'planting', plantingId: planting.id };
-      }
-    }
-  }
+export function hitTestPlan(query: PlanHitQuery): PlanHit {
+  const { includePlantings = true } = query;
+  return (
+    (includePlantings ? plantingAt(query) : null) ??
+    areaAt(query) ??
+    bedAt(query) ?? { kind: 'empty' }
+  );
+}
 
-  const drawnAreas = [...areas].reverse();
-  for (const area of drawnAreas) {
-    const box = areaBox(area);
-    if (inHandle(planX, planY, box, handleInches)) {
-      return { kind: 'area-handle', areaId: area.id };
+function plantingAt({ beds, plantings, point }: PlanHitQuery): PlanHit | null {
+  for (const planting of [...plantings].reverse()) {
+    const place = planting.placement;
+    const geometry = place && beds.find((b) => b.id === place.bedId)?.geometry;
+    if (!place || !geometry) continue;
+    const center = localToPlan(geometry, place.xInches, place.yInches);
+    const r = plantingFootprintRadius(planting.spacingInches);
+    const dx = point.x - center.x;
+    const dy = point.y - center.y;
+    if (dx * dx + dy * dy <= r * r) {
+      return { kind: 'planting', plantingId: planting.id };
     }
   }
-  for (const area of drawnAreas) {
-    if (inBox(planX, planY, areaBox(area))) {
-      return { kind: 'area', areaId: area.id };
-    }
-  }
+  return null;
+}
 
-  const drawnBeds = [...beds].reverse();
-  for (const bed of drawnBeds) {
-    if (!bed.geometry) continue;
-    const box = bedBox(bed.geometry);
-    if (inHandle(planX, planY, box, handleInches)) {
-      return { kind: 'bed-handle', bedId: bed.id };
-    }
-  }
-  for (const bed of drawnBeds) {
-    if (!bed.geometry) continue;
-    if (inBox(planX, planY, bedBox(bed.geometry))) {
-      return { kind: 'bed', bedId: bed.id };
-    }
-  }
-  return { kind: 'empty' };
+function areaAt({ areas = [], point, handleInches }: PlanHitQuery): PlanHit | null {
+  const drawn = [...areas].reverse();
+  const handle = drawn.find((area) => inHandle(point.x, point.y, areaBox(area), handleInches));
+  if (handle) return { kind: 'area-handle', areaId: handle.id };
+  const body = drawn.find((area) => inBox(point.x, point.y, areaBox(area)));
+  return body ? { kind: 'area', areaId: body.id } : null;
+}
+
+function bedAt({ beds, point, handleInches }: PlanHitQuery): PlanHit | null {
+  const drawn = [...beds]
+    .reverse()
+    .flatMap((bed) => (bed.geometry ? [{ bed, box: bedBox(bed.geometry) }] : []));
+  const handle = drawn.find(({ box }) => inHandle(point.x, point.y, box, handleInches));
+  if (handle) return { kind: 'bed-handle', bedId: handle.bed.id };
+  const body = drawn.find(({ box }) => inBox(point.x, point.y, box));
+  return body ? { kind: 'bed', bedId: body.bed.id } : null;
 }
 
 function bedBox(geo: NonNullable<LayoutBedDto['geometry']>): {

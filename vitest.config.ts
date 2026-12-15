@@ -136,10 +136,6 @@ export default defineConfig({
         __dirname,
         'libs/garden-layout/src/lib/overview-labels.ts',
       ),
-      '@hedgerow/garden-layout/viewport-center': path.resolve(
-        __dirname,
-        'libs/garden-layout/src/lib/viewport-center.ts',
-      ),
       '@hedgerow/care-reminders': path.resolve(__dirname, 'libs/care-reminders/src/index.ts'),
       '@hedgerow/pest-sightings': path.resolve(__dirname, 'libs/pest-sightings/src/index.ts'),
       '@hedgerow/reminder-delivery': path.resolve(__dirname, 'libs/reminder-delivery/src/index.ts'),

@@ -190,29 +190,40 @@ export interface SowingPlan {
  */
 export const FALL_FACTOR_DAYS = 14;
 
+/** A crop going in during a year, at a property, for {@link sowingPlan}. */
+export interface SowingPlanInput {
+  frost: GardenFrost;
+  guidance: GrowingGuidanceDto;
+  /**
+   * Days from sowing to harvest. Without it, or without frost dates, the last
+   * sowing is the fall window's end, or `null` when there is no fall window.
+   */
+  daysToMaturity: number | null;
+  /** Adds two weeks to the last sowing's margin, for a crop frost kills. */
+  frostTender: boolean;
+  /** `'transplant'` uses the planting-out window; anything else the sowing window. */
+  startMethod: string;
+  year: number;
+  warm?: WarmClimate;
+}
+
 /**
  * When a crop goes in during `year`: its sowing (or planting-out) window and
  * any fall sowing, and the last sowing that ripens before first frost. Windows
  * follow the property's frost dates or, without frost, its temperatures.
  *
- * @param daysToMaturity - Days from sowing to harvest. Without it, or without
- *   frost dates, the last sowing is the fall window's end, or `null` when
- *   there is no fall window.
- * @param frostTender - Adds two weeks to the last sowing's margin, for a crop
- *   frost kills.
- * @param startMethod - `'transplant'` uses the planting-out window; anything
- *   else the sowing window.
  * @see ADR 0025
  */
-export function sowingPlan(
-  frost: GardenFrost,
-  guidance: GrowingGuidanceDto,
-  daysToMaturity: number | null,
-  frostTender: boolean,
-  startMethod: string,
-  year: number,
-  warm: WarmClimate = { monthlyMeanC: null, sowingTemperature: null },
-): SowingPlan {
+export function sowingPlan(input: SowingPlanInput): SowingPlan {
+  const {
+    frost,
+    guidance,
+    daysToMaturity,
+    frostTender,
+    startMethod,
+    year,
+    warm = { monthlyMeanC: null, sowingTemperature: null },
+  } = input;
   const dated = datedWindows(frost, guidance, year, warm);
   const main = startMethod === 'transplant' ? dated?.transplant : dated?.outdoorSow;
   const windows = [main, dated?.fallSow]
