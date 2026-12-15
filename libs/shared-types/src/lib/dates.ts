@@ -8,10 +8,11 @@ function parts(iso: string): { y: number; m: number; d: number } {
 
 /**
  * Whether `value` is a real calendar date written `YYYY-MM-DD`: `2026-02-30`
- * is not.
+ * is not, and nor is anything but a string, such as a query parameter given
+ * twice, which arrives as an array.
  */
-export function isIsoDate(value: string): boolean {
-  if (!ISO_DATE.test(value)) return false;
+export function isIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !ISO_DATE.test(value)) return false;
   const { y, m, d } = parts(value);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;

@@ -25,10 +25,8 @@ export class GardenTransplantsController {
     @Param('id') id: string,
     @Query('asOf') asOfRaw?: string,
   ) {
-    const asOf =
-      asOfRaw && asOfQuerySchema.safeParse({ asOf: asOfRaw }).success
-        ? asOfRaw
-        : new Date().toISOString().slice(0, 10);
+    const parsed = asOfQuerySchema.safeParse({ asOf: asOfRaw });
+    const asOf = parsed.success ? parsed.data.asOf : new Date().toISOString().slice(0, 10);
     const { myRole, plantings } = await this.plantings.listUnplacedTransplants(user.id, id);
     const eventRows = await this.events.listForGarden(id);
     const indoorReminders = deriveIndoorReminders(

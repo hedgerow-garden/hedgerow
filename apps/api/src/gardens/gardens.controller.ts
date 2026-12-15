@@ -61,7 +61,7 @@ export class GardensController {
 
   @Get('today')
   async today(@CurrentUser() user: AuthUser, @Query('asOf') asOfRaw?: string): Promise<TodayDto> {
-    const asOf = asOfRaw && isIsoDate(asOfRaw) ? asOfRaw : new Date().toISOString().slice(0, 10);
+    const asOf = isIsoDate(asOfRaw) ? asOfRaw : new Date().toISOString().slice(0, 10);
     return todayFor(this.todaySources, user.id, asOf);
   }
 

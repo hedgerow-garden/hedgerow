@@ -5,6 +5,8 @@ describe('dates', () => {
   it('validates ISO calendar dates', () => {
     expect(isIsoDate('2026-08-17')).toBe(true);
     expect(isIsoDate('2026-02-30')).toBe(false);
+    // A query parameter given twice arrives as an array, which reads as '2026-08-17'.
+    expect(isIsoDate(['2026-08-17'])).toBe(false);
     expect(isIsoDate('08-17-2026')).toBe(false);
   });
 
