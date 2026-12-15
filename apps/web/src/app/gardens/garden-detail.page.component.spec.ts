@@ -113,12 +113,13 @@ describe('GardenDetailPage (Settings)', () => {
     expect(el.querySelector('#danger h3')!.textContent.trim()).toBe('Delete this property');
   });
 
-  it('offers every member the plantings and harvests as CSV downloads', async () => {
+  it('offers every member the plantings and harvests as CSV, and the whole property as a backup', async () => {
     const { el } = await render('viewer');
     const links = [...el.querySelectorAll<HTMLAnchorElement>('#export a[download]')];
     expect(links.map((a) => [a.textContent.trim(), a.getAttribute('href')])).toEqual([
       ['Download plantings', '/api/gardens/g1/export/plantings.csv'],
       ['Download harvests', '/api/gardens/g1/export/harvests.csv'],
+      ['Download backup', '/api/gardens/g1/export/backup.json'],
     ]);
   });
 

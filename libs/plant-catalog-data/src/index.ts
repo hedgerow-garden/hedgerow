@@ -21,3 +21,4 @@ export * from './lib/plant-source-repository';
 export * from './lib/migrate';
 export * from './lib/pest-sighting-repository';
 export * from './lib/calendar-feed-repository';
+export * from './lib/property-backup-repository';

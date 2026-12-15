@@ -117,6 +117,12 @@ garden.example.com {
 Any proxy works (nginx, Traefik, your NAS's reverse proxy, a Cloudflare
 Tunnel). Keep `WEB_HOST=127.0.0.1` if the proxy runs on the same machine.
 
+Let request bodies of up to 50 MB through on `/api/gardens/restore`, where a
+household restores a property's backup, and 1 MB elsewhere (a planting's
+photo). Caddy has no limit by default. With nginx in front, set
+`client_max_body_size 50m;` for that path; its default of 1 MB refuses larger
+backups.
+
 The `web` container takes each visitor's address from the `X-Forwarded-For`
 header your proxy adds, so sign-in limits apply per visitor rather than to
 everyone at once. It believes that header only from loopback and private
@@ -151,6 +157,11 @@ docker compose up -d
 
 Use your own user and database names if you changed `POSTGRES_USER` or
 `POSTGRES_DB`.
+
+A household can also back up one property from its Settings → Export, and
+restore that file from Properties as a new property, on this install or
+another ([ADR 0056](adr/0056-property-backup.md)). That is not a substitute
+for `pg_dump`: it leaves out accounts, members, and the plant catalog.
 
 ## Upgrading
 

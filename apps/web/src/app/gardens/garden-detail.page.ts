@@ -255,11 +255,20 @@ import { errorMessage } from '../ui/error-message';
         <h3 id="export-heading">Export</h3>
         <p class="muted">Spreadsheets of every season's plantings and harvests, as CSV.</p>
         <div class="filters">
-          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'plantings')">
+          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'plantings.csv')">
             Download plantings
           </a>
-          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'harvests')">
+          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'harvests.csv')">
             Download harvests
+          </a>
+        </div>
+        <p class="muted">
+          A backup holds the whole property in one file. Restore it from Properties, here or on
+          another Hedgerow, as a new property of your own.
+        </p>
+        <div class="filters">
+          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'backup.json')">
+            Download backup
           </a>
         </div>
         <og-calendar-feed [gardenId]="g.id" />
@@ -328,9 +337,9 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   readonly lookupError = signal('');
   readonly seasonNotice = signal<string | null>(null);
   zones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-  /** A CSV download of the property's plantings or harvests (#301). */
-  exportUrl(gardenId: string, file: 'plantings' | 'harvests'): string {
-    return `/api/gardens/${encodeURIComponent(gardenId)}/export/${file}.csv`;
+  /** A download of the property's plantings, harvests, or whole backup (#301). */
+  exportUrl(gardenId: string, file: 'plantings.csv' | 'harvests.csv' | 'backup.json'): string {
+    return `/api/gardens/${encodeURIComponent(gardenId)}/export/${file}`;
   }
 
   /** The page's sections, for the links at the top. */

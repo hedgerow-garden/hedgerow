@@ -23,20 +23,24 @@ import { NoticeService } from '../ui/notice.service';
 import { EmptyState } from '../ui/empty-state';
 import { localIso, nextTaskByGarden } from '../today/today-groups';
 import { errorMessage } from '../ui/error-message';
+import { RestoreBackup } from './restore-backup';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyState],
+  imports: [FormsModule, RouterLink, EmptyState, RestoreBackup],
   template: `
     <h2>Properties</h2>
     @if (error()) {
       <p class="error">{{ error() }}</p>
     }
-    @if (items().length > 0 && !creating()) {
-      <p>
-        <button type="button" class="btn btn-secondary" (click)="creating.set(true)">
-          New property
-        </button>
+    @if (!loading()) {
+      <p class="filters">
+        @if (items().length > 0 && !creating()) {
+          <button type="button" class="btn btn-secondary" (click)="creating.set(true)">
+            New property
+          </button>
+        }
+        <og-restore-backup />
       </p>
     }
     @if ((!loading() && items().length === 0) || creating()) {

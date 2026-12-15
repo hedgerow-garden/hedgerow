@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the built web image the way Compose does and checks what only nginx
 # decides: compression, cache headers, the visitor address passed to the
-# API, and an access log without query strings. A stub `api` container echoes the headers nginx forwards.
+# API, request body sizes, and an access log without query strings. A stub `api` container echoes the headers nginx forwards.
 #
 #   scripts/ci/web-image-smoke.sh [image]   (default hedgerow-web:ci)
 set -euo pipefail
@@ -27,7 +27,7 @@ fail() {
 
 docker network create "${NAME}" >/dev/null
 docker run -d --name "${NAME}-api" --network "${NAME}" --network-alias api "${NODE_IMAGE}" \
-  node -e "require('http').createServer((q, s) => s.end(JSON.stringify({ realIp: q.headers['x-real-ip'] }))).listen(3000)" \
+  node -e "require('http').createServer((q, s) => q.resume().on('end', () => s.end(JSON.stringify({ realIp: q.headers['x-real-ip'] })))).listen(3000)" \
   >/dev/null
 docker run -d --name "${NAME}-web" --network "${NAME}" -p "127.0.0.1:${PORT}:8080" "${IMAGE}" >/dev/null
 
@@ -74,6 +74,14 @@ ip_for() {
 # the address it saw, and that one is not trusted, so it wins.
 [[ "$(ip_for '198.51.100.1, 203.0.113.9')" == "203.0.113.9" ]] ||
   fail "a forged X-Forwarded-For entry was believed"
+
+# Body sizes: 1 MB anywhere, and a restored backup larger.
+big="$(mktemp)"
+head -c 2000000 /dev/zero | tr '\0' 'x' >"${big}"
+posted() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "@${big}" "${BASE}$1"; }
+[[ "$(posted /api/gardens/g1/plantings)" == "413" ]] || fail "a 2 MB body passed nginx outside a restore"
+[[ "$(posted /api/gardens/restore)" == "200" ]] || fail "a 2 MB backup did not reach the API"
+rm -f "${big}"
 
 # Links carry tokens in their query; the access log keeps only the path.
 curl -s -o /dev/null "${BASE}/reset-password?token=smoke-reset-secret"

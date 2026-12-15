@@ -27,6 +27,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Property backup:** Settings → Export → Download backup saves the whole property in one file: its areas, beds, trays, plantings with their notes and photos, harvests, care and scouting history, soil tests, pests and sightings, and companion pairs. Properties → Restore a backup brings that file back as a new property of your own, on this Hedgerow or another; nothing you already have is changed. Members are not in the file, so invite them again. A plant this Hedgerow's catalog doesn't have is named and left out (#301).
 - **Calendar link:** Settings → Export → Calendar makes a link that a calendar app subscribes to, showing the property's tasks on their due days and this season's sowing and planting windows. It is yours alone and shown once; making a new one or turning it off stops the old one, and it stops when you leave the property (#301).
 - **Spreadsheet export:** a property's Settings page has an Export section with two downloads: every season's plantings, and every harvest, as CSV files that open in a spreadsheet. Any member can download them. Harvest weights are in your units, and a note that looks like a formula stays text (#301).
 - **Retired plants:** when the plant catalog retires a crop or variety, Hedgerow stops offering it in the catalog and when you add a planting. Its page says why it was retired and links to the plant to grow instead, if the catalog names one. Your plantings of it keep their dates and harvests, are marked "No longer offered", and can switch to the replacement with one button on the plantings page. The label "(removed from catalog)" on the plan now reads "(no longer offered)" too (#426).
@@ -37,11 +38,13 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Bug fixes
 
+- **Planting photos:** a photo larger than about 75 KB can be saved again; the server refused anything bigger, though the editor allows up to 280 KB. Requests other than a restore are now limited to 1 MB, and a reverse proxy in front needs to allow 50 MB for restores ([deploy guide](docs/deploy.md#https)).
 - **Impossible dates:** the soil test form says "Enter the date of the test" for a date that doesn't exist, such as 30 February, before saving, rather than letting the server refuse it. Deleting a harvest and the Today view treat such a date the same way the rest of the app does (#372).
 
 ### Documentation
 
 - [ADR 0055](docs/adr/0055-calendar-links.md): calendar links, one per member and property, shown once and kept only as a hash.
+- [ADR 0056](docs/adr/0056-property-backup.md): a property's backup file, and why a restore always makes a new property.
 
 ### Security
 

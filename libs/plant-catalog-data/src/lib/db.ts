@@ -66,4 +66,14 @@ export function isUniqueViolation(err: unknown): boolean {
   return e.code === '23505' || e.cause?.code === '23505';
 }
 
+/**
+ * True when a query broke any of the database's rules for its rows (Postgres
+ * class 23: unique, check, foreign key, not null), directly or wrapped by Drizzle.
+ */
+export function isIntegrityViolation(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: string; cause?: { code?: string } };
+  return [e.code, e.cause?.code].some((code) => code?.startsWith('23') === true);
+}
+
 export * from './schema';

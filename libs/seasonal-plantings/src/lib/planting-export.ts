@@ -1,4 +1,4 @@
-import type { Units } from '@hedgerow/shared-types';
+import { exportFilename, type Units } from '@hedgerow/shared-types';
 import type {
   GardenMembershipRepository,
   GardenRepository,
@@ -188,19 +188,6 @@ export class PlantingExportService {
       file === 'plantings'
         ? plantingsCsv(plantings)
         : harvestsCsv(plantings, await this.plantings.listHarvests(gardenId), units);
-    const today = new Date().toISOString().slice(0, 10);
-    return { filename: `${fileStem(garden?.name ?? '')}-${file}-${today}.csv`, body };
+    return { filename: exportFilename(garden?.name ?? '', file, new Date(), 'csv'), body };
   }
-}
-
-/** A property's name safe in a Content-Disposition header: lowercase letters, digits, dashes. */
-function fileStem(name: string): string {
-  const stem = name
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .join('-');
-  return stem || 'property';
 }
