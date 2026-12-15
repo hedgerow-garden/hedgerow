@@ -28,13 +28,21 @@ const entry = (over: Partial<CalendarEntryDto>): CalendarEntryDto =>
     planted: false,
     planned: false,
     windows: {
-      indoorStart: null,
+      indoorStart: {
+        earliest: { month: 2, day: 1 },
+        latest: { month: 2, day: 28 },
+        wrapsYear: false,
+      },
       outdoorSow: {
         earliest: { month: 3, day: 15 },
         latest: { month: 4, day: 30 },
         wrapsYear: false,
       },
-      transplant: null,
+      transplant: {
+        earliest: { month: 5, day: 1 },
+        latest: { month: 5, day: 31 },
+        wrapsYear: false,
+      },
       fallSow: { earliest: { month: 12, day: 1 }, latest: { month: 1, day: 15 }, wrapsYear: true },
       harvest: { earliest: { month: 6, day: 1 }, latest: { month: 7, day: 1 }, wrapsYear: false },
     },
@@ -99,7 +107,7 @@ describe('CalendarFeedService (ADR 0055)', () => {
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(ics).toContain('X-WR-CALNAME:Back\\; garden\\, 1 (Hedgerow)\r\n');
     const events = ics.split('BEGIN:VEVENT').slice(1);
-    expect(events).toHaveLength(5);
+    expect(events).toHaveLength(7);
     expect(events[0]).toBe(
       '\r\nUID:task-water-p1@hedgerow\r\nDTSTAMP:20260601T083015Z\r\n' +
         'DTSTART;VALUE=DATE:20260602\r\nDTEND;VALUE=DATE:20260603\r\n' +
@@ -113,12 +121,14 @@ describe('CalendarFeedService (ADR 0055)', () => {
     // The optional fertilize task and the planted leek are left out.
     expect(ics).not.toContain('Fertilize');
     expect(ics).not.toContain('Leek');
-    expect(events[3]).toContain('UID:window-outdoorSow-kale-2026-g1@hedgerow');
-    expect(events[3]).toContain('DTSTART;VALUE=DATE:20260315\r\nDTEND;VALUE=DATE:20260501');
-    expect(events[3]).toContain('SUMMARY:Sow Kale');
+    expect(events[3]).toContain('SUMMARY:Start Kale indoors');
+    expect(events[4]).toContain('UID:window-outdoorSow-kale-2026-g1@hedgerow');
+    expect(events[4]).toContain('DTSTART;VALUE=DATE:20260315\r\nDTEND;VALUE=DATE:20260501');
+    expect(events[4]).toContain('SUMMARY:Sow Kale');
+    expect(events[5]).toContain('SUMMARY:Plant out Kale');
     // A window across New Year ends in the next year.
-    expect(events[4]).toContain('DTSTART;VALUE=DATE:20261201\r\nDTEND;VALUE=DATE:20270116');
-    expect(events[4]).toContain('SUMMARY:Sow Kale for fall');
+    expect(events[6]).toContain('DTSTART;VALUE=DATE:20261201\r\nDTEND;VALUE=DATE:20270116');
+    expect(events[6]).toContain('SUMMARY:Sow Kale for fall');
   });
 
   it('folds long lines at 75 octets without splitting a character', async () => {
