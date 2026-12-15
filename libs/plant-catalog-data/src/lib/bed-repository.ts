@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import { gardenBeds } from './schema';
 
 /** A property's beds: their names, site, area, and shape on the plan. */
@@ -53,26 +53,28 @@ export class BedRepository {
     station?: string | null;
     mulch?: string;
   }) {
-    const [row] = await this.db
-      .insert(gardenBeds)
-      .values({
-        id: input.id,
-        gardenId: input.gardenId,
-        name: input.name,
-        nameNormalized: input.nameNormalized,
-        originXInches: input.originXInches,
-        originYInches: input.originYInches,
-        lengthInches: input.lengthInches,
-        widthInches: input.widthInches,
-        orientation: input.orientation ?? 0,
-        sun: input.sun ?? null,
-        areaId: input.areaId,
-        ...(input.site ? { site: input.site } : {}),
-        ...(input.station ? { station: input.station } : {}),
-        ...(input.mulch ? { mulch: input.mulch } : {}),
-      })
-      .returning();
-    return row!;
+    const row = returnedRow(
+      await this.db
+        .insert(gardenBeds)
+        .values({
+          id: input.id,
+          gardenId: input.gardenId,
+          name: input.name,
+          nameNormalized: input.nameNormalized,
+          originXInches: input.originXInches,
+          originYInches: input.originYInches,
+          lengthInches: input.lengthInches,
+          widthInches: input.widthInches,
+          orientation: input.orientation ?? 0,
+          sun: input.sun ?? null,
+          areaId: input.areaId,
+          ...(input.site ? { site: input.site } : {}),
+          ...(input.station ? { station: input.station } : {}),
+          ...(input.mulch ? { mulch: input.mulch } : {}),
+        })
+        .returning(),
+    );
+    return row;
   }
 
   async rename(gardenId: string, id: string, name: string, nameNormalized: string) {

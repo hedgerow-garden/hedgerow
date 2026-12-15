@@ -22,8 +22,10 @@ export class FailureLimiter {
    */
   retryAfterMs(key: string): number {
     const recent = this.recent(key);
-    if (recent.length < this.max) return 0;
-    return recent[recent.length - this.max]! + this.windowMs - this.now();
+    // The failure that has to age out before one more is allowed.
+    const oldest = recent.length < this.max ? undefined : recent[recent.length - this.max];
+    if (oldest === undefined) return 0;
+    return oldest + this.windowMs - this.now();
   }
 
   fail(key: string): void {

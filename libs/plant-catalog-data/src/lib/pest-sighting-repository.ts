@@ -5,7 +5,7 @@ import type {
   PestSightingDto,
   PestSource,
 } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import {
   catalogPests,
   gardenBeds,
@@ -122,8 +122,10 @@ export class PestSightingRepository {
     crops: string[];
     createdBy: string;
   }): Promise<string> {
-    const [row] = await this.db.insert(gardenPests).values(input).returning({ id: gardenPests.id });
-    return row!.id;
+    const row = returnedRow(
+      await this.db.insert(gardenPests).values(input).returning({ id: gardenPests.id }),
+    );
+    return row.id;
   }
 
   /** Renames a property's pest or changes its crops. Throws a unique violation when the name is taken. */
@@ -163,11 +165,13 @@ export class PestSightingRepository {
   }
 
   async insertSighting(input: NewPestSighting): Promise<string> {
-    const [row] = await this.db
-      .insert(gardenPestSightings)
-      .values(input)
-      .returning({ id: gardenPestSightings.id });
-    return row!.id;
+    const row = returnedRow(
+      await this.db
+        .insert(gardenPestSightings)
+        .values(input)
+        .returning({ id: gardenPestSightings.id }),
+    );
+    return row.id;
   }
 
   /** Changes a sighting's day, how bad it was, or its note. */

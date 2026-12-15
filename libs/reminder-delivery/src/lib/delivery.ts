@@ -52,28 +52,39 @@ export class ReminderDelivery {
   async run(day: string): Promise<{ push: number; email: number }> {
     const sent = { push: 0, email: 0 };
     for (const recipient of await this.store.recipients()) {
-      const wantsPush = this.senders.push && recipient.push.length > 0;
-      const wantsEmail = this.senders.email && recipient.emailDigest;
-      if (!wantsPush && !wantsEmail) continue;
-      let today: TodayDto;
-      try {
-        today = await this.today(recipient.userId, day);
-      } catch {
-        continue;
-      }
-      if (wantsPush && (await this.sendPush(recipient, today, day))) sent.push += 1;
-      if (wantsEmail && (await this.sendEmail(recipient, today, day))) sent.email += 1;
+      const done = await this.deliver(recipient, day);
+      if (done.push) sent.push += 1;
+      if (done.email) sent.email += 1;
     }
     return sent;
   }
 
-  private async sendPush(recipient: Recipient, today: TodayDto, day: string) {
+  /** One member's push and email for the day: whether each was delivered. */
+  private async deliver(recipient: Recipient, day: string) {
+    const none = { push: false, email: false };
+    const push = recipient.push.length > 0 ? this.senders.push : undefined;
+    const email = recipient.emailDigest ? this.senders.email : undefined;
+    if (!push && !email) return none;
+    let today: TodayDto;
+    try {
+      today = await this.today(recipient.userId, day);
+    } catch {
+      // This member's Today failing skips them for the day; the others still get theirs.
+      return none;
+    }
+    return {
+      push: push ? await this.sendPush(push, recipient, today, day) : false,
+      email: email ? await this.sendEmail(email, recipient, today, day) : false,
+    };
+  }
+
+  private async sendPush(push: PushSender, recipient: Recipient, today: TodayDto, day: string) {
     const payload = pushMessage(today.tasks, today.alerts ?? [], recipient.units);
     if (!payload || !(await this.store.claim(recipient.userId, 'push', day))) return false;
     let delivered = false;
     for (const subscription of recipient.push) {
       try {
-        const result = await this.senders.push!.send(subscription, payload);
+        const result = await push.send(subscription, payload);
         if (result === 'gone') await this.store.removePush(subscription.endpoint);
         else delivered = true;
       } catch {
@@ -84,11 +95,11 @@ export class ReminderDelivery {
     return delivered;
   }
 
-  private async sendEmail(recipient: Recipient, today: TodayDto, day: string) {
+  private async sendEmail(email: EmailSender, recipient: Recipient, today: TodayDto, day: string) {
     const message = digestEmail(today.tasks, this.appUrl, today.alerts ?? [], recipient.units);
     if (!message || !(await this.store.claim(recipient.userId, 'email', day))) return false;
     try {
-      await this.senders.email!.send(recipient.email, message.subject, message.text);
+      await email.send(recipient.email, message.subject, message.text);
       return true;
     } catch {
       await this.store.release(recipient.userId, 'email', day);

@@ -122,6 +122,12 @@ function dayAfter(today: string): string {
   return next.toISOString().slice(0, 10);
 }
 
+/** A row read back after this request wrote it: gone only if someone deleted it in between. */
+function readBack<T>(row: T | null | undefined, gone: () => Error): T {
+  if (row == null) throw gone();
+  return row;
+}
+
 /**
  * Pest sightings and a property's own pests. Members read; owners and
  * collaborators write. Where a method takes `today`, it is the server's date
@@ -217,7 +223,10 @@ export class PestSightingService {
       recordedBy: userId,
     });
     if (pest.catalogPestId) await this.ignored.restore(gardenId, pest.catalogPestId);
-    return (await this.store.getSighting(gardenId, id))!;
+    return readBack(
+      await this.store.getSighting(gardenId, id),
+      PEST_SIGHTING_ERRORS.sightingNotFound,
+    );
   }
 
   /**
@@ -244,7 +253,10 @@ export class PestSightingService {
       ...patch,
       ...(patch.note !== undefined ? { note: patch.note || null } : {}),
     });
-    return (await this.store.getSighting(gardenId, id))!;
+    return readBack(
+      await this.store.getSighting(gardenId, id),
+      PEST_SIGHTING_ERRORS.sightingNotFound,
+    );
   }
 
   async deleteSighting(gardenId: string, userId: string, id: string): Promise<void> {
@@ -268,7 +280,10 @@ export class PestSightingService {
       crops,
       createdBy: userId,
     });
-    return (await this.store.getGardenPest(gardenId, id))!;
+    return readBack(
+      await this.store.getGardenPest(gardenId, id),
+      PEST_SIGHTING_ERRORS.pestNotFound,
+    );
   }
 
   /** Renames one of the property's own pests, or changes the crops it attacks. */
@@ -284,7 +299,10 @@ export class PestSightingService {
     }
     const crops = await this.checkPest(gardenId, input, id);
     await this.store.updateGardenPest(gardenId, id, { name: input.name.trim(), crops });
-    return (await this.store.getGardenPest(gardenId, id))!;
+    return readBack(
+      await this.store.getGardenPest(gardenId, id),
+      PEST_SIGHTING_ERRORS.pestNotFound,
+    );
   }
 
   /** Deletes one of the property's own pests; refused while sightings name it. */

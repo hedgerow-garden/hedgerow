@@ -65,68 +65,61 @@ function flagKey(flag: LayoutFlagDto): string {
   return `${flag.kind}:${[...flag.plantingIds].sort().join(',')}`;
 }
 
-// ponytail: cognitive complexity 22 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
-function layoutProblems(beds: EvaluateBed[], plantings: EvaluatePlanting[]): LayoutFlagDto[] {
-  const flags: LayoutFlagDto[] = [];
-  const bedById = new Map(beds.map((b) => [b.id, b]));
-  const placed = plantings.filter((p) => p.placement);
+/** A planting on the plan, with where it is. */
+type Placed = { planting: EvaluatePlanting; placement: NonNullable<EvaluatePlanting['placement']> };
 
-  for (const planting of placed) {
-    const placement = planting.placement!;
+function layoutProblems(beds: EvaluateBed[], plantings: EvaluatePlanting[]): LayoutFlagDto[] {
+  const placed = plantings.flatMap((planting): Placed[] =>
+    planting.placement ? [{ planting, placement: planting.placement }] : [],
+  );
+  return [...fitProblems(beds, placed), ...spacingProblems(placed)];
+}
+
+/** Plantings with no spacing to check, or outside their bed or too near its edge. */
+function fitProblems(beds: EvaluateBed[], placed: Placed[]): LayoutFlagDto[] {
+  const bedById = new Map(beds.map((b) => [b.id, b]));
+  return placed.flatMap(({ planting, placement }): LayoutFlagDto[] => {
     if (planting.spacingInches === null) {
-      flags.push({ kind: 'unavailable', plantingIds: [planting.id], blocking: false });
-      continue;
+      return [{ kind: 'unavailable', plantingIds: [planting.id], blocking: false }];
     }
-    const bed = bedById.get(placement.bedId);
-    if (!bed?.geometry) {
-      flags.push({ kind: 'fit', plantingIds: [planting.id], blocking: true });
-      continue;
-    }
-    if (
-      !placementFits(
+    const geometry = bedById.get(placement.bedId)?.geometry;
+    const fits =
+      geometry &&
+      placementFits(
         placement.xInches,
         placement.yInches,
-        bed.geometry.lengthInches,
-        bed.geometry.widthInches,
+        geometry.lengthInches,
+        geometry.widthInches,
         planting.spacingInches,
-      )
-    ) {
-      flags.push({ kind: 'fit', plantingIds: [planting.id], blocking: true });
-    }
-  }
+      );
+    return fits ? [] : [{ kind: 'fit', plantingIds: [planting.id], blocking: true }];
+  });
+}
 
-  const byBed = new Map<string, EvaluatePlanting[]>();
-  for (const planting of placed) {
-    const bedId = planting.placement!.bedId;
-    const list = byBed.get(bedId) ?? [];
-    list.push(planting);
-    byBed.set(bedId, list);
+/** Pairs in one bed closer than either needs. */
+function spacingProblems(placed: Placed[]): LayoutFlagDto[] {
+  const byBed = new Map<string, Placed[]>();
+  for (const p of placed) {
+    const list = byBed.get(p.placement.bedId);
+    if (list) list.push(p);
+    else byBed.set(p.placement.bedId, [p]);
   }
+  return [...byBed.values()].flatMap((group) =>
+    group.flatMap((a, i) => group.slice(i + 1).flatMap((b) => tooClose(a, b))),
+  );
+}
 
-  for (const group of byBed.values()) {
-    for (let i = 0; i < group.length; i++) {
-      for (let j = i + 1; j < group.length; j++) {
-        const a = group[i]!;
-        const b = group[j]!;
-        const required = pairRequiredSpacing(a.spacingInches, b.spacingInches);
-        if (required === null) continue;
-        const dist = centerDistance(
-          a.placement!.xInches,
-          a.placement!.yInches,
-          b.placement!.xInches,
-          b.placement!.yInches,
-        );
-        if (dist < required) {
-          flags.push({
-            kind: 'spacing',
-            plantingIds: [a.id, b.id],
-            blocking: true,
-          });
-        }
-      }
-    }
-  }
-
-  return flags;
+/** A spacing flag for two plantings closer than either needs, or none. */
+function tooClose(a: Placed, b: Placed): LayoutFlagDto[] {
+  const required = pairRequiredSpacing(a.planting.spacingInches, b.planting.spacingInches);
+  if (required === null) return [];
+  const dist = centerDistance(
+    a.placement.xInches,
+    a.placement.yInches,
+    b.placement.xInches,
+    b.placement.yInches,
+  );
+  return dist < required
+    ? [{ kind: 'spacing', plantingIds: [a.planting.id, b.planting.id], blocking: true }]
+    : [];
 }

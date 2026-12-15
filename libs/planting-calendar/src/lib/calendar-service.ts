@@ -16,7 +16,13 @@ import type {
   PlantingAreaRepository,
   PlantRepository,
 } from '@hedgerow/plant-catalog-data';
-import { allowsPlant, homeFor, lifeForPlant, gardenAccess } from '@hedgerow/shared-types';
+import {
+  allowsPlant,
+  homeFor,
+  lifeForPlant,
+  gardenAccess,
+  localDateOf,
+} from '@hedgerow/shared-types';
 import { CALENDAR_ERRORS } from './domain-error';
 import { overlapsThisWeek } from './this-week';
 import {
@@ -158,14 +164,13 @@ export class CalendarService {
       lastFrost: pair(garden.lastFrostMonth, garden.lastFrostDay),
       firstFrost: pair(garden.firstFrostMonth, garden.firstFrostDay),
     };
-    const [y, m, d] = firstSowOn.split('-').map(Number);
     return sowingPlan(
       frost,
       guidanceFromRow(plant, garden.hardinessZone),
       plant.daysToMaturity,
       plant.frostTolerance === 'tender',
       startMethod,
-      windowYear(frost, new Date(y!, m! - 1, d)),
+      windowYear(frost, localDateOf(firstSowOn)),
       warmClimate(plant, garden.monthlyMeanC ?? null),
     );
   }

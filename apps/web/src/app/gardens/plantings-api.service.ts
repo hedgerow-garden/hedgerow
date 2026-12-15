@@ -88,11 +88,9 @@ export class PlantingsApiService {
     body: PlantingCreateDto,
     preview?: PlantingPreview,
   ): Promise<ClientPlantingList> {
-    const payload: PlantingCreateDto = {
-      ...body,
-      id: body.id ?? crypto.randomUUID(),
-      clientMutationId: body.clientMutationId ?? crypto.randomUUID(),
-    };
+    const id = body.id ?? crypto.randomUUID();
+    const clientMutationId = body.clientMutationId ?? crypto.randomUUID();
+    const payload: PlantingCreateDto = { ...body, id, clientMutationId };
     try {
       await firstValueFrom(
         this.http.post<PlantingListDto>(`${API}/gardens/${gardenId}/plantings`, payload, {
@@ -103,13 +101,13 @@ export class PlantingsApiService {
     } catch (err) {
       this.rethrowClientError(err);
       await this.enqueue({
-        key: this.queue.entityKey('planting', payload.id!),
+        key: this.queue.entityKey('planting', id),
         kind: 'planting',
         gardenId,
         op: 'create',
         body: payload,
         preview,
-        clientMutationId: payload.clientMutationId!,
+        clientMutationId,
         updatedAt: Date.now(),
       });
       await this.invalidateLayout(gardenId);
@@ -169,7 +167,8 @@ export class PlantingsApiService {
   }
 
   async createBed(gardenId: string, body: BedCreateDto): Promise<NamedBedDto> {
-    const payload: BedCreateDto = { ...body, id: body.id ?? crypto.randomUUID() };
+    const id = body.id ?? crypto.randomUUID();
+    const payload: BedCreateDto = { ...body, id };
     try {
       return await firstValueFrom(
         this.http.post<NamedBedDto>(`${API}/gardens/${gardenId}/beds`, payload, {
@@ -179,7 +178,7 @@ export class PlantingsApiService {
     } catch (err) {
       this.rethrowClientError(err);
       await this.enqueue({
-        key: this.queue.entityKey('bed', payload.id!),
+        key: this.queue.entityKey('bed', id),
         kind: 'bed',
         gardenId,
         op: 'create',
@@ -188,7 +187,7 @@ export class PlantingsApiService {
         updatedAt: Date.now(),
       });
       return {
-        id: payload.id!,
+        id,
         name: payload.name,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -290,7 +289,8 @@ export class PlantingsApiService {
 
   private async play(item: QueueItem) {
     const { gardenId } = item;
-    const id = item.key.split(':')[1]!;
+    // Keys are `kind:id` (PlantingsOfflineQueue.entityKey).
+    const id = item.key.slice(item.key.indexOf(':') + 1);
     if (item.kind === 'planting') {
       if (item.op === 'create') {
         await firstValueFrom(

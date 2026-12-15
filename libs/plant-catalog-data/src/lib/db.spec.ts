@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { Pool } from 'pg';
-import { createDb } from './db';
+import { createDb, returnedRow } from './db';
 
 let pool: Pool | undefined;
 
@@ -33,4 +33,9 @@ test('passes a statement timeout to the pool when asked', () => {
   expect(
     (pool as unknown as { options: { statement_timeout?: number } }).options.statement_timeout,
   ).toBe(30_000);
+});
+
+test('returnedRow gives the row a write returned, and refuses none', () => {
+  expect(returnedRow([{ id: 'a' }])).toEqual({ id: 'a' });
+  expect(() => returnedRow([])).toThrow('The database returned no row for a write');
 });

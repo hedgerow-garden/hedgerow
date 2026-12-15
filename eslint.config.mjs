@@ -46,7 +46,6 @@ export default tseslint.config(
       ],
       // `() => void x()` and `(e) => this.save(e)` are deliberate shorthand.
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
-      '@typescript-eslint/no-non-null-assertion': 'off',
       'sonarjs/no-nested-conditional': 'off',
       // `navigator.onLine === false` is deliberate: Node's navigator has no
       // onLine, so `!navigator.onLine` would read as offline in tests.

@@ -84,15 +84,21 @@ function monthDayOf(doy: number): MonthDay {
   return { month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
-function median(values: number[]): number {
+/** The value at a rank of the sorted values; the callers pass at least one. */
+function ranked(values: number[], rank: (length: number) => number): number {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor((sorted.length - 1) / 2)]!;
+  const value = sorted[rank(sorted.length)];
+  if (value === undefined) throw new Error('No values to rank');
+  return value;
+}
+
+function median(values: number[]): number {
+  return ranked(values, (n) => Math.floor((n - 1) / 2));
 }
 
 /** Nearest-rank percentile (0–1) of `values`. */
 function percentile(values: number[], p: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)]!;
+  return ranked(values, (n) => Math.max(0, Math.ceil(p * n) - 1));
 }
 
 /**
@@ -184,17 +190,17 @@ export function climateFromDailyMinimums(
 
 /** Mean of the daily means in each calendar month, to a tenth; null unless every month has a year's worth. */
 function monthlyMeans(time: readonly string[], means: readonly (number | null)[]): number[] | null {
-  const sums = new Array<number>(12).fill(0);
-  const counts = new Array<number>(12).fill(0);
+  const months = Array.from({ length: 12 }, () => ({ sum: 0, count: 0 }));
   for (let i = 0; i < time.length; i++) {
     const t = means[i];
-    const month = Number(time[i]?.slice(5, 7));
-    if (t == null || !Number.isFinite(t) || !(month >= 1 && month <= 12)) continue;
-    sums[month - 1]! += t;
-    counts[month - 1]! += 1;
+    // Undefined for a month outside 1–12, as for a malformed day.
+    const month = months[Number(time[i]?.slice(5, 7)) - 1];
+    if (t == null || !Number.isFinite(t) || !month) continue;
+    month.sum += t;
+    month.count += 1;
   }
-  if (counts.some((n) => n < 28)) return null;
-  return sums.map((sum, m) => Math.round((sum / counts[m]!) * 10) / 10);
+  if (months.some((m) => m.count < 28)) return null;
+  return months.map((m) => Math.round((m.sum / m.count) * 10) / 10);
 }
 
 /**

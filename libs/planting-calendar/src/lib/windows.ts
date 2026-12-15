@@ -17,7 +17,9 @@ export interface GardenFrost {
 /**
  * Whether a property has both frost dates, which frost-anchored windows need.
  */
-export function frostComplete(frost: GardenFrost): boolean {
+export function frostComplete(
+  frost: GardenFrost,
+): frost is { lastFrost: MonthDayDto; firstFrost: MonthDayDto } {
   return frost.lastFrost != null && frost.firstFrost != null;
 }
 
@@ -225,7 +227,7 @@ export function sowingPlan(
   } else if (frostComplete(frost) && daysToMaturity != null && daysToMaturity > 0) {
     const firstFrostYear = seasonWraps(frost) ? year + 1 : year;
     const back = daysToMaturity + FALL_FACTOR_DAYS + (frostTender ? FALL_FACTOR_DAYS : 0);
-    lastSowOn = isoOf(addDays(frost.firstFrost!, -back, firstFrostYear));
+    lastSowOn = isoOf(addDays(frost.firstFrost, -back, firstFrostYear));
   }
   return { windows, lastSowOn };
 }

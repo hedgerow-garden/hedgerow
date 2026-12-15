@@ -218,11 +218,13 @@ export class GardenRemindersPage implements OnInit {
     const byBed = new Map<string, ClientReminderItem[]>();
     for (const item of items) {
       const name = item.bedName?.trim() || 'Not in a bed';
-      if (!byBed.has(name)) {
-        byBed.set(name, []);
+      let list = byBed.get(name);
+      if (!list) {
+        list = [];
+        byBed.set(name, list);
         order.push(name);
       }
-      byBed.get(name)!.push(item);
+      list.push(item);
     }
     order.sort((a, b) => {
       if (a === 'Not in a bed') return 1;

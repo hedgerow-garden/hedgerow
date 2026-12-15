@@ -99,22 +99,26 @@ export function hitTestPlan(
   const drawnBeds = [...beds].reverse();
   for (const bed of drawnBeds) {
     if (!bed.geometry) continue;
-    const box = bedBox(bed);
+    const box = bedBox(bed.geometry);
     if (inHandle(planX, planY, box, handleInches)) {
       return { kind: 'bed-handle', bedId: bed.id };
     }
   }
   for (const bed of drawnBeds) {
     if (!bed.geometry) continue;
-    if (inBox(planX, planY, bedBox(bed))) {
+    if (inBox(planX, planY, bedBox(bed.geometry))) {
       return { kind: 'bed', bedId: bed.id };
     }
   }
   return { kind: 'empty' };
 }
 
-function bedBox(bed: LayoutBedDto): { x0: number; y0: number; x1: number; y1: number } {
-  const geo = bed.geometry!;
+function bedBox(geo: NonNullable<LayoutBedDto['geometry']>): {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+} {
   const size = bedPlanSize(geo);
   return {
     x0: geo.originXInches,

@@ -69,8 +69,9 @@ export class PlantCatalogCacheService {
       const area = opts.area;
       items = items.filter((p) => allowsPlant(area, p.plantType));
     }
-    if (opts.zone !== undefined) {
-      items = items.filter((p) => p.zoneMin <= opts.zone! && opts.zone! <= p.zoneMax);
+    const zone = opts.zone;
+    if (zone !== undefined) {
+      items = items.filter((p) => p.zoneMin <= zone && zone <= p.zoneMax);
     }
     if (opts.q?.trim()) {
       const q = opts.q.trim().toLowerCase();

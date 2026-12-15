@@ -21,6 +21,16 @@ describe.skipIf(!liveEnabled)('error answers', () => {
     expect(await res.json()).toEqual({ error: { code: 'NOT_FOUND', message: 'Plant not found' } });
   });
 
+  test('a day given twice is not read as a day', async () => {
+    const client = new LiveClient();
+    await client.register(uniqueEmail('twice-as-of'));
+    // Express makes a repeated query parameter an array; the day falls back to today
+    // rather than being misread or failing.
+    const res = await client.get('/api/gardens/today?asOf=2026-06-01&asOf=2026-06-02');
+    expect(res.status()).toBe(200);
+    expect(await res.json()).toMatchObject({ tasks: [], gardens: [] });
+  });
+
   test('malformed JSON is a validation error', async () => {
     const res = await fetch(`${API_ORIGIN}/api/auth/login`, {
       method: 'POST',

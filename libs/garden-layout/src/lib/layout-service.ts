@@ -270,7 +270,6 @@ export class LayoutService {
       soilTest: soilTests.beds.get(row.id) ?? null,
     }));
     const plantings = plantingRows.map((row) => {
-      const placed = row.layoutXInches !== null && row.layoutYInches !== null && row.bedId !== null;
       return {
         id: row.id,
         plantId: row.plantId,
@@ -294,14 +293,15 @@ export class LayoutService {
         plannedOn: (row as { plannedOn?: string | null }).plannedOn ?? null,
         plantedOn: (row as { plantedOn?: string | null }).plantedOn ?? null,
         trayId: (row as { trayId?: string | null }).trayId ?? null,
-        placement: placed
-          ? {
-              plantingId: row.id,
-              bedId: row.bedId!,
-              xInches: row.layoutXInches!,
-              yInches: row.layoutYInches!,
-            }
-          : null,
+        placement:
+          row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
+            ? {
+                plantingId: row.id,
+                bedId: row.bedId,
+                xInches: row.layoutXInches,
+                yInches: row.layoutYInches,
+              }
+            : null,
       };
     });
     const areas: LayoutAreaDto[] = areaRows.map((row) => ({

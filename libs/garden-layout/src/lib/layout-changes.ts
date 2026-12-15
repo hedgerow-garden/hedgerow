@@ -24,18 +24,22 @@ export interface LayoutChanges {
 /** The bed shapes, walkways, and placements a layout save writes. */
 export function layoutPutBody(layout: GardenLayoutDto): LayoutPutDto {
   return {
-    beds: layout.beds
-      .filter((b) => b.geometry)
-      .map((b) => ({
-        id: b.id,
-        originXInches: b.geometry!.originXInches,
-        originYInches: b.geometry!.originYInches,
-        lengthInches: b.geometry!.lengthInches,
-        widthInches: b.geometry!.widthInches,
-        orientation: b.geometry!.orientation,
-      })),
+    beds: layout.beds.flatMap(({ id, geometry: g }) =>
+      g
+        ? [
+            {
+              id,
+              originXInches: g.originXInches,
+              originYInches: g.originYInches,
+              lengthInches: g.lengthInches,
+              widthInches: g.widthInches,
+              orientation: g.orientation,
+            },
+          ]
+        : [],
+    ),
     areas: layout.areas ?? [],
-    placements: layout.plantings.filter((p) => p.placement).map((p) => p.placement!),
+    placements: layout.plantings.flatMap((p) => (p.placement ? [p.placement] : [])),
   };
 }
 

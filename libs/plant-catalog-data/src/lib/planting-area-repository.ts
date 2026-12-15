@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { AreaKind } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import { gardenAreas } from './schema';
 
 const AREA_NAMES: Record<AreaKind, string> = {
@@ -100,15 +100,17 @@ export class PlantingAreaRepository {
   }
 
   private async insert(gardenId: string, name: string, kind: AreaKind) {
-    const [row] = await this.db
-      .insert(gardenAreas)
-      .values({
-        gardenId,
-        name,
-        nameNormalized: normalizeName(name),
-        kind,
-      })
-      .returning();
-    return row!;
+    const row = returnedRow(
+      await this.db
+        .insert(gardenAreas)
+        .values({
+          gardenId,
+          name,
+          nameNormalized: normalizeName(name),
+          kind,
+        })
+        .returning(),
+    );
+    return row;
   }
 }

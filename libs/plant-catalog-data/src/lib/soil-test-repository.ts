@@ -5,7 +5,7 @@ import type {
   SoilTestDto,
   SoilTestOwner,
 } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import { gardenAreas, gardenBeds, gardenSoilTests } from './schema';
 
 type Row = typeof gardenSoilTests.$inferSelect;
@@ -57,11 +57,13 @@ export class SoilTestRepository {
   constructor(private readonly db: AppDatabase) {}
 
   async insert(owner: SoilTestOwner, input: SoilTestCreateDto): Promise<SoilTestDto> {
-    const [row] = await this.db
-      .insert(gardenSoilTests)
-      .values({ ...owner, ...input })
-      .returning();
-    return toDto(row!);
+    const row = returnedRow(
+      await this.db
+        .insert(gardenSoilTests)
+        .values({ ...owner, ...input })
+        .returning(),
+    );
+    return toDto(row);
   }
 
   async delete(owner: SoilTestOwner, id: string): Promise<boolean> {
