@@ -12,7 +12,7 @@ async function fillDate(input: Locator, value: string) {
   }, value);
 }
 
-test('harvests logged on a planting and on a Harvest task add up by crop, and download as CSV', async ({
+test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, and reach a calendar link', async ({
   browser,
 }) => {
   const page = await signedInPage(browser, `harvests-${Date.now()}@example.com`);
@@ -74,4 +74,15 @@ test('harvests logged on a planting and on a Harvest task add up by crop, and do
     '\uFEFFDate,Plant,Variety,Season,Bed,Weight (lb),Picked,Planting ID',
   );
   expect(harvests.text).toMatch(new RegExp(`\\r\\n${y}-06-01,Tomato,Cherry,${y},[^,]*,2,`));
+
+  // A calendar link, shown once, serves the property's tasks to a calendar app (ADR 0055).
+  await page.getByRole('button', { name: 'Make a calendar link' }).click();
+  const link = await page.getByRole('textbox', { name: 'Calendar link' }).inputValue();
+  expect(link).toMatch(/\/api\/calendar\.ics\?token=[0-9a-f]{64}$/);
+  const feed = await page.request.get(link);
+  expect(feed.headers()['content-type']).toBe('text/calendar; charset=utf-8');
+  expect(await feed.text()).toContain('BEGIN:VEVENT');
+  await page.getByRole('button', { name: 'Turn off' }).click();
+  await expect(page.getByRole('button', { name: 'Make a calendar link' })).toBeVisible();
+  expect((await page.request.get(link)).status()).toBe(404);
 });

@@ -27,11 +27,13 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Calendar link:** Settings → Export → Calendar makes a link that a calendar app subscribes to, showing the property's tasks on their due days and this season's sowing and planting windows. It is yours alone and shown once; making a new one or turning it off stops the old one, and it stops when you leave the property (#301).
 - **Spreadsheet export:** a property's Settings page has an Export section with two downloads: every season's plantings, and every harvest, as CSV files that open in a spreadsheet. Any member can download them. Harvest weights are in your units, and a note that looks like a formula stays text (#301).
 - **Retired plants:** when the plant catalog retires a crop or variety, Hedgerow stops offering it in the catalog and when you add a planting. Its page says why it was retired and links to the plant to grow instead, if the catalog names one. Your plantings of it keep their dates and harvests, are marked "No longer offered", and can switch to the replacement with one button on the plantings page. The label "(removed from catalog)" on the plan now reads "(no longer offered)" too (#426).
 
 ### Improvements
 
+- **Tokens out of the web log:** the `web` container's access log records each path without its query string or Referer, so password reset and calendar link tokens no longer appear in `docker compose logs web`. If your reverse proxy keeps an access log, set it to do the same ([deploy guide](docs/deploy.md#logs)).
 
 ### Bug fixes
 
@@ -39,6 +41,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Documentation
 
+- [ADR 0055](docs/adr/0055-calendar-links.md): calendar links, one per member and property, shown once and kept only as a hash.
 
 ### Security
 

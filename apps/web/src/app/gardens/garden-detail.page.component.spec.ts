@@ -50,6 +50,7 @@ async function render(myRole: GardenRole = 'owner', over: Partial<GardenDetailDt
   const api = {
     detail: vi.fn(async () => garden({ myRole, ...over })),
     patch: vi.fn(async () => refilled),
+    calendarFeed: vi.fn(async () => ({ madeAt: null })),
     season: vi.fn(async () => ({
       openYear: 2026,
       closedYear: null,

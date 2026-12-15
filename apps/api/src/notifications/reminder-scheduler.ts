@@ -7,19 +7,13 @@ import {
 } from '@nestjs/common';
 import { NotificationRepository, type AppDatabase } from '@hedgerow/plant-catalog-data';
 import { ReminderDelivery, todayFor } from '@hedgerow/reminder-delivery';
+import { localDay } from '../common/local-day';
 import { DATABASE } from '../database/database.tokens';
 import { todaySources } from '../gardens/today-sources';
 import { notificationConfig } from './notification-config';
 import { smtpEmailSender, webPushSender } from './senders';
 
 const CHECK_EVERY_MS = 10 * 60 * 1000;
-
-/** The server's calendar day, `YYYY-MM-DD`. */
-export function localDay(now: Date): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
 
 /**
  * Sends the day's reminders once the configured hour has passed, in the

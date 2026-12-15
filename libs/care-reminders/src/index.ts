@@ -13,3 +13,4 @@ export {
   type WaterDue,
 } from './lib/water-balance';
 export { CareReminderService } from './lib/care-reminder-service';
+export { CalendarFeedService, type CalendarFeedSources } from './lib/calendar-feed';

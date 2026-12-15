@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { notificationConfig } from './notification-config';
-import { localDay } from './reminder-scheduler';
+import { localDay } from '../common/local-day';
 
 describe('notificationConfig', () => {
   it('turns a channel on only when it is set up', () => {

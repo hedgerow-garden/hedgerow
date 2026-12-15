@@ -105,6 +105,32 @@ export const passwordResets = pgTable(
   (t) => [index('password_resets_user_id_idx').on(t.userId)],
 );
 
+/**
+ * A member's calendar link for a property: one each, shown once. Only the
+ * token's SHA-256 is stored; a new link replaces the row. The link stops
+ * working when the member leaves the property, and goes with either.
+ *
+ * @see ADR 0055
+ */
+export const calendarFeeds = pgTable(
+  'calendar_feeds',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    gardenId: uuid('garden_id')
+      .notNull()
+      .references(() => gardens.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('calendar_feeds_user_garden_uidx').on(t.userId, t.gardenId),
+    index('calendar_feeds_garden_id_idx').on(t.gardenId),
+  ],
+);
+
 export const plants = pgTable(
   'plants',
   {
