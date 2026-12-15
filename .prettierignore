@@ -7,3 +7,5 @@ pnpm-lock.yaml
 package-lock.json
 *.md
 libs/plant-provider/catalog
+# Written by drizzle-kit; formatting them would keep npm from passing --name to it.
+libs/plant-catalog-data/migrations/meta
