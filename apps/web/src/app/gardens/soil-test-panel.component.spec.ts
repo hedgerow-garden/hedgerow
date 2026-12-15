@@ -152,6 +152,9 @@ describe('checkTest', () => {
   it('matches the server’s rules', () => {
     expect(checkTest(ok, '2026-06-01')).toBe('');
     expect(checkTest({ ...ok, testedOn: '' }, '2026-06-01')).toBe('Enter the date of the test');
+    expect(checkTest({ ...ok, testedOn: '2026-02-30' }, '2026-06-01')).toBe(
+      'Enter the date of the test',
+    );
     expect(checkTest({ ...ok, testedOn: '2026-07-01' }, '2026-06-01')).toContain('future');
     expect(checkTest({ ...ok, ph: 15 }, '2026-06-01')).toContain('pH');
     expect(checkTest({ ...ok, ph: null, organicMatterPct: 120 }, '2026-06-01')).toContain(

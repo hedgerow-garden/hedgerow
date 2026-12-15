@@ -1,7 +1,12 @@
 import { Component, computed, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { soilTestNotes } from '@hedgerow/garden-layout';
-import type { NutrientLevel, SoilTestCreateDto, SoilTestDto } from '@hedgerow/shared-types';
+import {
+  isIsoDate,
+  type NutrientLevel,
+  type SoilTestCreateDto,
+  type SoilTestDto,
+} from '@hedgerow/shared-types';
 import { formatDay } from '@hedgerow/web-ui';
 
 function localToday(): string {
@@ -259,7 +264,7 @@ export class SoilTestPanel {
 
 /** The same rules as the server's, so a mistake shows before the request. */
 export function checkTest(test: SoilTestCreateDto, today: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(test.testedOn)) return 'Enter the date of the test';
+  if (!isIsoDate(test.testedOn)) return 'Enter the date of the test';
   if (test.testedOn > today) return 'The test date cannot be in the future';
   if (test.ph != null && (test.ph < 0 || test.ph > 14)) return 'pH is between 0 and 14';
   if (test.organicMatterPct != null && (test.organicMatterPct < 0 || test.organicMatterPct > 100))

@@ -18,6 +18,8 @@ import type {
 } from '@hedgerow/shared-types';
 import {
   MAX_SUCCESSION_SOWINGS,
+  addIsoDateDays,
+  diffIsoDateDays,
   type Transaction,
   plantName,
   lifeForPlant,
@@ -35,7 +37,7 @@ import type {
   TrayRepository,
 } from '@hedgerow/plant-catalog-data';
 import { domainError, PLANTING_ERRORS } from './domain-error';
-import { addDays, assertDatePair, diffDays, plannedOrPlanted, utcToday } from './dates';
+import { assertDatePair, plannedOrPlanted, utcToday } from './dates';
 import { isAreaKind, toAreaDto, toBedDto, toStation, toTrayDto } from './bed-service';
 
 /**
@@ -283,7 +285,7 @@ export class PlantingService {
     const plan = await this.planFor(gardenId, current);
     const candidates: string[] = [];
     for (let days = everyWeeks * 7; ; days += everyWeeks * 7) {
-      const date = addDays(current.plantedOn, days);
+      const date = addIsoDateDays(current.plantedOn, days);
       if (date > until) break;
       candidates.push(date);
       // A date years ahead cannot fit 26 sowings in any season's windows.
@@ -296,7 +298,7 @@ export class PlantingService {
       throw PLANTING_ERRORS.repeatTooMany(MAX_SUCCESSION_SOWINGS);
     }
     if (!dates.length) throw PLANTING_ERRORS.repeatNothing(plan?.lastSowOn ?? null);
-    const shift = (date: string) => diffDays(current.plantedOn, date);
+    const shift = (date: string) => diffIsoDateDays(current.plantedOn, date);
     await this.transaction(async ({ plantings }) => {
       for (const date of dates) {
         await plantings.insert({
@@ -310,7 +312,7 @@ export class PlantingService {
           harvestedOn: null,
           startMethod: current.startMethod,
           indoorStartedOn: current.indoorStartedOn
-            ? addDays(current.indoorStartedOn, shift(date))
+            ? addIsoDateDays(current.indoorStartedOn, shift(date))
             : null,
           life: current.life,
           seasonYear: current.seasonYear,

@@ -1,4 +1,5 @@
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86_400_000;
 
 /**
  * Whether `value` is a real calendar date written `YYYY-MM-DD`: `2026-02-30`
@@ -19,10 +20,7 @@ export function isIsoDate(value: string): boolean {
  * @returns The moved day, `YYYY-MM-DD`.
  */
 export function addIsoDateDays(iso: string, days: number): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const dt = new Date(Date.UTC(y!, m! - 1, d));
-  dt.setUTCDate(dt.getUTCDate() + days);
-  return formatUtcDate(dt);
+  return new Date(utcMs(iso) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 /**
@@ -33,16 +31,10 @@ export function addIsoDateDays(iso: string, days: number): string {
  * @returns Negative when `to` is earlier.
  */
 export function diffIsoDateDays(from: string, to: string): number {
-  const [fy, fm, fd] = from.split('-').map(Number);
-  const [ty, tm, td] = to.split('-').map(Number);
-  const start = Date.UTC(fy!, fm! - 1, fd);
-  const end = Date.UTC(ty!, tm! - 1, td);
-  return Math.floor((end - start) / 86_400_000);
+  return Math.round((utcMs(to) - utcMs(from)) / DAY_MS);
 }
 
-function formatUtcDate(dt: Date): string {
-  const y = dt.getUTCFullYear();
-  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(dt.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function utcMs(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y!, m! - 1, d);
 }

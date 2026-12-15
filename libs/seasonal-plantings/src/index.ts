@@ -1,5 +1,5 @@
 export { domainError, PLANTING_ERRORS } from './lib/domain-error';
-export { assertDatePair, isIsoDate } from './lib/dates';
+export { assertDatePair } from './lib/dates';
 export { normalizeBedName } from './lib/beds';
 export { groupPlantings, type PlantingGroup } from './lib/group-plantings';
 export { PlantingService, type SowingPlanner } from './lib/planting-service';

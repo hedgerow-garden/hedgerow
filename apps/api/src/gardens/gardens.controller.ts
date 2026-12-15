@@ -22,6 +22,7 @@ import {
   gardenCreateSchema,
   gardenListQuerySchema,
   gardenPatchSchema,
+  isIsoDate,
 } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
@@ -60,9 +61,7 @@ export class GardensController {
 
   @Get('today')
   async today(@CurrentUser() user: AuthUser, @Query('asOf') asOfRaw?: string): Promise<TodayDto> {
-    const asOf = /^\d{4}-\d{2}-\d{2}$/.test(asOfRaw ?? '')
-      ? asOfRaw!
-      : new Date().toISOString().slice(0, 10);
+    const asOf = asOfRaw && isIsoDate(asOfRaw) ? asOfRaw : new Date().toISOString().slice(0, 10);
     return todayFor(this.todaySources, user.id, asOf);
   }
 

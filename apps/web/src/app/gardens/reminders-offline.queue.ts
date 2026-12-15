@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { DBSchema } from 'idb';
-import { addIsoDateDays, sortReminders } from '@hedgerow/care-reminders/derive';
+import { sortReminders } from '@hedgerow/care-reminders/derive';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 import type {
   CareKind,
   ReminderItemDto,
