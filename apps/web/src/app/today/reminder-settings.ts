@@ -87,11 +87,10 @@ export class ReminderSettings implements OnInit {
   }
 
   async pushOn(s: NotificationSettingsDto) {
-    if (!s.vapidPublicKey) return;
+    const serverPublicKey = s.vapidPublicKey;
+    if (!serverPublicKey) return;
     await this.run(async () => {
-      const sub = (
-        await this.push.requestSubscription({ serverPublicKey: s.vapidPublicKey! })
-      ).toJSON();
+      const sub = (await this.push.requestSubscription({ serverPublicKey })).toJSON();
       if (!sub.endpoint || !sub.keys?.['p256dh'] || !sub.keys?.['auth']) {
         throw new UserFacingError('This browser did not give a push subscription');
       }

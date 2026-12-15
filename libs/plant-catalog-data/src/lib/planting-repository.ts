@@ -1,6 +1,6 @@
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import {
   gardenAreas,
   gardenBeds,
@@ -198,40 +198,42 @@ export class PlantingRepository {
     yearsToFruit?: number | null;
     spacingFeet?: number | null;
   }) {
-    const [row] = await this.db
-      .insert(gardenPlantings)
-      .values({
-        id: input.id,
-        gardenId: input.gardenId,
-        plantId: input.plantId,
-        bedId: input.bedId,
-        trayId: input.trayId ?? null,
-        plannedOn: input.plannedOn ?? null,
-        plantedOn: input.plantedOn,
-        harvestedOn: input.harvestedOn,
-        startMethod: input.startMethod ?? 'direct_seed',
-        indoorStartedOn: input.indoorStartedOn ?? null,
-        clientMutationId: input.clientMutationId ?? null,
-        life: input.life ?? 'annual',
-        // The property's open season, so a planting added after a season is
-        // closed lands in the next one; the calendar year before any is closed.
-        seasonYear:
-          input.seasonYear ??
-          sql`coalesce((
+    const row = returnedRow(
+      await this.db
+        .insert(gardenPlantings)
+        .values({
+          id: input.id,
+          gardenId: input.gardenId,
+          plantId: input.plantId,
+          bedId: input.bedId,
+          trayId: input.trayId ?? null,
+          plannedOn: input.plannedOn ?? null,
+          plantedOn: input.plantedOn,
+          harvestedOn: input.harvestedOn,
+          startMethod: input.startMethod ?? 'direct_seed',
+          indoorStartedOn: input.indoorStartedOn ?? null,
+          clientMutationId: input.clientMutationId ?? null,
+          life: input.life ?? 'annual',
+          // The property's open season, so a planting added after a season is
+          // closed lands in the next one; the calendar year before any is closed.
+          seasonYear:
+            input.seasonYear ??
+            sql`coalesce((
             SELECT year FROM garden_seasons
             WHERE garden_id = ${input.gardenId} AND status = 'open'
             ORDER BY year DESC LIMIT 1
           ), ${new Date().getUTCFullYear()})`,
-        note: input.note ?? null,
-        photo: input.photo || null,
-        plantedYear: input.plantedYear ?? null,
-        rootstock: input.rootstock ?? null,
-        yearsToFruit: input.yearsToFruit ?? null,
-        spacingFeet: input.spacingFeet ?? null,
-      })
-      .returning();
-    if (input.harvestedOn) await this.rememberHarvest(row!.id, input.harvestedOn);
-    return row!;
+          note: input.note ?? null,
+          photo: input.photo || null,
+          plantedYear: input.plantedYear ?? null,
+          rootstock: input.rootstock ?? null,
+          yearsToFruit: input.yearsToFruit ?? null,
+          spacingFeet: input.spacingFeet ?? null,
+        })
+        .returning(),
+    );
+    if (input.harvestedOn) await this.rememberHarvest(row.id, input.harvestedOn);
+    return row;
   }
 
   async update(

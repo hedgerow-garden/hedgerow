@@ -1,6 +1,7 @@
 import { overlapsThisWeek } from '@hedgerow/planting-calendar';
 import {
   CARE_VERBS,
+  localDateOf,
   plantName,
   type CalendarEntryDto,
   type GardenRole,
@@ -30,8 +31,7 @@ export async function todayFor(
   userId: string,
   asOf: string,
 ): Promise<TodayDto> {
-  const [year, month, day] = asOf.split('-').map(Number);
-  const today = new Date(year!, (month ?? 1) - 1, day ?? 1);
+  const today = localDateOf(asOf);
   // Every property at once, and each property's sources at once: one after
   // another, 20 properties took seconds (#416). Results keep property order.
   // ponytail: unbounded; the database pool (10 connections) queues the rest,

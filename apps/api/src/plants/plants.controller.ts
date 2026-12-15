@@ -12,7 +12,7 @@ import {
 } from '@hedgerow/plant-catalog-data';
 import { plantListQuerySchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
-import { domainError } from '@hedgerow/shared-types';
+import { domainError, localDateOf } from '@hedgerow/shared-types';
 import { DATABASE } from '../database/database.tokens';
 import { openCalendarService } from '../gardens/calendar-service.factory';
 import { idOf } from '../common/ids';
@@ -106,6 +106,5 @@ function blankToUndefined(value: string | undefined): string | undefined {
 /** The member's local date, or the server's when the client sent none. */
 function localDate(asOf: string | undefined): Date {
   if (!asOf) return new Date();
-  const [year, month, day] = asOf.split('-').map(Number);
-  return new Date(year!, month! - 1, day);
+  return localDateOf(asOf);
 }

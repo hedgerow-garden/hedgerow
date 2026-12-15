@@ -71,5 +71,5 @@ function spans(window: SeasonalWindowDto): TimelineRow['spans'] {
 }
 
 function dayOfYear(md: MonthDayDto): number {
-  return MONTH_START[md.month - 1]! + Math.min(md.day, md.month === 2 ? 28 : 31) - 1;
+  return (MONTH_START[md.month - 1] ?? 0) + Math.min(md.day, md.month === 2 ? 28 : 31) - 1;
 }

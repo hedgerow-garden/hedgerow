@@ -65,12 +65,14 @@ export class CatalogCompanionRepository {
       ...new Set(rows.flatMap((row) => [row.cropId, row.otherCropId])),
     ]);
     return rows.flatMap((row) =>
-      [
-        [row.cropId, row.otherCropId],
-        [row.otherCropId, row.cropId],
-      ]
-        .filter(([from]) => wanted.has(from!))
-        .map(([from, other]) => ({ ...toDto(row, other!, names), fromCropId: from! })),
+      (
+        [
+          [row.cropId, row.otherCropId],
+          [row.otherCropId, row.cropId],
+        ] as const
+      )
+        .filter(([from]) => wanted.has(from))
+        .map(([from, other]) => ({ ...toDto(row, other, names), fromCropId: from })),
     );
   }
 

@@ -295,7 +295,7 @@ export class GardenBedViewPage implements OnInit {
       const canvas = this.canvas();
       if (canvas?.containsPoint(ev.clientX, ev.clientY)) {
         const plan = canvas.clientToPlan(ev.clientX, ev.clientY);
-        const hit = hitTestPlan([this.bed()!].filter(Boolean), d.plantings, plan.x, plan.y, 8);
+        const hit = hitTestPlan(this.bedList(), d.plantings, plan.x, plan.y, 8);
         const target = dropTargetAt(hit, d.plantings, plan);
         if (target.kind === 'empty') this.onMissedBed();
         this.applyDrop(drag.plantingId, drag.before, target);
@@ -569,6 +569,12 @@ export class GardenBedViewPage implements OnInit {
    * A tree goes in the middle of its bed, and the bed takes the tree's
    * spacing on the chosen rootstock. Underplanting keeps its place.
    */
+  /** This page's bed, as the list a hit test takes; empty before it loads. */
+  private bedList() {
+    const bed = this.bed();
+    return bed ? [bed] : [];
+  }
+
   private placeTree(plant: PlantSummaryDto) {
     const d = this.draft();
     const bed = this.bed();
@@ -580,9 +586,9 @@ export class GardenBedViewPage implements OnInit {
     }
     const choice =
       rootstockChoice(plant, this.rootstock()) ??
-      rootstockChoice(plant, ROOTSTOCK_LABELS.semiDwarf)!;
-    const spacing = treeSpacingInches(plant, choice);
-    if (spacing === null) return;
+      rootstockChoice(plant, ROOTSTOCK_LABELS.semiDwarf);
+    const spacing = choice && treeSpacingInches(plant, choice);
+    if (!choice || spacing == null) return;
     const id = crypto.randomUUID();
     const tree: LayoutPlantingDto = {
       id,

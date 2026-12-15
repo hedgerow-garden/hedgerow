@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addIsoDateDays, diffIsoDateDays, isIsoDate } from './dates';
+import { addIsoDateDays, diffIsoDateDays, isIsoDate, localDateOf } from './dates';
 
 describe('dates', () => {
   it('validates ISO calendar dates', () => {
@@ -16,5 +16,12 @@ describe('dates', () => {
   it('diffs calendar days', () => {
     expect(diffIsoDateDays('2026-01-01', '2026-01-08')).toBe(7);
     expect(diffIsoDateDays('2026-02-05', '2026-01-01')).toBe(-35);
+  });
+
+  it('reads a day as local midnight', () => {
+    const day = localDateOf('2026-03-09');
+    expect([day.getFullYear(), day.getMonth(), day.getDate(), day.getHours()]).toEqual([
+      2026, 2, 9, 0,
+    ]);
   });
 });

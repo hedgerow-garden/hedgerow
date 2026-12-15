@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import { gardenNonPlantingAreas } from './schema';
 
 /**
@@ -55,40 +55,44 @@ export class AreaRepository {
   ) {
     const existing = await this.getInGarden(gardenId, input.id);
     if (existing) {
-      const [row] = await this.db
-        .update(gardenNonPlantingAreas)
-        .set({
+      const row = returnedRow(
+        await this.db
+          .update(gardenNonPlantingAreas)
+          .set({
+            name: input.name,
+            nameNormalized: input.nameNormalized,
+            originXInches: input.originXInches,
+            originYInches: input.originYInches,
+            lengthInches: input.lengthInches,
+            widthInches: input.widthInches,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(gardenNonPlantingAreas.gardenId, gardenId),
+              eq(gardenNonPlantingAreas.id, input.id),
+            ),
+          )
+          .returning(),
+      );
+      return row;
+    }
+    const row = returnedRow(
+      await this.db
+        .insert(gardenNonPlantingAreas)
+        .values({
+          id: input.id,
+          gardenId,
           name: input.name,
           nameNormalized: input.nameNormalized,
           originXInches: input.originXInches,
           originYInches: input.originYInches,
           lengthInches: input.lengthInches,
           widthInches: input.widthInches,
-          updatedAt: new Date(),
         })
-        .where(
-          and(
-            eq(gardenNonPlantingAreas.gardenId, gardenId),
-            eq(gardenNonPlantingAreas.id, input.id),
-          ),
-        )
-        .returning();
-      return row!;
-    }
-    const [row] = await this.db
-      .insert(gardenNonPlantingAreas)
-      .values({
-        id: input.id,
-        gardenId,
-        name: input.name,
-        nameNormalized: input.nameNormalized,
-        originXInches: input.originXInches,
-        originYInches: input.originYInches,
-        lengthInches: input.lengthInches,
-        widthInches: input.widthInches,
-      })
-      .returning();
-    return row!;
+        .returning(),
+    );
+    return row;
   }
 
   async delete(gardenId: string, id: string): Promise<boolean> {

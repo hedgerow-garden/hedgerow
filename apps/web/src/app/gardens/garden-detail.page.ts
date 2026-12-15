@@ -393,7 +393,8 @@ export class GardenDetailPage implements OnInit, OnDestroy {
       const result = await this.api.lookupPlace(this.addressQuery);
       this.candidates.set(result.candidates);
       this.truncated.set(result.truncated);
-      if (result.candidates.length === 1 && !result.truncated) this.choose(result.candidates[0]!);
+      const [only] = result.candidates;
+      if (only && result.candidates.length === 1 && !result.truncated) this.choose(only);
       else this.refreshMap();
     } catch (err) {
       this.lookupError.set(errorMessage(err, 'Could not update garden'));

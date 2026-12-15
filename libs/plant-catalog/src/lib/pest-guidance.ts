@@ -82,8 +82,11 @@ function chooseRegion(
 }
 
 /** The region whose zones are fewest zones from any of these; the first on a tie or without zones. */
-function nearest(regions: readonly PestRegionDto[], zones: readonly number[]): PestRegionDto {
-  let best = regions[0]!;
+function nearest(
+  regions: readonly PestRegionDto[],
+  zones: readonly number[],
+): PestRegionDto | null {
+  let best = regions[0] ?? null;
   let bestGap = Number.POSITIVE_INFINITY;
   for (const region of regions) {
     if (!region.zones) continue;

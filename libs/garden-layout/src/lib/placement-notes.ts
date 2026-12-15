@@ -109,13 +109,17 @@ export function placementNotes(input: {
     input.beds.map((bed) => [bed.id, testForBed(bed, input.areaSoilTests)?.ph ?? null]),
   );
   const names = new Map(
-    input.plantings.filter((p) => p.plantId).map((p) => [p.plantId!, p.commonName ?? 'Plant']),
+    input.plantings.flatMap((p) =>
+      p.plantId ? [[p.plantId, p.commonName ?? 'Plant'] as const] : [],
+    ),
   );
-  const placed = input.plantings.filter((p) => p.placement && p.plantId);
+  const placed = input.plantings.flatMap(({ placement, plantId, ...p }) =>
+    placement && plantId ? [{ ...p, placement, plantId }] : [],
+  );
   const seenPairs = new Set<string>();
 
   for (const planting of placed) {
-    const bedId = planting.placement!.bedId;
+    const bedId = planting.placement.bedId;
     if (sunDisagrees(bedSun.get(bedId), planting.sunRequirements)) {
       flags.push({
         kind: 'sun',
@@ -142,18 +146,15 @@ export function placementNotes(input: {
     const lastYear = (input.priorCrops ?? []).filter((crop) => crop.bedId === bedId);
     const name = planting.commonName ?? 'Plant';
     const same = lastYear.find((crop) => crop.plantId === planting.plantId);
-    const kin = planting.family
-      ? lastYear.find((crop) => crop.family === planting.family)
-      : undefined;
-    if (same || kin) {
-      flags.push({
-        kind: 'repeat',
-        plantingIds: [planting.id],
-        blocking: false,
-        message: same
-          ? `${name} grew in this bed last year`
-          : `${name}: ${kin!.commonName} (${kin!.family!.toLowerCase()}) grew in this bed last year`,
-      });
+    const family = planting.family;
+    const kin = family ? lastYear.find((crop) => crop.family === family) : undefined;
+    const repeat = same
+      ? `${name} grew in this bed last year`
+      : kin && family
+        ? `${name}: ${kin.commonName} (${family.toLowerCase()}) grew in this bed last year`
+        : null;
+    if (repeat) {
+      flags.push({ kind: 'repeat', plantingIds: [planting.id], blocking: false, message: repeat });
     }
   }
 
@@ -164,7 +165,7 @@ export function placementNotes(input: {
       if (a.plantId !== pair.plantId && a.plantId !== pair.otherPlantId) return false;
       const otherId = a.plantId === pair.plantId ? pair.otherPlantId : pair.plantId;
       return placed.some(
-        (b) => b.plantId === otherId && b.placement!.bedId === a.placement!.bedId && b.id !== a.id,
+        (b) => b.plantId === otherId && b.placement.bedId === a.placement.bedId && b.id !== a.id,
       );
     });
     if (!together) continue;

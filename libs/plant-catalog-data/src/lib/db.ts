@@ -67,6 +67,19 @@ export function isUniqueViolation(err: unknown): boolean {
 }
 
 /**
+ * The row a write's `returning()` gave back, where one is certain: an insert,
+ * or an update of a row just read. None means the row went in between, or the
+ * database misbehaved; neither is the household's to fix.
+ *
+ * @throws Error when there is no row.
+ */
+export function returnedRow<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined) throw new Error('The database returned no row for a write');
+  return row;
+}
+
+/**
  * True when a query broke any of the database's rules for its rows (Postgres
  * class 23: unique, check, foreign key, not null), directly or wrapped by Drizzle.
  */

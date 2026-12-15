@@ -37,17 +37,18 @@ export function starterCrops(
 ): PlantSummaryDto[] {
   const rank = new Map(STARTER_CROP_IDS.map((id, i) => [id, i]));
   const seen = new Set<string>();
-  return (
-    catalog
-      .filter((p) => p.cultivar == null && p.cropId != null && rank.has(p.cropId))
-      .filter((p) => zone == null || (p.zoneMin <= zone && zone <= p.zoneMax))
-      // One entry per crop, should the catalog hold two for it.
-      .filter((p) => !seen.has(p.cropId!) && seen.add(p.cropId!))
-      .sort(
-        (a, b) =>
-          Number(sowableIds.has(b.id)) - Number(sowableIds.has(a.id)) ||
-          rank.get(a.cropId!)! - rank.get(b.cropId!)!,
-      )
-      .slice(0, limit)
+  const picked = catalog.flatMap((plant) => {
+    const cropId = plant.cultivar == null ? plant.cropId : null;
+    const order = cropId == null ? undefined : rank.get(cropId);
+    const fits = zone == null || (plant.zoneMin <= zone && zone <= plant.zoneMax);
+    // One entry per crop, should the catalog hold two for it.
+    if (cropId == null || order === undefined || !fits || seen.has(cropId)) return [];
+    seen.add(cropId);
+    return [{ plant, order }];
+  });
+  picked.sort(
+    (a, b) =>
+      Number(sowableIds.has(b.plant.id)) - Number(sowableIds.has(a.plant.id)) || a.order - b.order,
   );
+  return picked.slice(0, limit).map(({ plant }) => plant);
 }

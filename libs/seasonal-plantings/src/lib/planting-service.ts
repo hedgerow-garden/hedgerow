@@ -691,7 +691,6 @@ function toLayoutPlanting(row: {
   waterIntervalDays?: number | null;
   fertilizeIntervalDays?: number | null;
 }) {
-  const placed = row.layoutXInches != null && row.layoutYInches != null && row.bedId != null;
   return {
     id: row.id,
     plantId: row.plantId,
@@ -706,14 +705,15 @@ function toLayoutPlanting(row: {
     indoorStartedOn: row.indoorStartedOn ?? null,
     waterIntervalDays: row.waterIntervalDays ?? null,
     fertilizeIntervalDays: row.fertilizeIntervalDays ?? null,
-    placement: placed
-      ? {
-          plantingId: row.id,
-          bedId: row.bedId!,
-          xInches: row.layoutXInches!,
-          yInches: row.layoutYInches!,
-        }
-      : null,
+    placement:
+      row.bedId != null && row.layoutXInches != null && row.layoutYInches != null
+        ? {
+            plantingId: row.id,
+            bedId: row.bedId,
+            xInches: row.layoutXInches,
+            yInches: row.layoutYInches,
+          }
+        : null,
   };
 }
 

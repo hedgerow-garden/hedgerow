@@ -4,7 +4,7 @@
  * so those are left to their own pages.
  */
 export function endsSession(url: string): boolean {
-  const path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0]!;
+  const [path = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
   if (!path.startsWith('/api/')) return false;
   return !/^\/api\/auth\/(login|register|logout)$/.test(path);
 }

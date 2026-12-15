@@ -32,12 +32,11 @@ export function weatherAlerts(
   asOf: string,
 ): WeatherAlertDto[] {
   if (!forecast) return [];
-  const days = Object.keys(forecast)
-    .filter((day) => day >= asOf)
-    .sort();
+  const days = Object.entries(forecast)
+    .filter(([day]) => day >= asOf)
+    .sort(([a], [b]) => a.localeCompare(b));
   const alerts: WeatherAlertDto[] = [];
-  for (const day of days) {
-    const { minC } = forecast[day]!;
+  for (const [day, { minC }] of days) {
     const atRisk = plantings.filter((p) => {
       const limit = p.frostTolerance ? FROST_AT_C[p.frostTolerance] : null;
       return limit != null && minC <= limit;
@@ -47,8 +46,7 @@ export function weatherAlerts(
       break;
     }
   }
-  for (const day of days) {
-    const { maxC } = forecast[day]!;
+  for (const [day, { maxC }] of days) {
     const atRisk = plantings.filter((p) => p.growMaxC != null && maxC > p.growMaxC);
     if (atRisk.length) {
       alerts.push({ kind: 'heat', date: day, tempC: maxC, plantings: unique(atRisk) });

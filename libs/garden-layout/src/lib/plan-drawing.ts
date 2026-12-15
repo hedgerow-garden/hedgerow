@@ -93,7 +93,7 @@ export function marginBands(geo: BedGeometryDto, spacingInches: number): PlanBox
 export function contentRects(beds: LayoutBedDto[], areas: LayoutAreaDto[]): PlanRect[] {
   const rects: PlanRect[] = [];
   for (const bed of drawableBeds(beds)) {
-    const geo = bed.geometry!;
+    const geo = bed.geometry;
     const size = bedPlanSize(geo);
     rects.push({
       x0: geo.originXInches,

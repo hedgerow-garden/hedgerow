@@ -42,7 +42,8 @@ export async function assertUpgradeable(db: AppDatabase): Promise<void> {
   const state = await db.execute<{ tracked: boolean; has_tables: boolean }>(sql`
     select to_regclass('drizzle.__drizzle_migrations') is not null as tracked,
            to_regclass('public.users') is not null as has_tables`);
-  const { tracked, has_tables: hasTables } = state.rows[0]!;
+  // A select with no table always returns its one row.
+  const { tracked = false, has_tables: hasTables = false } = state.rows[0] ?? {};
   if (!tracked) {
     if (hasTables) throw new Error(notUpgradeable('has tables but no migration records'));
     return;

@@ -493,7 +493,7 @@ export class GardenPlanCanvas {
   private readonly structureKey = computed(() => {
     const beds = drawableBeds(this.beds())
       .map((bed) => {
-        const geo = bed.geometry!;
+        const geo = bed.geometry;
         return `${bed.id}:${geo.lengthInches}:${geo.widthInches}:${geo.orientation}`;
       })
       .join(',');
@@ -762,10 +762,8 @@ export class GardenPlanCanvas {
     if (ev.button !== 0 && ev.pointerType === 'mouse') return;
     (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
     this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    if (this.pointers.size === 2) {
-      const pts = [...this.pointers.values()];
-      const a = pts[0]!;
-      const b = pts[1]!;
+    const [a, b] = this.pointers.size === 2 ? [...this.pointers.values()] : [];
+    if (a && b) {
       this.gesture = {
         type: 'pinch',
         startDist: Math.hypot(b.x - a.x, b.y - a.y),
@@ -913,9 +911,9 @@ export class GardenPlanCanvas {
     }
     if (!g) return;
     if (g.type === 'pinch') {
-      const pts = [...this.pointers.values()];
-      if (pts.length < 2) return;
-      const dist = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
+      const [a, b] = this.pointers.values();
+      if (!a || !b) return;
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
       if (g.startDist > 0) {
         this.scale.set(
           Math.min(MAX_PLAN_SCALE, Math.max(MIN_PLAN_SCALE, g.startScale * (dist / g.startDist))),

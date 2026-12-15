@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
+import { returnedRow, type AppDatabase } from './db';
 import { gardenTrays } from './schema';
 
 function normalizeName(name: string) {
@@ -41,15 +41,17 @@ export class TrayRepository {
     const trimmed = name.trim();
     const found = await this.findByName(areaId, normalizeName(trimmed));
     if (found) return found;
-    const [row] = await this.db
-      .insert(gardenTrays)
-      .values({
-        gardenId,
-        areaId,
-        name: trimmed,
-        nameNormalized: normalizeName(trimmed),
-      })
-      .returning();
-    return row!;
+    const row = returnedRow(
+      await this.db
+        .insert(gardenTrays)
+        .values({
+          gardenId,
+          areaId,
+          name: trimmed,
+          nameNormalized: normalizeName(trimmed),
+        })
+        .returning(),
+    );
+    return row;
   }
 }
