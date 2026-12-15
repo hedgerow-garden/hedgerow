@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type {
+  CalendarFeedDto,
+  CalendarFeedLinkDto,
   GardenCreateDto,
   GardenDetailDto,
   GardenInviteDto,
@@ -282,6 +284,34 @@ export class GardensApiService {
     } catch (err) {
       this.rethrowConnectivity(err);
     }
+  }
+
+  /** Whether the member has a calendar link for the property (ADR 0055). */
+  async calendarFeed(id: string): Promise<CalendarFeedDto> {
+    return firstValueFrom(
+      this.http.get<CalendarFeedDto>(`${API}/gardens/${id}/calendar-feed`, {
+        withCredentials: true,
+      }),
+    );
+  }
+
+  /** A new calendar link, replacing the member's earlier one; its token is shown once. */
+  async makeCalendarFeed(id: string): Promise<CalendarFeedLinkDto> {
+    this.assertOnline();
+    return firstValueFrom(
+      this.http.post<CalendarFeedLinkDto>(
+        `${API}/gardens/${id}/calendar-feed`,
+        {},
+        { withCredentials: true },
+      ),
+    );
+  }
+
+  async turnOffCalendarFeed(id: string): Promise<void> {
+    this.assertOnline();
+    await firstValueFrom(
+      this.http.delete(`${API}/gardens/${id}/calendar-feed`, { withCredentials: true }),
+    );
   }
 
   private assertOnline() {

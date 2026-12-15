@@ -232,6 +232,13 @@
       "when": 1797337900832,
       "tag": "0032_plant_retirement",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797355645549,
+      "tag": "0033_calendar_feeds",
+      "breakpoints": true
     }
   ]
 }

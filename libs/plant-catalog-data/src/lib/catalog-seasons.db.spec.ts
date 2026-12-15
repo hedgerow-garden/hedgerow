@@ -71,6 +71,22 @@ describe('PlantRepository', () => {
     expect(row).toMatchObject({ fallSowWeeksEarliest: -8, fallSowWeeksLatest: -4 });
     // Earliest after latest, and more than a year out, are both rejected.
     expect(row).toMatchObject({ sowFrostAnchor: null, transplantFrostAnchor: null });
+
+    // An unknown anchor, and weeks that are not whole, are rejected too.
+    const odd = await plantsRepo.upsertByVarietyKey(
+      variety('cat-guidance-odd', {
+        growingGuidance: {
+          indoorStart: { frostAnchor: 'solstice' as 'last', weeksEarliest: -8, weeksLatest: -6 },
+          outdoorSow: { frostAnchor: 'last', weeksEarliest: 1.5, weeksLatest: 3 },
+          transplant: null,
+          fallSow: null,
+        },
+      }),
+    );
+    expect(await plantsRepo.getById(odd!.id)).toMatchObject({
+      indoorFrostAnchor: null,
+      sowFrostAnchor: null,
+    });
   });
 
   it('stores the coldest zone for a fall sowing, and drops one outside 1 to 13', async () => {
@@ -191,6 +207,14 @@ describe('PlantRepository', () => {
     expect(await names({})).toEqual(['Listing Basil', 'Listing Palm', 'Listing Tomato']);
     expect(await names({ zone: 6 })).toEqual(['Listing Basil', 'Listing Tomato']);
     expect(await names({ plantType: 'herb' })).toEqual(['Listing Basil']);
+    expect(await names({ plantTypes: ['herb', 'vegetable'] })).toEqual([
+      'Listing Basil',
+      'Listing Palm',
+      'Listing Tomato',
+    ]);
+    expect(await names({ plantTypes: ['fruit'] })).toEqual([]);
+    // An empty batch writes nothing.
+    expect(await plantsRepo.upsertManyByVarietyKey([])).toEqual([]);
     expect(await names({ family: 'Listingfamily' })).toEqual(['Listing Palm']);
     const families = await plantsRepo.families();
     expect(families).toContain('Listingfamily');
@@ -493,6 +517,55 @@ describe('YearRecordRepository', () => {
       harvestedOn: null,
     });
     expect(next.seasonYear).toBe(2027);
+  });
+
+  it('plant again and rotation hints name each bed’s annual once, not one already back', async () => {
+    const owner = await insertUser(t.db);
+    const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+    const bed = await new BedRepository(t.db).insert({
+      gardenId: garden.id,
+      areaId: await vegetableAreaId(t.db, garden.id),
+      name: 'Hint bed',
+      nameNormalized: 'hint bed',
+      originXInches: 0,
+      originYInches: 0,
+      lengthInches: 48,
+      widthInches: 48,
+    });
+    const [peas, rhubarb, leeks, beans] = await Promise.all(
+      ['Hint Peas', 'Hint Rhubarb', 'Hint Leeks', 'Hint Beans'].map((n) => insertPlant(t.db, n)),
+    );
+    const plantings = new PlantingRepository(t.db);
+    const sow = (
+      plantId: string,
+      over: { bedId?: string | null; life?: string; seasonYear?: number },
+    ) =>
+      plantings.insert({
+        gardenId: garden.id,
+        plantId,
+        bedId: bed.id,
+        plantedOn: null,
+        harvestedOn: null,
+        seasonYear: 2026,
+        ...over,
+      });
+    // Peas twice in the bed, rhubarb a perennial there, leeks never placed, beans in the bed.
+    await sow(peas!.id, {});
+    await sow(peas!.id, {});
+    await sow(rhubarb!.id, { life: 'perennial' });
+    await sow(leeks!.id, { bedId: null });
+    await sow(beans!.id, {});
+    const seasons = new YearRecordRepository(t.db);
+    await seasons.close(garden.id, new Date('2026-11-01T00:00:00Z'));
+    // Beans are already back in the bed for 2027.
+    await sow(beans!.id, { seasonYear: 2027 });
+
+    const names = (rows: { commonName: string }[]) => rows.map((r) => r.commonName).sort();
+    expect(names((await seasons.snapshot(garden.id)).plantAgain)).toEqual(['Hint Peas']);
+    expect(names((await seasons.layoutAdvice(garden.id, 2027)).prior)).toEqual([
+      'Hint Beans',
+      'Hint Peas',
+    ]);
   });
 
   it('stores one companion pair per kind and updates its reason', async () => {

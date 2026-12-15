@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the built web image the way Compose does and checks what only nginx
-# decides: compression, cache headers, and the visitor address passed to the
-# API. A stub `api` container echoes the headers nginx forwards.
+# decides: compression, cache headers, the visitor address passed to the
+# API, and an access log without query strings. A stub `api` container echoes the headers nginx forwards.
 #
 #   scripts/ci/web-image-smoke.sh [image]   (default hedgerow-web:ci)
 set -euo pipefail
@@ -74,5 +74,13 @@ ip_for() {
 # the address it saw, and that one is not trusted, so it wins.
 [[ "$(ip_for '198.51.100.1, 203.0.113.9')" == "203.0.113.9" ]] ||
   fail "a forged X-Forwarded-For entry was believed"
+
+# Links carry tokens in their query; the access log keeps only the path.
+curl -s -o /dev/null "${BASE}/reset-password?token=smoke-reset-secret"
+curl -s -o /dev/null -H 'Referer: http://x/?token=smoke-referer-secret' \
+  "${BASE}/api/calendar.ics?token=smoke-feed-secret"
+logs="$(docker logs "${NAME}-web" 2>&1)"
+[[ "${logs}" == *'"GET /api/calendar.ics HTTP/1.1"'* ]] || fail "the access log lost the path"
+[[ "${logs}" != *secret* ]] || fail "a token reached the access log"
 
 echo "web image smoke test passed (${IMAGE})"

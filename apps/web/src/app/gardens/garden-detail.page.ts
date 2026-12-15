@@ -16,6 +16,7 @@ import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map
 import type { GardenDetailDto, PlaceCandidateDto, Units } from '@hedgerow/shared-types';
 import { AuthApiService } from '../auth/auth-api.service';
 import { NoticeService } from '../ui/notice.service';
+import { CalendarFeedSection } from './calendar-feed.section';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardenMembersSection } from './garden-members.section';
 import { GardenSeasonSection } from './garden-season.section';
@@ -30,6 +31,7 @@ import { errorMessage } from '../ui/error-message';
     GardenSeasonSection,
     GardenMembersSection,
     GardenDangerSection,
+    CalendarFeedSection,
   ],
   template: `
     @if (garden(); as g) {
@@ -260,6 +262,7 @@ import { errorMessage } from '../ui/error-message';
             Download harvests
           </a>
         </div>
+        <og-calendar-feed [gardenId]="g.id" />
       </section>
       <section id="danger" class="settings-section" aria-labelledby="danger-heading">
         <h3 id="danger-heading">{{ g.myRole === 'owner' ? 'Delete' : 'Leave' }} this property</h3>

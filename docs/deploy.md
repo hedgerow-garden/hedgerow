@@ -209,6 +209,10 @@ on the **Account** page, which also has **Delete account**.
 status, time in milliseconds, and an id. The same id is sent back in the
 `X-Request-Id` header, and an error's line repeats it, so a failure can be
 traced to the request that caused it. Paths are logged without their query.
+`docker compose logs web` (nginx) does the same, and leaves out the Referer.
+Password reset links and members' calendar links carry their token in the
+query, so if your reverse proxy keeps an access log, set it to leave out the
+query string too, or keep that log private.
 
 Sign-ins, lockouts, password changes and resets, account deletions, and
 catalog runs each log a line starting `security.`:

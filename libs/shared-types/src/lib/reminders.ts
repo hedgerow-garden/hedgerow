@@ -99,3 +99,18 @@ export interface PushSubscriptionDto {
   endpoint: string;
   keys: { p256dh: string; auth: string };
 }
+
+/**
+ * Whether a member has a calendar link for a property.
+ *
+ * @see ADR 0055
+ */
+export interface CalendarFeedDto {
+  /** When the link was made, ISO 8601; `null` when there is none. */
+  madeAt: string | null;
+}
+
+/** A new calendar link's token: shown once, never stored. */
+export interface CalendarFeedLinkDto {
+  token: string;
+}
