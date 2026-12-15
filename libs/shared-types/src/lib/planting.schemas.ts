@@ -100,6 +100,7 @@ const photoField = z
   });
 
 export const plantingPatchSchema = z.object({
+  plantId: z.uuid().optional(),
   plannedOn: optionalIsoDate,
   plantedOn: optionalIsoDate,
   harvestedOn: optionalIsoDate,

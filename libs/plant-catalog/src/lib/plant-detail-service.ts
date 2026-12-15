@@ -42,10 +42,11 @@ export class PlantDetailService {
     if (!row) return null;
     const isFavorite = await this.favorites.isFavorite(userId, plantId);
     const cropId = row.cropId ?? null;
-    const [{ companions, companionZones }, sameCrop, pests] = await Promise.all([
+    const [{ companions, companionZones }, sameCrop, pests, replacement] = await Promise.all([
       this.companionsFor(cropId, userId),
       cropId ? this.plants.listByCrop(cropId) : [],
       this.pestsFor(cropId, userId),
+      row.status === 'deprecated' ? this.plants.getReplacement(row.replacedByKey) : null,
     ]);
     return {
       id: row.id,
@@ -64,6 +65,8 @@ export class PlantDetailService {
       waterIntervalDays: row.waterIntervalDays,
       fertilizeIntervalDays: row.fertilizeIntervalDays,
       status: row.status as PlantStatus,
+      retiredReason: row.retiredReason ?? null,
+      replacement,
       isFavorite,
       illustrationUrl: null,
       growingGuidance: growingGuidanceFromRow(row),

@@ -82,6 +82,21 @@ describe('CatalogPipelineService', () => {
       expect(mem.plants.get(first.varietyKey)?.status).toBe('active');
     });
 
+    it('keeps a plant its source retires deprecated, so a second run is unchanged', async () => {
+      const mem = new MemoryPipeline();
+      const retired = plants();
+      retired[0] = { ...retired[0]!, retirement: { reason: 'Not sold.', replacedByKey: null } };
+      const svc = mem.service([new MemoryProvider('a', retired)]);
+      await svc.runAndWait();
+      expect([...mem.plants.values()].map((plant) => plant.status)).toEqual([
+        'deprecated',
+        'active',
+        'active',
+      ]);
+      const again = await svc.runAndWait();
+      expect(again).toMatchObject({ plantsReactivated: 0, plantsUpserted: 0 });
+    });
+
     it('does not compare against a run that was incomplete', async () => {
       const mem = new MemoryPipeline();
       const broken = {

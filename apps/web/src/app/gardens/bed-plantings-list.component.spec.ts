@@ -30,7 +30,7 @@ describe('BedPlantingsList', () => {
   it('names each planting and marks ones gone from the catalog', async () => {
     const view = await render([planting('Basil'), planting('Okra', 'deprecated')]);
     expect(view.el.textContent).toContain('Basil');
-    expect(view.el.textContent).toContain('Okra (removed from catalog)');
+    expect(view.el.textContent).toContain('Okra (no longer offered)');
   });
 
   it('removes only after a confirm, and Cancel backs out', async () => {

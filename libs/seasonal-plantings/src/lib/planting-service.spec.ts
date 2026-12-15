@@ -748,6 +748,74 @@ describe('PlantingService area check after a catalog update', () => {
   });
 });
 
+describe('PlantingService moving a planting to its retired plant’s replacement (#426)', () => {
+  const merida = {
+    id: 'planting-merida',
+    gardenId: 'g',
+    plantId: 'plant-merida',
+    commonName: 'Carrot',
+    species: 'Daucus carota',
+    cultivar: 'Merida',
+    plantType: 'vegetable',
+    status: 'deprecated',
+    replacementId: 'plant-napoli',
+    replacementCommonName: 'Carrot',
+    replacementCultivar: 'Napoli',
+    replacementPlantType: 'vegetable',
+    plantedOn: '2026-04-01',
+    harvestedOn: null,
+    bedId: 'veg',
+    trayId: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const serviceFor = (row: typeof merida) => {
+    const updates: unknown[] = [];
+    const service = buildService({
+      memberships: { get: async () => ({ role: 'owner' }) },
+      plantings: {
+        getInGarden: async () => row,
+        update: async (_g: string, _id: string, patch: unknown) => {
+          updates.push(patch);
+          return row;
+        },
+        clearLayoutCoords: async () => undefined,
+        occupants: async () => [],
+        listHarvests: async () => [],
+      },
+      beds: { getInGarden: async () => ({ id: 'veg', station: null, areaId: null }) },
+      areas: { getById: async () => null },
+    });
+    return { service, updates };
+  };
+
+  it('moves it to the replacement, keeping its dates', async () => {
+    const { service, updates } = serviceFor(merida);
+    const dto = await service.update('u', 'g', merida.id, { plantId: 'plant-napoli' });
+    expect(updates[0]).toMatchObject({ plantId: 'plant-napoli', plantedOn: undefined });
+    expect(dto.replacement).toEqual({
+      id: 'plant-napoli',
+      commonName: 'Carrot',
+      cultivar: 'Napoli',
+    });
+  });
+
+  it('refuses any plant but the replacement', async () => {
+    const { service, updates } = serviceFor(merida);
+    await expect(
+      service.update('u', 'g', merida.id, { plantId: 'plant-other' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    expect(updates).toEqual([]);
+  });
+
+  it('refuses a replacement its bed does not take', async () => {
+    const { service } = serviceFor({ ...merida, replacementPlantType: 'tree' });
+    await expect(
+      service.update('u', 'g', merida.id, { plantId: 'plant-napoli' }),
+    ).rejects.toMatchObject({ message: 'A tree belongs in a fruit garden' });
+  });
+});
+
 describe('PlantingService rootstock hardiness (#395)', () => {
   const row = (life: string) => ({
     id: `planting-${life}`,

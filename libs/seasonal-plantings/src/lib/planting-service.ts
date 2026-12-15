@@ -222,30 +222,9 @@ export class PlantingService {
     const plantedOn = dates.plantedOn !== undefined ? dates.plantedOn : current.plantedOn;
     const harvestedOn = dto.harvestedOn !== undefined ? dto.harvestedOn : current.harvestedOn;
     assertDatePair(plantedOn, harvestedOn);
-    let bedId = dto.bedId;
-    let trayId = dto.trayId;
-    if (dto.bedId) {
-      await this.requireBedInGarden(gardenId, dto.bedId);
-      const moved = plantOutPatch(dto.bedId);
-      bedId = moved.bedId;
-      trayId = moved.trayId;
-    } else if (dto.trayId) {
-      await this.requireTray(gardenId, dto.trayId);
-      bedId = null;
-    }
-    // Only a move is checked: a catalog update may change what a bed accepts,
-    // and a planting already there is flagged on the plan, never blocked.
-    const moving =
-      (dto.bedId && dto.bedId !== current.bedId) || (dto.trayId && dto.trayId !== current.trayId);
-    if (moving) {
-      await this.assertFits(
-        gardenId,
-        { id: current.plantId, plantType: current.plantType },
-        bedId ?? null,
-        trayId ?? null,
-        plantingId,
-      );
-    }
+    const { bedId, trayId } = await this.placeAsked(gardenId, dto);
+    const plant = replacingPlant(current, dto.plantId);
+    await this.assertChangeFits({ gardenId, current, plant, dto, place: { bedId, trayId } });
     const bedChanging = bedId !== undefined && bedId !== current.bedId;
     if (bedChanging || dto.trayId) {
       await this.plantings.clearLayoutCoords(gardenId, plantingId);
@@ -254,6 +233,7 @@ export class PlantingService {
       await this.plantings.deleteHarvest(plantingId, current.harvestedOn);
     }
     const updated = await this.plantings.update(gardenId, plantingId, {
+      plantId: plant.id === current.plantId ? undefined : plant.id,
       plannedOn: dates.plannedOn,
       plantedOn: dates.plantedOn,
       harvestedOn: dto.harvestedOn,
@@ -496,6 +476,50 @@ export class PlantingService {
     );
   }
 
+  /**
+   * The bed and tray an update asks for, checked to be the property's: a bed
+   * takes it out of its tray, and a tray out of its bed. Undefined leaves one as it is.
+   */
+  private async placeAsked(
+    gardenId: string,
+    dto: Pick<PlantingPatchDto, 'bedId' | 'trayId'>,
+  ): Promise<{ bedId: string | null | undefined; trayId: string | null | undefined }> {
+    if (dto.bedId) {
+      await this.requireBedInGarden(gardenId, dto.bedId);
+      return plantOutPatch(dto.bedId);
+    }
+    if (dto.trayId) {
+      await this.requireTray(gardenId, dto.trayId);
+      return { bedId: null, trayId: dto.trayId };
+    }
+    return { bedId: dto.bedId, trayId: dto.trayId };
+  }
+
+  /**
+   * Checks a planting that moves, or that moves to a new plant, against where
+   * it will be. Nothing else is checked: a catalog update may change what a bed
+   * accepts, and a planting already there is flagged on the plan, never blocked.
+   */
+  private async assertChangeFits(change: {
+    gardenId: string;
+    current: { id: string; plantId: string; bedId: string | null; trayId?: string | null };
+    plant: { id: string; plantType: string };
+    dto: Pick<PlantingPatchDto, 'bedId' | 'trayId'>;
+    place: { bedId: string | null | undefined; trayId: string | null | undefined };
+  }) {
+    const { current, dto, place } = change;
+    const moving =
+      (dto.bedId && dto.bedId !== current.bedId) || (dto.trayId && dto.trayId !== current.trayId);
+    if (!moving && change.plant.id === current.plantId) return;
+    await this.assertFits(
+      change.gardenId,
+      change.plant,
+      place.bedId !== undefined ? place.bedId : current.bedId,
+      place.trayId !== undefined ? place.trayId : (current.trayId ?? null),
+      current.id,
+    );
+  }
+
   private async requireBedInGarden(gardenId: string, bedId: string) {
     const bed = await this.beds.getInGarden(gardenId, bedId);
     if (!bed) throw PLANTING_ERRORS.bedNotFound();
@@ -548,6 +572,33 @@ export class PlantingService {
   }
 }
 
+/**
+ * The plant a planting is to be: its own, or the replacement the catalog offers
+ * for it once retired (#426).
+ *
+ * @throws `VALIDATION_ERROR` for any other plant.
+ */
+function replacingPlant(
+  current: {
+    plantId: string;
+    plantType: string;
+    replacementId?: string | null;
+    replacementPlantType?: string | null;
+  },
+  plantId: string | undefined,
+): { id: string; plantType: string } {
+  if (plantId === undefined || plantId === current.plantId) {
+    return { id: current.plantId, plantType: current.plantType };
+  }
+  if (plantId !== current.replacementId || !current.replacementPlantType) {
+    throw domainError(
+      'VALIDATION_ERROR',
+      'A planting can only move to the plant the catalog offers in place of a retired one',
+    );
+  }
+  return { id: plantId, plantType: current.replacementPlantType };
+}
+
 function toPlantingDto(row: {
   id: string;
   plantId: string;
@@ -556,6 +607,9 @@ function toPlantingDto(row: {
   cultivar: string | null;
   plantType: string;
   status: string;
+  replacementId?: string | null;
+  replacementCommonName?: string | null;
+  replacementCultivar?: string | null;
   plannedOn?: string | null;
   plantedOn: string | null;
   harvestedOn: string | null;
@@ -586,6 +640,14 @@ function toPlantingDto(row: {
     cultivar: row.cultivar,
     plantType: row.plantType as PlantType,
     status: row.status as PlantStatus,
+    replacement:
+      row.replacementId && row.replacementCommonName
+        ? {
+            id: row.replacementId,
+            commonName: row.replacementCommonName,
+            cultivar: row.replacementCultivar ?? null,
+          }
+        : null,
     plannedOn: row.plannedOn ?? null,
     plantedOn: row.plantedOn,
     harvestedOn: row.harvestedOn,

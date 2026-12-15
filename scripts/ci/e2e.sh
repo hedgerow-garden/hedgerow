@@ -9,6 +9,9 @@ cd "$ROOT"
 
 # Own database so test data never lands in the one the Docker app uses.
 export DATABASE_URL="${DATABASE_URL:-postgresql://open_garden:open_garden@localhost:5432/open_garden_e2e}"
+# Specs that write to the database read this, not DATABASE_URL: Nx loads .env
+# into every task, and there DATABASE_URL is the Docker app's own database.
+export E2E_DATABASE_URL="${DATABASE_URL}"
 export SEED_DEMO_USERS="${SEED_DEMO_USERS:-true}"
 export CORS_ORIGIN="${CORS_ORIGIN:-http://localhost:4200}"
 export PLACE_PROVIDER="${PLACE_PROVIDER:-fixture}"

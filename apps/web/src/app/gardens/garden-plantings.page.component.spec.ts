@@ -76,6 +76,35 @@ describe('GardenPlantingsPage', () => {
     expect(update).toHaveBeenCalledWith('g1', 'p1', expect.objectContaining({ bedId: 'b1' }));
   });
 
+  it('offers to switch a retired plant’s planting to its replacement', async () => {
+    const napoli = { id: 'plant-napoli', commonName: 'Carrot', cultivar: 'Napoli' };
+    const retired = planting({
+      id: 'p1',
+      commonName: 'Carrot',
+      cultivar: 'Merida',
+      bedId: 'b1',
+      status: 'deprecated',
+      replacement: napoli,
+    });
+    const update = vi.fn(async () =>
+      planting({
+        id: 'p1',
+        plantId: napoli.id,
+        commonName: 'Carrot',
+        cultivar: 'Napoli',
+        bedId: 'b1',
+        replacement: null,
+      }),
+    );
+    const view = await render({ list: async () => ({ ...list(), plantings: [retired] }), update });
+    expect(view.text()).toContain('No longer offered');
+    expect(view.text()).toContain('The catalog offers Carrot (Napoli) in its place.');
+    view.button('Switch to Carrot (Napoli)')!.click();
+    await vi.waitFor(() => expect(view.text()).not.toContain('No longer offered'));
+    expect(update).toHaveBeenCalledWith('g1', 'p1', { plantId: napoli.id });
+    expect(view.button('Switch to Carrot (Napoli)')).toBeUndefined();
+  });
+
   it('refuses a harvest before planting and reloads the saved dates', async () => {
     const load = vi.fn(async () => list());
     const update = vi.fn();

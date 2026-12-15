@@ -1,4 +1,5 @@
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { AppDatabase } from './db';
 import { gardenBeds, gardenPlantingHarvests, gardenPlantings, plants } from './schema';
 
@@ -39,6 +40,21 @@ export function visiblePlantings(gardenId: string, seasonYear?: number, withNext
     )`,
   );
 }
+
+/** The plant offered in place of a planting's retired one (#426). */
+const replacement = alias(plants, 'replacement');
+const replacementColumns = {
+  replacementId: replacement.id,
+  replacementCommonName: replacement.commonName,
+  replacementCultivar: replacement.cultivar,
+  replacementPlantType: replacement.plantType,
+};
+/** Only a retired plant's replacement, and only while it is offered. */
+const replacementJoin = and(
+  eq(plants.status, 'deprecated'),
+  eq(replacement.varietyKey, plants.replacedByKey),
+  eq(replacement.status, 'active'),
+);
 
 /**
  * A property's plantings: their records, where they sit on the plan, and the
@@ -81,9 +97,11 @@ export class PlantingRepository {
         namedRootstocks: plants.namedRootstocks,
         zoneMin: plants.zoneMin,
         rootstockGrowth: plants.rootstockGrowth,
+        ...replacementColumns,
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(replacement, replacementJoin)
       .where(where)
       .orderBy(desc(gardenPlantings.createdAt), desc(gardenPlantings.id))
       .limit(pageSize)
@@ -142,9 +160,11 @@ export class PlantingRepository {
         namedRootstocks: plants.namedRootstocks,
         zoneMin: plants.zoneMin,
         rootstockGrowth: plants.rootstockGrowth,
+        ...replacementColumns,
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(replacement, replacementJoin)
       .where(and(eq(gardenPlantings.gardenId, gardenId), eq(gardenPlantings.id, id)))
       .limit(1);
     return row ?? null;
@@ -211,6 +231,7 @@ export class PlantingRepository {
     gardenId: string,
     id: string,
     patch: {
+      plantId?: string;
       plannedOn?: string | null;
       plantedOn?: string | null;
       harvestedOn?: string | null;
@@ -228,23 +249,11 @@ export class PlantingRepository {
   ) {
     const [row] = await this.db
       .update(gardenPlantings)
+      // Drizzle leaves out a field that is undefined, so only the given ones change.
       .set({
-        updatedAt: new Date(),
-        ...(patch.plannedOn !== undefined ? { plannedOn: patch.plannedOn } : {}),
-        ...(patch.plantedOn !== undefined ? { plantedOn: patch.plantedOn } : {}),
-        ...(patch.harvestedOn !== undefined ? { harvestedOn: patch.harvestedOn } : {}),
-        ...(patch.bedId !== undefined ? { bedId: patch.bedId } : {}),
-        ...(patch.trayId !== undefined ? { trayId: patch.trayId } : {}),
-        ...(patch.clientMutationId !== undefined
-          ? { clientMutationId: patch.clientMutationId }
-          : {}),
-        ...(patch.life !== undefined ? { life: patch.life } : {}),
-        ...(patch.note !== undefined ? { note: patch.note } : {}),
+        ...patch,
         ...(patch.photo !== undefined ? { photo: patch.photo || null } : {}),
-        ...(patch.plantedYear !== undefined ? { plantedYear: patch.plantedYear } : {}),
-        ...(patch.rootstock !== undefined ? { rootstock: patch.rootstock } : {}),
-        ...(patch.yearsToFruit !== undefined ? { yearsToFruit: patch.yearsToFruit } : {}),
-        ...(patch.spacingFeet !== undefined ? { spacingFeet: patch.spacingFeet } : {}),
+        updatedAt: new Date(),
       })
       .where(and(eq(gardenPlantings.gardenId, gardenId), eq(gardenPlantings.id, id)))
       .returning();

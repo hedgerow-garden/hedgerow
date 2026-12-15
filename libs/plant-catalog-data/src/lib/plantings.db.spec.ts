@@ -71,6 +71,36 @@ describe('PlantingRepository', () => {
     ]);
   });
 
+  it('gives a retired plant’s replacement while it is offered, and moves a planting to it', async () => {
+    const { garden, plant, bed } = await setup();
+    const napoli = await insertPlant(t.db, 'Carrot');
+    const p = await plantings.insert({
+      gardenId: garden.id,
+      plantId: plant.id,
+      bedId: bed.id,
+      plantedOn: null,
+      harvestedOn: null,
+    });
+    const retire = (id: string, replacedByKey: string | null) =>
+      t.db.update(plants).set({ status: 'deprecated', replacedByKey }).where(eq(plants.id, id));
+    expect(await plantings.getInGarden(garden.id, p.id)).toMatchObject({ replacementId: null });
+
+    await retire(plant.id, napoli.varietyKey);
+    expect(await plantings.getInGarden(garden.id, p.id)).toMatchObject({
+      replacementId: napoli.id,
+      replacementCommonName: 'Carrot',
+      replacementPlantType: 'vegetable',
+    });
+    const listed = await plantings.listByGarden(garden.id, 1, 50);
+    expect(listed.items.find((row) => row.id === p.id)?.replacementId).toBe(napoli.id);
+
+    await retire(napoli.id, null);
+    expect(await plantings.getInGarden(garden.id, p.id)).toMatchObject({ replacementId: null });
+
+    await plantings.update(garden.id, p.id, { plantId: napoli.id });
+    expect((await plantings.getById(p.id))?.plantId).toBe(napoli.id);
+  });
+
   it('never reads, changes, places, or deletes a planting through another property', async () => {
     const { garden, other, plant, bed } = await setup();
     const p = await plantings.insert({

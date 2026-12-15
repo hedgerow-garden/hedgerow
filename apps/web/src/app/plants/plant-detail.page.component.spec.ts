@@ -38,6 +38,8 @@ const tomato = (over: Partial<PlantDetailDto> = {}): PlantDetailDto => ({
   waterIntervalDays: 7,
   fertilizeIntervalDays: 14,
   status: 'active',
+  retiredReason: null,
+  replacement: null,
   isFavorite: false,
   illustrationUrl: null,
   growingGuidance: { indoorStart: null, outdoorSow: null, transplant: null, fallSow: null },
@@ -100,6 +102,27 @@ describe('PlantDetailPage', () => {
     expect(el.querySelector('h2')!.textContent.trim()).toBe('Tomato');
     expect(el.textContent).toContain('6.0–7.0');
     expect(el.querySelector('section.companions')).toBeNull();
+  });
+
+  it('says a retired plant is no longer offered, why, and what to grow instead', async () => {
+    const el = await render(
+      tomato({
+        status: 'deprecated',
+        retiredReason: 'No source shows it is still sold.',
+        replacement: { id: 't2', commonName: 'Tomato', cultivar: 'Cherry' },
+      }),
+    );
+    const banner = el.querySelector('.banner')!;
+    expect(banner.textContent.replace(/\s+/g, ' ')).toContain(
+      'No longer offered. No source shows it is still sold. Grow Tomato (Cherry) instead',
+    );
+    expect(banner.querySelector('a')!.getAttribute('href')).toBe('/plants/t2');
+  });
+
+  it('says a plant that left the catalog is no longer offered, with nothing to grow instead', async () => {
+    const el = await render(tomato({ status: 'deprecated' }));
+    expect(el.querySelector('.banner')!.textContent).toContain('It has left the plant catalog.');
+    expect(el.querySelector('.banner a')).toBeNull();
   });
 
   it('shows the soil temperature to sow at without a growing range', async () => {

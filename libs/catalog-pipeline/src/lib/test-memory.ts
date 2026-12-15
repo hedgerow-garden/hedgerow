@@ -126,7 +126,7 @@ export class MemoryPipeline {
         this.plants.set(plant.varietyKey, {
           ...plant,
           id: existing?.id ?? `plant-${plant.varietyKey}`,
-          status: 'active',
+          status: plant.retirement ? 'deprecated' : 'active',
           sourceLinks: plant.sourceLinks,
         });
       }
