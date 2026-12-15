@@ -1,0 +1,222 @@
+// Repository tests against a real PostgreSQL (PGlite) for a property's backup
+// and restore (ADR 0056). Every test makes its own users and properties.
+import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { isIntegrityViolation } from './db';
+import { GardenRepository } from './garden-repository';
+import { PropertyBackupRepository, type PropertyRestoreRows } from './property-backup-repository';
+import * as schema from './schema';
+import { createTestDb, gardenInput, insertPlant, insertUser, type TestDb } from './test-db';
+
+let t: TestDb;
+let repo: PropertyBackupRepository;
+
+beforeAll(async () => {
+  t = await createTestDb();
+  repo = new PropertyBackupRepository(t.db);
+});
+afterAll(() => t.close());
+
+/** A property with one of every row a backup holds. */
+async function fullProperty() {
+  const owner = await insertUser(t.db);
+  const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+  const kale = await insertPlant(t.db, 'Kale');
+  const bean = await insertPlant(t.db, 'Bean');
+  const [area] = await t.db
+    .insert(schema.gardenAreas)
+    .values({
+      gardenId: garden.id,
+      name: 'Greenhouse',
+      nameNormalized: 'greenhouse',
+      kind: 'greenhouse',
+    })
+    .returning();
+  const [tray] = await t.db
+    .insert(schema.gardenTrays)
+    .values({ gardenId: garden.id, areaId: area!.id, name: 'Tray 1', nameNormalized: 'tray 1' })
+    .returning();
+  const [bed] = await t.db
+    .insert(schema.gardenBeds)
+    .values({ gardenId: garden.id, areaId: area!.id, name: 'North', nameNormalized: 'north' })
+    .returning();
+  await t.db.insert(schema.gardenNonPlantingAreas).values({
+    gardenId: garden.id,
+    name: 'Shed',
+    nameNormalized: 'shed',
+    originXInches: 0,
+    originYInches: 0,
+    lengthInches: 48,
+    widthInches: 48,
+  });
+  await t.db.insert(schema.gardenSeasons).values({ gardenId: garden.id, year: 2026 });
+  const [planting] = await t.db
+    .insert(schema.gardenPlantings)
+    .values({ gardenId: garden.id, plantId: kale.id, bedId: bed!.id, plantedOn: '2026-04-01' })
+    .returning();
+  await t.db
+    .insert(schema.gardenPlantings)
+    .values({ gardenId: garden.id, plantId: bean.id, trayId: tray!.id });
+  await t.db
+    .insert(schema.gardenPlantingHarvests)
+    .values({ plantingId: planting!.id, harvestedOn: '2026-06-01', grams: 300 });
+  await t.db.insert(schema.gardenCareEvents).values({
+    plantingId: planting!.id,
+    kind: 'water',
+    occurrenceOn: '2026-05-01',
+    action: 'completed',
+  });
+  await t.db
+    .insert(schema.gardenScoutEvents)
+    .values({ bedId: bed!.id, occurrenceOn: '2026-05-04', action: 'dismissed' });
+  await t.db.insert(schema.gardenIgnoredPests).values({ gardenId: garden.id, pestId: 'aphids' });
+  await t.db
+    .insert(schema.gardenSoilTests)
+    .values({ bedId: bed!.id, testedOn: '2026-03-01', ph: 6.5 });
+  const [pest] = await t.db
+    .insert(schema.gardenPests)
+    .values({ gardenId: garden.id, name: 'Rabbits', crops: ['kale'] })
+    .returning();
+  await t.db.insert(schema.gardenPestSightings).values({
+    gardenId: garden.id,
+    bedId: bed!.id,
+    plantingId: planting!.id,
+    gardenPestId: pest!.id,
+    seenOn: '2026-05-10',
+    severity: 'few',
+  });
+  await t.db.insert(schema.companionPairs).values({
+    gardenId: garden.id,
+    plantId: kale.id,
+    otherPlantId: bean.id,
+    kind: 'helps',
+    reason: 'Beans feed the soil.',
+  });
+  return { owner, gardenId: garden.id, kale, bean };
+}
+
+describe('reading a property for a backup', () => {
+  it('reads one of every part, with each plant named by its variety key', async () => {
+    const p = await fullProperty();
+    const read = (await repo.read(p.gardenId))!;
+    expect(read.garden.id).toBe(p.gardenId);
+    for (const part of [
+      read.seasons,
+      read.areas,
+      read.trays,
+      read.beds,
+      read.shapes,
+      read.harvests,
+      read.careEvents,
+      read.scoutEvents,
+      read.ignoredPests,
+      read.soilTests,
+      read.pests,
+      read.pestSightings,
+      read.pairs,
+    ]) {
+      expect(part).toHaveLength(1);
+    }
+    expect(read.plantings.map((x) => x.varietyKey).sort()).toEqual(
+      [p.kale.varietyKey, p.bean.varietyKey].sort(),
+    );
+    expect(read.pairs[0]).toMatchObject({
+      plantKey: p.kale.varietyKey,
+      plantName: 'Kale',
+      otherKey: p.bean.varietyKey,
+      otherName: 'Bean',
+    });
+  });
+
+  it("leaves out another property's rows", async () => {
+    await fullProperty();
+    const owner = await insertUser(t.db);
+    const empty = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+    const read = (await repo.read(empty.id))!;
+    expect([read.plantings, read.harvests, read.soilTests, read.scoutEvents, read.pairs]).toEqual([
+      [],
+      [],
+      [],
+      [],
+      [],
+    ]);
+  });
+
+  it('is null for a property that does not exist', async () => {
+    expect(await repo.read(randomUUID())).toBeNull();
+  });
+});
+
+describe('finding plants by variety key', () => {
+  it('maps the keys the catalog has and leaves out the rest', async () => {
+    const kale = await insertPlant(t.db, 'Kale');
+    const found = await repo.plantIdsByVarietyKey([kale.varietyKey, 'dataset:no-such-plant']);
+    expect([...found]).toEqual([[kale.varietyKey, kale.id]]);
+    expect(await repo.plantIdsByVarietyKey([])).toEqual(new Map());
+  });
+});
+
+/** A small restored property: a bed in an area, a planting in it, and a harvest. */
+function restoreRows(ownerId: string, plantId: string, harvests = 1): PropertyRestoreRows {
+  const gardenId = randomUUID();
+  const areaId = randomUUID();
+  const bedId = randomUUID();
+  const plantingId = randomUUID();
+  return {
+    garden: { ...gardenInput(ownerId, `Restored ${gardenId}`), id: gardenId },
+    seasons: [],
+    areas: [{ id: areaId, gardenId, name: 'Veg', nameNormalized: 'veg', kind: 'vegetable' }],
+    trays: [],
+    beds: [{ id: bedId, gardenId, areaId, name: 'North', nameNormalized: 'north' }],
+    shapes: [],
+    plantings: [{ id: plantingId, gardenId, plantId, bedId }],
+    harvests: Array.from({ length: harvests }, () => ({
+      plantingId,
+      harvestedOn: '2026-06-01',
+    })),
+    careEvents: [],
+    scoutEvents: [],
+    ignoredPests: [],
+    soilTests: [],
+    pests: [],
+    pestSightings: [],
+    companionPairs: [],
+  };
+}
+
+describe('writing a restored property', () => {
+  it('writes the property, its owner, and its rows', async () => {
+    const owner = await insertUser(t.db);
+    const plant = await insertPlant(t.db);
+    const rows = restoreRows(owner.id, plant.id);
+    await repo.write(owner.id, rows);
+    const membership = await t.db.query.gardenMemberships.findFirst({
+      where: eq(schema.gardenMemberships.gardenId, rows.garden.id),
+    });
+    expect(membership).toMatchObject({ userId: owner.id, role: 'owner' });
+    const read = (await repo.read(rows.garden.id))!;
+    expect(read.plantings[0]!.planting.bedId).toBe(rows.beds[0]!.id);
+    expect(read.harvests).toHaveLength(1);
+  });
+
+  it('writes nothing when one row breaks a rule', async () => {
+    const owner = await insertUser(t.db);
+    const plant = await insertPlant(t.db);
+    // Two harvests of one planting on one day break a unique index.
+    const rows = restoreRows(owner.id, plant.id, 2);
+    const err: unknown = await repo.write(owner.id, rows).catch((e: unknown) => e);
+    expect(isIntegrityViolation(err)).toBe(true);
+    expect(await repo.read(rows.garden.id)).toBeNull();
+  });
+});
+
+describe('integrity violations', () => {
+  it('knows a broken rule from any other error, bare or wrapped', () => {
+    expect(isIntegrityViolation({ code: '23514' })).toBe(true);
+    expect(isIntegrityViolation({ cause: { code: '23503' } })).toBe(true);
+    expect(isIntegrityViolation({ code: '42P01' })).toBe(false);
+    expect(isIntegrityViolation(new Error('down'))).toBe(false);
+    expect(isIntegrityViolation(null)).toBe(false);
+  });
+});

@@ -11,7 +11,7 @@ import { GardenRemindersController } from './garden-reminders.controller';
 import { GardenSeasonController } from './garden-season.controller';
 import { GardenPestSightingsController } from './garden-pest-sightings.controller';
 import { GardenAreasController } from './garden-areas.controller';
-import { GardenExportController } from './garden-export.controller';
+import { GardenExportController, GardenRestoreController } from './garden-export.controller';
 import { CalendarFeedController, GardenCalendarFeedController } from './calendar-feed.controller';
 import { GardenMembershipGuard } from './garden-membership.guard';
 
@@ -30,6 +30,7 @@ import { GardenMembershipGuard } from './garden-membership.guard';
     GardenSeasonController,
     GardenAreasController,
     GardenExportController,
+    GardenRestoreController,
     GardenCalendarFeedController,
     CalendarFeedController,
     GardenPestSightingsController,

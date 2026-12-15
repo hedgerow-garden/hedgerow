@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { json } from 'express';
 import { assertBootEnv } from './boot-env';
 import { logLevels, requestLog } from './common/request-log';
 
@@ -13,6 +14,8 @@ assertBootEnv();
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: logLevels(process.env['LOG_LEVEL']?.trim() || undefined),
+    // Set below: the default 100 kB refused a planting's photo past about 75 kB.
+    bodyParser: false,
   });
   // Docker stops the API with SIGTERM: finish open requests and close the
   // database pool rather than be killed after the grace period.
@@ -21,6 +24,11 @@ async function bootstrap() {
   // Names the framework to anyone probing for its known weaknesses; nothing needs it.
   app.disable('x-powered-by');
   app.use(requestLog());
+  // A restore's backup file, photos and all, may be large; any other body
+  // holds at most a planting's photo (400k characters). The first parser to
+  // read a body wins, so the restore's comes first.
+  app.use('/api/gardens/restore', json({ limit: '50mb' }));
+  app.use(json({ limit: '1mb' }));
   app.use(cookieParser());
   app.enableCors({
     origin: process.env['CORS_ORIGIN'] ?? 'http://localhost:4200',

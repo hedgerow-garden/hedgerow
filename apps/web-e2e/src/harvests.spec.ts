@@ -12,7 +12,7 @@ async function fillDate(input: Locator, value: string) {
   }, value);
 }
 
-test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, and reach a calendar link', async ({
+test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, reach a calendar link, and restore from a backup', async ({
   browser,
 }) => {
   const page = await signedInPage(browser, `harvests-${Date.now()}@example.com`);
@@ -85,4 +85,25 @@ test('harvests logged on a planting and on a Harvest task add up by crop, downlo
   await page.getByRole('button', { name: 'Turn off' }).click();
   await expect(page.getByRole('button', { name: 'Make a calendar link' })).toBeVisible();
   expect((await page.request.get(link)).status()).toBe(404);
+
+  // A backup restores from Properties as a second property of the member's own (ADR 0056).
+  const backup = await download('Download backup');
+  expect(backup.name).toMatch(/^harvest-plot-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  await page.getByRole('link', { name: 'Properties' }).first().click();
+  await page.locator('og-restore-backup input[type="file"]').setInputFiles({
+    name: backup.name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(backup.text),
+  });
+  await expect(page.getByText('Restored as Harvest plot (restored).')).toBeVisible();
+  await expect(page).toHaveURL(/\/gardens\/[^/]+\/layout$/);
+  await page.getByRole('link', { name: 'Plantings', exact: true }).first().click();
+  await expect(page.locator('article').filter({ hasText: 'Tomato (Cherry)' })).toHaveCount(1);
+  await page.getByRole('link', { name: 'Properties' }).first().click();
+  await page.locator('og-restore-backup input[type="file"]').setInputFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('not json'),
+  });
+  await expect(page.getByText('This file is not a Hedgerow backup')).toBeVisible();
 });

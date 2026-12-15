@@ -19,3 +19,5 @@ export { gardenAccess, roleAllows, type GardenAccess } from './lib/garden-access
 export type { Transaction } from './lib/transaction';
 export * from './lib/pest-sightings';
 export * from './lib/pest-sightings.schemas';
+export * from './lib/backup.schemas';
+export { exportFilename } from './lib/export-filename';

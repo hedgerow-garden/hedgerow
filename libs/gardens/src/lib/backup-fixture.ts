@@ -1,0 +1,125 @@
+import type { PropertyBackupDto } from '@hedgerow/shared-types';
+
+/**
+ * A backup with one of each part, linked by the ids a file carries, for tests:
+ * kale in a bed with a harvest, a care event and a sighting; okra in a tray.
+ */
+export function sampleBackup(): PropertyBackupDto {
+  const planting = {
+    bedId: null,
+    trayId: null,
+    plannedOn: null,
+    plantedOn: '2026-04-01',
+    harvestedOn: null,
+    layoutXInches: null,
+    layoutYInches: null,
+    startMethod: 'direct_seed' as const,
+    indoorStartedOn: null,
+    seasonYear: 2026,
+    life: 'annual' as const,
+    note: null,
+    photo: null,
+    plantedYear: null,
+    rootstock: null,
+    yearsToFruit: null,
+    spacingFeet: null,
+    createdAt: '2026-04-01T09:00:00.000Z',
+  };
+  return {
+    format: 'hedgerow-property-backup',
+    version: 1,
+    exportedAt: '2026-12-15T09:00:00.000Z',
+    property: {
+      name: 'Back garden',
+      notes: 'Clay soil',
+      hardinessZone: 7,
+      lastFrost: { month: 4, day: 20 },
+      firstFrost: null,
+      lateLastFrost: null,
+      earlyFirstFrost: null,
+      monthlyMeanC: null,
+      lengthInches: 240,
+      widthInches: 120,
+      place: {
+        formattedAddress: '1 Main St',
+        latitude: 40,
+        longitude: -75,
+        placeId: 'p1',
+        countryCode: 'US',
+      },
+    },
+    seasons: [{ year: 2026, status: 'closed', closedAt: '2026-11-30T00:00:00.000Z' }],
+    areas: [
+      { id: 'a1', name: 'Veg', kind: 'vegetable' },
+      { id: 'a2', name: 'Glass', kind: 'greenhouse' },
+    ],
+    trays: [{ id: 't1', areaId: 'a2', name: 'Tray 1' }],
+    beds: [
+      {
+        id: 'b1',
+        areaId: 'a1',
+        name: 'North',
+        originXInches: 0,
+        originYInches: 0,
+        lengthInches: 96,
+        widthInches: 48,
+        orientation: 0,
+        sun: 'full',
+        site: 'raised',
+        station: null,
+        mulch: 'none',
+      },
+    ],
+    shapes: [
+      { name: 'Shed', originXInches: 120, originYInches: 0, lengthInches: 48, widthInches: 48 },
+    ],
+    plantings: [
+      { ...planting, id: 'p1', plant: { varietyKey: 'dataset:kale', name: 'Kale' }, bedId: 'b1' },
+      { ...planting, id: 'p2', plant: { varietyKey: 'dataset:okra', name: 'Okra' }, trayId: 't1' },
+    ],
+    harvests: [
+      { plantingId: 'p1', harvestedOn: '2026-06-01', grams: 300, count: null },
+      { plantingId: 'p2', harvestedOn: '2026-08-01', grams: null, count: 4 },
+    ],
+    careEvents: [
+      { plantingId: 'p1', kind: 'water', occurrenceOn: '2026-05-01', action: 'completed' },
+      { plantingId: 'p2', kind: 'water', occurrenceOn: '2026-05-01', action: 'dismissed' },
+    ],
+    scoutEvents: [{ bedId: 'b1', occurrenceOn: '2026-05-04', action: 'completed' }],
+    ignoredPests: ['aphids'],
+    soilTests: [
+      {
+        areaId: 'a1',
+        bedId: null,
+        testedOn: '2026-03-01',
+        lab: null,
+        ph: 6.5,
+        organicMatterPct: null,
+        nitrogen: null,
+        phosphorus: null,
+        potassium: null,
+        recommendations: null,
+      },
+    ],
+    pests: [{ id: 'x1', name: 'Rabbits', crops: ['kale'] }],
+    pestSightings: [
+      {
+        bedId: 'b1',
+        plantingId: 'p2',
+        catalogPestId: null,
+        pestId: 'x1',
+        seenOn: '2026-05-10',
+        severity: 'few',
+        note: null,
+      },
+    ],
+    companionPairs: [
+      {
+        plant: { varietyKey: 'dataset:kale', name: 'Kale' },
+        otherPlant: { varietyKey: 'dataset:okra', name: 'Okra' },
+        kind: 'helps',
+        reason: 'Shade.',
+      },
+    ],
+  };
+}

@@ -19,6 +19,7 @@ import type {
   MemberDto,
   PageDto,
   PlaceLookupDto,
+  RestoreResultDto,
 } from '@hedgerow/shared-types';
 import { GardenCacheService } from './garden-cache.service';
 import { UserFacingError } from '../ui/error-message';
@@ -304,6 +305,14 @@ export class GardensApiService {
         {},
         { withCredentials: true },
       ),
+    );
+  }
+
+  /** A backup file restored as a new property of the member's own (ADR 0056). */
+  async restore(file: unknown): Promise<RestoreResultDto> {
+    this.assertOnline();
+    return firstValueFrom(
+      this.http.post<RestoreResultDto>(`${API}/gardens/restore`, file, { withCredentials: true }),
     );
   }
 
