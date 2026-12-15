@@ -6,7 +6,7 @@ import type {
   ReminderItemDto,
   ReminderUrgency,
 } from '@hedgerow/shared-types';
-import { addIsoDateDays, diffIsoDateDays } from './dates';
+import { addIsoDateDays, diffIsoDateDays } from '@hedgerow/shared-types';
 import { waterDue, type DayWater } from './water-balance';
 
 export interface DerivePlantingInput {

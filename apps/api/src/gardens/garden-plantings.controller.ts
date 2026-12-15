@@ -18,6 +18,7 @@ import { domainError } from '@hedgerow/seasonal-plantings';
 import type { AppDatabase } from '@hedgerow/plant-catalog-data';
 import {
   harvestLogSchema,
+  isIsoDate,
   plantingCreateSchema,
   plantingListQuerySchema,
   plantingPatchSchema,
@@ -154,7 +155,7 @@ export class GardenPlantingsController {
     @Param('plantingId', idOf('Planting')) plantingId: string,
     @Param('harvestedOn') harvestedOn: string,
   ) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(harvestedOn)) {
+    if (!isIsoDate(harvestedOn)) {
       throw domainError('VALIDATION_ERROR', 'Date must be YYYY-MM-DD');
     }
     return this.plantings.deleteHarvest(user.id, id, plantingId, harvestedOn);

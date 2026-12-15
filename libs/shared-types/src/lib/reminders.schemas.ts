@@ -1,7 +1,7 @@
 import { z } from 'zod';
+import { isoDate } from './planting.schemas';
 
 const uuid = z.uuid();
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const careKindSchema = z.enum(['water', 'fertilize', 'harvest', 'sow', 'scout']);
 

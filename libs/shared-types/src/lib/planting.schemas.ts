@@ -1,16 +1,9 @@
 import { z } from 'zod';
+import { isIsoDate } from './dates';
 import { AREA_KINDS } from './placement';
 
 /** A real calendar day as YYYY-MM-DD (2026-02-30 is refused). */
-export const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
-  .refine((value) => {
-    const [y, m, d] = value.split('-').map(Number);
-    if (y === undefined || m === undefined || d === undefined) return false;
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-  }, 'Date must be YYYY-MM-DD');
+export const isoDate = z.string().refine(isIsoDate, 'Date must be YYYY-MM-DD');
 
 const optionalIsoDate = isoDate.nullable().optional();
 

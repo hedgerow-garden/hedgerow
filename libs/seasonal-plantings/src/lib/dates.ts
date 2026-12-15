@@ -1,16 +1,5 @@
+import { addIsoDateDays, isIsoDate } from '@hedgerow/shared-types';
 import { PLANTING_ERRORS } from './domain-error';
-
-/**
- * Whether `value` is a real calendar date written `YYYY-MM-DD`: `2026-02-30`
- * is not.
- */
-export function isIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  if (year === undefined || month === undefined || day === undefined) return false;
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
-}
 
 /**
  * Checks a planting's planted and harvested dates. Either may be absent.
@@ -59,31 +48,8 @@ export function plannedOrPlanted(
   today: string,
 ): { plannedOn: string | null | undefined; plantedOn: string | null | undefined } {
   if (plannedOn != null && !isIsoDate(plannedOn)) throw PLANTING_ERRORS.dateInvalid();
-  if (plantedOn && isIsoDate(plantedOn) && plantedOn > addDays(today, 1)) {
+  if (plantedOn && isIsoDate(plantedOn) && plantedOn > addIsoDateDays(today, 1)) {
     return { plannedOn: plantedOn, plantedOn: null };
   }
   return { plannedOn, plantedOn };
-}
-
-/**
- * Whole days from one day to another.
- *
- * @param from - A day, `YYYY-MM-DD`.
- * @param to - A day, `YYYY-MM-DD`.
- * @returns Negative when `to` is earlier.
- */
-export function diffDays(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
-
-/**
- * A day moved by whole days.
- *
- * @param isoDate - A day, `YYYY-MM-DD`.
- * @param days - Days to move; negative moves back.
- * @returns The moved day, `YYYY-MM-DD`.
- */
-export function addDays(isoDate: string, days: number): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }

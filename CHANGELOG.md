@@ -34,6 +34,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Bug fixes
 
+- **Impossible dates:** the soil test form says "Enter the date of the test" for a date that doesn't exist, such as 30 February, before saving, rather than letting the server refuse it. Deleting a harvest and the Today view treat such a date the same way the rest of the app does (#372).
 
 ### Documentation
 

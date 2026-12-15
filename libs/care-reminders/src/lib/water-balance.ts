@@ -1,5 +1,5 @@
 import type { CropCoefficientsDto } from '@hedgerow/shared-types';
-import { addIsoDateDays, diffIsoDateDays } from './dates';
+import { addIsoDateDays, diffIsoDateDays } from '@hedgerow/shared-types';
 
 /** A day's reference evapotranspiration (ET₀) and rain, in millimetres. */
 export interface DayWater {

@@ -13,7 +13,7 @@ import { applyRainCover } from './rain-cover';
 import { bedWaterFactor, type DayWater } from './water-balance';
 import { sortReminders } from './sort';
 import { CARE_ERRORS } from './domain-error';
-import { isIsoDate } from './dates';
+import { isIsoDate } from '@hedgerow/shared-types';
 
 export interface GardenMembershipReader {
   getMembership(gardenId: string, userId: string): Promise<{ role: string } | null>;

@@ -1,6 +1,6 @@
 import type { CropCoefficientsDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
-import { addIsoDateDays } from './dates';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 import { bedWaterFactor, kcOnDay, waterDue, WATER_DUE_MM, type DayWater } from './water-balance';
 
 // Tomato in dataset v0.2: FAO-56 Table 12 coefficients, Table 11 stage lengths.

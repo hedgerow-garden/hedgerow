@@ -4,7 +4,7 @@ import type {
   ReminderItemDto,
   ScoutStage,
 } from '@hedgerow/shared-types';
-import { diffIsoDateDays } from './dates';
+import { diffIsoDateDays } from '@hedgerow/shared-types';
 import { greatestCursor, openRepeatingDueOn } from './derive';
 
 const ALL_STAGES: readonly ScoutStage[] = ['seedling', 'vegetative', 'flowering', 'fruiting'];
