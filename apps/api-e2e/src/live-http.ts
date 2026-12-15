@@ -26,7 +26,12 @@ export class LiveResponse {
     private readonly httpOk: boolean,
     private readonly bodyText: string,
     private readonly cookieHeaders: string[],
+    private readonly headers = new Headers(),
   ) {}
+
+  header(name: string): string | null {
+    return this.headers.get(name);
+  }
 
   status(): number {
     return this.httpStatus;
@@ -117,7 +122,7 @@ export class LiveClient {
     const cookieHeaders = setCookies.length > 0 ? setCookies : fallback ? [fallback] : [];
     const token = parseOgSessionCookie(cookieHeaders);
     if (token) this.cookie = token;
-    return new LiveResponse(res.status, res.ok, await res.text(), cookieHeaders);
+    return new LiveResponse(res.status, res.ok, await res.text(), cookieHeaders, res.headers);
   }
 }
 

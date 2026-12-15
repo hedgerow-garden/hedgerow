@@ -1,7 +1,14 @@
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { AppDatabase } from './db';
-import { gardenBeds, gardenPlantingHarvests, gardenPlantings, plants } from './schema';
+import {
+  gardenAreas,
+  gardenBeds,
+  gardenPlantingHarvests,
+  gardenPlantings,
+  gardenTrays,
+  plants,
+} from './schema';
 
 /** Plantings of the open season, plus perennials and trees carried across seasons. */
 /** The property's current season: its open one, or the calendar year before any is closed. */
@@ -310,6 +317,44 @@ export class PlantingRepository {
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
       .where(visiblePlantings(gardenId, seasonYear))
       .orderBy(desc(gardenPlantings.createdAt), desc(gardenPlantings.id));
+  }
+
+  /**
+   * Every planting a property ever had, every season, with the names of its
+   * plant, area, bed, and tray, oldest season first, for a spreadsheet (#301).
+   */
+  async listForExport(gardenId: string) {
+    return this.db
+      .select({
+        id: gardenPlantings.id,
+        seasonYear: gardenPlantings.seasonYear,
+        life: gardenPlantings.life,
+        startMethod: gardenPlantings.startMethod,
+        plannedOn: gardenPlantings.plannedOn,
+        indoorStartedOn: gardenPlantings.indoorStartedOn,
+        plantedOn: gardenPlantings.plantedOn,
+        harvestedOn: gardenPlantings.harvestedOn,
+        plantedYear: gardenPlantings.plantedYear,
+        rootstock: gardenPlantings.rootstock,
+        yearsToFruit: gardenPlantings.yearsToFruit,
+        note: gardenPlantings.note,
+        commonName: plants.commonName,
+        cultivar: plants.cultivar,
+        species: plants.species,
+        areaName: gardenAreas.name,
+        bedName: gardenBeds.name,
+        trayName: gardenTrays.name,
+      })
+      .from(gardenPlantings)
+      .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenBeds, eq(gardenPlantings.bedId, gardenBeds.id))
+      .leftJoin(gardenTrays, eq(gardenPlantings.trayId, gardenTrays.id))
+      .leftJoin(
+        gardenAreas,
+        sql`${gardenAreas.id} = coalesce(${gardenBeds.areaId}, ${gardenTrays.areaId})`,
+      )
+      .where(eq(gardenPlantings.gardenId, gardenId))
+      .orderBy(gardenPlantings.seasonYear, gardenPlantings.createdAt, gardenPlantings.id);
   }
 
   async setPlacement(

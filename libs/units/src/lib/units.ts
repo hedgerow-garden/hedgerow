@@ -185,6 +185,17 @@ export function gramsFromInput(value: string | number | null, units: Units): num
 }
 
 /**
+ * A harvest weight as a number in {@link weightUnit}, for a spreadsheet:
+ * kilograms exactly, or pounds to the hundredth.
+ *
+ * @param grams - The stored weight, in grams.
+ */
+export function weightValue(grams: number, units: Units): number {
+  if (units === 'metric') return grams / 1000;
+  return Math.round((grams / GRAMS_PER_POUND) * 100) / 100;
+}
+
+/**
  * A harvest weight: "2.4 lb" or "6 oz"; "1.2 kg" or "450 g".
  *
  * @param grams - The stored weight, in grams.

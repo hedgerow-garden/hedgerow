@@ -93,6 +93,7 @@ describe('GardenDetailPage (Settings)', () => {
       'Location & climate',
       'Members',
       'Seasons',
+      'Export',
       'Leave or delete',
     ]);
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
@@ -100,14 +101,24 @@ describe('GardenDetailPage (Settings)', () => {
       '/#climate',
       '/#members',
       '/#seasons',
+      '/#export',
       '/#danger',
     ]);
-    for (const id of ['property', 'climate', 'members', 'seasons', 'danger']) {
+    for (const id of ['property', 'climate', 'members', 'seasons', 'export', 'danger']) {
       expect(el.querySelector(`section#${id}`), id).not.toBeNull();
     }
     expect(el.querySelector('#property input[name="name"]')).not.toBeNull();
     expect(el.querySelector('#climate select[name="zone"]')).not.toBeNull();
     expect(el.querySelector('#danger h3')!.textContent.trim()).toBe('Delete this property');
+  });
+
+  it('offers every member the plantings and harvests as CSV downloads', async () => {
+    const { el } = await render('viewer');
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('#export a[download]')];
+    expect(links.map((a) => [a.textContent.trim(), a.getAttribute('href')])).toEqual([
+      ['Download plantings', '/api/gardens/g1/export/plantings.csv'],
+      ['Download harvests', '/api/gardens/g1/export/harvests.csv'],
+    ]);
   });
 
   it('fills the climate in again from the saved address', async () => {
