@@ -28,7 +28,7 @@ describe.skipIf(!liveEnabled)('error answers', () => {
     // rather than being misread or failing.
     const res = await client.get('/api/gardens/today?asOf=2026-06-01&asOf=2026-06-02');
     expect(res.status()).toBe(200);
-    expect((await res.json())).toMatchObject({ tasks: [], gardens: [] });
+    expect(await res.json()).toMatchObject({ tasks: [], gardens: [] });
   });
 
   test('malformed JSON is a validation error', async () => {

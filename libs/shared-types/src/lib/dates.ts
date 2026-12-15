@@ -1,9 +1,10 @@
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
-/** Year, month (1–12), and day of a `YYYY-MM-DD` string, by position. */
+/** Year, month (1–12), and day of a `YYYY-MM-DD` string; NaN for a part it lacks. */
 function parts(iso: string): { y: number; m: number; d: number } {
-  return { y: Number(iso.slice(0, 4)), m: Number(iso.slice(5, 7)), d: Number(iso.slice(8, 10)) };
+  const [, y, m, d] = /^(\d+)-(\d+)-(\d+)/.exec(iso) ?? [];
+  return { y: Number(y), m: Number(m), d: Number(d) };
 }
 
 /**
