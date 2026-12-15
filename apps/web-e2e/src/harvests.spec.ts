@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmFixtureAddress, openPlanting } from './planner-helpers';
 import { signedInPage } from './session';
@@ -11,7 +12,9 @@ async function fillDate(input: Locator, value: string) {
   }, value);
 }
 
-test('harvests logged on a planting and on a Harvest task add up by crop', async ({ browser }) => {
+test('harvests logged on a planting and on a Harvest task add up by crop, and download as CSV', async ({
+  browser,
+}) => {
   const page = await signedInPage(browser, `harvests-${Date.now()}@example.com`);
   await page.getByPlaceholder('Property name').fill('Harvest plot');
   await confirmFixtureAddress(page);
@@ -51,4 +54,24 @@ test('harvests logged on a planting and on a Harvest task add up by crop', async
   await expect(page.locator('summary').filter({ hasText: 'Tomato' })).toContainText(
     '2 lb and 5 picked',
   );
+
+  // Settings offers both spreadsheets (#301).
+  await page.goto(page.url().replace(/harvests$/, 'configure'));
+  const download = async (name: string) => {
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name }).click(),
+    ]);
+    const path = await file.path();
+    return { name: file.suggestedFilename(), text: readFileSync(path, 'utf8') };
+  };
+  const plantings = await download('Download plantings');
+  expect(plantings.name).toMatch(/^harvest-plot-plantings-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(plantings.text).toContain(`Tomato,Cherry,`);
+  expect(plantings.text).toContain(`,${y}-03-01,`);
+  const harvests = await download('Download harvests');
+  expect(harvests.text.split('\r\n')[0]).toBe(
+    '\uFEFFDate,Plant,Variety,Season,Bed,Weight (lb),Picked,Planting ID',
+  );
+  expect(harvests.text).toMatch(new RegExp(`\\r\\n${y}-06-01,Tomato,Cherry,${y},[^,]*,2,`));
 });

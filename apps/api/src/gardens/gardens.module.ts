@@ -11,6 +11,7 @@ import { GardenRemindersController } from './garden-reminders.controller';
 import { GardenSeasonController } from './garden-season.controller';
 import { GardenPestSightingsController } from './garden-pest-sightings.controller';
 import { GardenAreasController } from './garden-areas.controller';
+import { GardenExportController } from './garden-export.controller';
 import { GardenMembershipGuard } from './garden-membership.guard';
 
 @Module({
@@ -27,6 +28,7 @@ import { GardenMembershipGuard } from './garden-membership.guard';
     GardenRemindersController,
     GardenSeasonController,
     GardenAreasController,
+    GardenExportController,
     GardenPestSightingsController,
   ],
   providers: [GardenMembershipGuard],

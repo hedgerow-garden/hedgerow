@@ -302,6 +302,56 @@ describe('PlantingRepository', () => {
     expect(await plantings.getById(seedling.id)).toMatchObject({ bedId: bed.id, trayId: null });
   });
 
+  it('exports every season’s plantings with their area, bed, and tray names, oldest first', async () => {
+    const { garden, other, plant, bed } = await setup();
+    const greenhouse = await areas.ensure(garden.id, 'greenhouse');
+    const tray = await trays.open(garden.id, greenhouse.id, 'Tray A');
+    const inTray = await plantings.insert({
+      gardenId: garden.id,
+      plantId: plant.id,
+      bedId: null,
+      plantedOn: null,
+      harvestedOn: null,
+      trayId: tray.id,
+      startMethod: 'transplant',
+      seasonYear: 2026,
+    });
+    const inBed = await plantings.insert({
+      gardenId: garden.id,
+      plantId: plant.id,
+      bedId: bed.id,
+      plantedOn: '2024-05-01',
+      harvestedOn: null,
+      seasonYear: 2024,
+      note: 'first year',
+    });
+    const none = { bedId: null, plantedOn: null, harvestedOn: null };
+    const loose = await plantings.insert({
+      gardenId: garden.id,
+      plantId: plant.id,
+      seasonYear: 2025,
+      ...none,
+    });
+    await plantings.insert({ gardenId: other.id, plantId: plant.id, seasonYear: 2024, ...none });
+
+    const vegetables = await areas.getById(bed.areaId);
+    expect(await plantings.listForExport(garden.id)).toMatchObject([
+      {
+        id: inBed.id,
+        seasonYear: 2024,
+        bedName: 'Bed',
+        areaName: vegetables?.name,
+        trayName: null,
+      },
+      { id: loose.id, seasonYear: 2025, bedName: null, areaName: null, trayName: null },
+      { id: inTray.id, bedName: null, areaName: greenhouse.name, trayName: 'Tray A' },
+    ]);
+    expect((await plantings.listForExport(garden.id))[0]).toMatchObject({
+      commonName: 'Tomato',
+      note: 'first year',
+    });
+  });
+
   it('while a season is open, hides annuals from other years but keeps perennials', async () => {
     const { garden, plant } = await setup();
     const lastYear = await plantings.insert({

@@ -27,6 +27,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Spreadsheet export:** a property's Settings page has an Export section with two downloads: every season's plantings, and every harvest, as CSV files that open in a spreadsheet. Any member can download them. Harvest weights are in your units, and a note that looks like a formula stays text (#301).
 - **Retired plants:** when the plant catalog retires a crop or variety, Hedgerow stops offering it in the catalog and when you add a planting. Its page says why it was retired and links to the plant to grow instead, if the catalog names one. Your plantings of it keep their dates and harvests, are marked "No longer offered", and can switch to the replacement with one button on the plantings page. The label "(removed from catalog)" on the plan now reads "(no longer offered)" too (#426).
 
 ### Improvements

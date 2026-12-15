@@ -249,6 +249,18 @@ import { errorMessage } from '../ui/error-message';
       <section id="seasons" class="settings-section" aria-label="Seasons">
         <og-garden-season [gardenId]="g.id" [canEdit]="canEdit()" />
       </section>
+      <section id="export" class="settings-section" aria-labelledby="export-heading">
+        <h3 id="export-heading">Export</h3>
+        <p class="muted">Spreadsheets of every season's plantings and harvests, as CSV.</p>
+        <div class="filters">
+          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'plantings')">
+            Download plantings
+          </a>
+          <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'harvests')">
+            Download harvests
+          </a>
+        </div>
+      </section>
       <section id="danger" class="settings-section" aria-labelledby="danger-heading">
         <h3 id="danger-heading">{{ g.myRole === 'owner' ? 'Delete' : 'Leave' }} this property</h3>
         <og-garden-danger [garden]="g" />
@@ -313,12 +325,18 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   readonly lookupError = signal('');
   readonly seasonNotice = signal<string | null>(null);
   zones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+  /** A CSV download of the property's plantings or harvests (#301). */
+  exportUrl(gardenId: string, file: 'plantings' | 'harvests'): string {
+    return `/api/gardens/${encodeURIComponent(gardenId)}/export/${file}.csv`;
+  }
+
   /** The page's sections, for the links at the top. */
   readonly sections = [
     { id: 'property', label: 'Property' },
     { id: 'climate', label: 'Location & climate' },
     { id: 'members', label: 'Members' },
     { id: 'seasons', label: 'Seasons' },
+    { id: 'export', label: 'Export' },
     { id: 'danger', label: 'Leave or delete' },
   ];
   /** Month names in the app's language; the saved value stays 1–12. */

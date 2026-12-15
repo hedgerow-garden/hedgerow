@@ -5,6 +5,7 @@ import {
   formatWeight,
   gramsFromInput,
   weightUnit,
+  weightValue,
   feetFromTreeSpacing,
   formatLength,
   formatPlanSize,
@@ -105,6 +106,12 @@ describe('harvest weights (ADR 0038)', () => {
     expect(formatWeight(170, 'imperial')).toBe('6 oz');
     expect(formatWeight(1200, 'metric')).toBe('1.2 kg');
     expect(formatWeight(450, 'metric')).toBe('450 g');
+  });
+
+  it('gives a weight as a number of kilograms exactly or pounds to the hundredth', () => {
+    expect(weightValue(1234, 'metric')).toBe(1.234);
+    expect(weightValue(1089, 'imperial')).toBe(2.4);
+    expect(weightValue(170, 'imperial')).toBe(0.37);
   });
 });
 
