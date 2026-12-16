@@ -1,5 +1,5 @@
 import { rootstockSpacing } from '@hedgerow/shared-types';
-import type { FavoriteRepository, PlantRepository } from '@hedgerow/plant-catalog-data';
+import type { FavoriteStore, PlantFinder } from './ports';
 import type {
   FavoriteDto,
   FavoriteListItemDto,
@@ -14,8 +14,8 @@ import type {
  */
 export class FavoritesService {
   constructor(
-    private readonly favorites: FavoriteRepository,
-    private readonly plants: PlantRepository,
+    private readonly favorites: FavoriteStore,
+    private readonly plants: PlantFinder,
   ) {}
 
   async list(userId: string, page = 1, pageSize = 20): Promise<PageDto<FavoriteListItemDto>> {

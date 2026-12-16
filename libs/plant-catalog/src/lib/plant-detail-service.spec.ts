@@ -46,7 +46,7 @@ describe('PlantDetailService', () => {
   it('returns null when plant missing', async () => {
     const plants = { getById: vi.fn().mockResolvedValue(null) };
     const favorites = { isFavorite: vi.fn() };
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, noPests);
     await expect(svc.getById('missing', 'user-1')).resolves.toBeNull();
     expect(favorites.isFavorite).not.toHaveBeenCalled();
   });
@@ -57,7 +57,7 @@ describe('PlantDetailService', () => {
       listByCrop: vi.fn().mockResolvedValue([]),
     };
     const favorites = { isFavorite: vi.fn().mockResolvedValue(true) };
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, noPests);
     const detail = await svc.getById('p1', 'user-1');
     expect(detail?.isFavorite).toBe(true);
     expect(detail?.commonName).toBe('Tomato');
@@ -91,7 +91,7 @@ describe('PlantDetailService', () => {
       getReplacement: vi.fn().mockResolvedValue(napoli),
     };
     const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, noPests);
     expect(await svc.getById('p1', 'user-1')).toMatchObject({
       status: 'deprecated',
       retiredReason: 'Not sold.',
@@ -106,7 +106,7 @@ describe('PlantDetailService', () => {
       listByCrop: vi.fn().mockResolvedValue([]),
     };
     const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, noPests);
     const detail = await svc.getById('p1', 'user-1');
     expect(detail?.sowingTemperature).toEqual({ minC: null, maxC: null, minSoilC: 16 });
   });
@@ -123,14 +123,14 @@ describe('PlantDetailService', () => {
     const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
     const mint = await new PlantDetailService(
       { getById: vi.fn().mockResolvedValue(row) } as never,
-      favorites as never,
+      favorites,
       noCompanions,
       noPests,
     ).getById('m', 'u');
     expect(mint?.cropCoefficients).toEqual({ initial: 0.6, mid: 1.15, end: 1.1, stageDays: null });
     const basil = await new PlantDetailService(
       { getById: vi.fn().mockResolvedValue({ ...row, kcMid: null }) } as never,
-      favorites as never,
+      favorites,
       noCompanions,
       noPests,
     ).getById('m', 'u');
@@ -155,7 +155,7 @@ describe('PlantDetailService', () => {
         getById: vi.fn().mockResolvedValue({ id: 't', status: 'active', cropId: 'tomato' }),
         listByCrop: vi.fn().mockResolvedValue([]),
       } as never,
-      { isFavorite: vi.fn().mockResolvedValue(false) } as never,
+      { isFavorite: vi.fn().mockResolvedValue(false) },
       { pairs: { listForCrops }, zonesForUser: vi.fn().mockResolvedValue([6, 4]) },
       noPests,
     );
@@ -168,7 +168,7 @@ describe('PlantDetailService', () => {
     // A plant outside the dataset has no crop, so no pairs.
     const custom = await new PlantDetailService(
       { getById: vi.fn().mockResolvedValue({ id: 'c', status: 'active', cropId: null }) } as never,
-      { isFavorite: vi.fn().mockResolvedValue(false) } as never,
+      { isFavorite: vi.fn().mockResolvedValue(false) },
       { pairs: { listForCrops }, zonesForUser: vi.fn() },
       noPests,
     ).getById('c', 'u');
@@ -196,7 +196,7 @@ describe('PlantDetailService', () => {
     };
     const svc = new PlantDetailService(
       plants as never,
-      { isFavorite: vi.fn().mockResolvedValue(false) } as never,
+      { isFavorite: vi.fn().mockResolvedValue(false) },
       noCompanions,
       noPests,
     );
@@ -235,7 +235,7 @@ describe('PlantDetailService', () => {
       }),
     };
     const favorites = { isFavorite: vi.fn().mockResolvedValue(false) };
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, noPests);
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, noPests);
     const detail = await svc.getById('old', 'user-1');
     expect(detail?.spacingInches).toBeNull();
     expect(detail?.commonName).toBe('Heirloom');
@@ -273,7 +273,7 @@ describe('PlantDetailService', () => {
         ],
       },
     ]);
-    const svc = new PlantDetailService(plants as never, favorites as never, noCompanions, {
+    const svc = new PlantDetailService(plants as never, favorites, noCompanions, {
       catalog: { listForCrops },
       placesForUser: async () => [{ country: 'US', zone: 4 }],
     });

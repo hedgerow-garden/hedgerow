@@ -1,4 +1,3 @@
-import type { PlantRepository } from '@hedgerow/plant-catalog-data';
 import type {
   NamedRootstockDto,
   RootstockGrowthDto,
@@ -8,13 +7,14 @@ import type {
   PlantType,
 } from '@hedgerow/shared-types';
 import { AREA_TYPES, PLANT_TYPES, rootstockSpacing } from '@hedgerow/shared-types';
+import type { PlantReader, PlantRecord } from './ports';
 
 /**
  * Searches and pages the plant catalog for a member, by name, zone, type,
  * family, area, or what can be sown now.
  */
 export class CatalogService {
-  constructor(private readonly plants: PlantRepository) {}
+  constructor(private readonly plants: PlantReader) {}
 
   /**
    * A page of the catalog. `keep`, when given, narrows it further by a check
@@ -26,7 +26,7 @@ export class CatalogService {
 
   async list(
     query: PlantListQueryDto,
-    keep?: (row: PlantRow) => boolean,
+    keep?: (plant: PlantRecord) => boolean,
   ): Promise<PageDto<PlantSummaryDto>> {
     const page = Math.max(1, query.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, query.pageSize ?? 20));
@@ -71,8 +71,6 @@ export class CatalogService {
     };
   }
 }
-
-type PlantRow = Awaited<ReturnType<PlantRepository['list']>>['items'][number];
 
 /** Whether `zone` is within a plant's hardiness zones, inclusive. */
 export function matchesZone(zoneMin: number, zoneMax: number, zone: number): boolean {

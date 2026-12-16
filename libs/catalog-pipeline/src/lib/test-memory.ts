@@ -10,11 +10,11 @@ import type {
   PipelineRunSummaryDto,
   PipelineTriggeredBy,
 } from '@hedgerow/shared-types';
-import type { PlantUpsertInput } from '@hedgerow/plant-catalog-data';
 import {
   CatalogPipelineService,
   type PipelineCatalogPort,
   type PipelineRunPort,
+  type PublishedPlant,
 } from './catalog-pipeline-service';
 
 export class MemoryProvider implements PlantDataProvider {
@@ -41,7 +41,7 @@ export class MemoryProvider implements PlantDataProvider {
   }
 }
 
-type MemoryPlant = PlantUpsertInput & {
+type MemoryPlant = PublishedPlant & {
   id: string;
   status: string;
   sourceLinks: Array<{ sourceId: string; externalId: string }>;
