@@ -1,7 +1,7 @@
 // Test-only helper: a real PostgreSQL (PGlite, PostgreSQL compiled to
 // WebAssembly) in the test process, with the project's migrations applied.
 // Repository tests run anywhere — no Docker, no DATABASE_URL — and count
-// toward coverage. Not exported from the library; excluded from coverage.
+// toward coverage. Exported only through `@hedgerow/database/testing`; excluded from coverage.
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';

@@ -4,8 +4,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
 import { GardenMembershipRepository } from './garden-membership-repository';
 import { GardenRepository } from './garden-repository';
-import { gardenBeds } from './schema';
-import { createTestDb, gardenInput, insertUser, vegetableAreaId, type TestDb } from './test-db';
+import { gardenBeds } from '@hedgerow/database';
+import {
+  createTestDb,
+  gardenInput,
+  insertUser,
+  vegetableAreaId,
+  type TestDb,
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let gardens: GardenRepository;

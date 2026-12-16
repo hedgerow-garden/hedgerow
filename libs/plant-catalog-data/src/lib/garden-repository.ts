@@ -1,7 +1,12 @@
 import { and, asc, count, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import type { GardenRole } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { gardenBeds, gardenMemberships, gardenPlantings, gardens } from './schema';
+import {
+  type AppDatabase,
+  gardenBeds,
+  gardenMemberships,
+  gardenPlantings,
+  gardens,
+} from '@hedgerow/database';
 
 export interface GardenInsert {
   ownerId: string;

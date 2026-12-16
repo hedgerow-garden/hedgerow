@@ -26,6 +26,8 @@
       "@hedgerow/plant-provider": ["libs/plant-provider/src/index.ts"],
       "@hedgerow/plant-favorites": ["libs/plant-favorites/src/index.ts"],
       "@hedgerow/plant-catalog-data": ["libs/plant-catalog-data/src/index.ts"],
+      "@hedgerow/database": ["libs/database/src/index.ts"],
+      "@hedgerow/database/testing": ["libs/database/src/testing.ts"],
       "@hedgerow/auth": ["libs/auth/src/index.ts"],
       "@hedgerow/gardens": ["libs/gardens/src/index.ts"],
       "@hedgerow/planting-calendar": ["libs/planting-calendar/src/index.ts"],

@@ -13,7 +13,7 @@
 /deploy/                                 @thedude459
 /apps/api/src/auth/                      @thedude459
 /libs/auth/                              @thedude459
-/libs/plant-catalog-data/migrations/     @thedude459
+/libs/database/migrations/     @thedude459
 /libs/plant-provider/catalog/            @thedude459
 /libs/plant-provider/src/lib/catalog-attestation.ts @thedude459
 /apps/web/nginx.conf                     @thedude459

@@ -1,6 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
-import { calendarFeeds, gardenMemberships } from './schema';
+import { type AppDatabase, calendarFeeds, gardenMemberships } from '@hedgerow/database';
 
 /**
  * Members' calendar links, one per member and property, kept as the SHA-256

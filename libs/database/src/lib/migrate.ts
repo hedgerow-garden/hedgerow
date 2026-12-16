@@ -4,7 +4,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { AppDatabase } from './db';
 
 /** Repository-relative folder holding the SQL files and meta/_journal.json. */
-export const MIGRATIONS_FOLDER = 'libs/plant-catalog-data/migrations';
+export const MIGRATIONS_FOLDER = 'libs/database/migrations';
 
 /**
  * Journal timestamp of 0000_baseline, equal to the last migration it replaced

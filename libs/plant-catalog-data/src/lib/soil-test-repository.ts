@@ -5,8 +5,13 @@ import type {
   SoilTestDto,
   SoilTestOwner,
 } from '@hedgerow/shared-types';
-import { returnedRow, type AppDatabase } from './db';
-import { gardenAreas, gardenBeds, gardenSoilTests } from './schema';
+import {
+  type AppDatabase,
+  gardenAreas,
+  gardenBeds,
+  gardenSoilTests,
+  returnedRow,
+} from '@hedgerow/database';
 
 type Row = typeof gardenSoilTests.$inferSelect;
 

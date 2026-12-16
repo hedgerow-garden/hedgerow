@@ -4,7 +4,7 @@
 //   npm run reset-link -- person@example.com          (from a source checkout)
 import { existsSync } from 'node:fs';
 import { AuthService, RESET_LINK_MS } from '@hedgerow/auth';
-import { createDb } from '@hedgerow/plant-catalog-data';
+import { createDb } from '@hedgerow/database';
 import { notificationConfig } from '../notifications/notification-config';
 import { resetLink } from './password-reset';
 

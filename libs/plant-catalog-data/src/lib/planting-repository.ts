@@ -1,14 +1,15 @@
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { returnedRow, type AppDatabase } from './db';
 import {
+  type AppDatabase,
   gardenAreas,
   gardenBeds,
   gardenPlantingHarvests,
   gardenPlantings,
   gardenTrays,
   plants,
-} from './schema';
+  returnedRow,
+} from '@hedgerow/database';
 
 /** Plantings of the open season, plus perennials and trees carried across seasons. */
 /** The property's current season: its open one, or the calendar year before any is closed. */

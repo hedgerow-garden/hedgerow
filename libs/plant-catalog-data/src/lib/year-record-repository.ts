@@ -6,9 +6,8 @@ import type {
   PriorCropDto,
   SeasonPlantingDto,
 } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { CatalogCompanionRepository } from './catalog-companion-repository';
 import {
+  type AppDatabase,
   catalogPests,
   companionPairs,
   gardenBeds,
@@ -17,7 +16,8 @@ import {
   gardenPlantings,
   gardenSeasons,
   plants,
-} from './schema';
+} from '@hedgerow/database';
+import { CatalogCompanionRepository } from './catalog-companion-repository';
 
 const otherPlant = alias(plants, 'companion_other');
 

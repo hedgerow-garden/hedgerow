@@ -7,7 +7,7 @@ import { CareEventRepository } from './care-event-repository';
 import { CatalogPestRepository } from './catalog-pest-repository';
 import { GardenRepository } from './garden-repository';
 import { PipelineRunRepository, type PublishPlantInput } from './pipeline-run-repository';
-import { createTestDb, gardenInput, insertUser, type TestDb } from './test-db';
+import { createTestDb, gardenInput, insertUser, type TestDb } from '@hedgerow/database/testing';
 
 let t: TestDb;
 let pests: CatalogPestRepository;

@@ -2,8 +2,8 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CalendarFeedRepository } from './calendar-feed-repository';
 import { GardenMembershipRepository } from './garden-membership-repository';
-import { gardens } from './schema';
-import { createTestDb, insertGarden, insertUser, type TestDb } from './test-db';
+import { gardens } from '@hedgerow/database';
+import { createTestDb, insertGarden, insertUser, type TestDb } from '@hedgerow/database/testing';
 
 let t: TestDb;
 let feeds: CalendarFeedRepository;

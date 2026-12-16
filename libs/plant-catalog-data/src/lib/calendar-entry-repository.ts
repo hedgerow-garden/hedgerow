@@ -1,7 +1,6 @@
 import { and, asc, count, eq, exists, isNotNull, isNull, or } from 'drizzle-orm';
-import type { AppDatabase } from './db';
+import { type AppDatabase, gardenPlantings, plants } from '@hedgerow/database';
 import { PlantingRepository, visiblePlantings } from './planting-repository';
-import { gardenPlantings, plants } from './schema';
 
 /**
  * The calendar: one row per crop with a planting in the season, planned or

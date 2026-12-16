@@ -14,7 +14,7 @@ import {
 import type { ZodType } from 'zod';
 import type { AuthUser } from '@hedgerow/auth';
 import type { PestSightingService } from '@hedgerow/pest-sightings';
-import type { AppDatabase } from '@hedgerow/plant-catalog-data';
+import type { AppDatabase } from '@hedgerow/database';
 import {
   domainError,
   gardenPestSchema,

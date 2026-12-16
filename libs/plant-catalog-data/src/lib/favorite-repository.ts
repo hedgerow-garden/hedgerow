@@ -1,6 +1,5 @@
 import { and, asc, count, eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
-import { favorites, plants } from './schema';
+import { type AppDatabase, favorites, plants } from '@hedgerow/database';
 
 /** A member's favorite plants. */
 export class FavoriteRepository {

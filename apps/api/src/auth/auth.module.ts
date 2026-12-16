@@ -1,6 +1,6 @@
 import { Global, Inject, Module } from '@nestjs/common';
 import { AuthService } from '@hedgerow/auth';
-import type { AppDatabase } from '@hedgerow/plant-catalog-data';
+import type { AppDatabase } from '@hedgerow/database';
 import { DATABASE } from '../database/database.tokens';
 import { AccountController } from './account.controller';
 import { AuthController } from './auth.controller';

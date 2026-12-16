@@ -13,7 +13,7 @@ import {
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
 import { domainError } from '@hedgerow/seasonal-plantings';
-import type { AppDatabase } from '@hedgerow/plant-catalog-data';
+import type { AppDatabase } from '@hedgerow/database';
 import { bedCreateSchema, bedPatchSchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';

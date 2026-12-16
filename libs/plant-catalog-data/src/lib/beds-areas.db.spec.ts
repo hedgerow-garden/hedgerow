@@ -15,7 +15,7 @@ import {
   insertUser,
   vegetableAreaId,
   type TestDb,
-} from './test-db';
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let gardens: GardenRepository;

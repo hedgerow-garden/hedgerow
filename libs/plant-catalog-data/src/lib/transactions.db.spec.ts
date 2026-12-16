@@ -4,10 +4,9 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
-import { transactionOn } from './db';
+import { gardenPlantings, transactionOn } from '@hedgerow/database';
 import { GardenRepository } from './garden-repository';
 import { PlantingRepository } from './planting-repository';
-import { gardenPlantings } from './schema';
 import {
   createTestDb,
   gardenInput,
@@ -15,7 +14,7 @@ import {
   insertUser,
   vegetableAreaId,
   type TestDb,
-} from './test-db';
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let plantings: PlantingRepository;

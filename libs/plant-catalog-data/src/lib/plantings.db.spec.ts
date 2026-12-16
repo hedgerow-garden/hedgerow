@@ -7,7 +7,7 @@ import { BedRepository } from './bed-repository';
 import { GardenRepository } from './garden-repository';
 import { PlantingAreaRepository } from './planting-area-repository';
 import { PlantingRepository } from './planting-repository';
-import { gardenSeasons, plants } from './schema';
+import { gardenSeasons, plants } from '@hedgerow/database';
 import {
   createTestDb,
   gardenInput,
@@ -15,7 +15,7 @@ import {
   insertUser,
   vegetableAreaId,
   type TestDb,
-} from './test-db';
+} from '@hedgerow/database/testing';
 import { TrayRepository } from './tray-repository';
 
 let t: TestDb;

@@ -5,8 +5,7 @@ import type {
   CompanionEvidence,
   CompanionPlaceDto,
 } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { catalogCompanions, plants } from './schema';
+import { type AppDatabase, catalogCompanions, plants } from '@hedgerow/database';
 
 /** A companion pair as the catalog import hands it over. */
 export interface CatalogCompanionInput {

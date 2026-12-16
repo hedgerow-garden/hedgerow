@@ -9,7 +9,7 @@ import {
 import { GardenRepository } from './garden-repository';
 import { PipelineRunRepository, type PublishPlantInput } from './pipeline-run-repository';
 import { PlantingRepository } from './planting-repository';
-import { createTestDb, gardenInput, insertUser, type TestDb } from './test-db';
+import { createTestDb, gardenInput, insertUser, type TestDb } from '@hedgerow/database/testing';
 import { YearRecordRepository } from './year-record-repository';
 
 let t: TestDb;

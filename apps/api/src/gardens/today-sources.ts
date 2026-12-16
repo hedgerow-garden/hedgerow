@@ -1,10 +1,7 @@
 import { weatherAlerts } from '@hedgerow/care-reminders';
 import { climateLookupFor, temperatureOutlookFor } from '@hedgerow/garden-place';
-import {
-  GardenRepository,
-  PlantingRepository,
-  type AppDatabase,
-} from '@hedgerow/plant-catalog-data';
+import { GardenRepository, PlantingRepository } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import type { TodaySources } from '@hedgerow/reminder-delivery';
 import { plantName, type FrostTolerance } from '@hedgerow/shared-types';
 import { openCalendarService } from './calendar-service.factory';

@@ -3,8 +3,8 @@ import {
   PipelineRunRepository,
   PlantRepository,
   PlantSourceRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { createPipelineSources } from './pipeline-sources';
 
 /** The one way to build the catalog import: the admin page and the boot-time sync share it. */

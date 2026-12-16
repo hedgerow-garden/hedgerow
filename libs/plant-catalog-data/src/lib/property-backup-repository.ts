@@ -1,7 +1,7 @@
 import { alias } from 'drizzle-orm/pg-core';
 import { eq, inArray, or } from 'drizzle-orm';
-import type { AppDatabase } from './db';
 import {
+  type AppDatabase,
   companionPairs,
   gardenAreas,
   gardenBeds,
@@ -9,17 +9,17 @@ import {
   gardenIgnoredPests,
   gardenMemberships,
   gardenNonPlantingAreas,
-  gardenPestSightings,
   gardenPests,
+  gardenPestSightings,
   gardenPlantingHarvests,
   gardenPlantings,
+  gardens,
   gardenScoutEvents,
   gardenSeasons,
   gardenSoilTests,
   gardenTrays,
-  gardens,
   plants,
-} from './schema';
+} from '@hedgerow/database';
 
 /** Rows inserted in one statement: well under PostgreSQL's 65,535 parameters. */
 const CHUNK = 1000;
