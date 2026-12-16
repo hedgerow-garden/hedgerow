@@ -121,4 +121,59 @@ describe('MembershipService', () => {
     await membershipService.removeMember(ownerId, garden.id, strangerId);
     await expect(service.get(strangerId, garden.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
+
+  it("changes a member's role, but not the owner's without a transfer", async () => {
+    const { service, membershipService, ownerId, friendId } = createGardenMemory();
+    const garden = await service.create(ownerId, { name: 'Backyard' });
+    await membershipService.invite(ownerId, garden.id, {
+      email: 'friend@example.com',
+      role: 'collaborator',
+    });
+    const changed = await membershipService.patchMember(ownerId, garden.id, friendId, {
+      role: 'viewer',
+    });
+    expect(changed).toMatchObject({ userId: friendId, role: 'viewer' });
+    await expect(
+      membershipService.patchMember(ownerId, garden.id, ownerId, { role: 'viewer' }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'Transfer ownership before changing the owner role',
+    });
+  });
+
+  it('refuses to change or transfer to someone who is not a member, or to the owner', async () => {
+    const { service, membershipService, ownerId, strangerId } = createGardenMemory();
+    const garden = await service.create(ownerId, { name: 'Backyard' });
+    await expect(
+      membershipService.patchMember(ownerId, garden.id, strangerId, { role: 'viewer' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Member not found' });
+    await expect(
+      membershipService.patchMember(ownerId, garden.id, ownerId, { role: 'owner' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', message: 'You already own this garden' });
+  });
+
+  it('invites only as a collaborator or a viewer', async () => {
+    const { service, membershipService, ownerId } = createGardenMemory();
+    const garden = await service.create(ownerId, { name: 'Backyard' });
+    await expect(
+      membershipService.invite(ownerId, garden.id, {
+        email: 'friend@example.com',
+        role: 'owner' as 'viewer',
+      }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'Invite role must be collaborator or viewer',
+    });
+  });
+
+  it('hides a property from a non-member who tries to remove someone', async () => {
+    const { service, membershipService, ownerId, strangerId } = createGardenMemory();
+    const garden = await service.create(ownerId, { name: 'Backyard' });
+    await expect(
+      membershipService.removeMember(strangerId, garden.id, ownerId),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Garden not found' });
+    await expect(
+      membershipService.removeMember(ownerId, garden.id, strangerId),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Member not found' });
+  });
 });

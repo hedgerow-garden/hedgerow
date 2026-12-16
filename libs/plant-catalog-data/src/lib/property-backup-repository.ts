@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { alias } from 'drizzle-orm/pg-core';
 import { eq, inArray, or } from 'drizzle-orm';
 import {
@@ -19,7 +20,11 @@ import {
   gardenSoilTests,
   gardenTrays,
   plants,
+  isIntegrityViolation,
 } from '@hedgerow/database';
+import { domainError, type PropertyBackupDto } from '@hedgerow/shared-types';
+import { toBackupContent, type BackupContent } from './backup-content';
+import { restoreRows } from './restore-rows';
 
 /** Rows inserted in one statement: well under PostgreSQL's 65,535 parameters. */
 const CHUNK = 1000;
@@ -52,7 +57,58 @@ const otherPlant = alias(plants, 'other_plant');
  * @see ADR 0056
  */
 export class PropertyBackupRepository {
-  constructor(private readonly db: AppDatabase) {}
+  /** @param newId - Makes each restored row's id; tests pass a counter. */
+  constructor(
+    private readonly db: AppDatabase,
+    private readonly newId: () => string = randomUUID,
+  ) {}
+
+  /** A property as its backup file's content; `null` when there is no such property. */
+  async backupOf(gardenId: string): Promise<BackupContent | null> {
+    const read = await this.read(gardenId);
+    return read ? toBackupContent(read) : null;
+  }
+
+  /**
+   * Write a backup as a new property owned by `ownerId`, under `name`, with
+   * every id new. Plantings and pairs of plants this install's catalog lacks
+   * are left out, with what hangs on them.
+   *
+   * @returns The new property's id, and the names of the plants left out.
+   * @throws `VALIDATION_ERROR` when the file links to something it does not
+   *   have, or breaks a rule only the database holds (two beds by one name);
+   *   nothing is written then.
+   */
+  async restore(input: {
+    ownerId: string;
+    name: string;
+    backup: PropertyBackupDto;
+  }): Promise<{ gardenId: string; leftOut: string[] }> {
+    const { backup } = input;
+    const keys = [
+      ...backup.plantings.map((x) => x.plant.varietyKey),
+      ...backup.companionPairs.flatMap((x) => [x.plant.varietyKey, x.otherPlant.varietyKey]),
+    ];
+    const plantIds = await this.plantIdsByVarietyKey([...new Set(keys)]);
+    const { rows, leftOut } = restoreRows(backup, {
+      ownerId: input.ownerId,
+      name: input.name,
+      plantIds,
+      newId: this.newId,
+    });
+    try {
+      await this.write(input.ownerId, rows);
+    } catch (err) {
+      if (isIntegrityViolation(err)) {
+        throw domainError(
+          'VALIDATION_ERROR',
+          'This backup is damaged: it breaks a rule of a property, such as two beds by one name',
+        );
+      }
+      throw err;
+    }
+    return { gardenId: rows.garden.id, leftOut };
+  }
 
   /**
    * Every row of a property, with each planting's and pair's plant as its

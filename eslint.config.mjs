@@ -283,6 +283,7 @@ export default tseslint.config(
     files: [
       'libs/catalog-pipeline/src/**/*.ts',
       'libs/garden-place/src/**/*.ts',
+      'libs/gardens/src/**/*.ts',
       'libs/pest-sightings/src/**/*.ts',
       'libs/plant-catalog/src/**/*.ts',
       'libs/plant-favorites/src/**/*.ts',

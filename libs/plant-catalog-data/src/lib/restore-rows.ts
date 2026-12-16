@@ -1,5 +1,5 @@
 import { domainError, type PropertyBackupDto } from '@hedgerow/shared-types';
-import type { PropertyRestoreRows } from '@hedgerow/plant-catalog-data';
+import type { PropertyRestoreRows } from './property-backup-repository';
 
 /** What a restore is given besides the file. */
 export interface RestoreTarget {
