@@ -291,6 +291,7 @@ export default tseslint.config(
       'libs/plant-favorites/src/**/*.ts',
       'libs/planting-calendar/src/**/*.ts',
       'libs/reminder-delivery/src/**/*.ts',
+      'libs/seasonal-plantings/src/**/*.ts',
     ],
     rules: {
       'no-restricted-imports': [

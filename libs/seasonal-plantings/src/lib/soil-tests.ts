@@ -1,17 +1,8 @@
 import { gardenAccess } from '@hedgerow/shared-types';
 import type { SoilTestCreateDto, SoilTestDto, SoilTestOwner } from '@hedgerow/shared-types';
-import type {
-  BedRepository,
-  GardenMembershipRepository,
-  PlantingAreaRepository,
-  SoilTestRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import { domainError, PLANTING_ERRORS } from './domain-error';
-
-type Memberships = Pick<GardenMembershipRepository, 'get'>;
-type Beds = Pick<BedRepository, 'getInGarden'>;
-type Areas = Pick<PlantingAreaRepository, 'getInGarden'>;
-type Tests = Pick<SoilTestRepository, 'insert' | 'delete' | 'latestFor'>;
+import type { AreaInGarden, BedReader, SoilTestStore } from './ports';
 
 /**
  * Recording soil tests of an area or a bed. Members who can change beds can
@@ -21,10 +12,10 @@ type Tests = Pick<SoilTestRepository, 'insert' | 'delete' | 'latestFor'>;
  */
 export class SoilTestService {
   constructor(
-    private readonly memberships: Memberships,
-    private readonly areas: Areas,
-    private readonly beds: Beds,
-    private readonly tests: Tests,
+    private readonly memberships: MembershipReader,
+    private readonly areas: AreaInGarden,
+    private readonly beds: Pick<BedReader, 'getInGarden'>,
+    private readonly tests: SoilTestStore,
     private readonly now: () => Date = () => new Date(),
   ) {}
 

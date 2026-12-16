@@ -27,18 +27,19 @@ import {
   plantOutPatch,
   gardenAccess,
 } from '@hedgerow/shared-types';
-import type {
-  BedRepository,
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantingAreaRepository,
-  PlantingRepository,
-  PlantRepository,
-  TrayRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import { domainError, PLANTING_ERRORS } from './domain-error';
 import { assertDatePair, plannedOrPlanted, utcToday } from './dates';
 import { isAreaKind, toAreaDto, toBedDto, toStation, toTrayDto } from './bed-service';
+import type {
+  AreaReader,
+  BedReader,
+  PlantingGardenReader,
+  PlantingPlantReader,
+  PlantingStore,
+  PlantingTrays,
+  PlantingWriter,
+} from './ports';
 
 /**
  * Every dependency is required and typed as the slice this service uses: a
@@ -47,35 +48,19 @@ import { isAreaKind, toAreaDto, toBedDto, toStation, toTrayDto } from './bed-ser
  */
 export class PlantingService {
   constructor(
-    private readonly memberships: Pick<GardenMembershipRepository, 'get'>,
-    private readonly plants: Pick<PlantRepository, 'getById'>,
-    private readonly plantings: Pick<
-      PlantingRepository,
-      | 'clearLayoutCoords'
-      | 'delete'
-      | 'deleteHarvest'
-      | 'getById'
-      | 'getInGarden'
-      | 'harvestSeasons'
-      | 'insert'
-      | 'listByGarden'
-      | 'listHarvests'
-      | 'listHarvestsForSeason'
-      | 'listUnplacedTransplants'
-      | 'logHarvest'
-      | 'occupants'
-      | 'update'
-    >,
-    private readonly beds: Pick<BedRepository, 'getInGarden' | 'listByGarden'>,
-    private readonly areas: Pick<PlantingAreaRepository, 'findByKind' | 'getById' | 'listByGarden'>,
-    private readonly trays: Pick<TrayRepository, 'getInGarden' | 'listByGarden' | 'open'>,
+    private readonly memberships: MembershipReader,
+    private readonly plants: PlantingPlantReader,
+    private readonly plantings: PlantingStore,
+    private readonly beds: BedReader,
+    private readonly areas: AreaReader,
+    private readonly trays: PlantingTrays,
     private readonly sowing: SowingPlanner,
     /** The property's current season, for planning the next one (ADR 0040). */
     private readonly seasons: { currentYear(gardenId: string): Promise<number> },
     /** A succession series is added whole or not at all. */
-    private readonly transaction: Transaction<{ plantings: Pick<PlantingRepository, 'insert'> }>,
+    private readonly transaction: Transaction<{ plantings: PlantingWriter }>,
     /** The property, for its hardiness zone. */
-    private readonly gardens: Pick<GardenRepository, 'getById'>,
+    private readonly gardens: PlantingGardenReader,
   ) {}
 
   /**
