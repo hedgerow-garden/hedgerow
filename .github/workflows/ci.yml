@@ -93,7 +93,7 @@ jobs:
       - name: actionlint
         run: |
           docker run --rm -v "${GITHUB_WORKSPACE}:/repo" -w /repo \
-            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            mirror.gcr.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
             -color=false
       - name: zizmor
         env:
@@ -275,6 +275,14 @@ jobs:
           dockerfile: Dockerfile.${{ matrix.image }}
       - if: steps.gate.outputs.run == 'run'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        # Docker Hub images come through Google's mirror, so Docker Hub's
+        # anonymous pull limit cannot fail the build (#473). Base images are
+        # pinned by digest, so a mirrored copy is checked byte for byte.
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       # The build's time, not the date: the OS package layer must not come
       # from a cache built before the day's fixes (#355).
       - name: Time for OS package updates
@@ -375,7 +383,8 @@ jobs:
         shard: [1, 2, 3]
     services:
       postgres:
-        image: postgres:16-alpine
+        # Docker Hub's official image, through Google's mirror (#473).
+        image: mirror.gcr.io/library/postgres:16-alpine
         env:
           POSTGRES_USER: open_garden
           POSTGRES_PASSWORD: open_garden
