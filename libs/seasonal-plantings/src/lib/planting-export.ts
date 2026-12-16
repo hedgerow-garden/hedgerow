@@ -1,43 +1,15 @@
 import { exportFilename, type Units } from '@hedgerow/shared-types';
-import type {
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantingRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import { weightUnit, weightValue } from '@hedgerow/units';
 import { PLANTING_ERRORS } from './domain-error';
+import type {
+  HarvestRow,
+  PlantingExportReader,
+  PlantingExportRow,
+  PlantingGardenReader,
+} from './ports';
 
 type Cell = string | number | null;
-
-/** One planting as {@link plantingsCsv} reads it. */
-interface PlantingExportRow {
-  id: string;
-  seasonYear: number;
-  life: string;
-  startMethod: string;
-  plannedOn: string | null;
-  indoorStartedOn: string | null;
-  plantedOn: string | null;
-  harvestedOn: string | null;
-  plantedYear: number | null;
-  rootstock: string | null;
-  yearsToFruit: number | null;
-  note: string | null;
-  commonName: string;
-  cultivar: string | null;
-  species: string | null;
-  areaName: string | null;
-  bedName: string | null;
-  trayName: string | null;
-}
-
-/** One day's harvest of a planting, as {@link harvestsCsv} reads it. */
-interface HarvestExportRow {
-  plantingId: string;
-  harvestedOn: string;
-  grams: number | null;
-  count: number | null;
-}
 
 /**
  * A cell a spreadsheet will not run: text starting with `=`, `+`, `-`, `@`,
@@ -118,11 +90,7 @@ function plantingsCsv(rows: PlantingExportRow[]): string {
  * Weights are in the member's units; a harvest of a planting not in
  * `plantings` is left out.
  */
-function harvestsCsv(
-  plantings: PlantingExportRow[],
-  harvests: HarvestExportRow[],
-  units: Units,
-): string {
+function harvestsCsv(plantings: PlantingExportRow[], harvests: HarvestRow[], units: Units): string {
   const byId = new Map(plantings.map((p) => [p.id, p]));
   const rows: Cell[][] = [];
   for (const h of harvests) {
@@ -163,9 +131,9 @@ export type PlantingExportFile = 'plantings' | 'harvests';
  */
 export class PlantingExportService {
   constructor(
-    private readonly memberships: Pick<GardenMembershipRepository, 'get'>,
-    private readonly plantings: Pick<PlantingRepository, 'listForExport' | 'listHarvests'>,
-    private readonly gardens: Pick<GardenRepository, 'getById'>,
+    private readonly memberships: MembershipReader,
+    private readonly plantings: PlantingExportReader,
+    private readonly gardens: PlantingGardenReader,
   ) {}
 
   /**

@@ -22,7 +22,7 @@ function setup() {
   const stored: SoilTestDto[] = [];
   const service = new SoilTestService(
     {
-      get: async (_gardenId, userId) => (roles[userId] ? ({ role: roles[userId] } as never) : null),
+      get: async (_gardenId, userId) => (roles[userId] ? { role: roles[userId] } : null),
     },
     {
       getInGarden: async (gardenId, id) =>

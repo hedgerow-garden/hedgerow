@@ -1,10 +1,7 @@
 import { gardenAccess } from '@hedgerow/shared-types';
 import type { CompanionKind, SeasonDto } from '@hedgerow/shared-types';
-import type {
-  GardenMembershipRepository,
-  PlantRepository,
-  YearRecordRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
+import type { PlantingPlantReader, SeasonRecords } from './ports';
 import { domainError, PLANTING_ERRORS } from './domain-error';
 
 /**
@@ -13,9 +10,9 @@ import { domainError, PLANTING_ERRORS } from './domain-error';
  */
 export class SeasonService {
   constructor(
-    private readonly memberships: GardenMembershipRepository,
-    private readonly years: YearRecordRepository,
-    private readonly plants: PlantRepository,
+    private readonly memberships: MembershipReader,
+    private readonly years: SeasonRecords,
+    private readonly plants: PlantingPlantReader,
   ) {}
 
   async get(userId: string, gardenId: string): Promise<SeasonDto> {

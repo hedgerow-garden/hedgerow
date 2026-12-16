@@ -16,26 +16,10 @@ import {
   placementRefusal,
   stationFor,
 } from '@hedgerow/shared-types';
-import type {
-  BedRepository,
-  GardenMembershipRepository,
-  PlantingAreaRepository,
-  PlantingRepository,
-  TrayRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import { domainError, PLANTING_ERRORS } from './domain-error';
 import { normalizeBedName } from './beds';
-
-/** What deleting a bed writes, inside one transaction. */
-export interface BedDeleteWrites {
-  plantings: Pick<
-    PlantingRepository,
-    'assignLooseTransplants' | 'deleteDirectSeedInBed' | 'unassignTransplantsInBed'
-  >;
-  beds: Pick<BedRepository, 'delete'>;
-  areas: Pick<PlantingAreaRepository, 'findByKind'>;
-  trays: Pick<TrayRepository, 'open'>;
-}
+import type { AreaStore, BedDeleteWrites, BedStore, PlantingStore, TrayStore } from './ports';
 
 /**
  * Beds, areas, and trays: the places a property grows things. Plantings
@@ -44,32 +28,12 @@ export interface BedDeleteWrites {
  */
 export class BedService {
   constructor(
-    private readonly memberships: Pick<GardenMembershipRepository, 'get'>,
+    private readonly memberships: MembershipReader,
     // Moving plantings out of a deleted bed happens in `transaction` only.
-    private readonly plantings: Pick<PlantingRepository, 'occupants'>,
-    private readonly beds: Pick<
-      BedRepository,
-      | 'findByNormalizedName'
-      | 'getById'
-      | 'getInGarden'
-      | 'insert'
-      | 'listByGarden'
-      | 'rename'
-      | 'setArea'
-      | 'setSite'
-    >,
-    private readonly areas: Pick<
-      PlantingAreaRepository,
-      | 'add'
-      | 'delete'
-      | 'ensure'
-      | 'findByKind'
-      | 'findByName'
-      | 'getInGarden'
-      | 'listByGarden'
-      | 'rename'
-    >,
-    private readonly trays: Pick<TrayRepository, 'listByGarden' | 'open'>,
+    private readonly plantings: Pick<PlantingStore, 'occupants'>,
+    private readonly beds: BedStore,
+    private readonly areas: AreaStore,
+    private readonly trays: TrayStore,
     /** Deleting a bed moves and removes plantings; all of it or none. */
     private readonly transaction: Transaction<BedDeleteWrites>,
   ) {}

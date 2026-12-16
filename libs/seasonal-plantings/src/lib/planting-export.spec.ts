@@ -41,7 +41,7 @@ const apple = {
 
 function exporter(member = true, name = 'Back Garden & Allotment') {
   return new PlantingExportService(
-    { get: async () => (member ? ({ role: 'viewer' } as never) : null) },
+    { get: async () => (member ? { role: 'viewer' } : null) },
     {
       listForExport: async () => [tomato, apple],
       listHarvests: async () => [
