@@ -5,7 +5,7 @@ import type {
   GardenRole,
   MemberDto,
 } from '@hedgerow/shared-types';
-import type { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
+import type { GardenStore, MemberStore } from './ports';
 import { domainError } from './domain-error';
 
 /**
@@ -14,8 +14,8 @@ import { domainError } from './domain-error';
  */
 export class MembershipService {
   constructor(
-    private readonly gardens: GardenRepository,
-    private readonly memberships: GardenMembershipRepository,
+    private readonly gardens: GardenStore,
+    private readonly memberships: MemberStore,
   ) {}
 
   async list(actorId: string, gardenId: string): Promise<{ members: MemberDto[] }> {

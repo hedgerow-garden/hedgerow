@@ -2,15 +2,15 @@ import { randomUUID } from 'node:crypto';
 import type { ClimateLookup } from '@hedgerow/garden-place';
 import { WASHINGTON_PLACE } from '@hedgerow/garden-place';
 import type { GardenCreateDto, GardenRole } from '@hedgerow/shared-types';
-import type { GardenInsert, GardenUpdate } from '@hedgerow/plant-catalog-data';
 import { GardenService } from './garden-service';
 import { MembershipService } from './membership-service';
+import type { GardenChanges, NewGarden } from './ports';
 
-interface GardenRow extends GardenInsert {
+type GardenRow = NewGarden & {
   id: string;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 interface MembershipRow {
   gardenId: string;
@@ -37,7 +37,7 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
   ];
 
   const gardenRepo = {
-    async createOwned(input: GardenInsert) {
+    async createOwned(input: NewGarden) {
       const row: GardenRow = {
         ...input,
         id: randomUUID(),
@@ -80,7 +80,7 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
         pageSize,
       };
     },
-    async update(id: string, patch: GardenUpdate) {
+    async update(id: string, patch: GardenChanges) {
       const current = gardens.get(id);
       if (!current) return null;
       const next = { ...current, ...patch, updatedAt: new Date() };
@@ -157,11 +157,7 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
     },
   };
 
-  const service = new GardenService(
-    gardenRepo as never,
-    membershipRepo as never,
-    opts?.climate ?? null,
-  );
+  const service = new GardenService(gardenRepo as never, membershipRepo, opts?.climate ?? null);
   const rawCreate = service.create.bind(service);
   service.create = async (actorId: string, dto: GardenCreateDto) => {
     const name = dto.name?.trim() ?? '';
@@ -174,7 +170,7 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
     }
     return rawCreate(actorId, dto);
   };
-  const membershipService = new MembershipService(gardenRepo as never, membershipRepo as never);
+  const membershipService = new MembershipService(gardenRepo as never, membershipRepo);
   return {
     service,
     membershipService,
