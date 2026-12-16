@@ -1,0 +1,110 @@
+// What the gardens library reads and writes, in its own words (ADR 0057). The
+// API passes repositories that fit; this library never names one.
+import type { GardenRole } from '@hedgerow/shared-types';
+import type { MembershipReader } from '@hedgerow/auth';
+
+/** A property's settings, place, and size. */
+export interface GardenRecord {
+  id: string;
+  ownerId: string;
+  name: string;
+  nameNormalized: string;
+  notes: string | null;
+  hardinessZone: number | null;
+  lastFrostMonth: number | null;
+  lastFrostDay: number | null;
+  firstFrostMonth: number | null;
+  firstFrostDay: number | null;
+  lateLastFrostMonth: number | null;
+  lateLastFrostDay: number | null;
+  earlyFirstFrostMonth: number | null;
+  earlyFirstFrostDay: number | null;
+  /** Twelve monthly mean temperatures in °C, January first. */
+  monthlyMeanC: number[] | null;
+  lengthInches: number;
+  widthInches: number;
+  formattedAddress: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  placeId: string | null;
+  countryCode: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** A new property: everything but its id and timestamps. */
+export type NewGarden = Omit<
+  GardenRecord,
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'lateLastFrostMonth'
+  | 'lateLastFrostDay'
+  | 'earlyFirstFrostMonth'
+  | 'earlyFirstFrostDay'
+  | 'countryCode'
+> &
+  Partial<
+    Pick<
+      GardenRecord,
+      | 'lateLastFrostMonth'
+      | 'lateLastFrostDay'
+      | 'earlyFirstFrostMonth'
+      | 'earlyFirstFrostDay'
+      | 'countryCode'
+    >
+  >;
+
+/** The fields a change sets; the rest stay as they are. */
+export type GardenChanges = Partial<Omit<GardenRecord, 'id' | 'createdAt' | 'updatedAt'>>;
+
+/** Bed and plant counts for the property list, with each sized bed's outline. */
+export interface GardenCounts {
+  bedCount: number;
+  placementCount: number;
+  beds: { x: number; y: number; w: number; h: number }[];
+}
+
+/** Reads and writes properties. */
+export interface GardenStore {
+  /** Creates the property and makes `ownerId` its owner, together. */
+  createOwned(input: NewGarden): Promise<GardenRecord>;
+  getById(id: string): Promise<GardenRecord | null>;
+  /** The member's property by this normalized name, other than `excludeId`. */
+  findOwnedByNormalizedName(
+    ownerId: string,
+    nameNormalized: string,
+    excludeId?: string,
+  ): Promise<{ id: string } | null>;
+  /** One page of the member's properties, by name, each with their role. */
+  listForUser(
+    userId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{
+    items: Array<GardenRecord & { myRole: GardenRole }>;
+    totalCount: number;
+    page: number;
+    pageSize: number;
+  }>;
+  countsForGardenIds(ids: string[]): Promise<Map<string, GardenCounts>>;
+  /** @returns The changed property; `null` when there is none. */
+  update(id: string, changes: GardenChanges): Promise<GardenRecord | null>;
+  /** Makes `toUserId` the owner and `fromUserId` a collaborator, together. */
+  transferOwner(gardenId: string, fromUserId: string, toUserId: string): Promise<unknown>;
+  hardDelete(id: string): Promise<void>;
+}
+
+/** A property's members and their roles. */
+export interface MemberStore extends MembershipReader {
+  listMembers(
+    gardenId: string,
+  ): Promise<Array<{ userId: string; email: string; displayName: string | null; role: string }>>;
+  insert(gardenId: string, userId: string, role: GardenRole): Promise<unknown>;
+  updateRole(gardenId: string, userId: string, role: GardenRole): Promise<unknown>;
+  delete(gardenId: string, userId: string): Promise<void>;
+  /** An account by email, to invite; `null` when there is none. */
+  findUserByEmail(
+    email: string,
+  ): Promise<{ id: string; email: string; displayName: string | null } | null>;
+}

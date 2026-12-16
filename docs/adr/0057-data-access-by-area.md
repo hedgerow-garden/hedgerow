@@ -67,15 +67,17 @@ repository that fits. Its tests use a plain object.
    uses. A domain library needs a port even for its own area's repositories,
    but it does not add interfaces between its own services, where there is no
    boundary to protect.
-7. **One area per pull request,** in this order: `database`, then
-   `plant-catalog-data`, `gardens-data`, `plantings-data`, `care-data`, and
-   `account-data`. Each pull request moves its repositories and their
-   database tests, and replaces the domain libraries' imports of them with
-   ports. It also moves every import of what it moved, in the API too, so no
-   re-export is left behind. A lint ratchet in `eslint.config.mjs` lists the
-   domain libraries that no longer import persistence, and each pull request
-   adds to it. The last pull request replaces the list with the layer rule in
-   decision 2.
+7. **In small pull requests, ports first.** The `database` library comes
+   first. Then the domain libraries declare their ports, one or two per pull
+   request. A lint ratchet in `eslint.config.mjs` lists the domain libraries
+   that no longer import persistence, and each pull request adds to it. Only
+   once no domain library names a repository do the repositories move into
+   their area libraries, `gardens-data`, `plantings-data`, `care-data`, and
+   `account-data`. By then only the API imports them, so a move changes
+   only the API's imports. Moving a repository first would break every
+   domain library of another scope that still names it. Each pull request
+   moves every import of what it moved, so no re-export is left behind. The
+   last one replaces the ratchet with the layer rule in decision 2.
 8. **Repository tests share one test entry point,**
    `@hedgerow/database/testing`. It provides `createTestDb()` and the
    fixtures, and production code never imports it. A test in `database`

@@ -12,7 +12,7 @@ import type {
   PlaceCandidateDto,
 } from '@hedgerow/shared-types';
 import { frostRare, gardenAccess } from '@hedgerow/shared-types';
-import type { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
+import type { GardenStore, MemberStore } from './ports';
 import { domainError } from './domain-error';
 import { validateSiteProfile } from './site-profile';
 
@@ -28,8 +28,8 @@ const SEASON_PARTIAL =
  */
 export class GardenService {
   constructor(
-    private readonly gardens: GardenRepository,
-    private readonly memberships: GardenMembershipRepository,
+    private readonly gardens: GardenStore,
+    private readonly memberships: MemberStore,
     private readonly climate: ClimateLookup | null = null,
   ) {}
 
