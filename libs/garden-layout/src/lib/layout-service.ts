@@ -20,19 +20,21 @@ import {
   type Transaction,
   gardenAccess,
 } from '@hedgerow/shared-types';
-import type {
-  AreaRepository,
-  BedRepository,
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantingRepository,
-  SoilTestRepository,
-  YearRecordRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import { LAYOUT_ERRORS } from './domain-error';
 import { assertCompleteGeometry } from './geometry';
 import { evaluateLayout } from './evaluate-layout';
 import { spacingInchesFor } from './placement-notes';
+import type {
+  LayoutAreaKinds,
+  LayoutAreaStore,
+  LayoutBedReader,
+  LayoutGardenReader,
+  LayoutPlantingReader,
+  LayoutSoilTests,
+  LayoutWrites,
+  LayoutYears,
+} from './ports';
 
 function normalizeAreaName(raw: string): { name: string; nameNormalized: string } {
   const name = raw.trim();
@@ -41,31 +43,20 @@ function normalizeAreaName(raw: string): { name: string; nameNormalized: string 
   return { name, nameNormalized: name.toLowerCase() };
 }
 
-/** What a layout save writes, inside one transaction. */
-export interface LayoutWrites {
-  beds: Pick<BedRepository, 'setGeometry'>;
-  plantings: Pick<PlantingRepository, 'clearLayoutCoords' | 'clearPlacement' | 'setPlacement'>;
-  areas: Pick<AreaRepository, 'upsert'>;
-}
-
 /** Every dependency is required and typed as the slice this service uses. */
 export class LayoutService {
   constructor(
-    private readonly memberships: Pick<GardenMembershipRepository, 'get'>,
+    private readonly memberships: MembershipReader,
     // Layout writes go through `transaction` only, so these read.
-    private readonly plantings: Pick<PlantingRepository, 'listAllForLayout'>,
-    private readonly beds: Pick<BedRepository, 'listByGarden'>,
-    private readonly areas: Pick<AreaRepository, 'delete' | 'listByGarden'>,
-    private readonly years: Pick<YearRecordRepository, 'currentYear' | 'layoutAdvice'>,
-    private readonly soilTests: Pick<SoilTestRepository, 'latestByGarden'>,
-    /** The property's typed areas: only each one's id and kind are read. */
-    private readonly plantingAreas: {
-      listByGarden(gardenId: string): Promise<{ id: string; kind: string }[]>;
-    },
+    private readonly plantings: LayoutPlantingReader,
+    private readonly beds: LayoutBedReader,
+    private readonly areas: LayoutAreaStore,
+    private readonly years: LayoutYears,
+    private readonly soilTests: LayoutSoilTests,
+    private readonly plantingAreas: LayoutAreaKinds,
     /** A layout save writes beds, placements, and areas; all of it or none. */
     private readonly transaction: Transaction<LayoutWrites>,
-    /** The property, for its hardiness zone. */
-    private readonly gardens: Pick<GardenRepository, 'getById'>,
+    private readonly gardens: LayoutGardenReader,
   ) {}
 
   /**
@@ -194,8 +185,7 @@ export class LayoutService {
             return;
           }
           if (row.layoutXInches === null) return;
-          const startMethod = (row as { startMethod?: string }).startMethod ?? 'direct_seed';
-          if (startMethod === 'transplant') {
+          if (row.startMethod === 'transplant') {
             await plantings.clearPlacement(gardenId, row.id);
           } else {
             await plantings.clearLayoutCoords(gardenId, row.id);
@@ -280,19 +270,18 @@ export class LayoutService {
         status: row.status as PlantStatus,
         bedId: row.bedId,
         spacingInches: plantingSpacing(row),
-        spacingFeet: (row as { spacingFeet?: number | null }).spacingFeet ?? null,
-        sunRequirements: (row as { sunRequirements?: string | null }).sunRequirements ?? null,
-        family: (row as { family?: string | null }).family ?? null,
-        cropId: (row as { cropId?: string | null }).cropId ?? null,
+        spacingFeet: row.spacingFeet,
+        sunRequirements: row.sunRequirements,
+        family: row.family,
+        cropId: row.cropId,
         soilPh: soilPhOf(row),
         ...treeRootstocks(row),
-        life: ((row as { life?: string }).life ?? 'annual') as 'annual' | 'perennial' | 'tree',
-        startMethod: ((row as { startMethod?: string }).startMethod ??
-          'direct_seed') as StartMethod,
-        indoorStartedOn: (row as { indoorStartedOn?: string | null }).indoorStartedOn ?? null,
-        plannedOn: (row as { plannedOn?: string | null }).plannedOn ?? null,
-        plantedOn: (row as { plantedOn?: string | null }).plantedOn ?? null,
-        trayId: (row as { trayId?: string | null }).trayId ?? null,
+        life: row.life as 'annual' | 'perennial' | 'tree',
+        startMethod: row.startMethod as StartMethod,
+        indoorStartedOn: row.indoorStartedOn,
+        plannedOn: row.plannedOn,
+        plantedOn: row.plantedOn,
+        trayId: row.trayId,
         placement:
           row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
             ? {
