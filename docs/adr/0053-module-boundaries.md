@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (#399).
+Accepted (#399). Decisions 2 and 5 are amended by ADR 0057: the database and its repositories are a `persistence` layer, split by area.
 
 ## Context
 

@@ -202,6 +202,21 @@ parts you touch; do not rewrite it in an unrelated change.
   to point at another export; `@see` for the ADR that decided it; and
   `@deprecated` with what to use instead. A tag that only repeats the type is
   noise: leave it out. In apps, document what is not obvious.
+- **Architecture: ports and adapters (hexagonal).** A domain library holds
+  an area's rules. It declares the interfaces (ports) it needs, in its own
+  words: the methods it calls and the fields it reads. Repositories, plant
+  providers, controllers, and the web app's API services are adapters at the
+  edges. Only the API, the composition root, creates adapters and passes
+  them in. Domain code never imports the database, a repository, Nest, or
+  Angular (ADR 0057; lint enforces it area by area). Dependencies point
+  inward, toward the domain.
+- **Design.** Apply SOLID: one reason to change per module, the narrowest
+  interface that works, and dependencies on abstractions the consumer owns.
+  Prefer composition over inheritance. Use a well-known pattern (repository,
+  adapter, strategy, factory) by its usual name before inventing one, and
+  only when a concrete need calls for it (principle IV). When a design choice
+  has trade-offs, follow the industry-standard approach unless an ADR says
+  why not.
 - **Functions.** One job each, at most cognitive complexity 15 (lint). Past
   four parameters, or with two neighbours of the same type that could be
   swapped by mistake, take one options object. Domain rules are pure
