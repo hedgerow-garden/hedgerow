@@ -1,6 +1,6 @@
 // What the gardens library reads and writes, in its own words (ADR 0057). The
 // API passes repositories that fit; this library never names one.
-import type { GardenRole } from '@hedgerow/shared-types';
+import type { GardenRole, PropertyBackupDto } from '@hedgerow/shared-types';
 import type { MembershipReader } from '@hedgerow/auth';
 
 /** A property's settings, place, and size. */
@@ -107,4 +107,31 @@ export interface MemberStore extends MembershipReader {
   findUserByEmail(
     email: string,
   ): Promise<{ id: string; email: string; displayName: string | null } | null>;
+}
+
+/**
+ * A property as its backup file, and a backup written as a new property. The
+ * repository maps between the file and its rows (ADR 0056, ADR 0057).
+ */
+export interface PropertyArchive {
+  /**
+   * @returns The property as its backup file, without the header (format,
+   *   version, and when it was made); `null` when there is no such property.
+   */
+  backupOf(
+    gardenId: string,
+  ): Promise<Omit<PropertyBackupDto, 'format' | 'version' | 'exportedAt'> | null>;
+  /**
+   * Writes the backup as a new property owned by `ownerId`, under `name`, with
+   * every id new. Plantings and pairs of plants the catalog lacks are left out.
+   *
+   * @returns The new property's id, and the names of the plants left out.
+   * @throws `VALIDATION_ERROR` when the file links to something it does not
+   *   have, or breaks a rule only the database holds; nothing is written then.
+   */
+  restore(input: {
+    ownerId: string;
+    name: string;
+    backup: PropertyBackupDto;
+  }): Promise<{ gardenId: string; leftOut: string[] }>;
 }

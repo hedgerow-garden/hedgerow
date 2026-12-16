@@ -2,10 +2,12 @@
 // and restore (ADR 0056). Every test makes its own users and properties.
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isIntegrityViolation } from '@hedgerow/database';
 import { GardenRepository } from './garden-repository';
 import { PropertyBackupRepository, type PropertyRestoreRows } from './property-backup-repository';
+import type { PropertyBackupDto } from '@hedgerow/shared-types';
+import { sampleBackup } from './backup-fixture';
 import * as schema from '@hedgerow/database';
 import {
   createTestDb,
@@ -23,6 +25,9 @@ beforeAll(async () => {
   repo = new PropertyBackupRepository(t.db);
 });
 afterAll(() => t.close());
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /** A property with one of every row a backup holds. */
 async function fullProperty() {
@@ -224,5 +229,84 @@ describe('integrity violations', () => {
     expect(isIntegrityViolation({ code: '42P01' })).toBe(false);
     expect(isIntegrityViolation(new Error('down'))).toBe(false);
     expect(isIntegrityViolation(null)).toBe(false);
+  });
+});
+
+let sequence = 0;
+/** Increasing UUIDs, so rows that tie on every other column read back in the order written. */
+const orderedId = () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, '0')}`;
+
+/** The sample backup, its plants this test's own (their variety keys are unique per test). */
+async function sampleWithOwnPlants() {
+  const kale = await insertPlant(t.db, 'Kale');
+  const okra = await insertPlant(t.db, 'Okra');
+  const json = JSON.stringify(sampleBackup())
+    .replaceAll('"dataset:kale"', JSON.stringify(kale.varietyKey))
+    .replaceAll('"dataset:okra"', JSON.stringify(okra.varietyKey));
+  return { backup: JSON.parse(json) as PropertyBackupDto, kale, okra };
+}
+
+/** A file with each id replaced by the order it first appears in, to compare two files' shape. */
+function sameShape(file: object): unknown {
+  const seen = new Map<string, string>();
+  const idKey = /^(id|areaId|bedId|trayId|plantingId|pestId)$/;
+  return JSON.parse(JSON.stringify(file), (key, value: unknown) => {
+    if (!idKey.test(key) || typeof value !== 'string') return value;
+    if (!seen.has(value)) seen.set(value, `#${seen.size}`);
+    return seen.get(value);
+  });
+}
+
+describe('restoring a backup and backing it up again', () => {
+  it('backs up a restored property as the same file, with new ids', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    const archive = new PropertyBackupRepository(t.db, orderedId);
+    const restored = await archive.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    expect(restored.leftOut).toEqual([]);
+
+    const again = (await archive.backupOf(restored.gardenId))!;
+    const { format: _f, version: _v, exportedAt: _e, ...content } = backup;
+    expect(again.areas[0]!.id).not.toBe(backup.areas[0]!.id);
+    expect(sameShape(again)).toEqual(sameShape(content));
+  });
+
+  it('leaves out a plant the catalog lacks, and names it', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    backup.plantings[1]!.plant = { varietyKey: 'dataset:no-such-plant', name: 'Yacon' };
+    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    expect(restored.leftOut).toEqual(['Yacon']);
+    expect((await repo.backupOf(restored.gardenId))!.plantings).toHaveLength(1);
+  });
+
+  it('refuses a backup that breaks a rule only the database holds, writing nothing', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    // Two beds by one name break a unique index the file's schema cannot see.
+    backup.beds.push({ ...backup.beds[0]!, id: 'b-twin' });
+    const name = `Twin beds ${randomUUID()}`;
+    await expect(repo.restore({ ownerId: owner.id, name, backup })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message:
+        'This backup is damaged: it breaks a rule of a property, such as two beds by one name',
+    });
+    const garden = await t.db.query.gardens.findFirst({ where: eq(schema.gardens.name, name) });
+    expect(garden).toBeUndefined();
+  });
+
+  it('passes on any other failure', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    const down = new Error('connection lost');
+    const archive = new PropertyBackupRepository(t.db);
+    vi.spyOn(archive, 'write').mockRejectedValue(down);
+    await expect(archive.restore({ ownerId: owner.id, name: 'Back garden', backup })).rejects.toBe(
+      down,
+    );
+  });
+
+  it('is null for a property that does not exist', async () => {
+    expect(await repo.backupOf(randomUUID())).toBeNull();
   });
 });
