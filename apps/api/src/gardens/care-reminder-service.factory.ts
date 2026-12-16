@@ -23,12 +23,7 @@ export function openCareReminderService(db: AppDatabase): CareReminderService {
   water ??= waterOutlookFor();
   const outlook = water;
   return new CareReminderService(
-    {
-      getMembership: async (gardenId, userId) => {
-        const row = await memberships.get(gardenId, userId);
-        return row ? { role: row.role } : null;
-      },
-    },
+    memberships,
     new PlantingRepository(db),
     {
       listForGarden: (gardenId) => events.listForGarden(gardenId),

@@ -9,13 +9,7 @@ import type {
   PlantStatus,
   PlantType,
 } from '@hedgerow/shared-types';
-import type {
-  CalendarEntryRepository,
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantingAreaRepository,
-  PlantRepository,
-} from '@hedgerow/plant-catalog-data';
+import type { MembershipReader } from '@hedgerow/auth';
 import {
   allowsPlant,
   homeFor,
@@ -24,6 +18,15 @@ import {
   localDateOf,
 } from '@hedgerow/shared-types';
 import { CALENDAR_ERRORS } from './domain-error';
+import type {
+  AreaKinds,
+  CalendarEntries,
+  CalendarGardenReader,
+  CalendarPlantReader,
+  EntryRow,
+  GuidanceRow,
+  SeasonPort,
+} from './ports';
 import { overlapsThisWeek } from './this-week';
 import {
   computeWindows,
@@ -35,29 +38,17 @@ import {
 } from './windows';
 
 /**
- * The property's current season, for planning the next one.
- *
- * @see ADR 0040
- */
-export interface SeasonPort {
-  currentYear(gardenId: string): Promise<number>;
-}
-
-/**
  * Every dependency is required and typed as the slice this service uses, so
  * a caller cannot leave out the areas that enforce principle VIII, and a
  * test fake needs only these methods.
  */
 export class CalendarService {
   constructor(
-    private readonly gardens: Pick<GardenRepository, 'getById'>,
-    private readonly memberships: Pick<GardenMembershipRepository, 'get'>,
-    private readonly plants: Pick<PlantRepository, 'getById'>,
-    private readonly entries: Pick<
-      CalendarEntryRepository,
-      'addPlanned' | 'listByGarden' | 'removePlanned'
-    >,
-    private readonly areas: Pick<PlantingAreaRepository, 'hasKind'>,
+    private readonly gardens: CalendarGardenReader,
+    private readonly memberships: MembershipReader,
+    private readonly plants: CalendarPlantReader,
+    private readonly entries: CalendarEntries,
+    private readonly areas: AreaKinds,
     private readonly seasons: SeasonPort,
   ) {}
 
@@ -238,39 +229,6 @@ export class CalendarService {
     );
   }
 }
-
-/** A crop's sowing guidance as the catalog stores it. */
-type GuidanceRow = {
-  daysToMaturity: number | null;
-  indoorFrostAnchor: string | null;
-  indoorWeeksEarliest: number | null;
-  indoorWeeksLatest: number | null;
-  sowFrostAnchor: string | null;
-  sowWeeksEarliest: number | null;
-  sowWeeksLatest: number | null;
-  transplantFrostAnchor: string | null;
-  transplantWeeksEarliest: number | null;
-  transplantWeeksLatest: number | null;
-  fallSowWeeksEarliest?: number | null;
-  fallSowWeeksLatest?: number | null;
-  fallSowMinZone?: number | null;
-  growMinC?: number | null;
-  growMaxC?: number | null;
-  sowSoilMinC?: number | null;
-};
-
-type EntryRow = GuidanceRow & {
-  plantId: string;
-  commonName: string;
-  species: string;
-  cultivar: string | null;
-  plantType: string;
-  status: string;
-  zoneMin: number;
-  zoneMax: number;
-  planned?: boolean;
-  planted?: boolean;
-};
 
 /** The property's climate and the season year a calendar entry's windows are worked out for. */
 interface EntryClimate {

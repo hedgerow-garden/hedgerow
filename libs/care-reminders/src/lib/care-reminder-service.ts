@@ -14,10 +14,7 @@ import { bedWaterFactor, type DayWater } from './water-balance';
 import { sortReminders } from './sort';
 import { CARE_ERRORS } from './domain-error';
 import { isIsoDate } from '@hedgerow/shared-types';
-
-export interface GardenMembershipReader {
-  getMembership(gardenId: string, userId: string): Promise<{ role: string } | null>;
-}
+import type { MembershipReader } from '@hedgerow/auth';
 
 export interface ReminderPlantingReader {
   listAllForReminders(gardenId: string): Promise<
@@ -111,7 +108,7 @@ export interface ScoutingSources {
  */
 export class CareReminderService {
   constructor(
-    private readonly memberships: GardenMembershipReader,
+    private readonly memberships: MembershipReader,
     private readonly plantings: ReminderPlantingReader,
     private readonly events: CareEventWriter,
     /** A property's evapotranspiration and rain by day; null when it has no location or the weather cannot be read. */
@@ -126,7 +123,7 @@ export class CareReminderService {
     if (!isIsoDate(asOf)) {
       throw CARE_ERRORS.dateRequired();
     }
-    const membership = await this.memberships.getMembership(gardenId, userId);
+    const membership = await this.memberships.get(gardenId, userId);
     if (!membership) {
       throw CARE_ERRORS.gardenNotFound();
     }
@@ -192,11 +189,7 @@ export class CareReminderService {
     dueOn: string,
   ): Promise<void> {
     if (!isIsoDate(dueOn)) throw CARE_ERRORS.dateRequired();
-    gardenAccess(
-      await this.memberships.getMembership(gardenId, userId),
-      'edit',
-      CARE_ERRORS.viewerReminders,
-    );
+    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
     if (kind === 'scout') {
       if (!(await this.scouting.bedInGarden(gardenId, plantingId))) {
         throw CARE_ERRORS.plantingNotFound();
@@ -232,11 +225,7 @@ export class CareReminderService {
     if (!isIsoDate(dueOn)) {
       throw CARE_ERRORS.dateRequired();
     }
-    gardenAccess(
-      await this.memberships.getMembership(gardenId, userId),
-      'edit',
-      CARE_ERRORS.viewerReminders,
-    );
+    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
 
     // A Scout task is the bed's (ADR 0046).
     if (kind === 'scout') {
@@ -264,11 +253,7 @@ export class CareReminderService {
    * @see ADR 0047
    */
   async ignorePest(gardenId: string, userId: string, pestId: string, restore = false) {
-    gardenAccess(
-      await this.memberships.getMembership(gardenId, userId),
-      'edit',
-      CARE_ERRORS.viewerReminders,
-    );
+    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
     if (restore) {
       await this.scouting.restore(gardenId, pestId);
       return;

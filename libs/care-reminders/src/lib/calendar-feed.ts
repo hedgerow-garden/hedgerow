@@ -9,8 +9,17 @@ import {
   type ReminderItemDto,
   type SeasonalWindowDto,
 } from '@hedgerow/shared-types';
-import type { CalendarFeedRepository } from '@hedgerow/plant-catalog-data';
 import { CARE_ERRORS } from './domain-error';
+
+/** Where calendar links are kept: one per member and property, by its token's hash. */
+export interface CalendarFeedStore {
+  save(userId: string, gardenId: string, tokenHash: string): Promise<void>;
+  /** @returns When the member's link was made, or `null` when there is none. */
+  madeAt(userId: string, gardenId: string): Promise<Date | null>;
+  remove(userId: string, gardenId: string): Promise<void>;
+  /** @returns Whose link the hash is, or `null` when it is unknown or revoked. */
+  resolve(tokenHash: string): Promise<{ userId: string; gardenId: string } | null>;
+}
 
 /** What a feed shows, read on each request with the member's own access. */
 export interface CalendarFeedSources {
@@ -40,7 +49,7 @@ function hashToken(token: string): string {
  */
 export class CalendarFeedService {
   constructor(
-    private readonly feeds: Pick<CalendarFeedRepository, 'save' | 'madeAt' | 'remove' | 'resolve'>,
+    private readonly feeds: CalendarFeedStore,
     private readonly sources: CalendarFeedSources,
   ) {}
 

@@ -36,12 +36,7 @@ export function openPestSightingService(db: AppDatabase): PestSightingService {
   const catalog = new CatalogPestRepository(db);
   const gardens = new GardenRepository(db);
   return new PestSightingService(
-    {
-      getMembership: async (gardenId, userId) => {
-        const row = await memberships.get(gardenId, userId);
-        return row ? { role: row.role } : null;
-      },
-    },
+    memberships,
     {
       catalogPests: () => repo.catalogPests(),
       catalogPest: (id) => catalog.get(id),

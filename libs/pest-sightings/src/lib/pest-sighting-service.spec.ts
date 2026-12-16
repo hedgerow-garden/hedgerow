@@ -127,7 +127,7 @@ function setup(role: string | null = 'owner', country: string | null = 'US') {
     },
   };
   const service = new PestSightingService(
-    { getMembership: async () => (role ? { role } : null) },
+    { get: async () => (role ? { role } : null) },
     store,
     {
       bedInGarden: async (_gardenId, bedId) => bedId === BED || bedId === 'bed-2',
