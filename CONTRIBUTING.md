@@ -47,10 +47,10 @@ for the admin pages.
 
 Migrations run automatically through `npm run api:sync-plants` and on every API
 container start. They are tracked, so each one runs once per database. To add
-one, change `libs/database/src/lib/schema.ts` and run
+one, change the area's file in `libs/database/src/lib/schema/` and run
 `npm run migrate:generate -- --name <what_it_does>` (for example
 `--name plant_retirement`); add any CHECK constraints to the generated SQL by
-hand (`schema.ts` does not declare them). Never edit a migration that has
+hand (the schema declares only a few). Never edit a migration that has
 shipped in a release, including `0000_baseline.sql`
 ([ADR 0018](docs/adr/0018-baseline-migration.md)).
 

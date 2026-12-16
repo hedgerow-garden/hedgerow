@@ -1,6 +1,6 @@
 // The schema the repositories query must be the one the migrations build. A
-// change to schema.ts without a generated migration, or a hand edit to a
-// migration that schema.ts does not follow, fails here before it reaches a
+// change to the schema without a generated migration, or a hand edit to a
+// migration that the schema does not follow, fails here before it reaches a
 // household's database.
 import { is, sql } from 'drizzle-orm';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
