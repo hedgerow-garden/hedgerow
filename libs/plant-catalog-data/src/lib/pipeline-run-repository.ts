@@ -16,12 +16,13 @@ import {
 import { CatalogPestRepository } from './catalog-pest-repository';
 import { PlantRepository } from './plant-repository';
 import { PlantSourceRepository } from './plant-source-repository';
-import { isUniqueViolation, type AppDatabase } from './db';
 import {
+  type AppDatabase,
   catalogPipelineMergeDecisions,
-  catalogPipelineRunSources,
   catalogPipelineRuns,
-} from './schema';
+  catalogPipelineRunSources,
+  isUniqueViolation,
+} from '@hedgerow/database';
 
 export type PublishPlantInput = PlantUpsertInput & {
   sourceLinks: Array<{ sourceId: string; externalId: string }>;

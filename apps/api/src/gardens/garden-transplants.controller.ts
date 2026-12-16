@@ -1,7 +1,8 @@
 import { Controller, Get, Inject, Param, Query, UseGuards } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
 import { deriveIndoorReminders } from '@hedgerow/care-reminders';
-import { CareEventRepository, type AppDatabase } from '@hedgerow/plant-catalog-data';
+import { CareEventRepository } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { asOfQuerySchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';

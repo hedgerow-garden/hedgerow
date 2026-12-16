@@ -1,7 +1,6 @@
 import { arrayOverlaps, eq, inArray } from 'drizzle-orm';
 import type { CatalogPestDto, PestKind, ScoutStage } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { catalogPests } from './schema';
+import { type AppDatabase, catalogPests } from '@hedgerow/database';
 
 type Row = typeof catalogPests.$inferSelect;
 

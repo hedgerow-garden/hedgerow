@@ -3,18 +3,15 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   AreaRepository,
   BedRepository,
-  createDb,
   GardenMembershipRepository,
   GardenRepository,
   PlantingAreaRepository,
   PlantingRepository,
   PlantRepository,
-  plants as plantsTable,
   SoilTestRepository,
-  transactionOn,
-  users,
   YearRecordRepository,
 } from '@hedgerow/plant-catalog-data';
+import { createDb, plants as plantsTable, transactionOn, users } from '@hedgerow/database';
 import { WASHINGTON_PLACE } from '@hedgerow/garden-place';
 import { GardenService } from '@hedgerow/gardens';
 import { LayoutService } from '@hedgerow/garden-layout/server';

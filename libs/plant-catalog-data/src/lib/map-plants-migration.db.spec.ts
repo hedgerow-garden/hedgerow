@@ -4,11 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AppDatabase } from './db';
-import { MIGRATIONS_FOLDER } from './migrate';
+import { type AppDatabase, MIGRATIONS_FOLDER } from '@hedgerow/database';
 import { PlantRepository } from './plant-repository';
-import * as schema from './schema';
-import { createTestDb, insertGarden, insertUser, type TestDb } from './test-db';
+import * as schema from '@hedgerow/database';
+import { createTestDb, insertGarden, insertUser, type TestDb } from '@hedgerow/database/testing';
 
 const MIGRATION = readFileSync(
   resolve(process.cwd(), MIGRATIONS_FOLDER, '0003_map_plants_to_dataset.sql'),

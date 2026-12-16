@@ -17,8 +17,8 @@ import {
   CalendarFeedRepository,
   GardenMembershipRepository,
   GardenRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import type { CalendarFeedDto, CalendarFeedLinkDto } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';

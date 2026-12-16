@@ -1,7 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { GardenRole } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { gardenMemberships, users } from './schema';
+import { type AppDatabase, gardenMemberships, users } from '@hedgerow/database';
 
 /** Who is a member of a property, and their role. */
 export class GardenMembershipRepository {

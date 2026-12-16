@@ -10,7 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CatalogPipelineService, PIPELINE_ERRORS } from '@hedgerow/catalog-pipeline';
-import { PipelineRunRepository, type AppDatabase } from '@hedgerow/plant-catalog-data';
+import { PipelineRunRepository } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { pipelineRunListQuerySchema } from '@hedgerow/shared-types';
 import type { AuthUser } from '@hedgerow/auth';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';

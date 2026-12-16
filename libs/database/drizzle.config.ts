@@ -1,8 +1,8 @@
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  schema: './libs/plant-catalog-data/src/lib/schema.ts',
-  out: './libs/plant-catalog-data/migrations',
+  schema: './libs/database/src/lib/schema.ts',
+  out: './libs/database/migrations',
   dialect: 'postgresql',
   dbCredentials: {
     url:

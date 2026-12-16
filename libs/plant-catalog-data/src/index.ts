@@ -1,5 +1,3 @@
-export * from './lib/db';
-export * from './lib/schema';
 export * from './lib/plant-repository';
 export * from './lib/favorite-repository';
 export * from './lib/garden-repository';
@@ -18,7 +16,6 @@ export * from './lib/soil-test-repository';
 export * from './lib/notification-repository';
 export * from './lib/pipeline-run-repository';
 export * from './lib/plant-source-repository';
-export * from './lib/migrate';
 export * from './lib/pest-sighting-repository';
 export * from './lib/calendar-feed-repository';
 export * from './lib/property-backup-repository';

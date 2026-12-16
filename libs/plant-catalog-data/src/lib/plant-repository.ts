@@ -25,8 +25,7 @@ import type {
   SoilPhDto,
   SowingTemperatureDto,
 } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
-import { plants } from './schema';
+import { type AppDatabase, plants } from '@hedgerow/database';
 
 export interface PlantUpsertInput {
   varietyKey: string;

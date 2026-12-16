@@ -14,7 +14,7 @@ import {
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
 import { domainError, type CalendarService } from '@hedgerow/planting-calendar';
-import { type AppDatabase } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { calendarAddSchema, calendarListQuerySchema } from '@hedgerow/shared-types';
 import { openCalendarService } from './calendar-service.factory';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';

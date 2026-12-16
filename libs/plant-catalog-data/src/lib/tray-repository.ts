@@ -1,6 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { returnedRow, type AppDatabase } from './db';
-import { gardenTrays } from './schema';
+import { type AppDatabase, gardenTrays, returnedRow } from '@hedgerow/database';
 
 function normalizeName(name: string) {
   return name.trim().toLowerCase();

@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
-import type { AppDatabase } from '@hedgerow/plant-catalog-data';
+import type { AppDatabase } from '@hedgerow/database';
 import { domainError } from '@hedgerow/seasonal-plantings';
 import { areaCreateSchema, areaPatchSchema, trayCreateSchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';

@@ -7,11 +7,11 @@ import {
   type RestoreResultDto,
 } from '@hedgerow/shared-types';
 import {
-  isIntegrityViolation,
   type GardenMembershipRepository,
   type GardenRepository,
   type PropertyBackupRepository,
 } from '@hedgerow/plant-catalog-data';
+import { isIntegrityViolation } from '@hedgerow/database';
 import { restoreRows } from './restore-rows';
 
 type Read = NonNullable<Awaited<ReturnType<PropertyBackupRepository['read']>>>;

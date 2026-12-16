@@ -1,6 +1,5 @@
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
-import type { AppDatabase } from './db';
-import { pushSubscriptions, reminderDeliveries, users } from './schema';
+import { type AppDatabase, pushSubscriptions, reminderDeliveries, users } from '@hedgerow/database';
 
 export interface PushSubscriptionInput {
   endpoint: string;

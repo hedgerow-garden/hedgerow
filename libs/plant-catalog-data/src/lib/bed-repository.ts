@@ -1,6 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { returnedRow, type AppDatabase } from './db';
-import { gardenBeds } from './schema';
+import { type AppDatabase, gardenBeds, returnedRow } from '@hedgerow/database';
 
 /** A property's beds: their names, site, area, and shape on the plan. */
 export class BedRepository {

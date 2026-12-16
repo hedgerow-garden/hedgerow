@@ -47,7 +47,7 @@ for the admin pages.
 
 Migrations run automatically through `npm run api:sync-plants` and on every API
 container start. They are tracked, so each one runs once per database. To add
-one, change `libs/plant-catalog-data/src/lib/schema.ts` and run
+one, change `libs/database/src/lib/schema.ts` and run
 `npm run migrate:generate -- --name <what_it_does>` (for example
 `--name plant_retirement`); add any CHECK constraints to the generated SQL by
 hand (`schema.ts` does not declare them). Never edit a migration that has
@@ -119,7 +119,7 @@ Expectations for new code (from [AGENTS.md](AGENTS.md)):
 
 - Unit tests for domain logic; keep coverage at or above the gate.
 - Repository (SQL) changes get a `*.db.spec.ts` next to the repository. Use
-  `createTestDb()` from `libs/plant-catalog-data/src/lib/test-db.ts`: an
+  `createTestDb()` from `@hedgerow/database/testing`: an
   in-process PostgreSQL (PGlite) with every migration applied, no Docker.
 - Logic with a clear invariant (geometry, dates, ranges) gets a
   `*.property.spec.ts` with [fast-check](https://fast-check.dev/).
@@ -450,7 +450,8 @@ machine does.
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
 | `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
-| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (the whole database until #400 splits it, ADR 0057) |
+| `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
+| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (every area's repositories until #400 moves them out, ADR 0057) |
 | `libs/auth` | `auth` | scope:shared, layer:domain |
 | `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
 | `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |

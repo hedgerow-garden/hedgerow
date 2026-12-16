@@ -17,8 +17,8 @@ import {
   GardenRepository,
   PlantingRepository,
   PropertyBackupRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import {
   PlantingExportService,
   domainError,

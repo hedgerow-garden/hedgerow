@@ -6,8 +6,8 @@ import {
   PlantingAreaRepository,
   PlantRepository,
   YearRecordRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 
 /**
  * The one way the API builds a calendar, so the Calendar page, Today, the

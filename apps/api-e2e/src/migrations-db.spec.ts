@@ -3,12 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Client } from 'pg';
-import {
-  BASELINE_MILLIS,
-  createDb,
-  MIGRATIONS_FOLDER,
-  runMigrations,
-} from '@hedgerow/plant-catalog-data';
+import { BASELINE_MILLIS, createDb, MIGRATIONS_FOLDER, runMigrations } from '@hedgerow/database';
 
 const databaseUrl = process.env['DATABASE_URL'];
 const folder = resolve(process.cwd(), MIGRATIONS_FOLDER);

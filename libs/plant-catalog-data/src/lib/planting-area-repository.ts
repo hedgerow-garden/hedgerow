@@ -1,7 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { AreaKind } from '@hedgerow/shared-types';
-import { returnedRow, type AppDatabase } from './db';
-import { gardenAreas } from './schema';
+import { type AppDatabase, gardenAreas, returnedRow } from '@hedgerow/database';
 
 const AREA_NAMES: Record<AreaKind, string> = {
   vegetable: 'Vegetable garden',

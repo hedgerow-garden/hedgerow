@@ -70,12 +70,16 @@ repository that fits. Its tests use a plain object.
    `plant-catalog-data`, `gardens-data`, `plantings-data`, `care-data`, and
    `account-data`. Each pull request moves its repositories and their
    database tests, and replaces the domain libraries' imports of them with
-   ports. Until the last one, `plant-catalog-data` re-exports what has moved,
-   so the API's imports change only once an area is done. A lint ratchet in
-   `eslint.config.mjs` lists the domain libraries that no longer import
-   persistence, and each pull request adds to it. The last pull request
-   replaces the list with the layer rule in decision 2 and removes the
-   re-exports.
+   ports. It also moves every import of what it moved, in the API too, so no
+   re-export is left behind. A lint ratchet in `eslint.config.mjs` lists the
+   domain libraries that no longer import persistence, and each pull request
+   adds to it. The last pull request replaces the list with the layer rule in
+   decision 2.
+8. **Repository tests share one test entry point,**
+   `@hedgerow/database/testing`. It provides `createTestDb()` and the
+   fixtures, and production code never imports it. A test in `database`
+   checks that the schema's tables, columns, and foreign keys match what the
+   migrations build.
 
 Not chosen:
 

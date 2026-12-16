@@ -1,6 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { returnedRow, type AppDatabase } from './db';
-import { gardenNonPlantingAreas } from './schema';
+import { type AppDatabase, gardenNonPlantingAreas, returnedRow } from '@hedgerow/database';
 
 /**
  * Shapes on the plan that hold no plants, such as a path, patio, or shed. Not

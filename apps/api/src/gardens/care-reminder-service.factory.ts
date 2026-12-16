@@ -7,8 +7,8 @@ import {
   GardenMembershipRepository,
   GardenRepository,
   PlantingRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 
 /** One outlook for the process, so the reminders page, Today, and the daily send share its cache. */
 let water: WaterOutlook | undefined;

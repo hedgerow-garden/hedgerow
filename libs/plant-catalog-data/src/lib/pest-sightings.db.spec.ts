@@ -5,13 +5,19 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
 import { CatalogPestRepository } from './catalog-pest-repository';
-import { isUniqueViolation } from './db';
+import { isUniqueViolation } from '@hedgerow/database';
 import { GardenRepository } from './garden-repository';
 import { PestSightingRepository } from './pest-sighting-repository';
 import { PlantingRepository } from './planting-repository';
 import { YearRecordRepository } from './year-record-repository';
-import * as schema from './schema';
-import { createTestDb, gardenInput, insertUser, type TestDb, vegetableAreaId } from './test-db';
+import * as schema from '@hedgerow/database';
+import {
+  createTestDb,
+  gardenInput,
+  insertUser,
+  type TestDb,
+  vegetableAreaId,
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let repo: PestSightingRepository;

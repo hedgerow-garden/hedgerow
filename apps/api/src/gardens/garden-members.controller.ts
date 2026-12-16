@@ -12,11 +12,8 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
 import { MembershipService, domainError } from '@hedgerow/gardens';
-import {
-  GardenMembershipRepository,
-  GardenRepository,
-  type AppDatabase,
-} from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { gardenInviteSchema, gardenMemberPatchSchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';

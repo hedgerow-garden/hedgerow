@@ -1,13 +1,13 @@
 import { and, eq } from 'drizzle-orm';
 import type { CareAction, CareKind } from '@hedgerow/shared-types';
-import type { AppDatabase } from './db';
 import {
+  type AppDatabase,
   gardenBeds,
   gardenCareEvents,
   gardenIgnoredPests,
   gardenPlantings,
   gardenScoutEvents,
-} from './schema';
+} from '@hedgerow/database';
 
 /**
  * What was done for a care task (done or dismissed), the weekly Scout tasks,

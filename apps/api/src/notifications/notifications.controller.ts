@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Put, UseGuards } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
 import { domainError } from '@hedgerow/gardens';
-import { NotificationRepository, type AppDatabase } from '@hedgerow/plant-catalog-data';
+import { NotificationRepository } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import {
   emailDigestSchema,
   pushSubscriptionSchema,

@@ -15,7 +15,7 @@ import {
 import type { AuthUser } from '@hedgerow/auth';
 import { climateLookupFor } from '@hedgerow/garden-place';
 import { domainError, type GardenService } from '@hedgerow/gardens';
-import { type AppDatabase } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { todayFor, type TodaySources } from '@hedgerow/reminder-delivery';
 import type { TodayDto } from '@hedgerow/shared-types';
 import {

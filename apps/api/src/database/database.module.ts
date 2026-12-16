@@ -6,7 +6,7 @@ import {
   Module,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { createDb } from '@hedgerow/plant-catalog-data';
+import { createDb } from '@hedgerow/database';
 import { DATABASE, DB_POOL } from './database.tokens';
 
 /** Ends the pool's connections once Nest has stopped taking requests. */

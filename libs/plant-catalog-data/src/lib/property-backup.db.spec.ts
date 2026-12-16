@@ -3,11 +3,17 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isIntegrityViolation } from './db';
+import { isIntegrityViolation } from '@hedgerow/database';
 import { GardenRepository } from './garden-repository';
 import { PropertyBackupRepository, type PropertyRestoreRows } from './property-backup-repository';
-import * as schema from './schema';
-import { createTestDb, gardenInput, insertPlant, insertUser, type TestDb } from './test-db';
+import * as schema from '@hedgerow/database';
+import {
+  createTestDb,
+  gardenInput,
+  insertPlant,
+  insertUser,
+  type TestDb,
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let repo: PropertyBackupRepository;

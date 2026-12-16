@@ -30,7 +30,7 @@ RUN echo "OS packages as of ${OS_PACKAGES_DATE}" \
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build --chown=root:root /app/dist/api-runtime ./dist
-COPY --chown=root:root libs/plant-catalog-data/migrations ./libs/plant-catalog-data/migrations
+COPY --chown=root:root libs/database/migrations ./libs/database/migrations
 COPY --chown=root:root libs/plant-provider/catalog ./libs/plant-provider/catalog
 COPY --chown=root:root scripts/docker/api-entrypoint.sh ./api-entrypoint.sh
 USER 1000:1000

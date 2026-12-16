@@ -5,16 +5,17 @@ import type {
   PestSightingDto,
   PestSource,
 } from '@hedgerow/shared-types';
-import { returnedRow, type AppDatabase } from './db';
 import {
+  type AppDatabase,
   catalogPests,
   gardenBeds,
   gardenPests,
   gardenPestSightings,
   gardenPlantings,
   plants,
+  returnedRow,
   users,
-} from './schema';
+} from '@hedgerow/database';
 
 /** A catalog pest as the sighting lookup needs it. */
 export interface CatalogPestSummary {

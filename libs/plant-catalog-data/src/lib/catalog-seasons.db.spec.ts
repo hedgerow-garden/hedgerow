@@ -2,7 +2,7 @@
 // catalog, calendar entries, care events, seasons and companion pairs, and the
 // catalog pipeline's settings and source links.
 import { eq } from 'drizzle-orm';
-import * as schema from './schema';
+import * as schema from '@hedgerow/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
 import { CalendarEntryRepository } from './calendar-entry-repository';
@@ -18,7 +18,7 @@ import {
   insertUser,
   vegetableAreaId,
   type TestDb,
-} from './test-db';
+} from '@hedgerow/database/testing';
 import { YearRecordRepository } from './year-record-repository';
 
 let t: TestDb;

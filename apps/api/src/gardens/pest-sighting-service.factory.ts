@@ -5,11 +5,10 @@ import {
   CatalogPestRepository,
   GardenMembershipRepository,
   GardenRepository,
-  isUniqueViolation,
   PestSightingRepository,
   PlantingRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { isUniqueViolation, type AppDatabase } from '@hedgerow/database';
 
 /**
  * Runs a write that sets a property pest's name. Two members adding the same

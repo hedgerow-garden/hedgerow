@@ -8,6 +8,7 @@ const GATED_LIBS = [
   'plant-favorites',
   'plant-provider',
   'plant-catalog-data',
+  'database',
   'auth',
   'gardens',
   'planting-calendar',
@@ -78,6 +79,9 @@ export default defineConfig({
         __dirname,
         'libs/plant-catalog-data/src/index.ts',
       ),
+      // The subpath first: an alias also matches the paths below it.
+      '@hedgerow/database/testing': path.resolve(__dirname, 'libs/database/src/testing.ts'),
+      '@hedgerow/database': path.resolve(__dirname, 'libs/database/src/index.ts'),
       '@hedgerow/auth': path.resolve(__dirname, 'libs/auth/src/index.ts'),
       '@hedgerow/gardens': path.resolve(__dirname, 'libs/gardens/src/index.ts'),
       '@hedgerow/planting-calendar': path.resolve(__dirname, 'libs/planting-calendar/src/index.ts'),

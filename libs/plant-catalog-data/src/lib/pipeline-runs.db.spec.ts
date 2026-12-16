@@ -8,8 +8,8 @@ import {
   type PublishPlantInput,
 } from './pipeline-run-repository';
 import { PlantRepository } from './plant-repository';
-import { catalogPipelineRuns } from './schema';
-import { createTestDb, type TestDb } from './test-db';
+import { catalogPipelineRuns } from '@hedgerow/database';
+import { createTestDb, type TestDb } from '@hedgerow/database/testing';
 
 let t: TestDb;
 let runs: PipelineRunRepository;

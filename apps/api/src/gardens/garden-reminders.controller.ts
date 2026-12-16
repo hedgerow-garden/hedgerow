@@ -12,7 +12,7 @@ import {
 import type { AuthUser } from '@hedgerow/auth';
 import { CareReminderService, domainError } from '@hedgerow/care-reminders';
 import { PlantingService } from '@hedgerow/seasonal-plantings';
-import type { AppDatabase } from '@hedgerow/plant-catalog-data';
+import type { AppDatabase } from '@hedgerow/database';
 import {
   asOfQuerySchema,
   pestMutationSchema,

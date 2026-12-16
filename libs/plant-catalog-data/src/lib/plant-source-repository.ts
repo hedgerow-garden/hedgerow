@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm';
-import type { AppDatabase } from './db';
-import { catalogPlantSources } from './schema';
+import { type AppDatabase, catalogPlantSources } from '@hedgerow/database';
 
 export interface PlantSourceLink {
   plantId: string;

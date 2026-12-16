@@ -9,7 +9,8 @@
     "apps/web-e2e/*.config.ts",
     "libs/*/src/index.ts",
     "libs/*/src/server.ts",
-    "libs/plant-catalog-data/drizzle.config.ts",
+    "libs/*/src/testing.ts",
+    "libs/database/drizzle.config.ts",
     "scripts/**/*.{js,mjs,ts}"
   ],
   "project": ["apps/*/src/**/*.ts", "libs/*/src/**/*.ts", "scripts/**/*.{js,mjs}"],

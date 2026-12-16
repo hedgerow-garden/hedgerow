@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NotificationRepository } from './notification-repository';
-import { createTestDb, insertUser, type TestDb } from './test-db';
+import { createTestDb, insertUser, type TestDb } from '@hedgerow/database/testing';
 
 let t: TestDb;
 let repo: NotificationRepository;

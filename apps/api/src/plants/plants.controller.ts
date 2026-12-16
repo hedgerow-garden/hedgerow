@@ -8,8 +8,8 @@ import {
   FavoriteRepository,
   GardenRepository,
   PlantRepository,
-  type AppDatabase,
 } from '@hedgerow/plant-catalog-data';
+import { type AppDatabase } from '@hedgerow/database';
 import { plantListQuerySchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { domainError, localDateOf } from '@hedgerow/shared-types';
