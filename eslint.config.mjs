@@ -110,7 +110,8 @@ export default tseslint.config(
               sourceTag: 'type:e2e',
               onlyDependOnLibsWithTags: ['type:lib', 'type:app'],
             },
-            // Layers: types < util < data-access < domain; ui is browser only.
+            // Layers: types < util < data-access, persistence < domain; ui is
+            // browser only. Domain loses persistence once #400 is done (ADR 0057).
             {
               sourceTag: 'layer:types',
               onlyDependOnLibsWithTags: ['layer:types'],
@@ -124,11 +125,16 @@ export default tseslint.config(
               onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:data-access'],
             },
             {
+              sourceTag: 'layer:persistence',
+              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:persistence'],
+            },
+            {
               sourceTag: 'layer:domain',
               onlyDependOnLibsWithTags: [
                 'layer:types',
                 'layer:util',
                 'layer:data-access',
+                'layer:persistence',
                 'layer:domain',
               ],
             },
@@ -268,6 +274,33 @@ export default tseslint.config(
       '@typescript-eslint/no-unnecessary-type-parameters': 'off',
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
       'sonarjs/cognitive-complexity': 'off',
+    },
+  },
+  {
+    // Domain code reads the database only through its own ports (ADR 0057).
+    // Each area's pull request in #400 adds its libraries here; the last one
+    // replaces this list with the layer rule above.
+    files: [
+      'libs/garden-place/src/**/*.ts',
+      'libs/pest-sightings/src/**/*.ts',
+      'libs/reminder-delivery/src/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@hedgerow/plant-catalog-data', '@hedgerow/database', '@hedgerow/*-data'],
+              message: 'Declare a port in this library; the API passes it a repository (ADR 0057).',
+            },
+            {
+              group: ['drizzle-orm', 'drizzle-orm/*', 'pg'],
+              message: 'Domain code does not query the database (ADR 0057).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

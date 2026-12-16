@@ -429,6 +429,11 @@ Dockerfiles: that is code CI runs.
   would fail if it were wrong.
 - Advice that names a product or a rate (pests, soil) should come from its
   cited source, organic first (ADR 0044).
+- Check the design against AGENTS.md, "Clean code and design". Domain
+  code declares ports and gets adapters from the API (ADR 0057). Each module
+  has one reason to change. A new abstraction answers a need the change
+  actually has. Lint catches a forbidden import, but not a port shaped like
+  a whole table, or a service that does two areas' work.
 
 **Don't run a contribution on your own machine before reading it.** `npm ci`
 runs install scripts, and the e2e stack builds images; CI has no secrets, your
@@ -445,7 +450,7 @@ machine does.
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
 | `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
-| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:data-access (the whole database until #400) |
+| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (the whole database until #400 splits it, ADR 0057) |
 | `libs/auth` | `auth` | scope:shared, layer:domain |
 | `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
 | `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |
@@ -461,7 +466,8 @@ machine does.
 | `libs/reminder-delivery` | `reminder-delivery` | scope:care, layer:domain |
 
 Every library is also `type:lib`. Which tags may use which is in
-[ADR 0053](docs/adr/0053-module-boundaries.md) and enforced by lint; a new
+[ADR 0053](docs/adr/0053-module-boundaries.md) and
+[ADR 0057](docs/adr/0057-data-access-by-area.md), and enforced by lint; a new
 library takes a scope and a layer from there. `npx nx graph` draws the
 libraries and what each uses, with these tags.
 
