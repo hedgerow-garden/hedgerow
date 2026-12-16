@@ -1,5 +1,27 @@
 import type { GardenRole, LayoutPutDto, SoilTestDto } from '@hedgerow/shared-types';
 import { LayoutService } from './layout-service';
+import type { LayoutPlantingRow } from './ports';
+
+/** What a planting reads as when neither it nor its plant says otherwise. */
+const PLANTING_DEFAULTS = {
+  plannedOn: null,
+  plantedOn: null,
+  trayId: null,
+  life: 'annual',
+  rootstock: null,
+  spacingFeet: null,
+  sunRequirements: null,
+  family: null,
+  cropId: null,
+  soilPhMin: null,
+  soilPhMax: null,
+  dwarfSpacingInches: null,
+  semiDwarfSpacingInches: null,
+  standardSpacingInches: null,
+  namedRootstocks: null,
+  zoneMin: 1,
+  rootstockGrowth: null,
+};
 
 const tomato = {
   id: 'plant-tomato',
@@ -100,6 +122,11 @@ export function createLayoutMemory() {
     lengthInches: number | null;
     widthInches: number | null;
     orientation: number;
+    sun: string | null;
+    areaId: string;
+    site: string;
+    station: string | null;
+    mulch: string;
     createdAt: Date;
     updatedAt: Date;
   };
@@ -135,9 +162,9 @@ export function createLayoutMemory() {
   const areaRows = new Map<string, AreaRow>();
   let seq = 0;
 
-  function withPlant(row: PlantingRow) {
+  function withPlant(row: PlantingRow): LayoutPlantingRow {
     const plant = plants.get(row.plantId)!;
-    return { ...plant, ...row };
+    return { ...PLANTING_DEFAULTS, ...plant, ...row };
   }
 
   const membershipRepo = {
@@ -264,10 +291,10 @@ export function createLayoutMemory() {
   /** The property's typed areas; a bed in none of them counts as in a vegetable garden. */
   const plantingAreas: { id: string; kind: string }[] = [];
   const service = new LayoutService(
-    membershipRepo as never,
-    plantingRepo as never,
-    bedRepo as never,
-    areaRepo as never,
+    membershipRepo,
+    plantingRepo,
+    bedRepo,
+    areaRepo,
     {
       currentYear: async () => new Date().getUTCFullYear(),
       layoutAdvice: async () => ({ prior: [], pests: [], pairs: [] }),
@@ -275,8 +302,8 @@ export function createLayoutMemory() {
     { latestByGarden: async () => soilTests },
     { listByGarden: async () => plantingAreas },
     // In memory there is nothing to roll back; the db specs test that.
-    (work) => work({ beds: bedRepo, plantings: plantingRepo, areas: areaRepo } as never),
-    { getById: async () => garden } as never,
+    (work) => work({ beds: bedRepo, plantings: plantingRepo, areas: areaRepo }),
+    { getById: async () => garden },
   );
 
   function addBed(name: string, id?: string) {
@@ -290,6 +317,11 @@ export function createLayoutMemory() {
       lengthInches: null,
       widthInches: null,
       orientation: 0,
+      sun: null,
+      areaId: 'area-vegetable',
+      site: 'in_ground',
+      station: null,
+      mulch: 'none',
       createdAt: now,
       updatedAt: now,
     };

@@ -283,6 +283,7 @@ export default tseslint.config(
     files: [
       'libs/care-reminders/src/**/*.ts',
       'libs/catalog-pipeline/src/**/*.ts',
+      'libs/garden-layout/src/**/*.ts',
       'libs/garden-place/src/**/*.ts',
       'libs/gardens/src/**/*.ts',
       'libs/pest-sightings/src/**/*.ts',
