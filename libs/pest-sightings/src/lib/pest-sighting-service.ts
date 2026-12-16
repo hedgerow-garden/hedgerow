@@ -1,4 +1,5 @@
 import { domainError, gardenAccess } from '@hedgerow/shared-types';
+import type { MembershipReader } from '@hedgerow/auth';
 import { pestGuidance, type MemberPlace } from '@hedgerow/plant-catalog';
 import type {
   CatalogPestDto,
@@ -28,11 +29,6 @@ export const PEST_SIGHTING_ERRORS = {
       `This pest has ${sightings} ${sightings === 1 ? 'sighting' : 'sightings'}; delete them first`,
     ),
 } as const;
-
-/** Reads a member's role at a property (principle V). */
-export interface PestMembershipReader {
-  getMembership(gardenId: string, userId: string): Promise<{ role: string } | null>;
-}
 
 /** Where sightings and a property's own pests are kept; the repository implements it. */
 export interface PestSightingStore {
@@ -138,7 +134,7 @@ function readBack<T>(row: T | null | undefined, gone: () => Error): T {
  */
 export class PestSightingService {
   constructor(
-    private readonly memberships: PestMembershipReader,
+    private readonly memberships: MembershipReader,
     private readonly store: PestSightingStore,
     private readonly places: PestSightingPlaces,
     private readonly ignored: IgnoredPestRestorer,
@@ -315,11 +311,7 @@ export class PestSightingService {
   }
 
   private async access(gardenId: string, userId: string, access: 'view' | 'edit') {
-    gardenAccess(
-      await this.memberships.getMembership(gardenId, userId),
-      access,
-      PEST_SIGHTING_ERRORS.viewer,
-    );
+    gardenAccess(await this.memberships.get(gardenId, userId), access, PEST_SIGHTING_ERRORS.viewer);
   }
 
   private async checkPlanting(gardenId: string, plantingId: string, bedId: string) {

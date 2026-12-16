@@ -114,7 +114,7 @@ export function createReminderMemory() {
 
   const service = new CareReminderService(
     {
-      getMembership: async (g, u) => {
+      get: async (g, u) => {
         const row = memberships.get(`${g}:${u}`);
         return row ? { role: row.role } : null;
       },

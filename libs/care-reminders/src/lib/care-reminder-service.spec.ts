@@ -163,7 +163,7 @@ describe('CareReminderService weather', () => {
   }
   const service = (weather: () => Promise<typeof days | null>, planting: typeof row = row) =>
     new CareReminderService(
-      { getMembership: async () => ({ role: 'owner' }) },
+      { get: async () => ({ role: 'owner' }) },
       { listAllForReminders: async () => [planting], getInGarden: async () => ({ id: 'p1' }) },
       { listForGarden: async () => [], upsert: async () => undefined },
       weather,
@@ -249,7 +249,7 @@ describe('CareReminderService scouting', () => {
     const ignored = new Set<string>();
     const asked: string[][] = [];
     const service = new CareReminderService(
-      { getMembership: async () => ({ role }) },
+      { get: async () => ({ role }) },
       { listAllForReminders: async () => [row], getInGarden: async () => null },
       { listForGarden: async () => [], upsert: async () => undefined },
       async () => null,
@@ -329,7 +329,7 @@ describe('CareReminderService scouting', () => {
   it('asks for no pests when no planting is in a bed', async () => {
     const asked: string[][] = [];
     const service = new CareReminderService(
-      { getMembership: async () => ({ role: 'owner' }) },
+      { get: async () => ({ role: 'owner' }) },
       { listAllForReminders: async () => [{ ...row, bedId: null }], getInGarden: async () => null },
       { listForGarden: async () => [], upsert: async () => undefined },
       async () => null,

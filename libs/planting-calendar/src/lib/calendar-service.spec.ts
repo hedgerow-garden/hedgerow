@@ -25,6 +25,8 @@ const plantDefaults = {
   growMinC: null as number | null,
   growMaxC: null as number | null,
   sowSoilMinC: null as number | null,
+  perennial: false,
+  frostTolerance: null as string | null,
 };
 
 const tomato = plantRow({
@@ -327,10 +329,10 @@ function createMemory(hasFruitGarden = true, frostFree = false) {
   };
 
   const service = new CalendarService(
-    gardenRepo as never,
-    membershipRepo as never,
-    plantRepo as never,
-    entryRepo as never,
+    gardenRepo,
+    membershipRepo,
+    plantRepo,
+    entryRepo,
     { hasKind: async () => hasFruitGarden },
     seasons,
   );
@@ -371,6 +373,8 @@ describe('CalendarService.sowingPlanFor (succession planting)', () => {
 
   it('allows two weeks more for a frost-tender crop', async () => {
     const garden = {
+      id: 'garden-1',
+      hardinessZone: null,
       lastFrostMonth: 4,
       lastFrostDay: 15,
       firstFrostMonth: 10,
@@ -379,9 +383,9 @@ describe('CalendarService.sowingPlanFor (succession planting)', () => {
     };
     const tender = { ...tomato, frostTolerance: 'tender' };
     const service = new CalendarService(
-      { getById: async () => garden } as never,
+      { getById: async () => garden },
       {} as never,
-      { getById: async () => tender } as never,
+      { getById: async () => tender },
       {} as never,
       { hasKind: async () => true },
       seasons,
