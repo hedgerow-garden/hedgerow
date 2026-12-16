@@ -1,10 +1,4 @@
 import type {
-  CatalogCompanionRepository,
-  CatalogPestRepository,
-  FavoriteRepository,
-  PlantRepository,
-} from '@hedgerow/plant-catalog-data';
-import type {
   CropCoefficientsDto,
   FrostRelativeWeeksDto,
   GrowingGuidanceDto,
@@ -14,6 +8,7 @@ import type {
 } from '@hedgerow/shared-types';
 import { rootstockSpacing } from '@hedgerow/shared-types';
 import { pestsForPlaces, type MemberPlace } from './pest-guidance';
+import type { CatalogPestReader, CompanionPairReader, FavoriteChecker, PlantReader } from './ports';
 import { rankCompanions } from './rank-companions';
 
 /**
@@ -23,15 +18,15 @@ import { rankCompanions } from './rank-companions';
  */
 export class PlantDetailService {
   constructor(
-    private readonly plants: PlantRepository,
-    private readonly favorites: FavoriteRepository,
+    private readonly plants: PlantReader,
+    private readonly favorites: FavoriteChecker,
     private readonly companions: {
-      pairs: Pick<CatalogCompanionRepository, 'listForCrops'>;
+      pairs: CompanionPairReader;
       /** Hardiness zones of the member's properties, to rank pairs by. */
       zonesForUser(userId: string): Promise<number[]>;
     },
     private readonly pests: {
-      catalog: Pick<CatalogPestRepository, 'listForCrops'>;
+      catalog: CatalogPestReader;
       /** Country and zone of each of the member's properties, to choose guidance by. */
       placesForUser(userId: string): Promise<MemberPlace[]>;
     },

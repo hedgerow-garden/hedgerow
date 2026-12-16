@@ -64,8 +64,9 @@ repository that fits. Its tests use a plain object.
    creates a `CatalogCompanionRepository`; that changes when plantings move.
 6. **Authorization is a shared port.** Every area checks a member's role
    (principle V). `auth` declares one `MembershipReader` port that every area
-   uses. Ports inside an area are not added where there is no boundary to
-   protect.
+   uses. A domain library needs a port even for its own area's repositories,
+   but it does not add interfaces between its own services, where there is no
+   boundary to protect.
 7. **One area per pull request,** in this order: `database`, then
    `plant-catalog-data`, `gardens-data`, `plantings-data`, `care-data`, and
    `account-data`. Each pull request moves its repositories and their

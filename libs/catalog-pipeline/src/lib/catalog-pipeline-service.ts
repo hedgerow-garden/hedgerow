@@ -7,10 +7,51 @@ import type {
   PipelineRunSummaryDto,
   PipelineTriggeredBy,
 } from '@hedgerow/shared-types';
-import type { PlantUpsertInput } from '@hedgerow/plant-catalog-data';
 import { PIPELINE_ERRORS } from './domain-error';
 import { fetchAllFromProvider } from './fetch-all';
 import { mergeCatalogRecords, varietiesToDeprecate, type MergedPlant } from './merge';
+
+/**
+ * A plant as a run publishes it: one catalog row, by variety key, with the
+ * sources it came from. Ports are this library's own (ADR 0057).
+ */
+export type PublishedPlant = Pick<
+  MergedPlant,
+  | 'varietyKey'
+  | 'commonName'
+  | 'species'
+  | 'cultivar'
+  | 'plantType'
+  | 'zoneMin'
+  | 'zoneMax'
+  | 'sunRequirements'
+  | 'waterNeeds'
+  | 'daysToMaturity'
+  | 'spacingInches'
+  | 'provider'
+  | 'providerExternalId'
+  | 'sourceLinks'
+> &
+  Partial<
+    Pick<
+      MergedPlant,
+      | 'waterIntervalDays'
+      | 'fertilizeIntervalDays'
+      | 'growingGuidance'
+      | 'rootstockSpacingInches'
+      | 'namedRootstocks'
+      | 'rootstockCropCoefficients'
+      | 'rootstockGrowth'
+      | 'sowingTemperature'
+      | 'soilPh'
+      | 'cropCoefficients'
+      | 'family'
+      | 'cropId'
+      | 'frostTolerance'
+      | 'perennial'
+      | 'retirement'
+    >
+  >;
 
 export interface PipelineRunPort {
   insertRunning(triggeredBy: PipelineTriggeredBy): Promise<PipelineRunSummaryDto>;
@@ -33,9 +74,7 @@ export interface PipelineRunPort {
     runId: string;
     status: Exclude<PipelineRunStatus, 'running'>;
     errorMessage: string | null;
-    plants: Array<
-      PlantUpsertInput & { sourceLinks: Array<{ sourceId: string; externalId: string }> }
-    >;
+    plants: PublishedPlant[];
     deprecateKeys: string[];
     /** Replaces every catalog companion pair; written only with the plants. */
     companions: ProviderCompanion[];
@@ -283,9 +322,7 @@ export function hashCatalog(
   return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
-function toUpsert(
-  plant: MergedPlant,
-): PlantUpsertInput & { sourceLinks: Array<{ sourceId: string; externalId: string }> } {
+function toUpsert(plant: MergedPlant): PublishedPlant {
   return {
     varietyKey: plant.varietyKey,
     commonName: plant.commonName,

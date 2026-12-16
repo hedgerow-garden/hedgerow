@@ -5,7 +5,7 @@ describe('FavoritesService', () => {
   it('rejects add when plant missing', async () => {
     const plants = { getById: vi.fn().mockResolvedValue(null) };
     const favorites = { add: vi.fn(), remove: vi.fn(), listForUser: vi.fn(), isFavorite: vi.fn() };
-    const service = new FavoritesService(favorites as never, plants as never);
+    const service = new FavoritesService(favorites, plants);
     await expect(service.add('u1', 'p1')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
@@ -42,7 +42,7 @@ describe('FavoritesService', () => {
       }),
       isFavorite: vi.fn(),
     };
-    const service = new FavoritesService(favorites as never, plants as never);
+    const service = new FavoritesService(favorites, plants);
     const result = await service.add('u1', 'p1', 'm1');
     expect(result.favoriteId).toBe('f1');
     expect(favorites.add).toHaveBeenCalledWith('u1', 'p1', 'm1');
