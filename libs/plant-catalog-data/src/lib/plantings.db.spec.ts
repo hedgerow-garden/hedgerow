@@ -4,13 +4,12 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
-import { GardenRepository } from './garden-repository';
 import { PlantingAreaRepository } from './planting-area-repository';
 import { PlantingRepository } from './planting-repository';
 import { gardenSeasons, plants } from '@hedgerow/database';
 import {
   createTestDb,
-  gardenInput,
+  insertProperty,
   insertPlant,
   insertUser,
   vegetableAreaId,
@@ -19,7 +18,6 @@ import {
 import { TrayRepository } from './tray-repository';
 
 let t: TestDb;
-let gardens: GardenRepository;
 let beds: BedRepository;
 let plantings: PlantingRepository;
 let areas: PlantingAreaRepository;
@@ -27,7 +25,6 @@ let trays: TrayRepository;
 
 beforeAll(async () => {
   t = await createTestDb();
-  gardens = new GardenRepository(t.db);
   beds = new BedRepository(t.db);
   plantings = new PlantingRepository(t.db);
   areas = new PlantingAreaRepository(t.db);
@@ -37,8 +34,8 @@ afterAll(() => t.close());
 
 async function setup() {
   const owner = await insertUser(t.db);
-  const garden = await gardens.createOwned(gardenInput(owner.id));
-  const other = await gardens.createOwned(gardenInput(owner.id));
+  const garden = await insertProperty(t.db, owner.id);
+  const other = await insertProperty(t.db, owner.id);
   const plant = await insertPlant(t.db, 'Tomato');
   const bed = await beds.insert({
     gardenId: garden.id,
@@ -158,7 +155,6 @@ describe('PlantingRepository', () => {
     expect(
       await plantings.setPlacement(garden.id, p.id, { bedId: bed.id, xInches: 12, yInches: 6 }),
     ).toMatchObject({ bedId: bed.id, layoutXInches: 12, layoutYInches: 6 });
-    expect((await gardens.countsForGardenIds([garden.id])).get(garden.id)?.placementCount).toBe(1);
     expect((await plantings.listAllForLayout(garden.id)).map((r) => r.id)).toContain(p.id);
     expect((await plantings.occupants(bed.id)).length).toBe(1);
 

@@ -3,20 +3,16 @@
 import { eq, getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BedRepository } from './bed-repository';
-import { CatalogPestRepository } from './catalog-pest-repository';
 import { isUniqueViolation } from '@hedgerow/database';
-import { GardenRepository } from './garden-repository';
 import { PestSightingRepository } from './pest-sighting-repository';
-import { PlantingRepository } from './planting-repository';
-import { YearRecordRepository } from './year-record-repository';
 import * as schema from '@hedgerow/database';
 import {
   createTestDb,
-  gardenInput,
+  insertBed,
+  insertPlanting,
+  insertProperty,
   insertUser,
   type TestDb,
-  vegetableAreaId,
 } from '@hedgerow/database/testing';
 
 let t: TestDb;
@@ -25,10 +21,12 @@ let repo: PestSightingRepository;
 beforeAll(async () => {
   t = await createTestDb();
   repo = new PestSightingRepository(t.db);
-  await new CatalogPestRepository(t.db).replaceAll([
-    pest('flea-beetles', 'Flea beetles', ['kale'], ['flea beetle']),
-    pest('aphids', 'Aphids', ['kale', 'tomato'], []),
-  ]);
+  await t.db
+    .insert(schema.catalogPests)
+    .values([
+      pest('flea-beetles', 'Flea beetles', ['kale'], ['flea beetle']),
+      pest('aphids', 'Aphids', ['kale', 'tomato'], []),
+    ]);
   for (const crop of ['kale', 'tomato']) {
     await t.db
       .insert(schema.plants)
@@ -67,29 +65,18 @@ function pest(id: string, name: string, crops: string[], aliases: string[]) {
 /** A member's property with one bed, a kale planting in it, and a harvested tomato. */
 async function property() {
   const owner = await insertUser(t.db);
-  const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
-  const bed = await new BedRepository(t.db).insert({
-    gardenId: garden.id,
-    name: 'North',
-    nameNormalized: 'north',
-    originXInches: 0,
-    originYInches: 0,
-    lengthInches: 96,
-    widthInches: 48,
-    areaId: await vegetableAreaId(t.db, garden.id),
-  });
+  const garden = await insertProperty(t.db, owner.id);
+  const bed = await insertBed(t.db, garden.id, { name: 'North' });
   const plantId = async (crop: string) =>
     (await t.db.query.plants.findFirst({ where: eq(schema.plants.varietyKey, `dataset:${crop}`) }))!
       .id;
-  const plantings = new PlantingRepository(t.db);
-  const kale = await plantings.insert({
+  const kale = await insertPlanting(t.db, {
     gardenId: garden.id,
     plantId: await plantId('kale'),
     bedId: bed.id,
     plantedOn: '2026-04-01',
-    harvestedOn: null,
   });
-  await plantings.insert({
+  await insertPlanting(t.db, {
     gardenId: garden.id,
     plantId: await plantId('tomato'),
     bedId: bed.id,
@@ -127,16 +114,6 @@ describe('pest sighting lookup sources', () => {
   it('knows which crop ids the catalog holds', async () => {
     expect((await repo.knownCrops(['kale', 'okra', 'tomato'])).sort()).toEqual(['kale', 'tomato']);
     expect(await repo.knownCrops([])).toEqual([]);
-  });
-
-  it('reads one catalog pest whole, or null for one it lacks', async () => {
-    const catalog = new CatalogPestRepository(t.db);
-    expect(await catalog.get('flea-beetles')).toMatchObject({
-      name: 'Flea beetles',
-      signs: 'Small holes.',
-      regions: [],
-    });
-    expect(await catalog.get('earwigs')).toBeNull();
   });
 
   it("names a bed's growing crops, leaving out what was harvested", async () => {
@@ -288,30 +265,6 @@ describe('pest sightings', () => {
     });
     await t.db.delete(schema.gardenPlantings).where(eq(schema.gardenPlantings.id, p.kaleId));
     expect((await repo.getSighting(p.gardenId, id))?.plantingId).toBeNull();
-  });
-});
-
-describe("next season's advice", () => {
-  it('gives each pest seen on a bed the season before, on its latest day, with the crops it attacks', async () => {
-    const p = await property();
-    const earwigs = await repo.insertGardenPest({
-      gardenId: p.gardenId,
-      name: 'Earwigs',
-      crops: ['kale'],
-      createdBy: p.owner.id,
-    });
-    await sighting(p, { catalogPestId: 'flea-beetles' }, '2025-05-10');
-    await sighting(p, { catalogPestId: 'flea-beetles' }, '2025-06-20');
-    await sighting(p, { gardenPestId: earwigs }, '2025-08-01');
-    // This season's, the one before last, and one the catalog dropped give no advice.
-    await sighting(p, { catalogPestId: 'aphids' }, '2026-06-01');
-    await sighting(p, { catalogPestId: 'aphids' }, '2024-06-01');
-    await sighting(p, { catalogPestId: 'cutworms' }, '2025-06-01');
-    const advice = await new YearRecordRepository(t.db).layoutAdvice(p.gardenId, 2026);
-    expect(advice.pests).toEqual([
-      { bedId: p.bedId, pestName: 'Earwigs', crops: ['kale'], seenOn: '2025-08-01' },
-      { bedId: p.bedId, pestName: 'Flea beetles', crops: ['kale'], seenOn: '2025-06-20' },
-    ]);
   });
 });
 

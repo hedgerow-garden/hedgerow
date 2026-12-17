@@ -1,13 +1,16 @@
 // Repository integration tests against a real PostgreSQL (PGlite): who can see
 // which property, sharing, ownership transfer, and deletion.
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BedRepository } from './bed-repository';
 import { GardenMembershipRepository } from './garden-membership-repository';
 import { GardenRepository } from './garden-repository';
 import { gardenBeds } from '@hedgerow/database';
 import {
   createTestDb,
   gardenInput,
+  insertBed,
+  insertPlant,
+  insertPlanting,
   insertUser,
   vegetableAreaId,
   type TestDb,
@@ -16,13 +19,11 @@ import {
 let t: TestDb;
 let gardens: GardenRepository;
 let members: GardenMembershipRepository;
-let beds: BedRepository;
 
 beforeAll(async () => {
   t = await createTestDb();
   gardens = new GardenRepository(t.db);
   members = new GardenMembershipRepository(t.db);
-  beds = new BedRepository(t.db);
 });
 afterAll(() => t.close());
 
@@ -87,21 +88,15 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     const owner = await insertUser(t.db);
     const g1 = await gardens.createOwned(gardenInput(owner.id));
     const g2 = await gardens.createOwned(gardenInput(owner.id));
-    await beds.insert({
-      gardenId: g1.id,
-      areaId: await vegetableAreaId(t.db, g1.id),
+    const one = await insertBed(t.db, g1.id, {
       name: 'One',
-      nameNormalized: 'one',
       originXInches: 0,
       originYInches: 0,
       lengthInches: 96,
       widthInches: 48,
     });
-    await beds.insert({
-      gardenId: g1.id,
-      areaId: await vegetableAreaId(t.db, g1.id),
+    await insertBed(t.db, g1.id, {
       name: 'Turned',
-      nameNormalized: 'turned',
       originXInches: 120,
       originYInches: 12,
       lengthInches: 96,
@@ -115,12 +110,22 @@ describe('GardenRepository and GardenMembershipRepository', () => {
       name: 'No size',
       nameNormalized: 'no size',
     });
+    const plant = await insertPlant(t.db);
+    // Only a planting with a bed and a spot in it is a placement.
+    await insertPlanting(t.db, { gardenId: g1.id, plantId: plant.id, bedId: one.id });
+    await insertPlanting(t.db, {
+      gardenId: g1.id,
+      plantId: plant.id,
+      bedId: one.id,
+      layoutXInches: 12,
+      layoutYInches: 6,
+    });
     const counts = await gardens.countsForGardenIds([g1.id, g2.id]);
     // Every bed counts; only sized ones have an outline, turned as drawn.
-    const one = counts.get(g1.id)!;
-    expect(one).toMatchObject({ bedCount: 3, placementCount: 0 });
-    expect(one.beds).toHaveLength(2);
-    expect(one.beds).toEqual(
+    const first = counts.get(g1.id)!;
+    expect(first).toMatchObject({ bedCount: 3, placementCount: 1 });
+    expect(first.beds).toHaveLength(2);
+    expect(first.beds).toEqual(
       expect.arrayContaining([
         { x: 0, y: 0, w: 96, h: 48 },
         { x: 120, y: 12, w: 36, h: 96 },
@@ -153,11 +158,8 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     const helper = await insertUser(t.db);
     const garden = await gardens.createOwned(gardenInput(owner.id));
     await members.insert(garden.id, helper.id, 'viewer');
-    await beds.insert({
-      gardenId: garden.id,
-      areaId: await vegetableAreaId(t.db, garden.id),
+    await insertBed(t.db, garden.id, {
       name: 'Gone',
-      nameNormalized: 'gone',
       originXInches: 0,
       originYInches: 0,
       lengthInches: 10,
@@ -169,7 +171,9 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     await gardens.hardDelete(garden.id);
     expect(await gardens.getById(garden.id)).toBeNull();
     expect(await members.get(garden.id, helper.id)).toBeNull();
-    expect(await beds.listByGarden(garden.id)).toEqual([]);
+    expect(await t.db.select().from(gardenBeds).where(eq(gardenBeds.gardenId, garden.id))).toEqual(
+      [],
+    );
     expect(await gardens.update(garden.id, { notes: 'x' })).toBeNull();
   });
 
@@ -190,5 +194,27 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     expect(await members.updateRole(garden.id, friend.id, 'viewer')).toBeNull();
     expect((await members.findUserByEmail('  Friend-Members@Example.com '))?.id).toBe(friend.id);
     expect(await members.findUserByEmail('nobody@example.com')).toBeNull();
+  });
+
+  it('lists the hardiness zones of a member’s properties', async () => {
+    const owner = await insertUser(t.db);
+    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
+    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
+    await gardens.createOwned(gardenInput(owner.id));
+    expect(await gardens.zonesForUser(owner.id)).toEqual([5]);
+  });
+
+  it('lists the country and zone of each property a member belongs to', async () => {
+    const owner = await insertUser(t.db);
+    await gardens.createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
+    await gardens.createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
+    await gardens.createOwned(gardenInput(owner.id));
+    expect(
+      (await gardens.placesForUser(owner.id)).sort((a, b) => (a.zone ?? 0) - (b.zone ?? 0)),
+    ).toEqual([
+      { country: null, zone: null },
+      { country: 'US', zone: 5 },
+    ]);
+    expect(await gardens.placesForUser((await insertUser(t.db)).id)).toEqual([]);
   });
 });
