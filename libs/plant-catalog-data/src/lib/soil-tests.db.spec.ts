@@ -3,27 +3,24 @@
 // and exactly one owner per test.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
-import { GardenRepository } from './garden-repository';
 import { PlantingAreaRepository } from './planting-area-repository';
 import { SoilTestRepository } from './soil-test-repository';
 import { gardenSoilTests } from '@hedgerow/database';
 import {
   createTestDb,
-  gardenInput,
+  insertProperty,
   insertUser,
   vegetableAreaId,
   type TestDb,
 } from '@hedgerow/database/testing';
 
 let t: TestDb;
-let gardens: GardenRepository;
 let areas: PlantingAreaRepository;
 let beds: BedRepository;
 let tests: SoilTestRepository;
 
 beforeAll(async () => {
   t = await createTestDb();
-  gardens = new GardenRepository(t.db);
   areas = new PlantingAreaRepository(t.db);
   beds = new BedRepository(t.db);
   tests = new SoilTestRepository(t.db);
@@ -55,7 +52,7 @@ const result = (testedOn: string, ph: number | null) => ({
 
 async function property() {
   const owner = await insertUser(t.db);
-  return gardens.createOwned(gardenInput(owner.id));
+  return insertProperty(t.db, owner.id);
 }
 
 describe('SoilTestRepository', () => {

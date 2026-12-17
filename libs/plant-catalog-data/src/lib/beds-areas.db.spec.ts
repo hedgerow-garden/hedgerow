@@ -1,45 +1,38 @@
 // Repository integration tests against a real PostgreSQL (PGlite): beds,
-// non-planting areas, typed planting areas, trays, and favorites. Every
+// non-planting areas, typed planting areas, and trays. Every
 // garden-scoped call must leave other properties' rows alone.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AreaRepository } from './area-repository';
 import { BedRepository } from './bed-repository';
-import { FavoriteRepository } from './favorite-repository';
-import { GardenRepository } from './garden-repository';
 import { PlantingAreaRepository } from './planting-area-repository';
 import { TrayRepository } from './tray-repository';
 import {
   createTestDb,
-  gardenInput,
-  insertPlant,
+  insertProperty,
   insertUser,
   vegetableAreaId,
   type TestDb,
 } from '@hedgerow/database/testing';
 
 let t: TestDb;
-let gardens: GardenRepository;
 let beds: BedRepository;
 let areas: AreaRepository;
 let plantingAreas: PlantingAreaRepository;
 let trays: TrayRepository;
-let favorites: FavoriteRepository;
 
 beforeAll(async () => {
   t = await createTestDb();
-  gardens = new GardenRepository(t.db);
   beds = new BedRepository(t.db);
   areas = new AreaRepository(t.db);
   plantingAreas = new PlantingAreaRepository(t.db);
   trays = new TrayRepository(t.db);
-  favorites = new FavoriteRepository(t.db);
 });
 afterAll(() => t.close());
 
 async function twoGardens() {
   const owner = await insertUser(t.db);
-  const mine = await gardens.createOwned(gardenInput(owner.id));
-  const other = await gardens.createOwned(gardenInput(owner.id));
+  const mine = await insertProperty(t.db, owner.id);
+  const other = await insertProperty(t.db, owner.id);
   return { owner, mine, other };
 }
 
@@ -208,28 +201,5 @@ describe('PlantingAreaRepository and TrayRepository', () => {
     expect((await trays.listByGarden(mine.id)).map((x) => x.id)).toEqual([tray.id]);
     expect((await trays.getInGarden(mine.id, tray.id))?.id).toBe(tray.id);
     expect(await trays.getInGarden(other.id, tray.id)).toBeNull();
-  });
-});
-
-describe('FavoriteRepository', () => {
-  it('adds once, keeps the latest client mutation id, lists, and removes', async () => {
-    const user = await insertUser(t.db);
-    const someoneElse = await insertUser(t.db);
-    const tomato = await insertPlant(t.db, 'Fav Tomato');
-    const basil = await insertPlant(t.db, 'Fav Basil');
-
-    const added = await favorites.add(user.id, tomato.id);
-    expect((await favorites.add(user.id, tomato.id))?.id).toBe(added?.id);
-    expect((await favorites.add(user.id, tomato.id, 'm-2'))?.clientMutationId).toBe('m-2');
-    await favorites.add(user.id, basil.id);
-
-    expect(await favorites.isFavorite(user.id, tomato.id)).toBe(true);
-    expect(await favorites.isFavorite(someoneElse.id, tomato.id)).toBe(false);
-    const list = await favorites.listForUser(user.id, 1, 20);
-    expect(list.totalCount).toBe(2);
-    expect((await favorites.listForUser(someoneElse.id, 1, 20)).totalCount).toBe(0);
-
-    await favorites.remove(user.id, tomato.id);
-    expect(await favorites.isFavorite(user.id, tomato.id)).toBe(false);
   });
 });

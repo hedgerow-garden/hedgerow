@@ -1,16 +1,12 @@
 // Repository integration tests against a real PostgreSQL (PGlite): dataset
-// companion pairs, how an import replaces them, how the planner sees them
-// beside household pairs, and the zones a member's pairs are ranked by.
+// companion pairs and how an import replaces them.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   CatalogCompanionRepository,
   type CatalogCompanionInput,
 } from './catalog-companion-repository';
-import { GardenRepository } from './garden-repository';
 import { PipelineRunRepository, type PublishPlantInput } from './pipeline-run-repository';
-import { PlantingRepository } from './planting-repository';
-import { createTestDb, gardenInput, insertUser, type TestDb } from '@hedgerow/database/testing';
-import { YearRecordRepository } from './year-record-repository';
+import { createTestDb, type TestDb } from '@hedgerow/database/testing';
 
 let t: TestDb;
 let pairs: CatalogCompanionRepository;
@@ -103,62 +99,5 @@ describe('catalog companion pairs', () => {
       expect.objectContaining({ cropId: 'tomato', name: 'Tomato', fromCropId: 'basil' }),
     ]);
     expect(await pairs.listForCrops([])).toEqual([]);
-  });
-
-  it('the planner sees pairs between planted plants, and a household pair wins', async () => {
-    // Its own catalog and pairs: an import replaces the pairs, so this does not
-    // depend on what another test published.
-    await publish(catalog, [basilTomato, tomatoPotato]);
-    const owner = await insertUser(t.db);
-    const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
-    const plantings = new PlantingRepository(t.db);
-    const ids = new Map(
-      (
-        await t.db.query.plants.findMany({
-          columns: { id: true, varietyKey: true },
-        })
-      ).map((row) => [row.varietyKey, row.id]),
-    );
-    const plantOf = async (key: string) =>
-      plantings.insert({
-        gardenId: garden.id,
-        plantId: ids.get(`dataset:${key}`)!,
-        bedId: null,
-        plantedOn: null,
-        harvestedOn: null,
-      });
-    await plantOf('tomato-cherry');
-    await plantOf('basil');
-    await plantOf('potato');
-
-    const seasons = new YearRecordRepository(t.db);
-    let advice = await seasons.layoutAdvice(garden.id);
-    // The cherry tomato carries tomato's pairs.
-    expect(advice.pairs.map((p) => [p.plantName, p.otherName, p.kind]).sort()).toEqual([
-      ['Basil', 'Tomato', 'helps'],
-      ['Tomato', 'Potato', 'hinders'],
-    ]);
-
-    await seasons.addPair({
-      gardenId: garden.id,
-      plantId: ids.get('dataset:potato')!,
-      otherPlantId: ids.get('dataset:tomato-cherry')!,
-      kind: 'helps',
-      reason: 'Our own experience',
-    });
-    advice = await seasons.layoutAdvice(garden.id);
-    expect(advice.pairs.map((p) => [p.plantName, p.otherName, p.kind, p.reason]).sort()).toEqual([
-      ['Basil', 'Tomato', 'helps', 'Basil reduced thrips on tomatoes.'],
-      ['Potato', 'Tomato', 'helps', 'Our own experience'],
-    ]);
-  });
-
-  it('lists the hardiness zones of a member’s properties', async () => {
-    const owner = await insertUser(t.db);
-    const gardens = new GardenRepository(t.db);
-    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
-    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
-    await gardens.createOwned(gardenInput(owner.id));
-    expect(await gardens.zonesForUser(owner.id)).toEqual([5]);
   });
 });

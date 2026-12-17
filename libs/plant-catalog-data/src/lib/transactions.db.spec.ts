@@ -5,11 +5,10 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BedRepository } from './bed-repository';
 import { gardenPlantings, transactionOn } from '@hedgerow/database';
-import { GardenRepository } from './garden-repository';
 import { PlantingRepository } from './planting-repository';
 import {
   createTestDb,
-  gardenInput,
+  insertProperty,
   insertPlant,
   insertUser,
   vegetableAreaId,
@@ -38,7 +37,7 @@ afterAll(() => t.close());
 /** A bed holding two direct-seeded plantings and a transplant. */
 async function bedWithPlantings() {
   const owner = await insertUser(t.db);
-  const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+  const garden = await insertProperty(t.db, owner.id);
   const plant = await insertPlant(t.db, 'Carrot');
   const bed = await beds.insert({
     gardenId: garden.id,

@@ -121,6 +121,9 @@ Expectations for new code (from [AGENTS.md](AGENTS.md)):
 - Repository (SQL) changes get a `*.db.spec.ts` next to the repository. Use
   `createTestDb()` from `@hedgerow/database/testing`: an
   in-process PostgreSQL (PGlite) with every migration applied, no Docker.
+  A spec builds only its own area's repositories; rows from other areas come
+  from the same module's fixtures (`insertProperty`, `insertBed`,
+  `insertPlanting`, `insertMembership`, `insertPlant`) or a direct insert.
 - Logic with a clear invariant (geometry, dates, ranges) gets a
   `*.property.spec.ts` with [fast-check](https://fast-check.dev/).
 - Angular components and anything that needs Angular's injector get a

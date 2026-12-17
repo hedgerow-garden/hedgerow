@@ -140,6 +140,68 @@ export async function insertPlant(db: AppDatabase, commonName = unique('Plant'))
   return plant!;
 }
 
+/**
+ * A property with its owner's membership, as signing up makes one. Specs of
+ * other areas use it instead of the gardens repository (ADR 0057, decision 8).
+ */
+export async function insertProperty(
+  db: AppDatabase,
+  ownerId: string,
+  overrides: Partial<typeof schema.gardens.$inferInsert> = {},
+) {
+  const [garden] = await db
+    .insert(schema.gardens)
+    .values({ ...gardenInput(ownerId), ...overrides })
+    .returning();
+  await insertMembership(db, garden!.id, ownerId, 'owner');
+  return garden!;
+}
+
+/** Gives a user a role on a property. */
+export async function insertMembership(
+  db: AppDatabase,
+  gardenId: string,
+  userId: string,
+  role: 'owner' | 'collaborator' | 'viewer',
+) {
+  await db.insert(schema.gardenMemberships).values({ gardenId, userId, role });
+}
+
+/** A bed in the property's vegetable garden unless `areaId` names another area. */
+export async function insertBed(
+  db: AppDatabase,
+  gardenId: string,
+  overrides: Partial<typeof schema.gardenBeds.$inferInsert> = {},
+) {
+  const name = overrides.name ?? unique('Bed');
+  const [bed] = await db
+    .insert(schema.gardenBeds)
+    .values({
+      gardenId,
+      areaId: overrides.areaId ?? (await vegetableAreaId(db, gardenId)),
+      originXInches: 0,
+      originYInches: 0,
+      lengthInches: 48,
+      widthInches: 24,
+      ...overrides,
+      name,
+      nameNormalized: name.toLowerCase(),
+    })
+    .returning();
+  return bed!;
+}
+
+/** A planting of a plant in a property, unplaced unless `bedId` is given. */
+export async function insertPlanting(
+  db: AppDatabase,
+  values: { gardenId: string; plantId: string } & Partial<
+    typeof schema.gardenPlantings.$inferInsert
+  >,
+) {
+  const [planting] = await db.insert(schema.gardenPlantings).values(values).returning();
+  return planting!;
+}
+
 /** The property's vegetable garden, created if missing: every bed belongs to an area. */
 export async function vegetableAreaId(db: AppDatabase, gardenId: string): Promise<string> {
   const result = await db.execute<{ id: string }>(sql`

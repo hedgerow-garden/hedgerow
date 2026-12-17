@@ -1,17 +1,20 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CalendarFeedRepository } from './calendar-feed-repository';
-import { GardenMembershipRepository } from './garden-membership-repository';
-import { gardens } from '@hedgerow/database';
-import { createTestDb, insertGarden, insertUser, type TestDb } from '@hedgerow/database/testing';
+import { gardenMemberships, gardens } from '@hedgerow/database';
+import {
+  createTestDb,
+  insertGarden,
+  insertMembership,
+  insertUser,
+  type TestDb,
+} from '@hedgerow/database/testing';
 
 let t: TestDb;
 let feeds: CalendarFeedRepository;
-let memberships: GardenMembershipRepository;
 beforeAll(async () => {
   t = await createTestDb();
   feeds = new CalendarFeedRepository(t.db);
-  memberships = new GardenMembershipRepository(t.db);
 });
 afterAll(() => t.close());
 
@@ -21,7 +24,7 @@ describe('CalendarFeedRepository (ADR 0055)', () => {
   it('keeps one link per member and property; a new one replaces the old', async () => {
     const owner = await insertUser(t.db);
     const garden = await insertGarden(t.db, owner.id);
-    await memberships.insert(garden.id, owner.id, 'owner');
+    await insertMembership(t.db, garden.id, owner.id, 'owner');
     expect(await feeds.madeAt(owner.id, garden.id)).toBeNull();
 
     const first = hash();
@@ -43,14 +46,18 @@ describe('CalendarFeedRepository (ADR 0055)', () => {
     const owner = await insertUser(t.db);
     const friend = await insertUser(t.db);
     const garden = await insertGarden(t.db, owner.id);
-    await memberships.insert(garden.id, owner.id, 'owner');
-    await memberships.insert(garden.id, friend.id, 'viewer');
+    await insertMembership(t.db, garden.id, owner.id, 'owner');
+    await insertMembership(t.db, garden.id, friend.id, 'viewer');
     const friendLink = hash();
     const ownerLink = hash();
     await feeds.save(friend.id, garden.id, friendLink);
     await feeds.save(owner.id, garden.id, ownerLink);
 
-    await memberships.delete(garden.id, friend.id);
+    await t.db
+      .delete(gardenMemberships)
+      .where(
+        and(eq(gardenMemberships.gardenId, garden.id), eq(gardenMemberships.userId, friend.id)),
+      );
     expect(await feeds.resolve(friendLink)).toBeNull();
 
     await t.db.delete(gardens).where(eq(gardens.id, garden.id));
