@@ -1,16 +1,18 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  AreaRepository,
-  BedRepository,
   GardenMembershipRepository,
   GardenRepository,
+  PlantRepository,
+} from '@hedgerow/plant-catalog-data';
+import {
+  AreaRepository,
+  BedRepository,
   PlantingAreaRepository,
   PlantingRepository,
-  PlantRepository,
   SoilTestRepository,
   YearRecordRepository,
-} from '@hedgerow/plant-catalog-data';
+} from '@hedgerow/plantings-data';
 import { createDb, plants as plantsTable, transactionOn, users } from '@hedgerow/database';
 import { WASHINGTON_PLACE } from '@hedgerow/garden-place';
 import { GardenService } from '@hedgerow/gardens';

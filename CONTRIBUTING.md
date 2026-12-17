@@ -456,6 +456,7 @@ machine does.
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (every area's repositories until #400 moves them out, ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
+| `libs/plantings-data` | `plantings-data` | scope:plantings, layer:persistence (plantings, beds, areas, trays, the calendar, soil tests, seasons; ADR 0057) |
 | `libs/auth` | `auth` | scope:shared, layer:domain (accounts and sessions, behind ports) |
 | `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
 | `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |
