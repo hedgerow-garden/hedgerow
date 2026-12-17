@@ -281,6 +281,7 @@ export default tseslint.config(
     // Each area's pull request in #400 adds its libraries here; the last one
     // replaces this list with the layer rule above.
     files: [
+      'libs/auth/src/**/*.ts',
       'libs/care-reminders/src/**/*.ts',
       'libs/catalog-pipeline/src/**/*.ts',
       'libs/garden-layout/src/**/*.ts',
