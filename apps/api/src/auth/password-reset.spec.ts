@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Response } from 'express';
 import { AuthService } from '@hedgerow/auth';
 import { AuthController } from './auth.controller';
+import { openAuthService } from './auth-service.factory';
 import { resetEmail, resetLink } from './password-reset';
 
 const send = vi.fn(async () => undefined);
@@ -11,7 +12,7 @@ const TOKEN = 'c'.repeat(64);
 const res = { req: { headers: {}, socket: { remoteAddress: '10.0.0.1' } } } as unknown as Response;
 
 function controller() {
-  return new AuthController(new AuthService({} as never));
+  return new AuthController(openAuthService({} as never));
 }
 
 describe('password reset by email', () => {

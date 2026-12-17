@@ -3,9 +3,10 @@
 //   docker compose exec api node dist/reset-link.js person@example.com
 //   npm run reset-link -- person@example.com          (from a source checkout)
 import { existsSync } from 'node:fs';
-import { AuthService, RESET_LINK_MS } from '@hedgerow/auth';
+import { RESET_LINK_MS } from '@hedgerow/auth';
 import { createDb } from '@hedgerow/database';
 import { notificationConfig } from '../notifications/notification-config';
+import { openAuthService } from './auth-service.factory';
 import { resetLink } from './password-reset';
 
 if (existsSync('.env')) process.loadEnvFile();
@@ -21,7 +22,7 @@ async function main() {
   if (!url) throw new Error('DATABASE_URL required');
   const { db, pool } = createDb(url);
   try {
-    const reset = await new AuthService(db).createPasswordReset(email);
+    const reset = await openAuthService(db).createPasswordReset(email);
     if (!reset) {
       console.error(`No account uses ${email}.`);
       process.exitCode = 1;

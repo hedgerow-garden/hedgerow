@@ -1,17 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { and, eq, gt, lt, ne } from 'drizzle-orm';
-import type { AppDatabase } from '@hedgerow/database';
-import type { Units } from '@hedgerow/shared-types';
-import {
-  gardenMemberships,
-  gardens,
-  isUniqueViolation,
-  passwordResets,
-  sessions,
-  users,
-} from '@hedgerow/database';
-
+import type { Transaction, Units } from '@hedgerow/shared-types';
+import type {
+  AccountRecord,
+  AccountStore,
+  AccountWrites,
+  PasswordResetStore,
+  SessionStore,
+} from './ports';
 /**
  * bcrypt's work factor. bcryptjs runs on the API's one thread, so each step up
  * doubles the time every other request waits during a sign-in (cost 12 took
@@ -44,70 +40,49 @@ export interface AuthUser {
  * and the first admin. Messages it throws are safe to show.
  */
 export class AuthService {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(
+    private readonly accounts: AccountStore,
+    private readonly sessions: SessionStore,
+    private readonly resets: PasswordResetStore,
+    /** Writes that must happen together: all of them or none. */
+    private readonly transaction: Transaction<AccountWrites>,
+  ) {}
 
   async register(email: string, password: string, displayName?: string): Promise<AuthUser> {
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-    let user: typeof users.$inferSelect | undefined;
-    try {
-      [user] = await this.db
-        .insert(users)
-        .values({
-          email: email.trim().toLowerCase(),
-          passwordHash,
-          displayName: displayName ?? null,
-          role: 'user',
-        })
-        .returning();
-    } catch (err) {
-      // The unique constraint decides, so two sign-ups racing for one email
-      // get the same answer as a second sign-up later.
-      if (isUniqueViolation(err)) throw emailTaken();
-      throw err;
-    }
-    if (!user) throw new Error('Registration failed');
-    return mapUser(user);
+    // The unique constraint decides, so two sign-ups racing for one email
+    // get the same answer as a second sign-up later.
+    const account = await this.accounts.create({
+      email: normalizeEmail(email),
+      passwordHash,
+      displayName: displayName ?? null,
+      role: 'user',
+    });
+    if (!account) throw emailTaken();
+    return mapUser(account);
   }
 
   async login(email: string, password: string): Promise<{ user: AuthUser; token: string } | null> {
-    const [user] = await this.db
-      .select()
-      .from(users)
-      .where(eq(users.email, email.trim().toLowerCase()))
-      .limit(1);
-    const ok = await bcrypt.compare(password, user?.passwordHash ?? NO_ACCOUNT_HASH);
-    if (!user) return null;
+    const account = await this.accounts.findByEmail(normalizeEmail(email));
+    const ok = await bcrypt.compare(password, account?.passwordHash ?? NO_ACCOUNT_HASH);
+    if (!account) return null;
     if (!ok) return null;
     const token = randomBytes(32).toString('hex');
-    const tokenHash = hashToken(token);
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 14);
-    await this.db.insert(sessions).values({
-      userId: user.id,
-      tokenHash,
-      expiresAt,
-    });
+    const now = new Date();
+    await this.sessions.add(account.id, hashToken(token), new Date(now.getTime() + SESSION_MS));
     // Expired sessions are useless; clearing them on each sign-in keeps the
     // table bounded without a scheduled job.
-    await this.db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
-    return { user: mapUser(user), token };
+    await this.sessions.removeExpired(now);
+    return { user: mapUser(account), token };
   }
 
   async logout(token: string): Promise<void> {
-    await this.db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
+    await this.sessions.remove(hashToken(token));
   }
 
   async resolveSession(token: string): Promise<AuthUser | null> {
-    const tokenHash = hashToken(token);
-    const [row] = await this.db
-      .select({
-        user: users,
-        expiresAt: sessions.expiresAt,
-      })
-      .from(sessions)
-      .innerJoin(users, eq(sessions.userId, users.id))
-      .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date())))
-      .limit(1);
-    return row ? mapUser(row.user) : null;
+    const account = await this.sessions.accountFor(hashToken(token), new Date());
+    return account ? mapUser(account) : null;
   }
 
   /**
@@ -118,12 +93,7 @@ export class AuthService {
    * @returns `false` when no account has that email yet.
    */
   async promoteToAdmin(email: string): Promise<boolean> {
-    const rows = await this.db
-      .update(users)
-      .set({ role: 'admin' })
-      .where(eq(users.email, email.trim().toLowerCase()))
-      .returning({ id: users.id });
-    return rows.length > 0;
+    return this.accounts.setRoleByEmail(normalizeEmail(email), 'admin');
   }
 
   /**
@@ -141,52 +111,40 @@ export class AuthService {
   ): Promise<boolean> {
     if (!(await this.passwordMatches(userId, currentPassword))) return false;
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
-    await this.db.transaction(async (tx) => {
-      await tx.update(users).set({ passwordHash }).where(eq(users.id, userId));
-      await tx
-        .delete(sessions)
-        .where(and(eq(sessions.userId, userId), ne(sessions.tokenHash, hashToken(keepToken))));
+    await this.transaction(async ({ accounts, sessions }) => {
+      await accounts.setPasswordHash(userId, passwordHash);
+      await sessions.removeForAccount(userId, hashToken(keepToken));
     });
     return true;
   }
 
   /**
    * Delete a member's account after checking their password. Their sessions,
-   * memberships, and the properties only they belong to go with it (the
-   * foreign keys cascade). Refused while they own a property someone else
-   * also belongs to: they hand it over or delete it first, so nobody loses a
-   * shared property by surprise.
+   * memberships, and the properties only they belong to go with it. Refused
+   * while they own a property someone else also belongs to: they hand it over
+   * or delete it first, so nobody loses a shared property by surprise.
    */
   async deleteAccount(userId: string, password: string): Promise<DeleteAccountResult> {
     if (!(await this.passwordMatches(userId, password))) {
       return { deleted: false, reason: 'wrong-password' };
     }
-    return this.db.transaction(async (tx) => {
-      const shared = await tx
-        .selectDistinct({ name: gardens.name })
-        .from(gardens)
-        .innerJoin(gardenMemberships, eq(gardenMemberships.gardenId, gardens.id))
-        .where(and(eq(gardens.ownerId, userId), ne(gardenMemberships.userId, userId)))
-        .orderBy(gardens.name);
+    return this.transaction(async ({ accounts }) => {
+      const shared = await accounts.sharedPropertyNames(userId);
       if (shared.length) {
         return {
           deleted: false as const,
           reason: 'shared-properties' as const,
-          properties: shared.map((g) => g.name),
+          properties: shared,
         };
       }
-      await tx.delete(users).where(eq(users.id, userId));
+      await accounts.delete(userId);
       return { deleted: true as const };
     });
   }
 
   private async passwordMatches(userId: string, password: string): Promise<boolean> {
-    const [user] = await this.db
-      .select({ passwordHash: users.passwordHash })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-    return Boolean(user && (await bcrypt.compare(password, user.passwordHash)));
+    const hash = await this.accounts.passwordHashOf(userId);
+    return Boolean(hash && (await bcrypt.compare(password, hash)));
   }
 
   /**
@@ -197,22 +155,11 @@ export class AuthService {
    *   that to whoever asked.
    */
   async createPasswordReset(email: string): Promise<{ email: string; token: string } | null> {
-    const [user] = await this.db
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(eq(users.email, email.trim().toLowerCase()))
-      .limit(1);
-    if (!user) return null;
+    const account = await this.accounts.findByEmail(normalizeEmail(email));
+    if (!account) return null;
     const token = randomBytes(32).toString('hex');
-    await this.db.transaction(async (tx) => {
-      await tx.delete(passwordResets).where(eq(passwordResets.userId, user.id));
-      await tx.insert(passwordResets).values({
-        userId: user.id,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + RESET_LINK_MS),
-      });
-    });
-    return { email: user.email, token };
+    await this.resets.replace(account.id, hashToken(token), new Date(Date.now() + RESET_LINK_MS));
+    return { email: account.email, token };
   }
 
   /**
@@ -223,38 +170,29 @@ export class AuthService {
    */
   async resetPassword(token: string, newPassword: string): Promise<boolean> {
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
-    return this.db.transaction(async (tx) => {
-      const [reset] = await tx
-        .delete(passwordResets)
-        .where(
-          and(
-            eq(passwordResets.tokenHash, hashToken(token)),
-            gt(passwordResets.expiresAt, new Date()),
-          ),
-        )
-        .returning({ userId: passwordResets.userId });
-      if (!reset) return false;
-      await tx.update(users).set({ passwordHash }).where(eq(users.id, reset.userId));
-      await tx.delete(sessions).where(eq(sessions.userId, reset.userId));
+    return this.transaction(async ({ accounts, sessions, resets }) => {
+      const accountId = await resets.take(hashToken(token), new Date());
+      if (!accountId) return false;
+      await accounts.setPasswordHash(accountId, passwordHash);
+      await sessions.removeForAccount(accountId);
       return true;
     });
   }
 
   async setUnits(userId: string, units: Units): Promise<void> {
-    await this.db.update(users).set({ units }).where(eq(users.id, userId));
+    await this.accounts.setUnits(userId, units);
   }
 
   async ensureAdmin(email: string, password: string): Promise<AuthUser> {
     const existing = await this.login(email, password);
-    if (existing) {
-      await this.db.update(users).set({ role: 'admin' }).where(eq(users.id, existing.user.id));
-      return { ...existing.user, role: 'admin' };
-    }
-    const user = await this.register(email, password, 'Admin');
-    await this.db.update(users).set({ role: 'admin' }).where(eq(users.id, user.id));
+    const user = existing ? existing.user : await this.register(email, password, 'Admin');
+    await this.accounts.setRole(user.id, 'admin');
     return { ...user, role: 'admin' };
   }
 }
+
+/** How long a sign-in lasts. */
+const SESSION_MS = 1000 * 60 * 60 * 24 * 14;
 
 /** How long a password reset link works. */
 export const RESET_LINK_MS = 60 * 60 * 1000;
@@ -271,13 +209,11 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function mapUser(user: {
-  id: string;
-  email: string;
-  displayName: string | null;
-  role: string;
-  units: string;
-}): AuthUser {
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function mapUser(user: AccountRecord): AuthUser {
   return {
     id: user.id,
     email: user.email,

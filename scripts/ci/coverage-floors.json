@@ -1,7 +1,8 @@
 {
   "apps/api": 30,
   "apps/web": 55,
-  "libs/auth": 92,
+  "libs/account-data": 100,
+  "libs/auth": 100,
   "libs/care-reminders": 97,
   "libs/catalog-pipeline": 94,
   "libs/database": 98,

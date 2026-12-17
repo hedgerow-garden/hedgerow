@@ -452,7 +452,8 @@ machine does.
 | `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (every area's repositories until #400 moves them out, ADR 0057) |
-| `libs/auth` | `auth` | scope:shared, layer:domain |
+| `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
+| `libs/auth` | `auth` | scope:shared, layer:domain (accounts and sessions, behind ports) |
 | `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
 | `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |
 | `libs/plant-favorites` | `plant-favorites` | scope:plant, layer:domain |

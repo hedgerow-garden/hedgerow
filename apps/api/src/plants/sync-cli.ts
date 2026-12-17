@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { createDb, runMigrations } from '@hedgerow/database';
-import { AuthService } from '@hedgerow/auth';
 import { openCatalogPipeline } from '../admin/catalog-pipeline.factory';
+import { openAuthService } from '../auth/auth-service.factory';
 
 if (existsSync('.env')) process.loadEnvFile();
 
@@ -12,7 +12,7 @@ async function main() {
   const { db, pool } = createDb(url);
   // Tracked: each migration runs once per database, never again on later boots.
   await runMigrations(db);
-  const auth = new AuthService(db);
+  const auth = openAuthService(db);
   if (process.env['SEED_DEMO_USERS'] === 'true') {
     await auth.ensureAdmin('admin@example.com', 'password123');
     await auth.register('gardener@example.com', 'password123', 'Gardener').catch(() => undefined);
