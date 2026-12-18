@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/care-data/src",
   "projectType": "library",
-  "tags": ["type:lib", "scope:care", "layer:persistence"],
+  "tags": ["type:lib", "scope:care", "layer:persistence", "platform:node"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

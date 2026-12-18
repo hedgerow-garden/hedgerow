@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/plant-catalog-data/src",
   "projectType": "library",
-  "tags": ["type:lib", "scope:plant", "layer:persistence"],
+  "tags": ["type:lib", "scope:plant", "layer:persistence", "platform:node"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

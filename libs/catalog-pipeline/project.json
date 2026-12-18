@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/catalog-pipeline/src",
   "projectType": "library",
-  "tags": ["type:lib", "scope:pipeline", "layer:domain"],
+  "tags": ["type:lib", "scope:pipeline", "layer:domain", "platform:node"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

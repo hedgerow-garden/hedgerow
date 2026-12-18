@@ -112,8 +112,9 @@ export default tseslint.config(
             },
             // Layers: types < util < data-access, persistence; domain uses
             // data-access but reads the database only through its own ports,
-            // which the API fills with persistence repositories (ADR 0057). ui
-            // is browser only.
+            // which the API fills with persistence repositories (ADR 0057).
+            // In the web: feature on top, ui (browser only, never the API)
+            // beside it, and the API services as data-access (ADR 0058).
             {
               sourceTag: 'layer:types',
               onlyDependOnLibsWithTags: ['layer:types'],
@@ -141,7 +142,24 @@ export default tseslint.config(
             },
             {
               sourceTag: 'layer:ui',
-              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:ui'],
+              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:domain', 'layer:ui'],
+            },
+            {
+              sourceTag: 'layer:feature',
+              onlyDependOnLibsWithTags: [
+                'layer:types',
+                'layer:util',
+                'layer:data-access',
+                'layer:domain',
+                'layer:ui',
+                'layer:feature',
+              ],
+            },
+            // Server-only libraries stay out of the browser, however
+            // indirectly (ADR 0058).
+            {
+              sourceTag: 'platform:browser',
+              notDependOnLibsWithTags: ['platform:node'],
             },
             // Scopes: an area uses shared code and only the areas named here.
             {
@@ -297,7 +315,7 @@ export default tseslint.config(
   {
     // The browser bundle never takes server code: the database, Node's own
     // modules, or a library's server entry point. Specs run under Node.
-    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts'],
+    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [
@@ -325,7 +343,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts'],
+    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
     extends: [...angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
   },
