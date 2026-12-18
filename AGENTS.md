@@ -208,8 +208,8 @@ parts you touch; do not rewrite it in an unrelated change.
   providers, controllers, and the web app's API services are adapters at the
   edges. Only the API, the composition root, creates adapters and passes
   them in. Domain code never imports the database, a repository, Nest, or
-  Angular (ADR 0057; lint enforces it area by area). Dependencies point
-  inward, toward the domain.
+  Angular (ADR 0057; lint enforces it). Dependencies point inward, toward
+  the domain.
 - **Design.** Apply SOLID: one reason to change per module, the narrowest
   interface that works, and dependencies on abstractions the consumer owns.
   Prefer composition over inheritance. Use a well-known pattern (repository,

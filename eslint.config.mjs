@@ -110,8 +110,10 @@ export default tseslint.config(
               sourceTag: 'type:e2e',
               onlyDependOnLibsWithTags: ['type:lib', 'type:app'],
             },
-            // Layers: types < util < data-access, persistence < domain; ui is
-            // browser only. Domain loses persistence once #400 is done (ADR 0057).
+            // Layers: types < util < data-access, persistence; domain uses
+            // data-access but reads the database only through its own ports,
+            // which the API fills with persistence repositories (ADR 0057). ui
+            // is browser only.
             {
               sourceTag: 'layer:types',
               onlyDependOnLibsWithTags: ['layer:types'],
@@ -134,7 +136,6 @@ export default tseslint.config(
                 'layer:types',
                 'layer:util',
                 'layer:data-access',
-                'layer:persistence',
                 'layer:domain',
               ],
             },
@@ -183,9 +184,7 @@ export default tseslint.config(
             },
             {
               // Not the catalog import or plant search. The rule below keeps
-              // server code (the database) out of the browser bundle; Nx's
-              // notDependOnLibsWithTags would also refuse garden-layout,
-              // whose server entry uses the database, until #400 splits it.
+              // server code (the database) out of the browser bundle.
               sourceTag: 'scope:web',
               onlyDependOnLibsWithTags: [
                 'scope:shared',
@@ -277,35 +276,18 @@ export default tseslint.config(
     },
   },
   {
-    // Domain code reads the database only through its own ports (ADR 0057).
-    // Each area's pull request in #400 adds its libraries here; the last one
-    // replaces this list with the layer rule above.
-    files: [
-      'libs/auth/src/**/*.ts',
-      'libs/care-reminders/src/**/*.ts',
-      'libs/catalog-pipeline/src/**/*.ts',
-      'libs/garden-layout/src/**/*.ts',
-      'libs/garden-place/src/**/*.ts',
-      'libs/gardens/src/**/*.ts',
-      'libs/pest-sightings/src/**/*.ts',
-      'libs/plant-catalog/src/**/*.ts',
-      'libs/plant-favorites/src/**/*.ts',
-      'libs/planting-calendar/src/**/*.ts',
-      'libs/reminder-delivery/src/**/*.ts',
-      'libs/seasonal-plantings/src/**/*.ts',
-    ],
+    // Only the persistence libraries query the database; the layer rule
+    // above keeps every other library from importing them (ADR 0057).
+    files: ['libs/*/src/**/*.ts'],
+    ignores: ['libs/database/**', 'libs/*-data/**'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['@hedgerow/plant-catalog-data', '@hedgerow/database', '@hedgerow/*-data'],
-              message: 'Declare a port in this library; the API passes it a repository (ADR 0057).',
-            },
-            {
               group: ['drizzle-orm', 'drizzle-orm/*', 'pg'],
-              message: 'Domain code does not query the database (ADR 0057).',
+              message: 'Declare a port in this library; the API passes it a repository (ADR 0057).',
             },
           ],
         },
