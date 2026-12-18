@@ -1,14 +1,14 @@
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import {
   LayoutNewBedForm,
   LayoutNewWalkwayForm,
   type NewBed,
   type NewPlot,
 } from './layout-add-forms';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render<T extends LayoutNewBedForm | LayoutNewWalkwayForm>(type: Type<T>) {
   const fixture = TestBed.createComponent(type);

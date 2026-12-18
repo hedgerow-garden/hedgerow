@@ -9,8 +9,8 @@ import {
 } from '@hedgerow/shared-types';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
 import { PlantPicker } from '../plants/plant-picker';
-import { NoticeService } from '../ui/notice.service';
-import { errorMessage } from '../ui/error-message';
+import { NoticeService } from '@hedgerow/web-shared-ui';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 export type PlantToAdd = Pick<
   PlantSummaryDto,

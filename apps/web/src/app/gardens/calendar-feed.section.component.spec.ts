@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarFeedSection } from './calendar-feed.section';
 import { GardensApiService } from './gardens-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const TOKEN = 'a'.repeat(64);
 

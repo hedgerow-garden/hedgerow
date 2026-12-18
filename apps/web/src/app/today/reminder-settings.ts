@@ -3,7 +3,7 @@ import { SwPush } from '@angular/service-worker';
 import type { NotificationSettingsDto } from '@hedgerow/shared-types';
 import { firstValueFrom } from 'rxjs';
 import { NotificationsApiService } from './notifications-api.service';
-import { errorMessage, UserFacingError } from '../ui/error-message';
+import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access';
 
 /** Push on this device and the daily email, for the signed-in member. */
 @Component({

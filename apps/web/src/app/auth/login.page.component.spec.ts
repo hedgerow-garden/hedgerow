@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { LoginPage } from './login.page';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render(url: string) {
   TestBed.configureTestingModule({

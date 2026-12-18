@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { formatDay } from '@hedgerow/web-ui';
-import { NoticeService } from '../ui/notice.service';
-import { errorMessage } from '../ui/error-message';
+import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from './gardens-api.service';
 
 /**

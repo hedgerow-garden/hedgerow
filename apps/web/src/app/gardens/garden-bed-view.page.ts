@@ -42,11 +42,9 @@ import { SeasonPicker } from './season-picker';
 import { SoilTestPanel } from './soil-test-panel';
 import { PestSightingsPanel } from './pest-sightings-panel';
 import { OnlineRequiredError, GardensApiService } from './gardens-api.service';
-import { NoticeService } from '../ui/notice.service';
-import { AuthApiService } from '../auth/auth-api.service';
-import { PlaceMarker } from '../ui/place-marker';
+import { NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { localIso } from '../today/today-groups';
-import { errorMessage } from '../ui/error-message';
 
 @Component({
   standalone: true,

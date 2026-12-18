@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { ReminderListDto, ReminderMutationDto } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { apiMessage, AuthApiService, UserFacingError } from '@hedgerow/web-shared-data-access';
 import { localIso } from '../today/today-groups';
 import { GardenRemindersCacheService } from './garden-reminders-cache.service';
 import {
@@ -10,7 +10,6 @@ import {
   type ClientReminderList,
   type ReminderQueueAction,
 } from './reminders-offline.queue';
-import { apiMessage, UserFacingError } from '../ui/error-message';
 
 const API = '/api';
 

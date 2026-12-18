@@ -11,8 +11,9 @@
 //                                                           lines changed since <base> ran
 //
 // Unit coverage comes from coverage/all/coverage-final.json (Vitest), plus the
-// web app's Angular component tests from coverage/web/coverage-final.json
-// (`npx nx test web` writes it; CI runs that first). Live-test
+// Angular component tests of the web app and its libraries, from
+// coverage/web*/coverage-final.json (each web project's `test` target writes
+// one; scripts/ci/test.sh runs them first). Live-test
 // coverage (--e2e) is the API's and the web app's V8 coverage from
 // scripts/ci/e2e.sh, the web app's measured in Chromium (#365). The two use
 // different statement maps, so they are combined line by line: Vitest's
@@ -27,9 +28,13 @@ const libCoverage = require('istanbul-lib-coverage');
 
 function areaOf(file, root) {
   const rel = path.relative(root, file).split(path.sep).join('/');
-  const match = rel.match(/^(apps|libs)\/[^/]+/);
+  // A web library is libs/web/<area>/<kind> (ADR 0058).
+  const match = rel.match(/^libs\/web\/[^/]+\/[^/]+/) ?? rel.match(/^(apps|libs)\/[^/]+/);
   return match ? match[0] : 'other';
 }
+
+/** Web code, whose Angular component tests count as unit tests. */
+const isWeb = (rel) => /^(apps\/web|libs\/web)\//.test(rel.split(path.sep).join('/'));
 
 /** Lines a coverage map ran, by file; empty when there is no map. */
 /** Live-test coverage from each e2e shard (#410) as one; null when there is none. */
@@ -51,7 +56,8 @@ function linesRun(json) {
 /**
  * Lines Vitest considers executable, and which of them ran (unit and combined).
  * `webJson` is the Angular component tests' coverage: it counts as unit tests,
- * for the web app's own files only (it also runs library code the web imports).
+ * for web code only, the app's and its libraries' (it also runs the domain
+ * code the web imports, which keeps its own tests).
  */
 function tally(unitJson, e2eJson, root, webJson = null) {
   const unit = libCoverage.createCoverageMap(unitJson);
@@ -61,7 +67,7 @@ function tally(unitJson, e2eJson, root, webJson = null) {
   for (const file of unit.files()) {
     const unitLines = unit.fileCoverageFor(file).getLineCoverage();
     const liveLines = live(file);
-    const webLines = areaOf(file, root) === 'apps/web' ? web(file) : {};
+    const webLines = isWeb(path.relative(root, file)) ? web(file) : {};
     const entry = areas.get(areaOf(file, root)) ?? { total: 0, unit: 0, combined: 0 };
     for (const [line, hits] of Object.entries(unitLines)) {
       const ran = hits > 0 || (webLines[line] ?? 0) > 0;
@@ -156,7 +162,7 @@ function diffCoverage(changed, unitJson, e2eJson, root, webJson = null) {
     if (!known.has(file)) continue;
     const unitLines = unit.fileCoverageFor(file).getLineCoverage();
     const liveLines = live(file);
-    const webLines = rel.startsWith('apps/web/') ? web(file) : {};
+    const webLines = isWeb(rel) ? web(file) : {};
     const executable = [...lines].filter((n) => unitLines[n] !== undefined).sort((a, b) => a - b);
     if (executable.length === 0) continue;
     const missed = executable.filter(
@@ -260,9 +266,12 @@ function selfcheck() {
     '/r/apps/api/src/y.ts': fileCov('/r/apps/api/src/y.ts', [0, 0]),
   };
   unit['/r/apps/web/src/z.ts'] = fileCov('/r/apps/web/src/z.ts', [0, 0]);
+  unit['/r/libs/web/p/ui/src/w.ts'] = fileCov('/r/libs/web/p/ui/src/w.ts', [0, 0]);
   const live = { '/r/apps/api/src/y.ts': fileCov('/r/apps/api/src/y.ts', [3, 0]) };
   const web = {
     '/r/apps/web/src/z.ts': fileCov('/r/apps/web/src/z.ts', [2, 0]),
+    // A web library: its own area, and its component tests count.
+    '/r/libs/web/p/ui/src/w.ts': fileCov('/r/libs/web/p/ui/src/w.ts', [1, 0]),
     // A library the web app imports: not counted from the web's tests.
     '/r/libs/a/src/x.ts': fileCov('/r/libs/a/src/x.ts', [1, 1, 1, 1]),
   };
@@ -270,7 +279,10 @@ function selfcheck() {
   const webArea = areas.get('apps/web');
   const api = areas.get('apps/api');
   const a = areas.get('libs/a');
+  const webLib = areas.get('libs/web/p/ui');
   const ok =
+    webLib.total === 2 &&
+    webLib.unit === 1 &&
     a.total === 4 &&
     a.unit === 2 &&
     webArea.total === 2 &&
@@ -350,11 +362,17 @@ function main(argv) {
         file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null,
       ),
   );
-  const webPath = path.join(root, 'coverage/web/coverage-final.json');
-  const webJson = fs.existsSync(webPath) ? JSON.parse(fs.readFileSync(webPath, 'utf8')) : null;
+  const coverageDir = path.join(root, 'coverage');
+  const webJson = mergeE2e(
+    (fs.existsSync(coverageDir) ? fs.readdirSync(coverageDir) : [])
+      .filter((dir) => dir === 'web' || dir.startsWith('web-'))
+      .map((dir) => path.join(coverageDir, dir, 'coverage-final.json'))
+      .filter((file) => fs.existsSync(file))
+      .map((file) => JSON.parse(fs.readFileSync(file, 'utf8'))),
+  );
   if (!webJson) {
     console.log(
-      'No web component coverage (run `npx nx test web` first); apps/web counts Vitest only.',
+      'No web component coverage (run scripts/ci/test.sh first); web code counts Vitest only.',
     );
   }
   const areas = tally(unitJson, e2eJson, root, webJson);

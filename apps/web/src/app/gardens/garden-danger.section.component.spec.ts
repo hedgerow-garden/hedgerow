@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import type { GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardensApiService } from './gardens-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render(myRole: GardenRole, api: Partial<GardensApiService>) {
   const router = { navigateByUrl: vi.fn().mockResolvedValue(true) };

@@ -27,13 +27,10 @@ import {
   type FavoriteListItemDto,
   type PlantSummaryDto,
 } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
 import { PlantPicker } from '../plants/plant-picker';
-import { EmptyState } from '../ui/empty-state';
-import { PlantIcon } from '../ui/plant-icon';
-import { NoticeService } from '../ui/notice.service';
-import { errorMessage } from '../ui/error-message';
+import { EmptyState, NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
 
 /**
  * Bed View's plant panel: favorites and catalog search, filtered to what the

@@ -4,11 +4,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { Type } from '@angular/core';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { ForgotPasswordPage } from './forgot-password.page';
 import { LoginPage } from './login.page';
 import { ResetPasswordPage } from './reset-password.page';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const TOKEN = 'd'.repeat(64);
 

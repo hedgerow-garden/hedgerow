@@ -22,7 +22,7 @@ import type {
   RestoreResultDto,
 } from '@hedgerow/shared-types';
 import { GardenCacheService } from './garden-cache.service';
-import { UserFacingError } from '../ui/error-message';
+import { UserFacingError } from '@hedgerow/web-shared-data-access';
 
 const API = '/api';
 

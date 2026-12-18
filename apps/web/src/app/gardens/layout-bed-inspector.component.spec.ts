@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import type { BedGeometryDto, LayoutBedDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { LayoutBedInspector, type BedSettingsPatch } from './layout-bed-inspector';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const bed = (over: Partial<LayoutBedDto> = {}): LayoutBedDto => ({
   id: 'b1',

@@ -8,11 +8,10 @@ import type {
   PlantDetailDto,
   SeasonalWindowDto,
 } from '@hedgerow/shared-types';
-import { formatMonthDay } from '@hedgerow/web-ui';
+import { formatMonthDay, NoticeService } from '@hedgerow/web-shared-ui';
 import { CalendarApiService } from '../gardens/calendar-api.service';
 import { GardensApiService } from '../gardens/gardens-api.service';
-import { NoticeService } from '../ui/notice.service';
-import { errorMessage } from '../ui/error-message';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 

@@ -10,14 +10,13 @@ import {
   type PlantingPatchDto,
   type PlantingRepeatResultDto,
 } from '@hedgerow/shared-types';
-import { formatDay } from '@hedgerow/web-ui';
-import { NoticeService } from '../ui/notice.service';
+import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
 import { PlantingAddSection, type PlantToAdd } from './planting-add.section';
 import { PlantingEditor } from './planting-editor';
 import { PlantingsApiService } from './plantings-api.service';
 import { SeasonPicker } from './season-picker';
 import type { ClientPlanting, ClientPlantingList, QueueItem } from './plantings-offline.queue';
-import { errorMessage } from '../ui/error-message';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 @Component({
   standalone: true,

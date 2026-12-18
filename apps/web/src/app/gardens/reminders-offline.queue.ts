@@ -8,7 +8,7 @@ import type {
   ReminderListDto,
   ReminderUrgency,
 } from '@hedgerow/shared-types';
-import { deviceStore } from '../device-data';
+import { deviceStore } from '@hedgerow/web-shared-data-access';
 
 export type ReminderQueueAction = 'complete' | 'dismiss';
 

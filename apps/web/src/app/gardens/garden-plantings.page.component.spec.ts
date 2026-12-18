@@ -4,12 +4,12 @@ import type { GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
 import { PlantsApiService } from '../plants/plants-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { GardenPlantingsPage, repeatMessage } from './garden-plantings.page';
 import { planting } from './planting.testing';
 import { PlantingsApiService } from './plantings-api.service';
 import type { ClientPlantingList } from './plantings-offline.queue';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const list = (myRole: GardenRole = 'owner'): ClientPlantingList => ({
   gardenId: 'g1',

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { SoilTestCreateDto, SoilTestDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { checkTest, SoilTestPanel } from './soil-test-panel';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const soilTest = (over: Partial<SoilTestDto> = {}): SoilTestDto => ({
   id: 't1',

@@ -2,10 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { GardenDetailDto, GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { GardenMembersSection } from './garden-members.section';
 import { GardensApiService } from './gardens-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const garden = (myRole: GardenRole): GardenDetailDto =>
   ({

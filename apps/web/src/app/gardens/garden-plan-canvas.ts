@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { plantingName } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import {
   originFromGrabOffset,
   plantingMarkLabel,

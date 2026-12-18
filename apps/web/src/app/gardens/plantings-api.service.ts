@@ -14,7 +14,7 @@ import type {
   SoilTestDto,
   SoilTestOwner,
 } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { apiMessage, AuthApiService, UserFacingError } from '@hedgerow/web-shared-data-access';
 import { GardenLayoutCacheService } from './garden-layout-cache.service';
 import { GardenPlantingsCacheService } from './garden-plantings-cache.service';
 import {
@@ -23,7 +23,6 @@ import {
   type PlantingPreview,
   type QueueItem,
 } from './plantings-offline.queue';
-import { apiMessage, UserFacingError } from '../ui/error-message';
 
 const API = '/api';
 

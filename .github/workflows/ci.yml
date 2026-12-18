@@ -68,10 +68,10 @@ jobs:
         with:
           name: coverage-all
           # Both land under coverage/ when downloaded: the Vitest run and the
-          # web app's component tests, which the summary merges.
+          # component tests of the web app and its libraries, which the summary merges.
           path: |
             coverage/all/
-            coverage/web/coverage-final.json
+            coverage/web*/coverage-final.json
           retention-days: 14
       - name: Build
         run: npx nx affected -t build --parallel=3

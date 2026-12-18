@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { PestSightingDto } from '@hedgerow/shared-types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 import { PestSightingsApiService } from './pest-sightings-api.service';
 import { PestSightingsPanel } from './pest-sightings-panel';
 

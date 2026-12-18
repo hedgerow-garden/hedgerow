@@ -1,16 +1,14 @@
-import { formatDay } from '@hedgerow/web-ui';
+import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
 import { CARE_VERBS, plantName } from '@hedgerow/shared-types';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RemindersApiService, RemindersColdOfflineError } from './reminders-api.service';
 import { PlantingsApiService } from './plantings-api.service';
-import { NoticeService } from '../ui/notice.service';
 import { type ClientReminderItem, type ClientReminderList } from './reminders-offline.queue';
 import { rainForDeviceDay } from './garden-reminders-cache.service';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { waterNote } from './water-note';
 import { gramsFromInput, weightUnit } from '@hedgerow/units';
-import { errorMessage } from '../ui/error-message';
 @Component({
   standalone: true,
   imports: [RouterLink],

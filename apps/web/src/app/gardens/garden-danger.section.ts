@@ -1,10 +1,9 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import type { GardenDetailDto } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { GardensApiService } from './gardens-api.service';
-import { errorMessage } from '../ui/error-message';
 
 /** Settings: leave a property you were invited to, or delete one you own. */
 @Component({

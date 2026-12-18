@@ -5,7 +5,7 @@ import { PlantingEditor } from './planting-editor';
 import { localIso } from '../today/today-groups';
 import { planting } from './planting.testing';
 import type { ClientBed, ClientPlanting } from './plantings-offline.queue';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const beds = [{ id: 'b1', name: 'North' }] as ClientBed[];
 

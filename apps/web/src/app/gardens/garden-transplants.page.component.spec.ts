@@ -7,7 +7,7 @@ import { PlantsApiService } from '../plants/plants-api.service';
 import { GardenTransplantsPage } from './garden-transplants.page';
 import { GardensApiService } from './gardens-api.service';
 import { LayoutApiService } from './layout-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const list: TransplantListDto = {
   gardenId: 'g1',

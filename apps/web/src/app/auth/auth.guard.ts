@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthApiService } from './auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthApiService);

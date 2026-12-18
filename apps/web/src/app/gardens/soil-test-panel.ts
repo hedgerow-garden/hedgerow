@@ -7,7 +7,7 @@ import {
   type SoilTestCreateDto,
   type SoilTestDto,
 } from '@hedgerow/shared-types';
-import { formatDay } from '@hedgerow/web-ui';
+import { formatDay } from '@hedgerow/web-shared-ui';
 
 function localToday(): string {
   const now = new Date();

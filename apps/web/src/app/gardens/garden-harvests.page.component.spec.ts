@@ -4,7 +4,7 @@ import type { HarvestTotalsDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { GardenHarvestsPage } from './garden-harvests.page';
 import { PlantingsApiService } from './plantings-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const season = (year: number, crops: HarvestTotalsDto['crops']): HarvestTotalsDto => ({
   seasonYear: year,

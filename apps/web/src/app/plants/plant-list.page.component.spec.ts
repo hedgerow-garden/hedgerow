@@ -6,7 +6,7 @@ import { GardensApiService } from '../gardens/gardens-api.service';
 import { localIso } from '../today/today-groups';
 import { PlantListPage } from './plant-list.page';
 import { PlantsApiService } from './plants-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const basil: PlantSummaryDto = {
   id: 'p1',

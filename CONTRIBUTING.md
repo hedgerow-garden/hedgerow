@@ -128,10 +128,12 @@ Expectations for new code (from [AGENTS.md](AGENTS.md)):
   `*.property.spec.ts` with [fast-check](https://fast-check.dev/).
 - Angular components and anything that needs Angular's injector get a
   `*.component.spec.ts` next to the file. These run under Angular's own Vitest
-  runner in a simulated browser (`npx nx test web`), with `TestBed` and
-  `HttpTestingController`; see `apps/web/src/app/auth/login.page.component.spec.ts`.
-  Plain functions in `apps/web` keep ordinary `*.spec.ts` files, listed in
-  `vitest.config.mts`.
+  runner in a simulated browser, with `TestBed` and `HttpTestingController`;
+  see `apps/web/src/app/auth/login.page.component.spec.ts`. Each web project
+  runs its own (`npx nx test web`, `npx nx test web-shared-ui`, …), with
+  `settled` from `@hedgerow/web-shared-ui/testing`. Plain functions keep
+  ordinary `*.spec.ts` files: in a web library, the root Vitest run finds
+  them; in `apps/web`, list them in `vitest.config.mts`.
 - Once a feature has UI and API, add live HTTP (`apps/api-e2e`) and Playwright
   (`apps/web-e2e`) tests. See [apps/web-e2e/CONVENTION.md](apps/web-e2e/CONVENTION.md).
 - Prefer role-based Playwright locators, and never fixed sleeps.
@@ -169,7 +171,7 @@ compatibility workflow imports the latest release and, when it is newer, opens
 a pull request that bundles it: both files (the JSON and its `.sigstore.json`),
 checked with `gh attestation verify`, and `BUNDLED_CATALOG`, plus the
 release's crop icons (`open-garden-icons-<version>.zip`, checked against its
-`.sha256`) in `apps/web/src/assets/crops` and `CROP_ICONS`. Run it from the
+`.sha256`) in `apps/web/src/assets/crops` and `CROP_ICONS` (`libs/web/shared/ui`). Run it from the
 Actions tab to open that pull request at once. On that pull request, add the
 changelog line, which starts CI, and update the e2e specs if crops they use
 changed. The import also runs from
@@ -351,7 +353,7 @@ Other languages come from people who speak them. If you would like to add
 one, open an issue first so we can agree on the approach.
 
 - **Dates and month names** already go through one setting, `APP_LOCALE` in
-  `libs/web-ui/src/lib/dates.ts`, and the helpers `formatDay`,
+  `libs/web/shared/ui/src/lib/dates.ts`, and the helpers `formatDay`,
   `formatMonthDay`, and `formatMonthName`. Use them for any new date; never
   format one by hand or with the browser's locale.
 - **Interface text** is not marked for translation yet. The first translation
@@ -452,7 +454,8 @@ machine does.
 | `apps/web-e2e` | `web-e2e` | type:e2e, scope:web |
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
-| `libs/web-ui` | `web-ui` | scope:shared, layer:ui, platform:browser (notices and busy helpers; moves to `libs/web/shared/ui`, ADR 0058) |
+| `libs/web/shared/ui` | `web-shared-ui` | scope:web, layer:ui, platform:browser (notices, dates, empty states, plant icons; `/testing` has `settled`; ADR 0058) |
+| `libs/web/shared/data-access` | `web-shared-data-access` | scope:web, layer:data-access, platform:browser (the session and units, the device store, error messages; ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |

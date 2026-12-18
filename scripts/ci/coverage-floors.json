@@ -1,6 +1,6 @@
 {
   "apps/api": 30,
-  "apps/web": 55,
+  "apps/web": 53,
   "libs/account-data": 100,
   "libs/auth": 100,
   "libs/care-data": 100,
@@ -22,5 +22,6 @@
   "libs/seasonal-plantings": 87,
   "libs/shared-types": 97,
   "libs/units": 100,
-  "libs/web-ui": 94
+  "libs/web/shared/data-access": 83,
+  "libs/web/shared/ui": 91
 }

@@ -2,12 +2,10 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import type { HarvestTotalsDto } from '@hedgerow/shared-types';
-import { formatDay } from '@hedgerow/web-ui';
-import { AuthApiService } from '../auth/auth-api.service';
-import { EmptyState } from '../ui/empty-state';
+import { EmptyState, formatDay } from '@hedgerow/web-shared-ui';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { harvestAmount } from './harvest-amount';
 import { PlantingsApiService } from './plantings-api.service';
-import { errorMessage } from '../ui/error-message';
 
 /** What a property's crops yielded in a season, by crop (ADR 0038). */
 @Component({

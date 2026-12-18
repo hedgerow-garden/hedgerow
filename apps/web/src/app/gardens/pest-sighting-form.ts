@@ -8,7 +8,7 @@ import type {
 } from '@hedgerow/shared-types';
 import { PestGuidance } from '../plants/pest-guidance';
 import { localIso } from '../today/today-groups';
-import { errorMessage } from '../ui/error-message';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 import { PestSightingsApiService } from './pest-sightings-api.service';
 
 /** How bad a sighting was, in the words the form offers (ADR 0051). */

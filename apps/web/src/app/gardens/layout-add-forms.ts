@@ -14,7 +14,7 @@ import {
   type Mulch,
   type Units,
 } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 
 /** A new bed or walkway's name and size, in inches. */
 export interface NewPlot {

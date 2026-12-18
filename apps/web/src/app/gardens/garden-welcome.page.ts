@@ -4,17 +4,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { inchesFromInput, lengthInput, lengthStep, lengthUnit } from '@hedgerow/units';
 import type { GardenDetailDto, PlantListQueryDto, PlantSummaryDto } from '@hedgerow/shared-types';
 import { plantName } from '@hedgerow/shared-types';
-import { formatMonthDay } from '@hedgerow/web-ui';
-import { AuthApiService } from '../auth/auth-api.service';
+import { formatMonthDay, NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { PlantsApiService } from '../plants/plants-api.service';
 import { localIso } from '../today/today-groups';
-import { NoticeService } from '../ui/notice.service';
-import { PlantIcon } from '../ui/plant-icon';
 import { CalendarApiService } from './calendar-api.service';
 import { GardensApiService } from './gardens-api.service';
 import { PlantingsApiService } from './plantings-api.service';
 import { starterCrops } from './starter-crops';
-import { errorMessage } from '../ui/error-message';
 
 /**
  * A new property's first run: the climate its address gave it, a few easy

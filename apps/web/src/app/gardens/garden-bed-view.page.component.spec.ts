@@ -16,7 +16,7 @@ import { LayoutApiService } from './layout-api.service';
 import { PestSightingsApiService } from './pest-sightings-api.service';
 import { PlannerDraftService } from './planner-draft.service';
 import { PlantingsApiService } from './plantings-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const planting = (
   id: string,

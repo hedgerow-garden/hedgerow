@@ -206,6 +206,7 @@ export default tseslint.config(
               sourceTag: 'scope:web',
               onlyDependOnLibsWithTags: [
                 'scope:shared',
+                'scope:web',
                 'scope:gardens',
                 'scope:calendar',
                 'scope:plantings',
@@ -315,7 +316,7 @@ export default tseslint.config(
   {
     // The browser bundle never takes server code: the database, Node's own
     // modules, or a library's server entry point. Specs run under Node.
-    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
+    files: ['apps/web/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [
@@ -343,7 +344,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/src/**/*.ts', 'libs/web-ui/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
+    files: ['apps/web/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
     extends: [...angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
   },

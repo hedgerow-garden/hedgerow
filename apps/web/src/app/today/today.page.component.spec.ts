@@ -5,12 +5,12 @@ import { SwPush } from '@angular/service-worker';
 import type { TodayDto } from '@hedgerow/shared-types';
 import { NEVER } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from '../gardens/gardens-api.service';
 import { RemindersApiService } from '../gardens/reminders-api.service';
 import { NotificationsApiService } from './notifications-api.service';
 import { TodayPage } from './today.page';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const alert = (over: Partial<NonNullable<TodayDto['alerts']>[number]> = {}) => ({
   gardenId: 'g1',

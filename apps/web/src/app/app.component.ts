@@ -9,12 +9,11 @@ import {
 } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs/operators';
-import { AuthApiService } from './auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from './gardens/gardens-api.service';
 import { OpenPlanner } from './gardens/open-planner';
 import { staysOnPlanner } from './gardens/stays-on-planner';
-import { NoticeHost } from './ui/notice-host';
-import { NoticeService } from './ui/notice.service';
+import { NoticeHost, NoticeService } from '@hedgerow/web-shared-ui';
 import { SOURCE_CODE_URL } from './source-link';
 
 @Component({

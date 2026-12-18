@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { LayoutPlantingDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { BedPlantingsList } from './bed-plantings-list';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const planting = (
   id: string,
