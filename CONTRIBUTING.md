@@ -454,7 +454,7 @@ machine does.
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
 | `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
-| `libs/plant-catalog-data` | `plant-catalog-data` | scope:shared, layer:persistence (every area's repositories until #400 moves them out, ADR 0057) |
+| `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
 | `libs/gardens-data` | `gardens-data` | scope:gardens, layer:persistence (properties, memberships, backups; ADR 0057) |
 | `libs/plantings-data` | `plantings-data` | scope:plantings, layer:persistence (plantings, beds, areas, trays, the calendar, soil tests, seasons; ADR 0057) |
