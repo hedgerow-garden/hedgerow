@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 
+/** The workspace root: every alias and coverage path is relative to it. */
+const root = import.meta.dirname;
+
 /** The domain libraries the 80% coverage gate measures. */
 const GATED_LIBS = [
   'shared-types',
@@ -70,94 +73,85 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@hedgerow/shared-types': path.resolve(__dirname, 'libs/shared-types/src/index.ts'),
-      '@hedgerow/units': path.resolve(__dirname, 'libs/units/src/index.ts'),
-      '@hedgerow/plant-catalog': path.resolve(__dirname, 'libs/plant-catalog/src/index.ts'),
-      '@hedgerow/plant-provider': path.resolve(__dirname, 'libs/plant-provider/src/index.ts'),
-      '@hedgerow/plant-favorites': path.resolve(__dirname, 'libs/plant-favorites/src/index.ts'),
-      '@hedgerow/plant-catalog-data': path.resolve(
-        __dirname,
-        'libs/plant-catalog-data/src/index.ts',
-      ),
+      '@hedgerow/shared-types': path.resolve(root, 'libs/shared-types/src/index.ts'),
+      '@hedgerow/units': path.resolve(root, 'libs/units/src/index.ts'),
+      '@hedgerow/plant-catalog': path.resolve(root, 'libs/plant-catalog/src/index.ts'),
+      '@hedgerow/plant-provider': path.resolve(root, 'libs/plant-provider/src/index.ts'),
+      '@hedgerow/plant-favorites': path.resolve(root, 'libs/plant-favorites/src/index.ts'),
+      '@hedgerow/plant-catalog-data': path.resolve(root, 'libs/plant-catalog-data/src/index.ts'),
       // The subpath first: an alias also matches the paths below it.
-      '@hedgerow/database/testing': path.resolve(__dirname, 'libs/database/src/testing.ts'),
-      '@hedgerow/account-data': path.resolve(__dirname, 'libs/account-data/src/index.ts'),
-      '@hedgerow/plantings-data': path.resolve(__dirname, 'libs/plantings-data/src/index.ts'),
-      '@hedgerow/gardens-data': path.resolve(__dirname, 'libs/gardens-data/src/index.ts'),
-      '@hedgerow/care-data': path.resolve(__dirname, 'libs/care-data/src/index.ts'),
-      '@hedgerow/database': path.resolve(__dirname, 'libs/database/src/index.ts'),
-      '@hedgerow/auth': path.resolve(__dirname, 'libs/auth/src/index.ts'),
-      '@hedgerow/gardens': path.resolve(__dirname, 'libs/gardens/src/index.ts'),
-      '@hedgerow/planting-calendar': path.resolve(__dirname, 'libs/planting-calendar/src/index.ts'),
+      '@hedgerow/database/testing': path.resolve(root, 'libs/database/src/testing.ts'),
+      '@hedgerow/account-data': path.resolve(root, 'libs/account-data/src/index.ts'),
+      '@hedgerow/plantings-data': path.resolve(root, 'libs/plantings-data/src/index.ts'),
+      '@hedgerow/gardens-data': path.resolve(root, 'libs/gardens-data/src/index.ts'),
+      '@hedgerow/care-data': path.resolve(root, 'libs/care-data/src/index.ts'),
+      '@hedgerow/database': path.resolve(root, 'libs/database/src/index.ts'),
+      '@hedgerow/auth': path.resolve(root, 'libs/auth/src/index.ts'),
+      '@hedgerow/gardens': path.resolve(root, 'libs/gardens/src/index.ts'),
+      '@hedgerow/planting-calendar': path.resolve(root, 'libs/planting-calendar/src/index.ts'),
       '@hedgerow/planting-calendar/this-week': path.resolve(
-        __dirname,
+        root,
         'libs/planting-calendar/src/lib/this-week.ts',
       ),
-      '@hedgerow/seasonal-plantings': path.resolve(
-        __dirname,
-        'libs/seasonal-plantings/src/index.ts',
-      ),
+      '@hedgerow/seasonal-plantings': path.resolve(root, 'libs/seasonal-plantings/src/index.ts'),
       '@hedgerow/seasonal-plantings/dates': path.resolve(
-        __dirname,
+        root,
         'libs/seasonal-plantings/src/lib/dates.ts',
       ),
       '@hedgerow/seasonal-plantings/beds': path.resolve(
-        __dirname,
+        root,
         'libs/seasonal-plantings/src/lib/beds.ts',
       ),
       '@hedgerow/seasonal-plantings/group-plantings': path.resolve(
-        __dirname,
+        root,
         'libs/seasonal-plantings/src/lib/group-plantings.ts',
       ),
-      '@hedgerow/garden-layout/server': path.resolve(__dirname, 'libs/garden-layout/src/server.ts'),
-      '@hedgerow/garden-layout': path.resolve(__dirname, 'libs/garden-layout/src/index.ts'),
+      '@hedgerow/garden-layout/server': path.resolve(root, 'libs/garden-layout/src/server.ts'),
+      '@hedgerow/garden-layout': path.resolve(root, 'libs/garden-layout/src/index.ts'),
       '@hedgerow/garden-layout/evaluate': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/evaluate-layout.ts',
       ),
-      '@hedgerow/garden-layout/rotate': path.resolve(
-        __dirname,
-        'libs/garden-layout/src/lib/rotate.ts',
-      ),
+      '@hedgerow/garden-layout/rotate': path.resolve(root, 'libs/garden-layout/src/lib/rotate.ts'),
       '@hedgerow/garden-layout/plan-coords': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/plan-coords.ts',
       ),
       '@hedgerow/garden-layout/hit-test': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/hit-test.ts',
       ),
       '@hedgerow/garden-layout/footprint': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/footprint.ts',
       ),
       '@hedgerow/garden-layout/plan-drawing': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/plan-drawing.ts',
       ),
-      '@hedgerow/garden-layout/drop': path.resolve(__dirname, 'libs/garden-layout/src/lib/drop.ts'),
+      '@hedgerow/garden-layout/drop': path.resolve(root, 'libs/garden-layout/src/lib/drop.ts'),
       '@hedgerow/garden-layout/drawable-beds': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/drawable-beds.ts',
       ),
       '@hedgerow/garden-layout/overview-labels': path.resolve(
-        __dirname,
+        root,
         'libs/garden-layout/src/lib/overview-labels.ts',
       ),
-      '@hedgerow/care-reminders': path.resolve(__dirname, 'libs/care-reminders/src/index.ts'),
-      '@hedgerow/pest-sightings': path.resolve(__dirname, 'libs/pest-sightings/src/index.ts'),
-      '@hedgerow/reminder-delivery': path.resolve(__dirname, 'libs/reminder-delivery/src/index.ts'),
+      '@hedgerow/care-reminders': path.resolve(root, 'libs/care-reminders/src/index.ts'),
+      '@hedgerow/pest-sightings': path.resolve(root, 'libs/pest-sightings/src/index.ts'),
+      '@hedgerow/reminder-delivery': path.resolve(root, 'libs/reminder-delivery/src/index.ts'),
       '@hedgerow/care-reminders/derive': path.resolve(
-        __dirname,
+        root,
         'libs/care-reminders/src/lib/derive-export.ts',
       ),
-      '@hedgerow/web-ui': path.resolve(__dirname, 'libs/web-ui/src/index.ts'),
-      '@hedgerow/catalog-pipeline': path.resolve(__dirname, 'libs/catalog-pipeline/src/index.ts'),
+      '@hedgerow/web-ui': path.resolve(root, 'libs/web-ui/src/index.ts'),
+      '@hedgerow/catalog-pipeline': path.resolve(root, 'libs/catalog-pipeline/src/index.ts'),
       '@hedgerow/garden-place/embed-map': path.resolve(
-        __dirname,
+        root,
         'libs/garden-place/src/lib/embed-map.ts',
       ),
-      '@hedgerow/garden-place': path.resolve(__dirname, 'libs/garden-place/src/index.ts'),
+      '@hedgerow/garden-place': path.resolve(root, 'libs/garden-place/src/index.ts'),
     },
   },
 });

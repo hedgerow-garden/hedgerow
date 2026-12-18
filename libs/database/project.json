@@ -8,7 +8,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run libs/database --passWithNoTests --config vitest.config.ts",
+        "command": "vitest run libs/database --passWithNoTests --config vitest.config.mts",
         "cwd": "{workspaceRoot}"
       }
     },

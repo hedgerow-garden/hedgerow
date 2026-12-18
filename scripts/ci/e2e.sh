@@ -233,7 +233,7 @@ if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
   E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
   # These disturb the other live specs (one kills the API's database
   # connections, one starts and stops a second API), so they run alone after them.
-  E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.ts --no-file-parallelism \
+  E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.mts --no-file-parallelism \
     apps/api-e2e/src/db-reconnect-http.spec.ts apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
 fi
 # ${a[@]+...}: an empty array is "unbound" under set -u in macOS bash 3.2.

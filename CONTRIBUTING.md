@@ -92,7 +92,7 @@ download, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
 
 **Coverage.** `npm test` runs every unit test once and checks three numbers:
 
-- The **80% gate** on the domain libraries (`vitest.config.ts`).
+- The **80% gate** on the domain libraries (`vitest.config.mts`).
 - The **per-area ratchet**: every app and lib has a
   floor in [`scripts/ci/coverage-floors.json`](scripts/ci/coverage-floors.json),
   and CI fails if an area's unit coverage drops below it. A local run allows
@@ -131,7 +131,7 @@ Expectations for new code (from [AGENTS.md](AGENTS.md)):
   runner in a simulated browser (`npx nx test web`), with `TestBed` and
   `HttpTestingController`; see `apps/web/src/app/auth/login.page.component.spec.ts`.
   Plain functions in `apps/web` keep ordinary `*.spec.ts` files, listed in
-  `vitest.config.ts`.
+  `vitest.config.mts`.
 - Once a feature has UI and API, add live HTTP (`apps/api-e2e`) and Playwright
   (`apps/web-e2e`) tests. See [apps/web-e2e/CONVENTION.md](apps/web-e2e/CONVENTION.md).
 - Prefer role-based Playwright locators, and never fixed sleeps.
