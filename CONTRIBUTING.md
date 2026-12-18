@@ -458,6 +458,7 @@ machine does.
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
 | `libs/gardens-data` | `gardens-data` | scope:gardens, layer:persistence (properties, memberships, backups; ADR 0057) |
 | `libs/plantings-data` | `plantings-data` | scope:plantings, layer:persistence (plantings, beds, areas, trays, the calendar, soil tests, seasons; ADR 0057) |
+| `libs/care-data` | `care-data` | scope:care, layer:persistence (care events, pest sightings, notifications, calendar feeds; ADR 0057) |
 | `libs/auth` | `auth` | scope:shared, layer:domain (accounts and sessions, behind ports) |
 | `libs/plant-provider` | `plant-provider` | scope:plant, layer:data-access |
 | `libs/plant-catalog` | `plant-catalog` | scope:plant, layer:domain |

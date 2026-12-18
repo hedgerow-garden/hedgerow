@@ -72,6 +72,13 @@ describe('PipelineRunRepository', () => {
     expect(await runs.getById(run.id)).toMatchObject({ status: 'failed', errorMessage: 'restart' });
   });
 
+  it('passes on a failed insert that is not a second running run', async () => {
+    // The database refuses an unknown trigger; that is not "already running".
+    const refused = runs.insertRunning('robot' as 'operator');
+    await expect(refused).rejects.toThrow();
+    await expect(refused).rejects.not.toMatchObject({ code: 'CONFLICT' });
+  });
+
   it('publishes plants, sources, and merge decisions, and records the catalog hash', async () => {
     const id = await publish({
       plants: [plant('dataset:a'), plant('dataset:b')],

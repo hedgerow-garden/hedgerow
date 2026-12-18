@@ -99,5 +99,6 @@ describe('catalog companion pairs', () => {
       expect.objectContaining({ cropId: 'tomato', name: 'Tomato', fromCropId: 'basil' }),
     ]);
     expect(await pairs.listForCrops([])).toEqual([]);
+    expect(await pairs.listForCrops(['okra'])).toEqual([]);
   });
 });

@@ -1,9 +1,6 @@
 import { PestSightingService, PEST_SIGHTING_ERRORS } from '@hedgerow/pest-sightings';
-import {
-  CareEventRepository,
-  CatalogPestRepository,
-  PestSightingRepository,
-} from '@hedgerow/plant-catalog-data';
+import { CatalogPestRepository } from '@hedgerow/plant-catalog-data';
+import { CareEventRepository, PestSightingRepository } from '@hedgerow/care-data';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import { BedRepository, PlantingRepository } from '@hedgerow/plantings-data';
 import { isUniqueViolation, type AppDatabase } from '@hedgerow/database';

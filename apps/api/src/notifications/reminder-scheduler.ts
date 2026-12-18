@@ -5,7 +5,7 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
-import { NotificationRepository } from '@hedgerow/plant-catalog-data';
+import { NotificationRepository } from '@hedgerow/care-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { ReminderDelivery, todayFor } from '@hedgerow/reminder-delivery';
 import { localDay } from '../common/local-day';
