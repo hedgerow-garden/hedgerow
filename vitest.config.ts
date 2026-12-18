@@ -83,6 +83,7 @@ export default defineConfig({
       '@hedgerow/database/testing': path.resolve(__dirname, 'libs/database/src/testing.ts'),
       '@hedgerow/account-data': path.resolve(__dirname, 'libs/account-data/src/index.ts'),
       '@hedgerow/plantings-data': path.resolve(__dirname, 'libs/plantings-data/src/index.ts'),
+      '@hedgerow/gardens-data': path.resolve(__dirname, 'libs/gardens-data/src/index.ts'),
       '@hedgerow/database': path.resolve(__dirname, 'libs/database/src/index.ts'),
       '@hedgerow/auth': path.resolve(__dirname, 'libs/auth/src/index.ts'),
       '@hedgerow/gardens': path.resolve(__dirname, 'libs/gardens/src/index.ts'),

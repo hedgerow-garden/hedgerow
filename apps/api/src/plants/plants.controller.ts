@@ -6,9 +6,9 @@ import {
   CatalogCompanionRepository,
   CatalogPestRepository,
   FavoriteRepository,
-  GardenRepository,
   PlantRepository,
 } from '@hedgerow/plant-catalog-data';
+import { GardenRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { plantListQuerySchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';

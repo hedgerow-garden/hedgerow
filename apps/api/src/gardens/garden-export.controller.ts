@@ -16,7 +16,7 @@ import {
   GardenMembershipRepository,
   GardenRepository,
   PropertyBackupRepository,
-} from '@hedgerow/plant-catalog-data';
+} from '@hedgerow/gardens-data';
 import { PlantingRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
 import {

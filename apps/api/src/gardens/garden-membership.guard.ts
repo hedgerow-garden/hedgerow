@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, NotFoundException } from '@nestjs/common';
 import type { Request } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
-import { GardenMembershipRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { Inject } from '@nestjs/common';
 import { CURRENT_USER } from '../auth/session.guard';

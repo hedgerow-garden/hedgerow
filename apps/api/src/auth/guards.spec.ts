@@ -3,7 +3,7 @@
 // API never confirms that someone else's property exists.
 import { HttpException, type ExecutionContext } from '@nestjs/common';
 import type { AuthService, AuthUser } from '@hedgerow/auth';
-import { GardenMembershipRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminGuard } from '../admin/admin.guard';

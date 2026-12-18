@@ -1,9 +1,6 @@
 import { CalendarService } from '@hedgerow/planting-calendar';
-import {
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantRepository,
-} from '@hedgerow/plant-catalog-data';
+import { PlantRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
   CalendarEntryRepository,
   PlantingAreaRepository,
