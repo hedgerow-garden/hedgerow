@@ -33,7 +33,7 @@ const CONTRIBUTOR_EXACT = new Set([
   'nx.json',
   'tsconfig.eslint.json',
   'tsconfig.spec.json',
-  'vitest.config.ts',
+  'vitest.config.mts',
 ]);
 const CONTRIBUTOR_PREFIXES = [
   '.github/',
