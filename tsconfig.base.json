@@ -29,6 +29,7 @@
       "@hedgerow/account-data": ["libs/account-data/src/index.ts"],
       "@hedgerow/plantings-data": ["libs/plantings-data/src/index.ts"],
       "@hedgerow/gardens-data": ["libs/gardens-data/src/index.ts"],
+      "@hedgerow/care-data": ["libs/care-data/src/index.ts"],
       "@hedgerow/database": ["libs/database/src/index.ts"],
       "@hedgerow/database/testing": ["libs/database/src/testing.ts"],
       "@hedgerow/auth": ["libs/auth/src/index.ts"],

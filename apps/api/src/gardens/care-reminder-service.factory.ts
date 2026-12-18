@@ -1,6 +1,7 @@
 import { CareReminderService } from '@hedgerow/care-reminders';
 import { waterOutlookFor, type WaterOutlook } from '@hedgerow/garden-place';
-import { CareEventRepository, CatalogPestRepository } from '@hedgerow/plant-catalog-data';
+import { CatalogPestRepository } from '@hedgerow/plant-catalog-data';
+import { CareEventRepository } from '@hedgerow/care-data';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import { BedRepository, PlantingRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';

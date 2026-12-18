@@ -13,7 +13,7 @@ import {
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
 import { CalendarFeedService, domainError } from '@hedgerow/care-reminders';
-import { CalendarFeedRepository } from '@hedgerow/plant-catalog-data';
+import { CalendarFeedRepository } from '@hedgerow/care-data';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
 import type { CalendarFeedDto, CalendarFeedLinkDto } from '@hedgerow/shared-types';
