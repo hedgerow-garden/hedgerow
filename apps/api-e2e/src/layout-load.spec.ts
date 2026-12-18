@@ -1,10 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
-import {
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantRepository,
-} from '@hedgerow/plant-catalog-data';
+import { PlantRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
   AreaRepository,
   BedRepository,

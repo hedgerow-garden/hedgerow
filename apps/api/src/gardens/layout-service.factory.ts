@@ -1,5 +1,5 @@
 import { LayoutService } from '@hedgerow/garden-layout/server';
-import { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
   AreaRepository,
   BedRepository,

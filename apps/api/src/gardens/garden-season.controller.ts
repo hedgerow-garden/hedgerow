@@ -1,7 +1,8 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, UseGuards } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
 import { SeasonService, domainError } from '@hedgerow/seasonal-plantings';
-import { GardenMembershipRepository, PlantRepository } from '@hedgerow/plant-catalog-data';
+import { PlantRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository } from '@hedgerow/gardens-data';
 import { YearRecordRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { companionPairSchema } from '@hedgerow/shared-types';

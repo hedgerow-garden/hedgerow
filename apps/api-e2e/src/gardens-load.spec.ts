@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { GardenMembershipRepository, GardenRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import { createDb, users } from '@hedgerow/database';
 import { WASHINGTON_PLACE } from '@hedgerow/garden-place';
 import { GardenService } from '@hedgerow/gardens';

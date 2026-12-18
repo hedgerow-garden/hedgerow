@@ -1,9 +1,6 @@
 import { openCalendarService } from './calendar-service.factory';
-import {
-  GardenMembershipRepository,
-  GardenRepository,
-  PlantRepository,
-} from '@hedgerow/plant-catalog-data';
+import { PlantRepository } from '@hedgerow/plant-catalog-data';
+import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
   BedRepository,
   PlantingAreaRepository,

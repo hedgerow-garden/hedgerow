@@ -1,6 +1,6 @@
 import { weatherAlerts } from '@hedgerow/care-reminders';
 import { climateLookupFor, temperatureOutlookFor } from '@hedgerow/garden-place';
-import { GardenRepository } from '@hedgerow/plant-catalog-data';
+import { GardenRepository } from '@hedgerow/gardens-data';
 import { PlantingRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
 import type { TodaySources } from '@hedgerow/reminder-delivery';
