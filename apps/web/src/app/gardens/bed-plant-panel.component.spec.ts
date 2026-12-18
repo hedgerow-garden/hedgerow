@@ -9,9 +9,9 @@ import type {
 import { describe, expect, it, vi } from 'vitest';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
 import { PlantsApiService } from '../plants/plants-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { BedPlantPanel } from './bed-plant-panel';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 import { rootstockOptions } from '@hedgerow/garden-layout';
 
 const m9 = {

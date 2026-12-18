@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import type { SeasonDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { CalendarApiService } from './calendar-api.service';
 import { GardenSeasonSection } from './garden-season.section';
 import { GardensApiService } from './gardens-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const season = (over: Partial<SeasonDto> = {}): SeasonDto => ({
   openYear: 2027,

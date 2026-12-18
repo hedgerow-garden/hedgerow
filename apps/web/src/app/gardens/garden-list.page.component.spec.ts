@@ -4,7 +4,7 @@ import type { GardenSummaryDto, TodayDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { GardenListPage } from './garden-list.page';
 import { GardensApiService } from './gardens-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const garden = (over: Partial<GardenSummaryDto> = {}): GardenSummaryDto => ({
   id: 'g1',

@@ -20,7 +20,6 @@ const GATED_LIBS = [
   'care-reminders',
   'pest-sightings',
   'reminder-delivery',
-  'web-ui',
   'catalog-pipeline',
   'garden-place',
   'units',
@@ -46,12 +45,13 @@ export default defineConfig({
       'apps/web/src/app/gardens/planner-draft.service.spec.ts',
       'apps/web/src/app/gardens/unsaved-layout.spec.ts',
       'apps/web/src/app/today/today-groups.spec.ts',
-      'apps/web/src/app/ui/crop-icons.spec.ts',
       'apps/web/src/app/gardens/starter-crops.spec.ts',
       'apps/web/src/app/gardens/water-note.spec.ts',
-      'apps/web/src/app/auth/session-expiry.spec.ts',
       'apps/web/src/app/plants/cached-detail.spec.ts',
     ],
+    // Component specs need Angular's compiler: each web project's own `test`
+    // target runs them (ADR 0058).
+    exclude: ['**/node_modules/**', '**/*.component.spec.ts'],
     // One run measures everything: the 80% gate below covers the domain
     // libraries; scripts/ci/coverage-summary.js reads coverage/all for the
     // whole-codebase table, the per-area floors, and the changed-lines gate.
@@ -59,8 +59,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['json', 'html'],
       reportsDirectory: 'coverage/all',
-      include: ['apps/*/src/**/*.ts', 'libs/*/src/**/*.ts'],
-      exclude: ['**/*.spec.ts', '**/test-memory.ts', '**/test-db.ts', 'apps/*-e2e/**'],
+      include: ['apps/*/src/**/*.ts', 'libs/*/src/**/*.ts', 'libs/web/*/*/src/**/*.ts'],
+      exclude: [
+        '**/*.spec.ts',
+        '**/test-memory.ts',
+        '**/test-db.ts',
+        'libs/web/shared/ui/src/testing.ts',
+        'apps/*-e2e/**',
+      ],
       thresholds: {
         [`libs/{${GATED_LIBS.join(',')}}/src/lib/**/!(index).ts`]: {
           lines: 80,
@@ -145,7 +151,12 @@ export default defineConfig({
         root,
         'libs/care-reminders/src/lib/derive-export.ts',
       ),
-      '@hedgerow/web-ui': path.resolve(root, 'libs/web-ui/src/index.ts'),
+      '@hedgerow/web-shared-ui/testing': path.resolve(root, 'libs/web/shared/ui/src/testing.ts'),
+      '@hedgerow/web-shared-ui': path.resolve(root, 'libs/web/shared/ui/src/index.ts'),
+      '@hedgerow/web-shared-data-access': path.resolve(
+        root,
+        'libs/web/shared/data-access/src/index.ts',
+      ),
       '@hedgerow/catalog-pipeline': path.resolve(root, 'libs/catalog-pipeline/src/index.ts'),
       '@hedgerow/garden-place/embed-map': path.resolve(
         root,

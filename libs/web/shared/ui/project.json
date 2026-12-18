@@ -1,0 +1,29 @@
+{
+  "name": "web-shared-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/shared/ui/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:ui", "platform:browser"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "tsConfig": "libs/web/shared/ui/tsconfig.spec.json",
+        "runner": "vitest",
+        "include": ["**/*.component.spec.ts"],
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["json"]
+      },
+      "outputs": ["{workspaceRoot}/coverage/web-shared-ui"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/shared/ui/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

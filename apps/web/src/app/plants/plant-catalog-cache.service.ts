@@ -3,7 +3,7 @@ import type { DBSchema } from 'idb';
 import type { AreaKind, PageDto, PlantDetailDto, PlantSummaryDto } from '@hedgerow/shared-types';
 import { allowsPlant } from '@hedgerow/shared-types';
 import { withCompanionDefaults } from './cached-detail';
-import { deviceStore } from '../device-data';
+import { deviceStore } from '@hedgerow/web-shared-data-access';
 
 interface CatalogCacheDb extends DBSchema {
   lists: {

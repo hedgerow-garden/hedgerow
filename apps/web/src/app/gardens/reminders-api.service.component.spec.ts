@@ -8,7 +8,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type { ReminderItemDto, ReminderListDto } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardenRemindersCacheService, rainForDeviceDay } from './garden-reminders-cache.service';
 import { localIso } from '../today/today-groups';
 import { RemindersApiService, RemindersColdOfflineError } from './reminders-api.service';

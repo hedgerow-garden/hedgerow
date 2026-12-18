@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { DBSchema } from 'idb';
 import type { FavoriteListItemDto, PageDto } from '@hedgerow/shared-types';
-import { deviceStore } from '../device-data';
+import { deviceStore } from '@hedgerow/web-shared-data-access';
 
 const API = '/api';
 

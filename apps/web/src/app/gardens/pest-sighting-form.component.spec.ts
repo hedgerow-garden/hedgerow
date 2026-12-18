@@ -7,7 +7,7 @@ import type {
   PlantPestDto,
 } from '@hedgerow/shared-types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 import { PestSightingForm } from './pest-sighting-form';
 import { PestSightingsApiService } from './pest-sightings-api.service';
 

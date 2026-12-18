@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { DBSchema } from 'idb';
 import type { ReminderListDto } from '@hedgerow/shared-types';
-import { deviceStore } from '../device-data';
+import { deviceStore } from '@hedgerow/web-shared-data-access';
 
 export function deviceToday(): string {
   const now = new Date();

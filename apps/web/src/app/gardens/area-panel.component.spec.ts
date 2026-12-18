@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { PropertyAreaDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { AreaPanel, type AreaBed } from './area-panel';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render(
   area: PropertyAreaDto,

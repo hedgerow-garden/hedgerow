@@ -1,4 +1,4 @@
-import { formatMonthDay, formatMonthName } from '@hedgerow/web-ui';
+import { formatMonthDay, formatMonthName, NoticeService } from '@hedgerow/web-shared-ui';
 import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
@@ -14,15 +14,13 @@ import {
 } from '@hedgerow/units';
 import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type { GardenDetailDto, PlaceCandidateDto, Units } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { CalendarFeedSection } from './calendar-feed.section';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardenMembersSection } from './garden-members.section';
 import { GardenSeasonSection } from './garden-season.section';
 import { GardensApiService, OnlineRequiredError } from './gardens-api.service';
 import { PlannerDraftService } from './planner-draft.service';
-import { errorMessage } from '../ui/error-message';
 @Component({
   standalone: true,
   imports: [

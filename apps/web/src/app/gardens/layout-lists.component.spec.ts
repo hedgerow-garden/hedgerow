@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { LayoutAreaDto, LayoutBedDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const bed: LayoutBedDto = {
   id: 'b1',

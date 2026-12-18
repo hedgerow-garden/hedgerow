@@ -5,7 +5,7 @@ import { isDevMode } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { sessionExpiredInterceptor } from './app/auth/session-expired.interceptor';
+import { sessionExpiredInterceptor } from '@hedgerow/web-shared-data-access';
 
 bootstrapApplication(AppComponent, {
   providers: [

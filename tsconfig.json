@@ -12,6 +12,7 @@
     "**/test-db.ts",
     "libs/*/src/testing.ts",
     "apps/web/**",
+    "libs/web/**",
     "apps/web-e2e/**"
   ]
 }

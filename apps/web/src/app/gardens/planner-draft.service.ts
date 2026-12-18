@@ -14,7 +14,7 @@ import { LayoutApiService } from './layout-api.service';
 import { OpenPlanner } from './open-planner';
 import { PlantingsApiService } from './plantings-api.service';
 import { freshLayoutApplies, mergeWaitingTransplants, savePlannerDraft } from './planner-save';
-import { apiMessage } from '../ui/error-message';
+import { apiMessage } from '@hedgerow/web-shared-data-access';
 
 /** Where the plan's autosave stands, for the status line. */
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'failed' | 'blocked';

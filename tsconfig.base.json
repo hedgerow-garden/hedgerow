@@ -62,7 +62,9 @@
       "@hedgerow/reminder-delivery/messages": ["libs/reminder-delivery/src/lib/messages.ts"],
       "@hedgerow/care-reminders/derive": ["libs/care-reminders/src/lib/derive-export.ts"],
       "@hedgerow/units": ["libs/units/src/index.ts"],
-      "@hedgerow/web-ui": ["libs/web-ui/src/index.ts"],
+      "@hedgerow/web-shared-ui": ["libs/web/shared/ui/src/index.ts"],
+      "@hedgerow/web-shared-ui/testing": ["libs/web/shared/ui/src/testing.ts"],
+      "@hedgerow/web-shared-data-access": ["libs/web/shared/data-access/src/index.ts"],
       "@hedgerow/catalog-pipeline": ["libs/catalog-pipeline/src/index.ts"],
       "@hedgerow/garden-place": ["libs/garden-place/src/index.ts"],
       "@hedgerow/garden-place/embed-map": ["libs/garden-place/src/lib/embed-map.ts"]

@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, output, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { PropertyAreaDto, SoilTestCreateDto, SoilTestDto } from '@hedgerow/shared-types';
-import { formatDay } from '@hedgerow/web-ui';
+import { formatDay } from '@hedgerow/web-shared-ui';
 import { SoilTestPanel } from './soil-test-panel';
 
 /** A bed of the area as the panel lists it. */

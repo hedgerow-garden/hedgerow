@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CROP_ICONS } from './crop-icons';
 
-const dir = join(__dirname, '../../assets/crops');
+// The drawings ship with the web app.
+const dir = join(__dirname, '../../../../../../apps/web/src/assets/crops');
 const files = readdirSync(dir).filter((f) => f.endsWith('.svg'));
 
 describe('crop icons', () => {

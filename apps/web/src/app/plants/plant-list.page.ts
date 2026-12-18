@@ -6,8 +6,7 @@ import type { GardenSummaryDto, PlantSummaryDto, PlantType } from '@hedgerow/sha
 import { PlantsApiService } from './plants-api.service';
 import { GardensApiService } from '../gardens/gardens-api.service';
 import { localIso } from '../today/today-groups';
-import { EmptyState } from '../ui/empty-state';
-import { PlantIcon } from '../ui/plant-icon';
+import { EmptyState, PlantIcon } from '@hedgerow/web-shared-ui';
 
 @Component({
   standalone: true,

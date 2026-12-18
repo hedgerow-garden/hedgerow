@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { NoticeService } from '../ui/notice.service';
-import { errorMessage, UserFacingError } from '../ui/error-message';
+import { NoticeService } from '@hedgerow/web-shared-ui';
+import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from './gardens-api.service';
 
 /** The largest backup the server takes (apps/api main.ts). */

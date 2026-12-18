@@ -128,7 +128,7 @@ jobs:
           assets=apps/web/src/assets/crops
           git rm --quiet "${assets}"/*.svg
           unzip -q "${icons}/open-garden-icons-${version}.zip" '*.svg' -d "${assets}"
-          crop_icons=apps/web/src/app/ui/crop-icons.ts
+          crop_icons=libs/web/shared/ui/src/lib/crop-icons.ts
           for f in "${assets}"/*.svg; do basename "$f" .svg; done | grep -v '^generic-' | LC_ALL=C sort |
             sed "s/.*/  '&',/" > "${icons}/crops.txt"
           awk -v list="${icons}/crops.txt" '

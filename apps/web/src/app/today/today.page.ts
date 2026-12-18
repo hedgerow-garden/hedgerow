@@ -2,14 +2,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { alertAdvice, alertHeadline } from '@hedgerow/reminder-delivery/messages';
 import type { TodayDto, TodayTaskDto } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from '../gardens/gardens-api.service';
 import { RemindersApiService } from '../gardens/reminders-api.service';
-import { EmptyState } from '../ui/empty-state';
+import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
 import { ReminderSettings } from './reminder-settings';
-import { NoticeService } from '../ui/notice.service';
 import { groupTodayTasks, localIso, type TodayGroup } from './today-groups';
-import { errorMessage } from '../ui/error-message';
 
 type Alert = NonNullable<TodayDto['alerts']>[number];
 

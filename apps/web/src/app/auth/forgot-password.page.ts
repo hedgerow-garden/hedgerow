@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { NoticeService } from '../ui/notice.service';
-import { AuthApiService } from './auth-api.service';
-import { apiMessage } from '../ui/error-message';
+import { NoticeService } from '@hedgerow/web-shared-ui';
+import { apiMessage, AuthApiService } from '@hedgerow/web-shared-data-access';
 
 /** Ask for a password reset link by email. */
 @Component({

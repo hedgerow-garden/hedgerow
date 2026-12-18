@@ -47,10 +47,8 @@ import { LayoutApiService } from './layout-api.service';
 import { PlannerDraftService } from './planner-draft.service';
 import { PlantingsApiService } from './plantings-api.service';
 import { GardensApiService, OnlineRequiredError } from './gardens-api.service';
-import { NoticeService } from '../ui/notice.service';
-import { PlaceMarker } from '../ui/place-marker';
-import { EmptyState } from '../ui/empty-state';
-import { errorMessage } from '../ui/error-message';
+import { EmptyState, NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 const NO_AREA_BEDS: AreaBed[] = [];
 

@@ -3,7 +3,7 @@ import type { LayoutBedDto, LayoutPlantingDto } from '@hedgerow/shared-types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { frameAround, visibleArea } from '@hedgerow/garden-layout';
 import { GardenPlanCanvas } from './garden-plan-canvas';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const bed: LayoutBedDto = {
   id: 'b1',

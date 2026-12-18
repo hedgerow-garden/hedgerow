@@ -5,9 +5,9 @@ import type { GardenSummaryDto, PlantDetailDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarApiService } from '../gardens/calendar-api.service';
 import { GardensApiService } from '../gardens/gardens-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { SowingTimeline } from './sowing-timeline';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const tomato = {
   id: 't1',

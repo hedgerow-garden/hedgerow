@@ -1,5 +1,5 @@
 import { plantName } from '@hedgerow/shared-types';
-import { formatDay, formatMonthDay } from '@hedgerow/web-ui';
+import { formatDay, formatMonthDay } from '@hedgerow/web-shared-ui';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -20,7 +20,7 @@ import { CalendarApiService } from './calendar-api.service';
 import { SeasonPicker } from './season-picker';
 import { PlantingsApiService } from './plantings-api.service';
 import { GardensApiService } from './gardens-api.service';
-import { errorMessage } from '../ui/error-message';
+import { errorMessage } from '@hedgerow/web-shared-data-access';
 @Component({
   standalone: true,
   imports: [FormsModule, PlantPicker, RouterLink, SeasonPicker],

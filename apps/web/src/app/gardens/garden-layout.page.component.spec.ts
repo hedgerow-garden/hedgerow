@@ -7,7 +7,7 @@ import { GardenPlanCanvas } from './garden-plan-canvas';
 import { GardensApiService } from './gardens-api.service';
 import { LayoutApiService } from './layout-api.service';
 import { PlannerDraftService } from './planner-draft.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const layout = (myRole: GardenRole): GardenLayoutDto => ({
   gardenId: 'g1',

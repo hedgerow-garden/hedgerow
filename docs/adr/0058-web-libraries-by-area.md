@@ -24,11 +24,12 @@ areas through its API services, its caches, and its offline queues.
 1. **Libraries by area and kind,** the pattern Nx recommends. Each web area
    has up to four libraries, one per kind, created only when the area has
    code of that kind:
-   - `feature`: routed pages, and components that inject a service (they
-     load, save, or navigate);
-   - `ui`: presentational components that take inputs and emit outputs and
-     inject no service;
-   - `data-access`: API services, caches, offline queues, and state services;
+   - `feature`: routed pages, and components that inject a data-access
+     service or the router (they load, save, or navigate);
+   - `ui`: presentational components that take inputs and emit outputs, and
+     services that only the screen uses, such as notices; nothing here
+     reaches the API;
+   - `data-access`: API services, caches, offline queues, and the session;
    - `util`: pure functions with no Angular.
 
    A library lives in `libs/web/<area>/<kind>`. Its Nx project is
@@ -52,7 +53,7 @@ areas through its API services, its caches, and its offline queues.
    only the shell: the root component, the routes, and the bootstrap. A route
    still loads its page lazily, from the area's feature library.
 3. **Tags.** Every web library is `type:lib`, `scope:web`, and
-   `platform:browser`, plus a layer. The web app is one client of every area
+   `platform:browser`, plus a layer; `scope:web` may use `scope:web`. The web app is one client of every area
    (ADR 0053, decision 3), and its panels cross areas: the bed page shows soil
    tests and pest sightings. Scopes per area would need an allowance for each
    of these, so areas are kept apart by folder and by the kinds instead.

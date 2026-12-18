@@ -23,7 +23,7 @@ import {
   treeSpacingInput,
   weightUnit,
 } from '@hedgerow/units';
-import { formatDay } from '@hedgerow/web-ui';
+import { formatDay } from '@hedgerow/web-shared-ui';
 import { localIso } from '../today/today-groups';
 import { harvestAmount } from './harvest-amount';
 import {
@@ -32,7 +32,7 @@ import {
   type PlantingPatchDto,
   type Units,
 } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import type { ClientBed, ClientPlanting } from './plantings-offline.queue';
 
 type Life = NonNullable<ClientPlanting['life']>;

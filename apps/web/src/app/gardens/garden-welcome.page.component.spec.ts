@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import type { GardenDetailDto, PlantListQueryDto, PlantSummaryDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { PlantsApiService } from '../plants/plants-api.service';
 import { CalendarApiService } from './calendar-api.service';
 import { GardenWelcomePage } from './garden-welcome.page';
 import { GardensApiService } from './gardens-api.service';
 import { PlantingsApiService } from './plantings-api.service';
-import { settled } from '../settled';
+import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const crop = (cropId: string, name: string): PlantSummaryDto => ({
   id: `p-${cropId}`,

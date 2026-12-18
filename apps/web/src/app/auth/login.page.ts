@@ -1,12 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { apiMessage } from '../ui/error-message';
+import { apiMessage, AuthApiService, safeReturnUrl } from '@hedgerow/web-shared-data-access';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthApiService } from './auth-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService } from '@hedgerow/web-shared-ui';
 import { SOURCE_CODE_URL } from '../source-link';
-import { safeReturnUrl } from './session-expiry';
 
 @Component({
   standalone: true,

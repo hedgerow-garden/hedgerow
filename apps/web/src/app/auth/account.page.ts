@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { NoticeService } from '../ui/notice.service';
-import { AuthApiService } from './auth-api.service';
-import { errorMessage } from '../ui/error-message';
+import { NoticeService } from '@hedgerow/web-shared-ui';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 
 /** The signed-in member's own account: their password, and deleting it. */
 @Component({

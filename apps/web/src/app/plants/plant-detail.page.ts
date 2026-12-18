@@ -4,12 +4,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedgerow/units';
 import type { CatalogCompanionDto, PlantDetailDto, PlantVarietyDto } from '@hedgerow/shared-types';
 import { plantName, ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { PlantsApiService } from './plants-api.service';
 import { FavoritesApiService } from '../favorites/favorites-api.service';
-import { NoticeService } from '../ui/notice.service';
+import { NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
 import { SowingTimeline } from './sowing-timeline';
-import { PlantIcon } from '../ui/plant-icon';
 import { PestGuidance } from './pest-guidance';
 import { rootstockGrowthFacts } from '@hedgerow/garden-layout';
 

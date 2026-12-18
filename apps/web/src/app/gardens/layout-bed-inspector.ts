@@ -19,7 +19,7 @@ import {
   type PropertyAreaDto,
 } from '@hedgerow/shared-types';
 import type { SoilTestCreateDto, SoilTestDto, SoilTestOwner } from '@hedgerow/shared-types';
-import { AuthApiService } from '../auth/auth-api.service';
+import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { SoilTestPanel } from './soil-test-panel';
 
 export interface BedSettingsPatch {
