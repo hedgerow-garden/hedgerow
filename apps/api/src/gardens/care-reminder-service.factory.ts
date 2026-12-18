@@ -1,13 +1,12 @@
 import { CareReminderService } from '@hedgerow/care-reminders';
 import { waterOutlookFor, type WaterOutlook } from '@hedgerow/garden-place';
 import {
-  BedRepository,
   CareEventRepository,
   CatalogPestRepository,
   GardenMembershipRepository,
   GardenRepository,
-  PlantingRepository,
 } from '@hedgerow/plant-catalog-data';
+import { BedRepository, PlantingRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
 
 /** One outlook for the process, so the reminders page, Today, and the daily send share its cache. */

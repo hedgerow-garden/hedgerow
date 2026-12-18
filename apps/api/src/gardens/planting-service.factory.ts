@@ -1,15 +1,17 @@
 import { openCalendarService } from './calendar-service.factory';
 import {
-  BedRepository,
   GardenMembershipRepository,
   GardenRepository,
+  PlantRepository,
+} from '@hedgerow/plant-catalog-data';
+import {
+  BedRepository,
   PlantingAreaRepository,
   PlantingRepository,
-  PlantRepository,
   SoilTestRepository,
   TrayRepository,
   YearRecordRepository,
-} from '@hedgerow/plant-catalog-data';
+} from '@hedgerow/plantings-data';
 import { transactionOn, type AppDatabase } from '@hedgerow/database';
 import {
   BedService,

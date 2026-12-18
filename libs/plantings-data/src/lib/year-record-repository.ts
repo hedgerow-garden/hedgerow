@@ -1,4 +1,4 @@
-import { and, asc, between, desc, eq, ne } from 'drizzle-orm';
+import { and, asc, between, desc, eq, inArray, ne } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type {
   BedPestDto,
@@ -8,6 +8,7 @@ import type {
 } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
+  catalogCompanions,
   catalogPests,
   companionPairs,
   gardenBeds,
@@ -17,7 +18,6 @@ import {
   gardenSeasons,
   plants,
 } from '@hedgerow/database';
-import { CatalogCompanionRepository } from './catalog-companion-repository';
 
 const otherPlant = alias(plants, 'companion_other');
 
@@ -188,6 +188,52 @@ export class YearRecordRepository {
     gardenId: string,
     household: CompanionPairDto[],
   ): Promise<CompanionPairDto[]> {
+    const byCrop = await this.plantedByCrop(gardenId);
+    if (byCrop.size === 0) return [];
+    const key = (a: string, b: string) => [a, b].sort().join(':');
+    const taken = new Set(household.map((pair) => key(pair.plantId, pair.otherPlantId)));
+    const out: CompanionPairDto[] = [];
+    // The catalog's pairs are read through the shared schema, not the plant
+    // catalog's repository (ADR 0057, decision 5). Only pairs whose crops are
+    // both planted here matter.
+    const crops = [...byCrop.keys()];
+    const pairs = await this.db
+      .select({
+        cropId: catalogCompanions.cropId,
+        otherCropId: catalogCompanions.otherCropId,
+        kind: catalogCompanions.kind,
+        reason: catalogCompanions.reason,
+      })
+      .from(catalogCompanions)
+      .where(
+        and(
+          inArray(catalogCompanions.cropId, crops),
+          inArray(catalogCompanions.otherCropId, crops),
+        ),
+      );
+    for (const pair of pairs) {
+      for (const plant of byCrop.get(pair.cropId) ?? []) {
+        for (const other of byCrop.get(pair.otherCropId) ?? []) {
+          const k = key(plant.id, other.id);
+          if (plant.id === other.id || taken.has(k)) continue;
+          taken.add(k);
+          out.push({
+            id: `catalog:${k}`,
+            plantId: plant.id,
+            otherPlantId: other.id,
+            plantName: plant.commonName,
+            otherName: other.commonName,
+            kind: pair.kind === 'hinders' ? 'hinders' : 'helps',
+            reason: pair.reason,
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The plants planted in this property, grouped by crop; plants with no crop are left out. */
+  private async plantedByCrop(gardenId: string) {
     const planted = await this.db
       .selectDistinct({ id: plants.id, commonName: plants.commonName, cropId: plants.cropId })
       .from(gardenPlantings)
@@ -198,31 +244,7 @@ export class YearRecordRepository {
       if (!plant.cropId) continue;
       byCrop.set(plant.cropId, [...(byCrop.get(plant.cropId) ?? []), plant]);
     }
-    if (byCrop.size === 0) return [];
-    const key = (a: string, b: string) => [a, b].sort().join(':');
-    const taken = new Set(household.map((pair) => key(pair.plantId, pair.otherPlantId)));
-    const out: CompanionPairDto[] = [];
-    for (const pair of await new CatalogCompanionRepository(this.db).listForCrops([
-      ...byCrop.keys(),
-    ])) {
-      for (const plant of byCrop.get(pair.fromCropId) ?? []) {
-        for (const other of byCrop.get(pair.cropId) ?? []) {
-          const k = key(plant.id, other.id);
-          if (plant.id === other.id || taken.has(k)) continue;
-          taken.add(k);
-          out.push({
-            id: `catalog:${k}`,
-            plantId: plant.id,
-            otherPlantId: other.id,
-            plantName: plant.commonName,
-            otherName: other.commonName,
-            kind: pair.kind,
-            reason: pair.reason,
-          });
-        }
-      }
-    }
-    return out;
+    return byCrop;
   }
 
   async addPair(input: {
