@@ -452,7 +452,7 @@ machine does.
 | `apps/web-e2e` | `web-e2e` | type:e2e, scope:web |
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
-| `libs/web-ui` | `web-ui` | scope:shared, layer:ui (notices and busy helpers) |
+| `libs/web-ui` | `web-ui` | scope:shared, layer:ui, platform:browser (notices and busy helpers; moves to `libs/web/shared/ui`, ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
@@ -474,9 +474,14 @@ machine does.
 | `libs/reminder-delivery` | `reminder-delivery` | scope:care, layer:domain |
 
 Every library is also `type:lib`. Which tags may use which is in
-[ADR 0053](docs/adr/0053-module-boundaries.md) and
-[ADR 0057](docs/adr/0057-data-access-by-area.md), and enforced by lint; a new
-library takes a scope and a layer from there. `npx nx graph` draws the
+[ADR 0053](docs/adr/0053-module-boundaries.md),
+[ADR 0057](docs/adr/0057-data-access-by-area.md), and
+[ADR 0058](docs/adr/0058-web-libraries-by-area.md), and enforced by lint; a new
+library takes a scope and a layer from there. Libraries that run only on the
+server (`database`, the `*-data` libraries, `plant-provider`,
+`catalog-pipeline`) are also `platform:node`, and no
+`platform:browser` project may depend on one. Web code goes in
+`libs/web/<area>/<kind>` (`feature`, `ui`, `data-access`, or `util`; ADR 0058). `npx nx graph` draws the
 libraries and what each uses, with these tags.
 
 **Your editor.** The workspace recommends VS Code extensions

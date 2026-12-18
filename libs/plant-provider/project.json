@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/plant-provider/src",
   "projectType": "library",
-  "tags": ["type:lib", "scope:plant", "layer:data-access"],
+  "tags": ["type:lib", "scope:plant", "layer:data-access", "platform:node"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

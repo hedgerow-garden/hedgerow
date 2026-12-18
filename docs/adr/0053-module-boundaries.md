@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (#399). Decisions 2 and 5 are amended by ADR 0057: the database and its repositories are a `persistence` layer, split by area.
+Accepted (#399). Decisions 2 and 5 are amended by ADR 0057: the database and its repositories are a `persistence` layer, split by area. Decisions 2 and 6 are amended by ADR 0058: the web's `feature` layer, `ui` using `domain`, and `platform` tags for the browser boundary.
 
 ## Context
 
