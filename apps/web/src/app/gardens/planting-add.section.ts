@@ -7,7 +7,7 @@ import {
   type PlantSummaryDto,
   type TrayDto,
 } from '@hedgerow/shared-types';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
+import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
 import { PlantPicker } from '../plants/plant-picker';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { errorMessage } from '@hedgerow/web-shared-data-access';

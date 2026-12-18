@@ -42,12 +42,9 @@ export default defineConfig({
       'libs/**/*.spec.ts',
       'apps/api/**/*.spec.ts',
       'apps/api-e2e/**/*.spec.ts',
-      'apps/web/src/app/gardens/planner-draft.service.spec.ts',
-      'apps/web/src/app/gardens/unsaved-layout.spec.ts',
       'apps/web/src/app/today/today-groups.spec.ts',
       'apps/web/src/app/gardens/starter-crops.spec.ts',
       'apps/web/src/app/gardens/water-note.spec.ts',
-      'apps/web/src/app/plants/cached-detail.spec.ts',
     ],
     // Component specs need Angular's compiler: each web project's own `test`
     // target runs them (ADR 0058).
@@ -64,7 +61,7 @@ export default defineConfig({
         '**/*.spec.ts',
         '**/test-memory.ts',
         '**/test-db.ts',
-        'libs/web/shared/ui/src/testing.ts',
+        'libs/web/*/*/src/testing.ts',
         'apps/*-e2e/**',
       ],
       thresholds: {
@@ -151,6 +148,35 @@ export default defineConfig({
         root,
         'libs/care-reminders/src/lib/derive-export.ts',
       ),
+      '@hedgerow/web-gardens-data-access': path.resolve(
+        root,
+        'libs/web/gardens/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-plantings-data-access/testing': path.resolve(
+        root,
+        'libs/web/plantings/data-access/src/testing.ts',
+      ),
+      '@hedgerow/web-plantings-data-access': path.resolve(
+        root,
+        'libs/web/plantings/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-planner-data-access': path.resolve(
+        root,
+        'libs/web/planner/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-calendar-data-access': path.resolve(
+        root,
+        'libs/web/calendar/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-care-data-access': path.resolve(
+        root,
+        'libs/web/care/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-catalog-data-access': path.resolve(
+        root,
+        'libs/web/catalog/data-access/src/index.ts',
+      ),
+      '@hedgerow/web-shared-util': path.resolve(root, 'libs/web/shared/util/src/index.ts'),
       '@hedgerow/web-shared-ui/testing': path.resolve(root, 'libs/web/shared/ui/src/testing.ts'),
       '@hedgerow/web-shared-ui': path.resolve(root, 'libs/web/shared/ui/src/index.ts'),
       '@hedgerow/web-shared-data-access': path.resolve(

@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { plantName } from '@hedgerow/shared-types';
 import { RouterLink } from '@angular/router';
 import type { FavoriteListItemDto } from '@hedgerow/shared-types';
-import { FavoritesApiService } from './favorites-api.service';
+import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
 
 @Component({
   standalone: true,

@@ -65,7 +65,10 @@ areas through its API services, its caches, and its offline queues.
    `ui` still may not use `data-access`, so a presentational component never
    calls the API. The web's `data-access` libraries take the existing
    `data-access` layer: like the plant providers, they talk to an outside
-   service, here the API.
+   service, here the API. `data-access` may use `domain`: the planner's draft
+   checks a layout with the layout rules, and the offline reminders queue
+   derives reminders as the API does. Adapters depending on the domain is the
+   direction AGENTS.md asks for.
 5. **The browser boundary** (amends ADR 0053, decision 6). Libraries that only
    run on the server are tagged `platform:node`: `database`, the five
    persistence libraries, `plant-provider`, and `catalog-pipeline`. Lint

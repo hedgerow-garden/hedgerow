@@ -9,8 +9,8 @@ import type {
   SeasonalWindowDto,
 } from '@hedgerow/shared-types';
 import { formatMonthDay, NoticeService } from '@hedgerow/web-shared-ui';
-import { CalendarApiService } from '../gardens/calendar-api.service';
-import { GardensApiService } from '../gardens/gardens-api.service';
+import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];

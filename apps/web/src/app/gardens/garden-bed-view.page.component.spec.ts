@@ -8,14 +8,12 @@ import type {
   SoilTestDto,
 } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
-import { PlantsApiService } from '../plants/plants-api.service';
+import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { GardenBedViewPage } from './garden-bed-view.page';
-import { GardensApiService } from './gardens-api.service';
-import { LayoutApiService } from './layout-api.service';
-import { PestSightingsApiService } from './pest-sightings-api.service';
-import { PlannerDraftService } from './planner-draft.service';
-import { PlantingsApiService } from './plantings-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
+import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const planting = (

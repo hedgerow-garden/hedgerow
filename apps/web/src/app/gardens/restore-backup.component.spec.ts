@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NoticeService } from '@hedgerow/web-shared-ui';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { RestoreBackup } from './restore-backup';
 
 function render(restore: (file: unknown) => Promise<unknown>) {

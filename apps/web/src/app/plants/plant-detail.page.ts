@@ -5,8 +5,7 @@ import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedge
 import type { CatalogCompanionDto, PlantDetailDto, PlantVarietyDto } from '@hedgerow/shared-types';
 import { plantName, ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
-import { PlantsApiService } from './plants-api.service';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
+import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
 import { SowingTimeline } from './sowing-timeline';
 import { PestGuidance } from './pest-guidance';

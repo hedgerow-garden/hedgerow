@@ -28,7 +28,7 @@ import {
   type PlantSummaryDto,
 } from '@hedgerow/shared-types';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
+import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
 import { PlantPicker } from '../plants/plant-picker';
 import { EmptyState, NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
 

@@ -4,7 +4,7 @@ import type { GardenDetailDto, GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { GardenMembersSection } from './garden-members.section';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const garden = (myRole: GardenRole): GardenDetailDto =>

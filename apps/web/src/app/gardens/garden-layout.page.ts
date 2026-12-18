@@ -43,10 +43,9 @@ import { AreaPanel, type AreaBed } from './area-panel';
 import { LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from './season-picker';
-import { LayoutApiService } from './layout-api.service';
-import { PlannerDraftService } from './planner-draft.service';
-import { PlantingsApiService } from './plantings-api.service';
-import { GardensApiService, OnlineRequiredError } from './gardens-api.service';
+import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
+import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { EmptyState, NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 

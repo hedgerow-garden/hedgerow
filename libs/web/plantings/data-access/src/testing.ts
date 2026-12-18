@@ -1,4 +1,4 @@
-import type { ClientPlanting } from './plantings-offline.queue';
+import type { ClientPlanting } from './lib/plantings-offline.queue';
 
 /** A planting for component tests. */
 export const planting = (over: Partial<ClientPlanting> = {}): ClientPlanting => ({

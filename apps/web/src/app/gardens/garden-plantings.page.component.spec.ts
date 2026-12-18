@@ -2,13 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
-import { PlantsApiService } from '../plants/plants-api.service';
+import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { GardenPlantingsPage, repeatMessage } from './garden-plantings.page';
-import { planting } from './planting.testing';
-import { PlantingsApiService } from './plantings-api.service';
-import type { ClientPlantingList } from './plantings-offline.queue';
+import { planting } from '@hedgerow/web-plantings-data-access/testing';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
+import type { ClientPlantingList } from '@hedgerow/web-plantings-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const list = (myRole: GardenRole = 'owner'): ClientPlantingList => ({

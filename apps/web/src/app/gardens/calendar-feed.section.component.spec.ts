@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarFeedSection } from './calendar-feed.section';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const TOKEN = 'a'.repeat(64);

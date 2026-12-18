@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
 /**
  * Settings: a member's calendar link for the property, to subscribe to its

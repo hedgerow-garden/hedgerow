@@ -10,9 +10,8 @@ import {
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs/operators';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
-import { GardensApiService } from './gardens/gardens-api.service';
-import { OpenPlanner } from './gardens/open-planner';
-import { staysOnPlanner } from './gardens/stays-on-planner';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import { OpenPlanner, staysOnPlanner } from '@hedgerow/web-planner-data-access';
 import { NoticeHost, NoticeService } from '@hedgerow/web-shared-ui';
 import { SOURCE_CODE_URL } from './source-link';
 

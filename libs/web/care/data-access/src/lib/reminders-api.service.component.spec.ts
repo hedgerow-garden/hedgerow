@@ -10,7 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ReminderItemDto, ReminderListDto } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardenRemindersCacheService, rainForDeviceDay } from './garden-reminders-cache.service';
-import { localIso } from '../today/today-groups';
+import { localIso } from '@hedgerow/web-shared-util';
 import { RemindersApiService, RemindersColdOfflineError } from './reminders-api.service';
 import { RemindersOfflineQueue, type ReminderQueueItem } from './reminders-offline.queue';
 

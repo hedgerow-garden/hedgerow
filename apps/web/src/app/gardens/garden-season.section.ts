@@ -2,8 +2,8 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
 import type { SeasonDto } from '@hedgerow/shared-types';
-import { CalendarApiService } from './calendar-api.service';
-import { GardensApiService } from './gardens-api.service';
+import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
 /** Settings: the open season, last year's review, and the household's companion pairs. */
 @Component({

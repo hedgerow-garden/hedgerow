@@ -65,6 +65,16 @@
       "@hedgerow/web-shared-ui": ["libs/web/shared/ui/src/index.ts"],
       "@hedgerow/web-shared-ui/testing": ["libs/web/shared/ui/src/testing.ts"],
       "@hedgerow/web-shared-data-access": ["libs/web/shared/data-access/src/index.ts"],
+      "@hedgerow/web-gardens-data-access": ["libs/web/gardens/data-access/src/index.ts"],
+      "@hedgerow/web-plantings-data-access/testing": [
+        "libs/web/plantings/data-access/src/testing.ts"
+      ],
+      "@hedgerow/web-plantings-data-access": ["libs/web/plantings/data-access/src/index.ts"],
+      "@hedgerow/web-planner-data-access": ["libs/web/planner/data-access/src/index.ts"],
+      "@hedgerow/web-calendar-data-access": ["libs/web/calendar/data-access/src/index.ts"],
+      "@hedgerow/web-care-data-access": ["libs/web/care/data-access/src/index.ts"],
+      "@hedgerow/web-catalog-data-access": ["libs/web/catalog/data-access/src/index.ts"],
+      "@hedgerow/web-shared-util": ["libs/web/shared/util/src/index.ts"],
       "@hedgerow/catalog-pipeline": ["libs/catalog-pipeline/src/index.ts"],
       "@hedgerow/garden-place": ["libs/garden-place/src/index.ts"],
       "@hedgerow/garden-place/embed-map": ["libs/garden-place/src/lib/embed-map.ts"]

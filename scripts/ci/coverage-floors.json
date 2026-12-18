@@ -1,6 +1,6 @@
 {
   "apps/api": 30,
-  "apps/web": 53,
+  "apps/web": 58,
   "libs/account-data": 100,
   "libs/auth": 100,
   "libs/care-data": 100,
@@ -22,6 +22,13 @@
   "libs/seasonal-plantings": 87,
   "libs/shared-types": 97,
   "libs/units": 100,
+  "libs/web/calendar/data-access": 10,
+  "libs/web/care/data-access": 65,
+  "libs/web/catalog/data-access": 48,
+  "libs/web/gardens/data-access": 12,
+  "libs/web/planner/data-access": 64,
+  "libs/web/plantings/data-access": 9,
   "libs/web/shared/data-access": 83,
-  "libs/web/shared/ui": 91
+  "libs/web/shared/ui": 91,
+  "libs/web/shared/util": 100
 }

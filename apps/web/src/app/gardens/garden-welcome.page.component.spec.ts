@@ -4,11 +4,11 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import type { GardenDetailDto, PlantListQueryDto, PlantSummaryDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
-import { PlantsApiService } from '../plants/plants-api.service';
-import { CalendarApiService } from './calendar-api.service';
+import { PlantsApiService } from '@hedgerow/web-catalog-data-access';
+import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
 import { GardenWelcomePage } from './garden-welcome.page';
-import { GardensApiService } from './gardens-api.service';
-import { PlantingsApiService } from './plantings-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const crop = (cropId: string, name: string): PlantSummaryDto => ({

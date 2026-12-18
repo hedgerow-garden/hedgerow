@@ -1,0 +1,16 @@
+{
+  "name": "web-gardens-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/gardens/data-access/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:data-access", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/gardens/data-access/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

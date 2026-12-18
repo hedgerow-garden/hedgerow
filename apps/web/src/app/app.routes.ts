@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
 import { adminGuard } from './admin/admin.guard';
-import { unsavedLayoutGuard } from './gardens/unsaved-layout';
+import { unsavedLayoutGuard } from '@hedgerow/web-planner-data-access';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'today' },

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { PestSightingDto } from '@hedgerow/shared-types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settled } from '@hedgerow/web-shared-ui/testing';
-import { PestSightingsApiService } from './pest-sightings-api.service';
+import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
 import { PestSightingsPanel } from './pest-sightings-panel';
 
 const sighting = (over: Partial<PestSightingDto>): PestSightingDto => ({

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LayoutApiService } from './layout-api.service';
 import { OpenPlanner } from './open-planner';
 import { PlannerDraftService } from './planner-draft.service';
-import { PlantingsApiService } from './plantings-api.service';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { unsavedLayoutGuard } from './unsaved-layout';
 
 const leave = (to: string) =>

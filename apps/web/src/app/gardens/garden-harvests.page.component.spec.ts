@@ -3,7 +3,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { HarvestTotalsDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { GardenHarvestsPage } from './garden-harvests.page';
-import { PlantingsApiService } from './plantings-api.service';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const season = (year: number, crops: HarvestTotalsDto['crops']): HarvestTotalsDto => ({
