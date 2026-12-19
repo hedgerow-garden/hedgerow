@@ -11,7 +11,7 @@ import {
 } from '@hedgerow/web-care-data-access';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
-import { waterNote } from './water-note';
+import { waterNote } from '@hedgerow/web-care-util';
 import { gramsFromInput, weightUnit } from '@hedgerow/units';
 @Component({
   standalone: true,

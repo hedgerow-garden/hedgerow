@@ -1,0 +1,16 @@
+{
+  "name": "web-calendar-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/calendar/feature/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:feature", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/calendar/feature/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

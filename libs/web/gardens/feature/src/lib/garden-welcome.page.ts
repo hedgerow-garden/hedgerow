@@ -11,7 +11,7 @@ import { localIso } from '@hedgerow/web-shared-util';
 import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
-import { starterCrops } from './starter-crops';
+import { starterCrops } from '@hedgerow/web-gardens-util';
 
 /**
  * A new property's first run: the climate its address gave it, a few easy

@@ -88,7 +88,15 @@
       "@hedgerow/web-admin-feature": ["libs/web/admin/feature/src/index.ts"],
       "@hedgerow/web-today-util": ["libs/web/today/util/src/index.ts"],
       "@hedgerow/web-today-data-access": ["libs/web/today/data-access/src/index.ts"],
-      "@hedgerow/web-today-feature": ["libs/web/today/feature/src/index.ts"]
+      "@hedgerow/web-today-feature": ["libs/web/today/feature/src/index.ts"],
+      "@hedgerow/web-gardens-util": ["libs/web/gardens/util/src/index.ts"],
+      "@hedgerow/web-gardens-feature": ["libs/web/gardens/feature/src/index.ts"],
+      "@hedgerow/web-calendar-feature": ["libs/web/calendar/feature/src/index.ts"],
+      "@hedgerow/web-care-util": ["libs/web/care/util/src/index.ts"],
+      "@hedgerow/web-care-feature": ["libs/web/care/feature/src/index.ts"],
+      "@hedgerow/web-care-feature-pest-sightings": [
+        "libs/web/care/feature-pest-sightings/src/index.ts"
+      ]
     },
     "esModuleInterop": true,
     "resolveJsonModule": true

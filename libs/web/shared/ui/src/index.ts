@@ -12,3 +12,4 @@ export { EmptyState } from './lib/empty-state';
 export { PlaceMarker } from './lib/place-marker';
 export { PlantIcon, plantIconFile } from './lib/plant-icon';
 export { CROP_ICONS } from './lib/crop-icons';
+export { SeasonPicker } from './lib/season-picker';

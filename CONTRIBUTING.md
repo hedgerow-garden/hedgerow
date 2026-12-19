@@ -454,7 +454,7 @@ machine does.
 | `apps/web-e2e` | `web-e2e` | type:e2e, scope:web |
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
-| `libs/web/shared/ui` | `web-shared-ui` | scope:web, layer:ui, platform:browser (notices, dates, empty states, plant icons; `/testing` has `settled`; ADR 0058) |
+| `libs/web/shared/ui` | `web-shared-ui` | scope:web, layer:ui, platform:browser (notices, dates, empty states, plant icons, the season picker; `/testing` has `settled`; ADR 0058) |
 | `libs/web/shared/data-access` | `web-shared-data-access` | scope:web, layer:data-access, platform:browser (the session and units, the route guards, the device store, error messages; ADR 0058) |
 | `libs/web/shared/util` | `web-shared-util` | scope:web, layer:util, platform:browser (`localIso`, `SOURCE_CODE_URL`; ADR 0058) |
 | `libs/web/gardens/data-access` | `web-gardens-data-access` | scope:web, layer:data-access, platform:browser (the properties API and its cache; ADR 0058) |
@@ -472,6 +472,12 @@ machine does.
 | `libs/web/today/feature` | `web-today-feature` | scope:web, layer:feature, platform:browser (the today page and reminder settings; ADR 0058) |
 | `libs/web/today/data-access` | `web-today-data-access` | scope:web, layer:data-access, platform:browser (the notifications API; ADR 0058) |
 | `libs/web/today/util` | `web-today-util` | scope:web, layer:util, platform:browser (grouping today's tasks; ADR 0058) |
+| `libs/web/gardens/feature` | `web-gardens-feature` | scope:web, layer:feature, platform:browser (the property list, detail, and welcome pages, with members, season, calendar link, backup, and danger sections; ADR 0058) |
+| `libs/web/gardens/util` | `web-gardens-util` | scope:web, layer:util, platform:browser (starter crops; ADR 0058) |
+| `libs/web/calendar/feature` | `web-calendar-feature` | scope:web, layer:feature, platform:browser (the calendar page; ADR 0058) |
+| `libs/web/care/feature` | `web-care-feature` | scope:web, layer:feature, platform:browser (the reminders page; ADR 0058) |
+| `libs/web/care/feature-pest-sightings` | `web-care-feature-pest-sightings` | scope:web, layer:feature, platform:browser (the pest sightings panel and form the bed page uses; ADR 0058) |
+| `libs/web/care/util` | `web-care-util` | scope:web, layer:util, platform:browser (the water note; ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |

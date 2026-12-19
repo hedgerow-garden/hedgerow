@@ -38,13 +38,7 @@ export default defineConfig({
     // files in shuffled order (--sequence.shuffle.files). The live suites keep
     // one worker per file.
     isolate: process.env['E2E_LIVE'] === '1',
-    include: [
-      'libs/**/*.spec.ts',
-      'apps/api/**/*.spec.ts',
-      'apps/api-e2e/**/*.spec.ts',
-      'apps/web/src/app/gardens/starter-crops.spec.ts',
-      'apps/web/src/app/gardens/water-note.spec.ts',
-    ],
+    include: ['libs/**/*.spec.ts', 'apps/api/**/*.spec.ts', 'apps/api-e2e/**/*.spec.ts'],
     // Component specs need Angular's compiler: each web project's own `test`
     // target runs them (ADR 0058).
     exclude: ['**/node_modules/**', '**/*.component.spec.ts'],

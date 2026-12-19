@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { SeasonPicker } from './season-picker';
-import { settled } from '@hedgerow/web-shared-ui/testing';
+import { settled } from '../testing';
 
 describe('SeasonPicker', () => {
   it('offers this season and the next, and says which is picked (ADR 0040)', async () => {
