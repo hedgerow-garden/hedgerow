@@ -20,7 +20,7 @@ import type {
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
-import { nextTaskByGarden } from '../today/today-groups';
+import { nextTaskByGarden } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
 import { RestoreBackup } from './restore-backup';
 

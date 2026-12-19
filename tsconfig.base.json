@@ -82,7 +82,13 @@
       "@hedgerow/web-shared-util": ["libs/web/shared/util/src/index.ts"],
       "@hedgerow/catalog-pipeline": ["libs/catalog-pipeline/src/index.ts"],
       "@hedgerow/garden-place": ["libs/garden-place/src/index.ts"],
-      "@hedgerow/garden-place/embed-map": ["libs/garden-place/src/lib/embed-map.ts"]
+      "@hedgerow/garden-place/embed-map": ["libs/garden-place/src/lib/embed-map.ts"],
+      "@hedgerow/web-account-feature": ["libs/web/account/feature/src/index.ts"],
+      "@hedgerow/web-admin-data-access": ["libs/web/admin/data-access/src/index.ts"],
+      "@hedgerow/web-admin-feature": ["libs/web/admin/feature/src/index.ts"],
+      "@hedgerow/web-today-util": ["libs/web/today/util/src/index.ts"],
+      "@hedgerow/web-today-data-access": ["libs/web/today/data-access/src/index.ts"],
+      "@hedgerow/web-today-feature": ["libs/web/today/feature/src/index.ts"]
     },
     "esModuleInterop": true,
     "resolveJsonModule": true

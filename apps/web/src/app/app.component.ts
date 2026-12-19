@@ -13,7 +13,7 @@ import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { OpenPlanner, staysOnPlanner } from '@hedgerow/web-planner-data-access';
 import { NoticeHost, NoticeService } from '@hedgerow/web-shared-ui';
-import { SOURCE_CODE_URL } from './source-link';
+import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
 
 @Component({
   selector: 'og-root',

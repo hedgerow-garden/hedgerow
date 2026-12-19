@@ -22,6 +22,9 @@
   "libs/seasonal-plantings": 87,
   "libs/shared-types": 97,
   "libs/units": 100,
+  "libs/web/account/feature": 89,
+  "libs/web/admin/data-access": 100,
+  "libs/web/admin/feature": 96,
   "libs/web/calendar/data-access": 10,
   "libs/web/care/data-access": 65,
   "libs/web/catalog/data-access": 48,
@@ -31,7 +34,10 @@
   "libs/web/gardens/data-access": 12,
   "libs/web/planner/data-access": 64,
   "libs/web/plantings/data-access": 9,
-  "libs/web/shared/data-access": 83,
+  "libs/web/shared/data-access": 86,
   "libs/web/shared/ui": 91,
-  "libs/web/shared/util": 100
+  "libs/web/shared/util": 100,
+  "libs/web/today/data-access": 16,
+  "libs/web/today/feature": 45,
+  "libs/web/today/util": 100
 }

@@ -455,8 +455,8 @@ machine does.
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
 | `libs/units` | `units` | scope:shared, layer:util (lengths, temperatures, weights in the member's units) |
 | `libs/web/shared/ui` | `web-shared-ui` | scope:web, layer:ui, platform:browser (notices, dates, empty states, plant icons; `/testing` has `settled`; ADR 0058) |
-| `libs/web/shared/data-access` | `web-shared-data-access` | scope:web, layer:data-access, platform:browser (the session and units, the device store, error messages; ADR 0058) |
-| `libs/web/shared/util` | `web-shared-util` | scope:web, layer:util, platform:browser (`localIso`; ADR 0058) |
+| `libs/web/shared/data-access` | `web-shared-data-access` | scope:web, layer:data-access, platform:browser (the session and units, the route guards, the device store, error messages; ADR 0058) |
+| `libs/web/shared/util` | `web-shared-util` | scope:web, layer:util, platform:browser (`localIso`, `SOURCE_CODE_URL`; ADR 0058) |
 | `libs/web/gardens/data-access` | `web-gardens-data-access` | scope:web, layer:data-access, platform:browser (the properties API and its cache; ADR 0058) |
 | `libs/web/plantings/data-access` | `web-plantings-data-access` | scope:web, layer:data-access, platform:browser (the plantings API, offline queue, plantings and layout caches; `/testing` has `planting`; ADR 0058) |
 | `libs/web/planner/data-access` | `web-planner-data-access` | scope:web, layer:data-access, platform:browser (the layout API, planner draft and save, unsaved-layout guard; ADR 0058) |
@@ -466,6 +466,12 @@ machine does.
 | `libs/web/catalog/feature` | `web-catalog-feature` | scope:web, layer:feature, platform:browser (the plant list, plant detail with its sowing timeline, and favorites pages; ADR 0058) |
 | `libs/web/catalog/feature-plant-picker` | `web-catalog-feature-plant-picker` | scope:web, layer:feature, platform:browser (the plant picker other areas use; ADR 0058) |
 | `libs/web/catalog/ui` | `web-catalog-ui` | scope:web, layer:ui, platform:browser (pest guidance; ADR 0058) |
+| `libs/web/account/feature` | `web-account-feature` | scope:web, layer:feature, platform:browser (the sign-in, password reset, and account pages; ADR 0058) |
+| `libs/web/admin/feature` | `web-admin-feature` | scope:web, layer:feature, platform:browser (the pipeline page; ADR 0058) |
+| `libs/web/admin/data-access` | `web-admin-data-access` | scope:web, layer:data-access, platform:browser (the pipeline API; ADR 0058) |
+| `libs/web/today/feature` | `web-today-feature` | scope:web, layer:feature, platform:browser (the today page and reminder settings; ADR 0058) |
+| `libs/web/today/data-access` | `web-today-data-access` | scope:web, layer:data-access, platform:browser (the notifications API; ADR 0058) |
+| `libs/web/today/util` | `web-today-util` | scope:web, layer:util, platform:browser (grouping today's tasks; ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |

@@ -7,7 +7,7 @@ import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { RemindersApiService } from '@hedgerow/web-care-data-access';
 import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
 import { ReminderSettings } from './reminder-settings';
-import { groupTodayTasks, type TodayGroup } from './today-groups';
+import { groupTodayTasks, type TodayGroup } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
 
 type Alert = NonNullable<TodayDto['alerts']>[number];

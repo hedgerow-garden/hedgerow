@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { RemindersApiService } from '@hedgerow/web-care-data-access';
-import { NotificationsApiService } from './notifications-api.service';
+import { NotificationsApiService } from '@hedgerow/web-today-data-access';
 import { TodayPage } from './today.page';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 

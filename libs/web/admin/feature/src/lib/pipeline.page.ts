@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import type { PipelineRunSourceDto, PipelineRunSummaryDto } from '@hedgerow/shared-types';
-import { PipelineApiService } from './pipeline-api.service';
+import { PipelineApiService } from '@hedgerow/web-admin-data-access';
 
 @Component({
   standalone: true,

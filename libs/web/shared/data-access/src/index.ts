@@ -9,3 +9,5 @@ export {
   recordDeviceOwner,
   type DeviceStoreName,
 } from './lib/device-data';
+export { authGuard } from './lib/auth.guard';
+export { adminGuard } from './lib/admin.guard';
