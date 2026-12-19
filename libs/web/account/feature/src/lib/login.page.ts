@@ -4,7 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NoticeService } from '@hedgerow/web-shared-ui';
-import { SOURCE_CODE_URL } from '../source-link';
+import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
 
 @Component({
   standalone: true,

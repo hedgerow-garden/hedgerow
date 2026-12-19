@@ -1,21 +1,20 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './auth/auth.guard';
-import { adminGuard } from './admin/admin.guard';
+import { adminGuard, authGuard } from '@hedgerow/web-shared-data-access';
 import { unsavedLayoutGuard } from '@hedgerow/web-planner-data-access';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'today' },
   {
     path: 'login',
-    loadComponent: () => import('./auth/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('@hedgerow/web-account-feature').then((m) => m.LoginPage),
   },
   {
     path: 'forgot-password',
-    loadComponent: () => import('./auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+    loadComponent: () => import('@hedgerow/web-account-feature').then((m) => m.ForgotPasswordPage),
   },
   {
     path: 'reset-password',
-    loadComponent: () => import('./auth/reset-password.page').then((m) => m.ResetPasswordPage),
+    loadComponent: () => import('@hedgerow/web-account-feature').then((m) => m.ResetPasswordPage),
   },
   {
     path: 'plants',
@@ -35,12 +34,12 @@ export const routes: Routes = [
   {
     path: 'account',
     canActivate: [authGuard],
-    loadComponent: () => import('./auth/account.page').then((m) => m.AccountPage),
+    loadComponent: () => import('@hedgerow/web-account-feature').then((m) => m.AccountPage),
   },
   {
     path: 'today',
     canActivate: [authGuard],
-    loadComponent: () => import('./today/today.page').then((m) => m.TodayPage),
+    loadComponent: () => import('@hedgerow/web-today-feature').then((m) => m.TodayPage),
   },
   {
     path: 'gardens',
@@ -100,7 +99,7 @@ export const routes: Routes = [
   {
     path: 'admin/pipeline',
     canActivate: [authGuard, adminGuard],
-    loadComponent: () => import('./admin/pipeline.page').then((m) => m.PipelinePage),
+    loadComponent: () => import('@hedgerow/web-admin-feature').then((m) => m.PipelinePage),
   },
   {
     path: 'gardens/:id',

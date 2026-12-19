@@ -46,8 +46,8 @@ areas through its API services, its caches, and its offline queues.
 
    | Area | From `apps/web/src/app` |
    |------|-------------------------|
-   | `shared` | `ui/`, the session and units from `auth/`, `device-data`, `settled` |
-   | `account` | sign-in, password reset, and account pages, and their guards |
+   | `shared` | `ui/`, the session and units from `auth/`, the route guards, `device-data`, `settled`, `source-link` |
+   | `account` | sign-in, password reset, and account pages |
    | `catalog` | `plants/`, `favorites/` |
    | `gardens` | the property list, detail, members, season, calendar link, backup, and welcome |
    | `planner` | the layout and bed pages, the plan canvas, and the planner draft |

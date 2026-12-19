@@ -42,7 +42,6 @@ export default defineConfig({
       'libs/**/*.spec.ts',
       'apps/api/**/*.spec.ts',
       'apps/api-e2e/**/*.spec.ts',
-      'apps/web/src/app/today/today-groups.spec.ts',
       'apps/web/src/app/gardens/starter-crops.spec.ts',
       'apps/web/src/app/gardens/water-note.spec.ts',
     ],
