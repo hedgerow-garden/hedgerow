@@ -4,9 +4,8 @@ import type { GardenLayoutDto, GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { GardenLayoutPage } from './garden-layout.page';
 import { GardenPlanCanvas } from './garden-plan-canvas';
-import { GardensApiService } from './gardens-api.service';
-import { LayoutApiService } from './layout-api.service';
-import { PlannerDraftService } from './planner-draft.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const layout = (myRole: GardenRole): GardenLayoutDto => ({

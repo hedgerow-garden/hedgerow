@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 import { GardenRemindersPage } from './garden-reminders.page';
-import { PlantingsApiService } from './plantings-api.service';
-import { RemindersApiService } from './reminders-api.service';
-import type { ClientReminderList } from './reminders-offline.queue';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
+import { RemindersApiService } from '@hedgerow/web-care-data-access';
+import type { ClientReminderList } from '@hedgerow/web-care-data-access';
 
 const scout = {
   plantingId: 'b1',

@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { TransplantListDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { PlantsApiService } from '../plants/plants-api.service';
+import { PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { GardenTransplantsPage } from './garden-transplants.page';
-import { GardensApiService } from './gardens-api.service';
-import { LayoutApiService } from './layout-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import { LayoutApiService } from '@hedgerow/web-planner-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const list: TransplantListDto = {

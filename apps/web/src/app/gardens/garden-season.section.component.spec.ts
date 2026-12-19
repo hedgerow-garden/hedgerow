@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import type { SeasonDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { NoticeService } from '@hedgerow/web-shared-ui';
-import { CalendarApiService } from './calendar-api.service';
+import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
 import { GardenSeasonSection } from './garden-season.section';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const season = (over: Partial<SeasonDto> = {}): SeasonDto => ({

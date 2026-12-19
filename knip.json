@@ -10,10 +10,18 @@
     "libs/*/src/index.ts",
     "libs/*/src/server.ts",
     "libs/*/src/testing.ts",
+    "libs/web/*/*/src/**/*.spec.ts",
+    "libs/web/*/*/src/index.ts",
+    "libs/web/*/*/src/testing.ts",
     "libs/database/drizzle.config.ts",
     "scripts/**/*.{js,mjs,ts}"
   ],
-  "project": ["apps/*/src/**/*.ts", "libs/*/src/**/*.ts", "scripts/**/*.{js,mjs}"],
+  "project": [
+    "apps/*/src/**/*.ts",
+    "libs/*/src/**/*.ts",
+    "libs/web/*/*/src/**/*.ts",
+    "scripts/**/*.{js,mjs}"
+  ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
     "@angular-devkit/core",

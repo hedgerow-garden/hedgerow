@@ -9,7 +9,7 @@ import type {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 import { PestSightingForm } from './pest-sighting-form';
-import { PestSightingsApiService } from './pest-sightings-api.service';
+import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
 
 const NO_CONTROLS = { cultural: [], physical: [], biological: [], organic: [], conventional: [] };
 

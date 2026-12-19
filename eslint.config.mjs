@@ -124,8 +124,15 @@ export default tseslint.config(
               onlyDependOnLibsWithTags: ['layer:types', 'layer:util'],
             },
             {
+              // Adapters point inward: the web's API services and offline
+              // queues apply the pure domain rules (ADR 0058).
               sourceTag: 'layer:data-access',
-              onlyDependOnLibsWithTags: ['layer:types', 'layer:util', 'layer:data-access'],
+              onlyDependOnLibsWithTags: [
+                'layer:types',
+                'layer:util',
+                'layer:data-access',
+                'layer:domain',
+              ],
             },
             {
               sourceTag: 'layer:persistence',

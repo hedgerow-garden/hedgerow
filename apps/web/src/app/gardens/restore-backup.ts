@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
 /** The largest backup the server takes (apps/api main.ts). */
 const MAX_BYTES = 50_000_000;

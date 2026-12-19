@@ -3,10 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import type { CatalogCompanionDto, PlantDetailDto, PlantPestDto } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
+import {
+  FavoritesApiService,
+  PlantsApiService,
+  withCompanionDefaults,
+} from '@hedgerow/web-catalog-data-access';
 import { PlantDetailPage } from './plant-detail.page';
-import { withCompanionDefaults } from './cached-detail';
-import { PlantsApiService } from './plants-api.service';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { settled } from '@hedgerow/web-shared-ui/testing';

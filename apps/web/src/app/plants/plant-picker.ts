@@ -13,7 +13,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import type { AreaKind, PlantSummaryDto, PlantType } from '@hedgerow/shared-types';
 import { PLANT_TYPES } from '@hedgerow/shared-types';
-import { PlantsApiService } from './plants-api.service';
+import { PlantsApiService } from '@hedgerow/web-catalog-data-access';
 
 @Component({
   selector: 'og-plant-picker',

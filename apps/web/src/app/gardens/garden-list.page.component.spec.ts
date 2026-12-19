@@ -3,7 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import type { GardenSummaryDto, TodayDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { GardenListPage } from './garden-list.page';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 const garden = (over: Partial<GardenSummaryDto> = {}): GardenSummaryDto => ({

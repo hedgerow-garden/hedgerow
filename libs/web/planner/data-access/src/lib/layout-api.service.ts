@@ -8,9 +8,11 @@ import type {
   TransplantListDto,
 } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
-import { GardenLayoutCacheService } from './garden-layout-cache.service';
-import { GardenPlantingsCacheService } from './garden-plantings-cache.service';
-import { OnlineRequiredError } from './gardens-api.service';
+import {
+  GardenLayoutCacheService,
+  GardenPlantingsCacheService,
+} from '@hedgerow/web-plantings-data-access';
+import { OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 
 const API = '/api';
 

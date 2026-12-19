@@ -2,7 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { GardenDetailDto, GardenRole } from '@hedgerow/shared-types';
 import { NoticeService } from '@hedgerow/web-shared-ui';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 
 /** Settings: who shares the property, their roles, and inviting someone. */

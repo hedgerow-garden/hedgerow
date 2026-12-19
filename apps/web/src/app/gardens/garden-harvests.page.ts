@@ -5,7 +5,7 @@ import type { HarvestTotalsDto } from '@hedgerow/shared-types';
 import { EmptyState, formatDay } from '@hedgerow/web-shared-ui';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { harvestAmount } from './harvest-amount';
-import { PlantingsApiService } from './plantings-api.service';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 
 /** What a property's crops yielded in a season, by crop (ADR 0038). */
 @Component({

@@ -14,13 +14,14 @@ import type {
   SeasonalWindowDto,
 } from '@hedgerow/shared-types';
 import { allowsPlant, PLANT_TYPES, type AreaKind } from '@hedgerow/shared-types';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
+import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
 import { PlantPicker } from '../plants/plant-picker';
-import { CalendarApiService } from './calendar-api.service';
+import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
 import { SeasonPicker } from './season-picker';
-import { PlantingsApiService } from './plantings-api.service';
-import { GardensApiService } from './gardens-api.service';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
+import { localIso } from '@hedgerow/web-shared-util';
 @Component({
   standalone: true,
   imports: [FormsModule, PlantPicker, RouterLink, SeasonPicker],
@@ -373,12 +374,6 @@ export class GardenCalendarPage implements OnInit {
       this.error.set(errorMessage(err, 'Could not update calendar'));
     }
   }
-}
-
-function localIso(date = new Date()): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function compareEntries(a: CalendarEntryDto, b: CalendarEntryDto, today: Date): number {

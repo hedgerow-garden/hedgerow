@@ -7,9 +7,9 @@ import type {
   PlantPestDto,
 } from '@hedgerow/shared-types';
 import { PestGuidance } from '../plants/pest-guidance';
-import { localIso } from '../today/today-groups';
+import { localIso } from '@hedgerow/web-shared-util';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
-import { PestSightingsApiService } from './pest-sightings-api.service';
+import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
 
 /** How bad a sighting was, in the words the form offers (ADR 0051). */
 export const SEVERITY_LABELS: Record<PestSeverity, string> = {

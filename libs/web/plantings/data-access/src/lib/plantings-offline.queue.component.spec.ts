@@ -1,6 +1,6 @@
 import type { PlantingListDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
-import { planting } from './planting.testing';
+import { planting } from '../testing';
 import { PlantingsOfflineQueue, type QueueItem } from './plantings-offline.queue';
 
 describe('PlantingsOfflineQueue.overlay', () => {

@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { PlantSummaryDto, TrayDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
-import { PlantsApiService } from '../plants/plants-api.service';
+import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { PlantingAddSection, type PlantToAdd } from './planting-add.section';
 import { settled } from '@hedgerow/web-shared-ui/testing';

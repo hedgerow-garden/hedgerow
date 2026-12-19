@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { ReminderListDto, ReminderMutationDto } from '@hedgerow/shared-types';
 import { apiMessage, AuthApiService, UserFacingError } from '@hedgerow/web-shared-data-access';
-import { localIso } from '../today/today-groups';
+import { localIso } from '@hedgerow/web-shared-util';
 import { GardenRemindersCacheService } from './garden-reminders-cache.service';
 import {
   RemindersOfflineQueue,

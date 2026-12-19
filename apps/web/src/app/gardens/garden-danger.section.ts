@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import type { GardenDetailDto } from '@hedgerow/shared-types';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { NoticeService } from '@hedgerow/web-shared-ui';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
 /** Settings: leave a property you were invited to, or delete one you own. */
 @Component({

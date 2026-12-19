@@ -9,10 +9,10 @@ import {
   placementNotes,
   restoreLayout,
 } from '@hedgerow/garden-layout';
-import { OnlineRequiredError } from './gardens-api.service';
+import { OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { LayoutApiService } from './layout-api.service';
 import { OpenPlanner } from './open-planner';
-import { PlantingsApiService } from './plantings-api.service';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { freshLayoutApplies, mergeWaitingTransplants, savePlannerDraft } from './planner-save';
 import { apiMessage } from '@hedgerow/web-shared-data-access';
 

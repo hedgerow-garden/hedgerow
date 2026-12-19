@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import type { CalendarAddDto, CalendarDto } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardenCalendarCacheService } from './garden-calendar-cache.service';
-import { OnlineRequiredError } from './gardens-api.service';
+import { OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 
 const API = '/api';
 

@@ -7,8 +7,7 @@ import type {
   AreaKind,
 } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { FavoritesApiService } from '../favorites/favorites-api.service';
-import { PlantsApiService } from '../plants/plants-api.service';
+import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { BedPlantPanel } from './bed-plant-panel';
 import { settled } from '@hedgerow/web-shared-ui/testing';

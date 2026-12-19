@@ -1,0 +1,29 @@
+{
+  "name": "web-care-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/care/data-access/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:data-access", "platform:browser"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "tsConfig": "libs/web/care/data-access/tsconfig.spec.json",
+        "runner": "vitest",
+        "include": ["**/*.component.spec.ts"],
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["json"]
+      },
+      "outputs": ["{workspaceRoot}/coverage/web-care-data-access"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/care/data-access/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

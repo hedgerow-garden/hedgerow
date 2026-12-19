@@ -1,6 +1,6 @@
 import type { TodayTaskDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
-import { groupTodayTasks, localIso, nextTaskByGarden } from './today-groups';
+import { groupTodayTasks, nextTaskByGarden } from './today-groups';
 
 const task = (gardenId: string, kind: TodayTaskDto['kind'], title: string): TodayTaskDto => ({
   gardenId,
@@ -22,10 +22,6 @@ describe('groupTodayTasks', () => {
     expect(groups[0]!.due.map((t) => t.title)).toEqual(['Harvest Radish', 'Water Basil']);
     expect(groups[0]!.start.map((t) => t.title)).toEqual(['Start Tomato']);
     expect(groups[1]!.due).toEqual([]);
-  });
-
-  it('formats the local day', () => {
-    expect(localIso(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });
 

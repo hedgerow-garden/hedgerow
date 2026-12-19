@@ -4,7 +4,7 @@ import type { GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { GardenDangerSection } from './garden-danger.section';
-import { GardensApiService } from './gardens-api.service';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render(myRole: GardenRole, api: Partial<GardensApiService>) {

@@ -19,8 +19,8 @@ import { CalendarFeedSection } from './calendar-feed.section';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardenMembersSection } from './garden-members.section';
 import { GardenSeasonSection } from './garden-season.section';
-import { GardensApiService, OnlineRequiredError } from './gardens-api.service';
-import { PlannerDraftService } from './planner-draft.service';
+import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
+import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 @Component({
   standalone: true,
   imports: [

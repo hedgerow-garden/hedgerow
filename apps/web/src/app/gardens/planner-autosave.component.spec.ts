@@ -2,9 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { GardenLayoutDto, LayoutPlantingDto, LayoutPutDto } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
-import { LayoutApiService } from './layout-api.service';
-import { PlannerDraftService } from './planner-draft.service';
-import { PlantingsApiService } from './plantings-api.service';
+import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
+import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 
 const geometry = {
   originXInches: 0,

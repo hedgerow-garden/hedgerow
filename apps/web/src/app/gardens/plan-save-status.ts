@@ -1,5 +1,5 @@
 import { Component, HostListener, inject } from '@angular/core';
-import { PlannerDraftService } from './planner-draft.service';
+import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 
 /**
  * The plan saves itself; this says where that stands, offers Retry when a save
