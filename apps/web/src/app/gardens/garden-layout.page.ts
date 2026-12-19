@@ -42,7 +42,7 @@ import { LayoutBedInspector, type BedSettingsPatch } from './layout-bed-inspecto
 import { AreaPanel, type AreaBed } from './area-panel';
 import { LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
 import { PlanSaveStatus } from './plan-save-status';
-import { SeasonPicker } from './season-picker';
+import { SeasonPicker } from '@hedgerow/web-shared-ui';
 import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';

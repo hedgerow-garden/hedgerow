@@ -14,7 +14,7 @@ import { formatDay, NoticeService } from '@hedgerow/web-shared-ui';
 import { PlantingAddSection, type PlantToAdd } from './planting-add.section';
 import { PlantingEditor } from './planting-editor';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
-import { SeasonPicker } from './season-picker';
+import { SeasonPicker } from '@hedgerow/web-shared-ui';
 import type {
   ClientPlanting,
   ClientPlantingList,

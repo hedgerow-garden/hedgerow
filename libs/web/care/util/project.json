@@ -1,0 +1,16 @@
+{
+  "name": "web-care-util",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/care/util/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:util", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/care/util/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

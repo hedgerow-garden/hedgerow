@@ -44,18 +44,17 @@ export const routes: Routes = [
   {
     path: 'gardens',
     canActivate: [authGuard],
-    loadComponent: () => import('./gardens/garden-list.page').then((m) => m.GardenListPage),
+    loadComponent: () => import('@hedgerow/web-gardens-feature').then((m) => m.GardenListPage),
   },
   {
     path: 'gardens/:id/reminders',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./gardens/garden-reminders.page').then((m) => m.GardenRemindersPage),
+    loadComponent: () => import('@hedgerow/web-care-feature').then((m) => m.GardenRemindersPage),
   },
   {
     path: 'gardens/:id/calendar',
     canActivate: [authGuard],
-    loadComponent: () => import('./gardens/garden-calendar.page').then((m) => m.GardenCalendarPage),
+    loadComponent: () => import('@hedgerow/web-calendar-feature').then((m) => m.GardenCalendarPage),
   },
   {
     path: 'gardens/:id/harvests',
@@ -89,12 +88,12 @@ export const routes: Routes = [
   {
     path: 'gardens/:id/welcome',
     canActivate: [authGuard],
-    loadComponent: () => import('./gardens/garden-welcome.page').then((m) => m.GardenWelcomePage),
+    loadComponent: () => import('@hedgerow/web-gardens-feature').then((m) => m.GardenWelcomePage),
   },
   {
     path: 'gardens/:id/configure',
     canActivate: [authGuard],
-    loadComponent: () => import('./gardens/garden-detail.page').then((m) => m.GardenDetailPage),
+    loadComponent: () => import('@hedgerow/web-gardens-feature').then((m) => m.GardenDetailPage),
   },
   {
     path: 'admin/pipeline',
