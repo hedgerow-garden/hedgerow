@@ -8,7 +8,7 @@ import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { NoticeService, PlantIcon } from '@hedgerow/web-shared-ui';
 import { SowingTimeline } from './sowing-timeline';
-import { PestGuidance } from './pest-guidance';
+import { PestGuidance } from '@hedgerow/web-catalog-ui';
 import { rootstockGrowthFacts } from '@hedgerow/garden-layout';
 
 const EVIDENCE_LABELS: Record<CatalogCompanionDto['evidence'], string> = {

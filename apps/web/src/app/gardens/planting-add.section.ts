@@ -8,7 +8,7 @@ import {
   type TrayDto,
 } from '@hedgerow/shared-types';
 import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
-import { PlantPicker } from '../plants/plant-picker';
+import { PlantPicker } from '@hedgerow/web-catalog-feature-plant-picker';
 import { NoticeService } from '@hedgerow/web-shared-ui';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 

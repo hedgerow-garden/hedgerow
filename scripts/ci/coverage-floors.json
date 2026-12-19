@@ -1,6 +1,6 @@
 {
   "apps/api": 30,
-  "apps/web": 58,
+  "apps/web": 56,
   "libs/account-data": 100,
   "libs/auth": 100,
   "libs/care-data": 100,
@@ -25,6 +25,9 @@
   "libs/web/calendar/data-access": 10,
   "libs/web/care/data-access": 65,
   "libs/web/catalog/data-access": 48,
+  "libs/web/catalog/feature": 80,
+  "libs/web/catalog/feature-plant-picker": 82,
+  "libs/web/catalog/ui": 100,
   "libs/web/gardens/data-access": 12,
   "libs/web/planner/data-access": 64,
   "libs/web/plantings/data-access": 9,

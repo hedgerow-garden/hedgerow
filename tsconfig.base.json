@@ -74,6 +74,11 @@
       "@hedgerow/web-calendar-data-access": ["libs/web/calendar/data-access/src/index.ts"],
       "@hedgerow/web-care-data-access": ["libs/web/care/data-access/src/index.ts"],
       "@hedgerow/web-catalog-data-access": ["libs/web/catalog/data-access/src/index.ts"],
+      "@hedgerow/web-catalog-feature": ["libs/web/catalog/feature/src/index.ts"],
+      "@hedgerow/web-catalog-feature-plant-picker": [
+        "libs/web/catalog/feature-plant-picker/src/index.ts"
+      ],
+      "@hedgerow/web-catalog-ui": ["libs/web/catalog/ui/src/index.ts"],
       "@hedgerow/web-shared-util": ["libs/web/shared/util/src/index.ts"],
       "@hedgerow/catalog-pipeline": ["libs/catalog-pipeline/src/index.ts"],
       "@hedgerow/garden-place": ["libs/garden-place/src/index.ts"],
