@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import type { PlantSummaryDto, ReminderItemDto, TransplantListDto } from '@hedgerow/shared-types';
 import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
-import { PlantPicker } from '../plants/plant-picker';
+import { PlantPicker } from '@hedgerow/web-catalog-feature-plant-picker';
 import { RemindersApiService } from '@hedgerow/web-care-data-access';
 import { OnlineRequiredError, GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';

@@ -34,6 +34,14 @@ areas through its API services, its caches, and its offline queues.
 
    A library lives in `libs/web/<area>/<kind>`. Its Nx project is
    `web-<area>-<kind>`, and its import path is `@hedgerow/web-<area>-<kind>`.
+
+   A feature component that another area uses, such as the plant picker, gets
+   a feature library of its own: `libs/web/<area>/feature-<name>`, project
+   `web-<area>-feature-<name>`. The routes lazy-load the area's `feature`
+   library, and Nx's boundary rule forbids a static import of a library that
+   is lazy-loaded, because the import would pull it into the eager bundle. This
+   is the split Nx documents for reused features. It is amended here because
+   catalog, the first feature area to move, needed it.
 2. **Areas.**
 
    | Area | From `apps/web/src/app` |

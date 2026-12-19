@@ -1,0 +1,16 @@
+{
+  "name": "web-catalog-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/catalog/ui/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:ui", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/catalog/ui/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

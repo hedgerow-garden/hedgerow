@@ -463,6 +463,9 @@ machine does.
 | `libs/web/calendar/data-access` | `web-calendar-data-access` | scope:web, layer:data-access, platform:browser (the calendar API and its cache; ADR 0058) |
 | `libs/web/care/data-access` | `web-care-data-access` | scope:web, layer:data-access, platform:browser (the reminders and pest sightings APIs, reminders cache and offline queue; ADR 0058) |
 | `libs/web/catalog/data-access` | `web-catalog-data-access` | scope:web, layer:data-access, platform:browser (the plants and favorites APIs, catalog cache; ADR 0058) |
+| `libs/web/catalog/feature` | `web-catalog-feature` | scope:web, layer:feature, platform:browser (the plant list, plant detail with its sowing timeline, and favorites pages; ADR 0058) |
+| `libs/web/catalog/feature-plant-picker` | `web-catalog-feature-plant-picker` | scope:web, layer:feature, platform:browser (the plant picker other areas use; ADR 0058) |
+| `libs/web/catalog/ui` | `web-catalog-ui` | scope:web, layer:ui, platform:browser (pest guidance; ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |
@@ -491,7 +494,9 @@ library takes a scope and a layer from there. Libraries that run only on the
 server (`database`, the `*-data` libraries, `plant-provider`,
 `catalog-pipeline`) are also `platform:node`, and no
 `platform:browser` project may depend on one. Web code goes in
-`libs/web/<area>/<kind>` (`feature`, `ui`, `data-access`, or `util`; ADR 0058). Each has a `package.json` holding only
+`libs/web/<area>/<kind>` (`feature`, `ui`, `data-access`, or `util`; ADR 0058). A feature component other areas use gets its own
+`libs/web/<area>/feature-<name>`, since routes lazy-load the area's
+`feature` library and lint forbids a static import of it. Each has a `package.json` holding only
 `"sideEffects": false`, so a shell import from a library's barrel brings in
 only what it names, not the whole library, and the initial bundle stays in its
 budget. `npx nx graph` draws the

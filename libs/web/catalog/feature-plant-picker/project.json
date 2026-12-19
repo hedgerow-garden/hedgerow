@@ -1,0 +1,16 @@
+{
+  "name": "web-catalog-feature-plant-picker",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/catalog/feature-plant-picker/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:feature", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/catalog/feature-plant-picker/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

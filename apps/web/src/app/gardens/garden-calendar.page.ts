@@ -15,7 +15,7 @@ import type {
 } from '@hedgerow/shared-types';
 import { allowsPlant, PLANT_TYPES, type AreaKind } from '@hedgerow/shared-types';
 import { FavoritesApiService } from '@hedgerow/web-catalog-data-access';
-import { PlantPicker } from '../plants/plant-picker';
+import { PlantPicker } from '@hedgerow/web-catalog-feature-plant-picker';
 import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
 import { SeasonPicker } from './season-picker';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';

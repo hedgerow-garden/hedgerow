@@ -20,17 +20,17 @@ export const routes: Routes = [
   {
     path: 'plants',
     canActivate: [authGuard],
-    loadComponent: () => import('./plants/plant-list.page').then((m) => m.PlantListPage),
+    loadComponent: () => import('@hedgerow/web-catalog-feature').then((m) => m.PlantListPage),
   },
   {
     path: 'plants/:id',
     canActivate: [authGuard],
-    loadComponent: () => import('./plants/plant-detail.page').then((m) => m.PlantDetailPage),
+    loadComponent: () => import('@hedgerow/web-catalog-feature').then((m) => m.PlantDetailPage),
   },
   {
     path: 'favorites',
     canActivate: [authGuard],
-    loadComponent: () => import('./favorites/favorites-list.page').then((m) => m.FavoritesListPage),
+    loadComponent: () => import('@hedgerow/web-catalog-feature').then((m) => m.FavoritesListPage),
   },
   {
     path: 'account',

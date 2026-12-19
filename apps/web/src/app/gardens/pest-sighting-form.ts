@@ -6,7 +6,7 @@ import type {
   PestSightingDto,
   PlantPestDto,
 } from '@hedgerow/shared-types';
-import { PestGuidance } from '../plants/pest-guidance';
+import { PestGuidance } from '@hedgerow/web-catalog-ui';
 import { localIso } from '@hedgerow/web-shared-util';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
