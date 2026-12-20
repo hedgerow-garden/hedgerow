@@ -1,0 +1,16 @@
+{
+  "name": "web-plantings-util",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/plantings/util/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:util", "platform:browser"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/plantings/util/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

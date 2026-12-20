@@ -59,31 +59,32 @@ export const routes: Routes = [
   {
     path: 'gardens/:id/harvests',
     canActivate: [authGuard],
-    loadComponent: () => import('./gardens/garden-harvests.page').then((m) => m.GardenHarvestsPage),
+    loadComponent: () =>
+      import('@hedgerow/web-plantings-feature').then((m) => m.GardenHarvestsPage),
   },
   {
     path: 'gardens/:id/plantings',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./gardens/garden-plantings.page').then((m) => m.GardenPlantingsPage),
+      import('@hedgerow/web-plantings-feature').then((m) => m.GardenPlantingsPage),
   },
   {
     path: 'gardens/:id/layout/beds/:bedId',
     canActivate: [authGuard],
     canDeactivate: [unsavedLayoutGuard],
-    loadComponent: () => import('./gardens/garden-bed-view.page').then((m) => m.GardenBedViewPage),
+    loadComponent: () => import('@hedgerow/web-planner-feature').then((m) => m.GardenBedViewPage),
   },
   {
     path: 'gardens/:id/layout',
     canActivate: [authGuard],
     canDeactivate: [unsavedLayoutGuard],
-    loadComponent: () => import('./gardens/garden-layout.page').then((m) => m.GardenLayoutPage),
+    loadComponent: () => import('@hedgerow/web-planner-feature').then((m) => m.GardenLayoutPage),
   },
   {
     path: 'gardens/:id/transplants',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./gardens/garden-transplants.page').then((m) => m.GardenTransplantsPage),
+      import('@hedgerow/web-plantings-feature').then((m) => m.GardenTransplantsPage),
   },
   {
     path: 'gardens/:id/welcome',

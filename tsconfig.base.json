@@ -96,7 +96,11 @@
       "@hedgerow/web-care-feature": ["libs/web/care/feature/src/index.ts"],
       "@hedgerow/web-care-feature-pest-sightings": [
         "libs/web/care/feature-pest-sightings/src/index.ts"
-      ]
+      ],
+      "@hedgerow/web-planner-ui": ["libs/web/planner/ui/src/index.ts"],
+      "@hedgerow/web-planner-feature": ["libs/web/planner/feature/src/index.ts"],
+      "@hedgerow/web-plantings-util": ["libs/web/plantings/util/src/index.ts"],
+      "@hedgerow/web-plantings-feature": ["libs/web/plantings/feature/src/index.ts"]
     },
     "esModuleInterop": true,
     "resolveJsonModule": true

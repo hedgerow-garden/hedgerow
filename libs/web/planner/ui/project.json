@@ -1,0 +1,29 @@
+{
+  "name": "web-planner-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/planner/ui/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:web", "layer:ui", "platform:browser"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "tsConfig": "libs/web/planner/ui/tsconfig.spec.json",
+        "runner": "vitest",
+        "include": ["**/*.component.spec.ts"],
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["json"]
+      },
+      "outputs": ["{workspaceRoot}/coverage/web-planner-ui"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/web/planner/ui/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

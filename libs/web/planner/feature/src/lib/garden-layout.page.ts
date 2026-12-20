@@ -39,7 +39,7 @@ import {
   type NewPlot,
 } from './layout-add-forms';
 import { LayoutBedInspector, type BedSettingsPatch } from './layout-bed-inspector';
-import { AreaPanel, type AreaBed } from './area-panel';
+import { AreaPanel, type AreaBed } from '@hedgerow/web-planner-ui';
 import { LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from '@hedgerow/web-shared-ui';
