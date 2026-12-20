@@ -11,11 +11,13 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  originFromCenter,
+  areaSoilTestFor,
   drawableBeds,
-  clampSizeToPlot,
-  clampOriginToPlot,
-  bedPlanSize,
+  fitAreaToPlot,
+  fitBedToPlot,
+  originFromCenter,
+  withoutBed,
+  withSoilTest,
 } from '@hedgerow/garden-layout';
 import { rotateBed90 } from '@hedgerow/garden-layout/rotate';
 import type {
@@ -39,8 +41,7 @@ import {
   type NewPlot,
 } from './layout-add-forms';
 import { LayoutBedInspector, type BedSettingsPatch } from './layout-bed-inspector';
-import { AreaPanel, type AreaBed } from '@hedgerow/web-planner-ui';
-import { LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
+import { LayoutAreasList, LayoutBedsList, LayoutWalkwaysList } from './layout-lists';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from '@hedgerow/web-shared-ui';
 import { LayoutApiService, PlannerDraftService } from '@hedgerow/web-planner-data-access';
@@ -48,8 +49,6 @@ import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { EmptyState, NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
-
-const NO_AREA_BEDS: AreaBed[] = [];
 
 @Component({
   standalone: true,
@@ -67,220 +66,9 @@ const NO_AREA_BEDS: AreaBed[] = [];
     LayoutWalkwaysList,
     PlanSaveStatus,
     SeasonPicker,
-    AreaPanel,
+    LayoutAreasList,
   ],
-  template: `
-    <div class="planner">
-      <header class="page-head">
-        <div>
-          <og-place-marker
-            [gardenId]="gardenId"
-            [gardenName]="gardenName()"
-            current="Garden Overview"
-          />
-          <h2>Garden Overview</h2>
-          @if (!loading() && draft()?.currentSeasonYear; as current) {
-            <og-season-picker
-              [current]="current"
-              [shown]="draft()!.seasonYear ?? current"
-              (picked)="pickSeason($event)"
-            />
-          }
-        </div>
-        @if (!loading() && draft()) {
-          <div class="planner-toolbar">
-            <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
-            <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
-            <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
-            @if (canEdit()) {
-              <div class="add-menu">
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  aria-haspopup="true"
-                  [attr.aria-expanded]="addMenuOpen()"
-                  (click)="addMenuOpen.set(!addMenuOpen())"
-                >
-                  Add
-                </button>
-                @if (addMenuOpen()) {
-                  <div class="add-menu-list" role="group" aria-label="Add to the plan">
-                    <button type="button" aria-label="Add bed" (click)="startAdding('bed')">
-                      Bed
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Add vegetable garden"
-                      [disabled]="!areasLoaded()"
-                      (click)="addVegetable()"
-                    >
-                      Vegetable garden
-                    </button>
-                    <button type="button" aria-label="Add tree" (click)="addStation('tree')">
-                      Tree
-                    </button>
-                    <button type="button" aria-label="Add fruit row" (click)="addStation('berry')">
-                      Fruit row
-                    </button>
-                    <button type="button" aria-label="Add tray" (click)="startAdding('tray')">
-                      Tray
-                    </button>
-                    <button type="button" aria-label="Add walkway" (click)="startAdding('walkway')">
-                      Walkway
-                    </button>
-                  </div>
-                }
-              </div>
-              <og-plan-save-status />
-            }
-          </div>
-        }
-      </header>
-      @if (error()) {
-        <p class="error">{{ error() }}</p>
-      }
-      @if (status()) {
-        <p role="status">{{ status() }}</p>
-      }
-      @if (canEdit() && needsSite()) {
-        <p class="banner" role="status">
-          Set zone and frost dates so the calendar can show sow windows.
-          <a [routerLink]="['/gardens', gardenId, 'configure']">Set your site</a>
-        </p>
-      }
-      @if (loading()) {
-        <p class="muted">Loading…</p>
-      } @else if (!draft()) {
-        <p class="muted">Garden unavailable or not found.</p>
-      } @else {
-        <div class="planner-alerts">
-          @if (atGardenEdge()) {
-            <p role="status">At the garden edge</p>
-          }
-          @for (flag of flags(); track $index) {
-            <p class="needs-attention" role="status">
-              @if (flag.message) {
-                {{ flag.message }}
-              } @else if (flag.kind === 'spacing') {
-                Too close
-              } @else if (flag.kind === 'fit') {
-                Past the bed edge
-              } @else {
-                Spacing unavailable
-              }
-            </p>
-          }
-        </div>
-        <div class="planner-stage">
-          <og-garden-plan-canvas
-            [beds]="draft()!.beds"
-            [areas]="draft()!.areas"
-            [plantingAreas]="areas()"
-            [plantings]="draft()!.plantings"
-            [priorCrops]="draft()!.priorCrops ?? []"
-            [selectedId]="selectedId()"
-            [canEdit]="canEdit()"
-            [online]="online()"
-            [allowPlantingDrag]="false"
-            [showPlantingMarks]="false"
-            [allowBedGeometry]="true"
-            [planLabel]="'Garden plan'"
-            [viewKey]="'og-plan-view:' + gardenId"
-            [plotLengthInches]="plotLength()"
-            [plotWidthInches]="plotWidth()"
-            (focusBed)="editGeometry($event)"
-            (bedGeometry)="onBedGeometry($event)"
-            (areaGeometry)="onAreaGeometry($event)"
-            (gestureEnd)="refreshFlags()"
-            (offlineRequired)="onOfflineRequired()"
-          />
-          <aside class="planner-rail">
-            @if (canEdit() && addingNow() === 'bed') {
-              <og-layout-new-bed
-                [note]="draft()!.beds.length ? '' : emptyBedBody()"
-                [canCancel]="draft()!.beds.length > 0"
-                (create)="createBed($event)"
-                (cancelled)="adding.set(null)"
-              />
-            } @else if (canEdit() && addingNow() === 'tray') {
-              <form class="inspector" aria-label="New tray" (ngSubmit)="addTray()">
-                <h3>New tray</h3>
-                <label>
-                  Name
-                  <input [(ngModel)]="trayName" name="trayName" placeholder="Tray name" />
-                </label>
-                <div class="filters">
-                  <button type="submit" class="btn btn-primary">Create tray</button>
-                  <button type="button" class="btn btn-secondary" (click)="adding.set(null)">
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            } @else if (canEdit() && addingNow() === 'walkway') {
-              <og-layout-new-walkway (create)="createArea($event)" (cancelled)="adding.set(null)" />
-            } @else if (canEdit() && selectedBed(); as bed) {
-              <og-layout-bed-inspector
-                [bed]="bed"
-                [saved]="isSaved(bed)"
-                [deleting]="notices.busyMap().has('delete-bed')"
-                [areaSoilTest]="inheritedSoilTest(bed)"
-                [areas]="bedAreas()"
-                [moveToArea]="moveBed"
-                [saveSoilTest]="saveSoilTest"
-                [deleteSoilTest]="deleteSoilTest"
-                (settings)="saveBedSettings(bed, $event)"
-                (geometryChange)="patchSelected($event)"
-                (rotate)="rotateSelected()"
-                (remove)="deleteBed(bed)"
-                (done)="selectedId.set(null)"
-                (saveLayout)="planner.flush()"
-              />
-            }
-            @if (!draft()!.beds.length && !canEdit()) {
-              <og-empty-state title="No beds yet" [body]="emptyBedBody()" />
-            }
-            <og-layout-beds-list
-              [beds]="sizedBeds()"
-              [selectedId]="selectedId()"
-              [canEdit]="canEdit()"
-              (open)="openBed($event)"
-              (edit)="editGeometry($event)"
-            />
-            <og-layout-walkways-list
-              [areas]="draft()!.areas"
-              [canEdit]="canEdit()"
-              [deleting]="notices.busyMap().has('delete-area')"
-              (remove)="deleteArea($event)"
-            />
-            @if (areas().length || trays().length) {
-              <h3>Areas</h3>
-              <ul class="card-list">
-                @for (area of areas(); track area.id) {
-                  <li>
-                    <og-area-panel
-                      [area]="area"
-                      [canEdit]="canEdit()"
-                      [beds]="areaBeds(area.id)"
-                      [bedCount]="bedsIn(area.id)"
-                      [trayCount]="traysIn(area.id)"
-                      [soilTest]="areaSoilTest(area.id)"
-                      [saveTest]="saveAreaTest(area.id)"
-                      [removeTest]="deleteAreaTest(area.id)"
-                      (rename)="renamePlantingArea(area, $event)"
-                      (remove)="deletePlantingArea(area)"
-                    />
-                  </li>
-                }
-                @for (tray of trays(); track tray.id) {
-                  <li>{{ tray.name }}</li>
-                }
-              </ul>
-            }
-          </aside>
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './garden-layout.page.html',
 })
 export class GardenLayoutPage implements OnInit {
   private readonly api = inject(LayoutApiService);
@@ -441,59 +229,7 @@ export class GardenLayoutPage implements OnInit {
     }
   };
 
-  /** Bound per area once, so the panel's inputs stay stable across renders. */
-  private readonly areaSavers = new Map<string, (test: SoilTestCreateDto) => Promise<boolean>>();
-  private readonly areaRemovers = new Map<string, (test: SoilTestDto) => Promise<boolean>>();
-
-  saveAreaTest(areaId: string) {
-    let fn = this.areaSavers.get(areaId);
-    if (!fn) {
-      fn = (test) => this.saveSoilTest({ areaId }, test);
-      this.areaSavers.set(areaId, fn);
-    }
-    return fn;
-  }
-
-  deleteAreaTest(areaId: string) {
-    let fn = this.areaRemovers.get(areaId);
-    if (!fn) {
-      fn = (test) => this.deleteSoilTest({ areaId }, test);
-      this.areaRemovers.set(areaId, fn);
-    }
-    return fn;
-  }
-
-  /** Each area's beds, what grows in each, and any bed's own soil test. */
-  readonly bedsByArea = computed(() => {
-    const byArea = new Map<string, AreaBed[]>();
-    const d = this.draft();
-    if (!d) return byArea;
-    for (const bed of d.beds) {
-      if (!bed.areaId) continue;
-      const plants = [
-        ...new Set(d.plantings.filter((p) => p.bedId === bed.id).map((p) => p.commonName)),
-      ];
-      const list = byArea.get(bed.areaId) ?? [];
-      list.push({ id: bed.id, name: bed.name, plants, soilTest: bed.soilTest ?? null });
-      byArea.set(bed.areaId, list);
-    }
-    return byArea;
-  });
-
-  areaBeds(areaId: string): AreaBed[] {
-    return this.bedsByArea().get(areaId) ?? NO_AREA_BEDS;
-  }
-
-  /** How many beds of the plan are in this area. */
-  bedsIn(areaId: string): number {
-    return this.draft()?.beds.filter((bed) => bed.areaId === areaId).length ?? 0;
-  }
-
-  traysIn(areaId: string): number {
-    return this.trays().filter((tray) => tray.areaId === areaId).length;
-  }
-
-  async renamePlantingArea(area: PropertyAreaDto, name: string) {
+  async renamePlantingArea({ area, name }: { area: PropertyAreaDto; name: string }) {
     if (!this.guardMutate()) return;
     try {
       await this.gardensApi.renameArea(this.gardenId, area.id, name);
@@ -547,18 +283,13 @@ export class GardenLayoutPage implements OnInit {
     return this.areas().filter((area) => area.kind !== 'greenhouse');
   }
 
-  /** An area's latest soil test. */
-  areaSoilTest(areaId: string): SoilTestDto | null {
-    return this.draft()?.areaSoilTests?.find((t) => t.areaId === areaId) ?? null;
-  }
-
   /** The area test that applies to each bed without its own, by bed id. */
   private readonly inherited = computed(() => {
     const byBed = new Map<string, { name: string; test: SoilTestDto }>();
-    for (const bed of this.draft()?.beds ?? []) {
-      const area = this.areas().find((a) => a.id === bed.areaId);
-      const test = area ? this.areaSoilTest(area.id) : null;
-      if (area && test) byBed.set(bed.id, { name: area.name, test });
+    const d = this.draft();
+    for (const bed of d?.beds ?? []) {
+      const found = areaSoilTestFor(bed, this.areas(), d?.areaSoilTests);
+      if (found) byBed.set(bed.id, found);
     }
     return byBed;
   });
@@ -574,18 +305,7 @@ export class GardenLayoutPage implements OnInit {
   ) {
     const d = this.draft();
     if (!d) return;
-    if ('bedId' in owner) {
-      this.planner.setDraft({
-        ...d,
-        beds: d.beds.map((b) =>
-          b.id === owner.bedId ? { ...b, soilTest: next(b.soilTest ?? null) } : b,
-        ),
-      });
-    } else {
-      const others = (d.areaSoilTests ?? []).filter((t) => t.areaId !== owner.areaId);
-      const test = next(this.areaSoilTest(owner.areaId));
-      this.planner.setDraft({ ...d, areaSoilTests: test ? [...others, test] : others });
-    }
+    this.planner.setDraft(withSoilTest(d, owner, next));
     this.refreshFlags();
   }
 
@@ -792,7 +512,7 @@ export class GardenLayoutPage implements OnInit {
     const d = this.draft();
     if (!d) return;
     const inSaved = this.planner.isSavedArea(area.id);
-    const without = (l: GardenLayoutDto) => ({
+    const without = (l: GardenLayoutDto): GardenLayoutDto => ({
       ...l,
       areas: (l.areas ?? []).filter((a) => a.id !== area.id),
     });
@@ -874,60 +594,17 @@ export class GardenLayoutPage implements OnInit {
   }
 
   private placeBed(geo: BedGeometryDto, snapSize: boolean): BedGeometryDto {
-    const frame = this.configuredPlot();
-    if (!frame) return geo;
-    const plan = bedPlanSize(geo);
-    const size = snapSize
-      ? clampSizeToPlot(frame, geo.originXInches, geo.originYInches, plan.width, plan.height)
-      : { width: plan.width, height: plan.height };
-    const origin = clampOriginToPlot(
-      frame,
-      geo.originXInches,
-      geo.originYInches,
-      size.width,
-      size.height,
-    );
-    const rotated = geo.orientation === 90 || geo.orientation === 270;
-    return {
-      ...geo,
-      originXInches: origin.originXInches,
-      originYInches: origin.originYInches,
-      lengthInches: rotated ? size.height : size.width,
-      widthInches: rotated ? size.width : size.height,
-    };
+    return fitBedToPlot(geo, this.configuredPlot(), snapSize);
   }
 
+  /** A walkway kept inside the garden; its size snaps only when it changed. */
   private placeArea(area: LayoutAreaDto): LayoutAreaDto {
-    const frame = this.configuredPlot();
-    if (!frame) return area;
     const current = this.draft()?.areas.find((item) => item.id === area.id);
     const snapSize =
       !current ||
       current.lengthInches !== area.lengthInches ||
       current.widthInches !== area.widthInches;
-    const size = snapSize
-      ? clampSizeToPlot(
-          frame,
-          area.originXInches,
-          area.originYInches,
-          area.lengthInches,
-          area.widthInches,
-        )
-      : { width: area.lengthInches, height: area.widthInches };
-    const origin = clampOriginToPlot(
-      frame,
-      area.originXInches,
-      area.originYInches,
-      size.width,
-      size.height,
-    );
-    return {
-      ...area,
-      originXInches: origin.originXInches,
-      originYInches: origin.originYInches,
-      lengthInches: size.width,
-      widthInches: size.height,
-    };
+    return fitAreaToPlot(area, this.configuredPlot(), snapSize);
   }
 
   private fail(err: unknown) {
@@ -950,20 +627,4 @@ export class GardenLayoutPage implements OnInit {
       throw new OnlineRequiredError();
     }
   }
-}
-
-/**
- * A layout without a bed, as deleting it leaves things: plants sown in it go
- * with it, and transplants in it go back to waiting.
- */
-function withoutBed(layout: GardenLayoutDto, bedId: string): GardenLayoutDto {
-  const inBed = (p: GardenLayoutDto['plantings'][number]) =>
-    p.bedId === bedId || p.placement?.bedId === bedId;
-  return {
-    ...layout,
-    beds: layout.beds.filter((b) => b.id !== bedId),
-    plantings: layout.plantings
-      .filter((p) => !(p.startMethod === 'direct_seed' && inBed(p)))
-      .map((p) => (inBed(p) ? { ...p, bedId: null, placement: null } : p)),
-  };
 }
