@@ -22,4 +22,12 @@ runs:
     - name: Install dependencies
       if: inputs.install == 'true'
       shell: bash
-      run: npm ci
+      # A stalled install once used a job's whole budget (#493). Composite
+      # steps take no timeout-minutes, so each try gets five minutes here,
+      # and a stall is retried once; npm ci starts from a clean node_modules.
+      run: |
+        for try in 1 2; do
+          timeout --kill-after=30s 5m npm ci && exit 0
+          echo "::warning::npm ci failed or stalled (try $try of 2)"
+        done
+        exit 1
