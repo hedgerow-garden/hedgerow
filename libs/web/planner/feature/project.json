@@ -21,7 +21,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "eslint \"libs/web/planner/feature/**/*.ts\"",
+        "command": "eslint \"libs/web/planner/feature/**/*.ts\" \"libs/web/planner/feature/**/*.html\"",
         "cwd": "{workspaceRoot}"
       }
     }

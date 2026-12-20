@@ -125,6 +125,10 @@ export default defineConfig({
         root,
         'libs/garden-layout/src/lib/plan-drawing.ts',
       ),
+      '@hedgerow/garden-layout/plan-gestures': path.resolve(
+        root,
+        'libs/garden-layout/src/lib/plan-gestures.ts',
+      ),
       '@hedgerow/garden-layout/drop': path.resolve(root, 'libs/garden-layout/src/lib/drop.ts'),
       '@hedgerow/garden-layout/drawable-beds': path.resolve(
         root,
