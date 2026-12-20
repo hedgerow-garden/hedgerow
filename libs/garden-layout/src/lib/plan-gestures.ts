@@ -1,0 +1,318 @@
+import type {
+  BedGeometryDto,
+  LayoutAreaDto,
+  LayoutBedDto,
+  LayoutPlantingDto,
+} from '@hedgerow/shared-types';
+import { classifyGesture, hitTestPlan, type PlanHit } from './hit-test';
+import { originFromGrabOffset } from './origin';
+import { clampOriginToPlot, clampSizeToPlot, snapHalfFoot, type PlanFrame } from './plan-frame';
+import { bedPlanSize } from './rotate';
+
+type Point = { x: number; y: number };
+
+/**
+ * What a pointer drag on the plan is doing, from pointer down to pointer up.
+ * `start*` and `origin*` are in plan inches; a pan's `last*` is in screen
+ * pixels, as panning moves the view, not the plan.
+ */
+export type PlanDrag =
+  | { type: 'pan'; lastX: number; lastY: number }
+  /** A plant to place is chosen: pointer up places it, so the drag never pans. */
+  | { type: 'place-catalog' }
+  | { type: 'move-planting'; plantingId: string; before: LayoutPlantingDto }
+  | {
+      type: 'move-bed';
+      bedId: string;
+      startX: number;
+      startY: number;
+      originX: number;
+      originY: number;
+    }
+  | {
+      type: 'resize-bed';
+      bedId: string;
+      startX: number;
+      startY: number;
+      length: number;
+      width: number;
+      planWidth: number;
+      planHeight: number;
+    }
+  | {
+      type: 'move-area';
+      areaId: string;
+      startX: number;
+      startY: number;
+      originX: number;
+      originY: number;
+    }
+  | {
+      type: 'resize-area';
+      areaId: string;
+      startX: number;
+      startY: number;
+      length: number;
+      width: number;
+    };
+
+/** The plan and the pointer at the moment it goes down. */
+export interface DragStart {
+  /** Beds as drawn, a bed being dragged included. */
+  beds: LayoutBedDto[];
+  /** Walkway areas as drawn. */
+  areas: LayoutAreaDto[];
+  plantings: LayoutPlantingDto[];
+  /** Where the pointer went down, in plan inches. */
+  plan: Point;
+  /** Where the pointer went down, in screen pixels. */
+  client: Point;
+  /** How far from a corner a resize handle reaches, in plan inches. */
+  handleInches: number;
+  /** Whether the member may change the plan. */
+  canEdit: boolean;
+  online: boolean;
+  /** Whether beds and areas can be moved and resized on this view. */
+  allowBedGeometry: boolean;
+  /** Whether plantings can be dragged on this view. */
+  allowPlantingDrag: boolean;
+  /** Whether a plant to place is chosen. */
+  placing: boolean;
+}
+
+/**
+ * Which drag a pointer down on the plan starts.
+ *
+ * @returns `'offline'` when the drag would change the plan and the device is
+ *   offline, so nothing starts; `null` when the pointer hit something that is
+ *   no longer there.
+ */
+export function startDrag(at: DragStart): PlanDrag | 'offline' | null {
+  if (at.placing && at.allowPlantingDrag && at.canEdit) {
+    return at.online ? { type: 'place-catalog' } : 'offline';
+  }
+  const hit = hitTestPlan({
+    beds: at.beds,
+    plantings: at.plantings,
+    areas: at.allowBedGeometry ? at.areas : [],
+    point: at.plan,
+    handleInches: at.handleInches,
+    includePlantings: at.allowPlantingDrag,
+  });
+  if (!at.canEdit) {
+    // A viewer still clicks a bed to open it: a move that never moves.
+    const onBed = hit.kind === 'bed' || hit.kind === 'bed-handle';
+    return at.allowBedGeometry && onBed ? moveBed(at, hit.bedId) : panFrom(at);
+  }
+  if (classifyGesture(hit) !== 'pan' && !at.online) return 'offline';
+  return editorDrag(at, hit);
+}
+
+function panFrom(at: DragStart): PlanDrag {
+  return { type: 'pan', lastX: at.client.x, lastY: at.client.y };
+}
+
+/** What an editor's press on `hit` starts. */
+function editorDrag(at: DragStart, hit: PlanHit): PlanDrag | null {
+  const pan = panFrom(at);
+  switch (hit.kind) {
+    case 'empty':
+      return pan;
+    case 'planting': {
+      // Only hit when plantings can be dragged (includePlantings above).
+      const before = at.plantings.find((p) => p.id === hit.plantingId);
+      return before ? { type: 'move-planting', plantingId: before.id, before } : null;
+    }
+    case 'bed-handle':
+      return at.allowBedGeometry ? resizeBed(at, hit.bedId) : pan;
+    case 'bed':
+      return at.allowBedGeometry ? moveBed(at, hit.bedId) : pan;
+    case 'area-handle':
+      return at.allowBedGeometry ? resizeArea(at, hit.areaId) : pan;
+    case 'area':
+      return moveArea(at, hit.areaId);
+  }
+}
+
+function moveBed(at: DragStart, bedId: string): PlanDrag | null {
+  const geometry = at.beds.find((b) => b.id === bedId)?.geometry;
+  if (!geometry) return null;
+  return {
+    type: 'move-bed',
+    bedId,
+    startX: at.plan.x,
+    startY: at.plan.y,
+    originX: geometry.originXInches,
+    originY: geometry.originYInches,
+  };
+}
+
+function resizeBed(at: DragStart, bedId: string): PlanDrag | null {
+  const geometry = at.beds.find((b) => b.id === bedId)?.geometry;
+  if (!geometry) return null;
+  const size = bedPlanSize(geometry);
+  return {
+    type: 'resize-bed',
+    bedId,
+    startX: at.plan.x,
+    startY: at.plan.y,
+    length: geometry.lengthInches,
+    width: geometry.widthInches,
+    planWidth: size.width,
+    planHeight: size.height,
+  };
+}
+
+function moveArea(at: DragStart, areaId: string): PlanDrag | null {
+  const area = at.areas.find((a) => a.id === areaId);
+  if (!area) return null;
+  return {
+    type: 'move-area',
+    areaId,
+    startX: at.plan.x,
+    startY: at.plan.y,
+    originX: area.originXInches,
+    originY: area.originYInches,
+  };
+}
+
+function resizeArea(at: DragStart, areaId: string): PlanDrag | null {
+  const area = at.areas.find((a) => a.id === areaId);
+  if (!area) return null;
+  return {
+    type: 'resize-area',
+    areaId,
+    startX: at.plan.x,
+    startY: at.plan.y,
+    length: area.lengthInches,
+    width: area.widthInches,
+  };
+}
+
+/** The plan as a bed or area drag sees it. */
+export interface DragPlan {
+  /** Beds as saved, before this drag. */
+  beds: LayoutBedDto[];
+  /** Walkway areas as saved, before this drag. */
+  areas: LayoutAreaDto[];
+  /** The plot the shapes must stay inside. */
+  plot: PlanFrame;
+  canEdit: boolean;
+  allowBedGeometry: boolean;
+}
+
+/** Where a dragged bed or area would land, drawn until pointer up saves it. */
+export type DragPreview =
+  { kind: 'bed'; bedId: string; geometry: BedGeometryDto } | { kind: 'area'; area: LayoutAreaDto };
+
+/**
+ * Where the bed or area being moved or resized would land with the pointer at
+ * `pointer` (plan inches): snapped to the half foot and kept inside the plot.
+ *
+ * @returns `null` for a drag that moves no bed or area, or when the drag may
+ *   not change the plan.
+ */
+export function dragPreview(drag: PlanDrag, pointer: Point, plan: DragPlan): DragPreview | null {
+  switch (drag.type) {
+    case 'move-area':
+      return plan.canEdit ? movedArea(drag, pointer, plan) : null;
+    case 'resize-area':
+      return resizedArea(drag, pointer, plan);
+    case 'move-bed':
+      return plan.allowBedGeometry && plan.canEdit ? movedBed(drag, pointer, plan) : null;
+    case 'resize-bed':
+      return resizedBed(drag, pointer, plan);
+    default:
+      return null;
+  }
+}
+
+function movedArea(
+  drag: Extract<PlanDrag, { type: 'move-area' }>,
+  pointer: Point,
+  plan: DragPlan,
+): DragPreview | null {
+  const area = plan.areas.find((a) => a.id === drag.areaId);
+  if (!area) return null;
+  const origin = snappedOrigin(drag, pointer, plan.plot, {
+    width: area.lengthInches,
+    height: area.widthInches,
+  });
+  return { kind: 'area', area: { ...area, ...origin } };
+}
+
+function resizedArea(
+  drag: Extract<PlanDrag, { type: 'resize-area' }>,
+  pointer: Point,
+  plan: DragPlan,
+): DragPreview | null {
+  const area = plan.areas.find((a) => a.id === drag.areaId);
+  if (!area) return null;
+  const size = clampSizeToPlot(
+    plan.plot,
+    area.originXInches,
+    area.originYInches,
+    drag.length + (pointer.x - drag.startX),
+    drag.width + (pointer.y - drag.startY),
+  );
+  return { kind: 'area', area: { ...area, lengthInches: size.width, widthInches: size.height } };
+}
+
+function movedBed(
+  drag: Extract<PlanDrag, { type: 'move-bed' }>,
+  pointer: Point,
+  plan: DragPlan,
+): DragPreview | null {
+  const geometry = plan.beds.find((b) => b.id === drag.bedId)?.geometry;
+  if (!geometry) return null;
+  const origin = snappedOrigin(drag, pointer, plan.plot, bedPlanSize(geometry));
+  return { kind: 'bed', bedId: drag.bedId, geometry: { ...geometry, ...origin } };
+}
+
+function resizedBed(
+  drag: Extract<PlanDrag, { type: 'resize-bed' }>,
+  pointer: Point,
+  plan: DragPlan,
+): DragPreview | null {
+  const geometry = plan.beds.find((b) => b.id === drag.bedId)?.geometry;
+  if (!geometry) return null;
+  // A turned bed's length runs down the plan, so the pointer's x sizes its width.
+  const turned = geometry.orientation === 90 || geometry.orientation === 270;
+  const size = clampSizeToPlot(
+    plan.plot,
+    geometry.originXInches,
+    geometry.originYInches,
+    drag.planWidth + (pointer.x - drag.startX),
+    drag.planHeight + (pointer.y - drag.startY),
+  );
+  return {
+    kind: 'bed',
+    bedId: drag.bedId,
+    geometry: {
+      ...geometry,
+      lengthInches: turned ? size.height : size.width,
+      widthInches: turned ? size.width : size.height,
+    },
+  };
+}
+
+/** The grabbed point stays under the pointer, snapped and kept inside the plot. */
+function snappedOrigin(
+  drag: { startX: number; startY: number; originX: number; originY: number },
+  pointer: Point,
+  plot: PlanFrame,
+  size: { width: number; height: number },
+): { originXInches: number; originYInches: number } {
+  const next = originFromGrabOffset({
+    origin: { x: drag.originX, y: drag.originY },
+    grabbedAt: { x: drag.startX, y: drag.startY },
+    pointer,
+  });
+  return clampOriginToPlot(
+    plot,
+    snapHalfFoot(next.originXInches),
+    snapHalfFoot(next.originYInches),
+    size.width,
+    size.height,
+  );
+}

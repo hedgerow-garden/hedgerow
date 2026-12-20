@@ -55,6 +55,7 @@
       "@hedgerow/garden-layout/overview-labels": ["libs/garden-layout/src/lib/overview-labels.ts"],
       "@hedgerow/garden-layout/origin": ["libs/garden-layout/src/lib/origin.ts"],
       "@hedgerow/garden-layout/plan-drawing": ["libs/garden-layout/src/lib/plan-drawing.ts"],
+      "@hedgerow/garden-layout/plan-gestures": ["libs/garden-layout/src/lib/plan-gestures.ts"],
       "@hedgerow/garden-layout/catalog-drop": ["libs/garden-layout/src/lib/catalog-drop.ts"],
       "@hedgerow/care-reminders": ["libs/care-reminders/src/index.ts"],
       "@hedgerow/pest-sightings": ["libs/pest-sightings/src/index.ts"],
