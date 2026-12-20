@@ -18,10 +18,13 @@ import v8toIstanbul from 'v8-to-istanbul';
 
 const root = process.cwd();
 
-/** Only our own TypeScript sources count; bundled npm packages do not. */
+/**
+ * Only our own TypeScript sources count; bundled npm packages do not. Web
+ * libraries sit one folder deeper, in libs/web/<area>/<kind> (ADR 0058).
+ */
 export function isProjectSource(file, base = root) {
   const rel = path.relative(base, file).split(path.sep).join('/');
-  return /^(apps|libs)\/[^/]+\/src\/.+\.ts$/.test(rel) && !rel.endsWith('.spec.ts');
+  return /^(apps|libs)\/(web\/[^/]+\/)?[^/]+\/src\/.+\.ts$/.test(rel) && !rel.endsWith('.spec.ts');
 }
 
 function readJsonFiles(dir) {
@@ -165,6 +168,8 @@ async function selfcheck() {
     [true, '/r/apps/api/src/main.ts'],
     [true, '/r/libs/auth/src/lib/auth-service.ts'],
     [false, '/r/libs/auth/src/lib/auth-service.spec.ts'],
+    [true, '/r/libs/web/planner/feature/src/lib/garden-plan-canvas.ts'],
+    [false, '/r/libs/web/planner/feature/src/lib/plan-viewport.spec.ts'],
     [false, '/r/node_modules/@nestjs/core/index.js'],
     [false, '/r/apps/api-e2e/README.md'],
   ];
