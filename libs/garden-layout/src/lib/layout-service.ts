@@ -8,7 +8,7 @@ import {
   type GardenLayoutDto,
   type LayoutBedDto,
   type GardenRole,
-  type LayoutAreaDto,
+  type LayoutWalkwayDto,
   type LayoutPlantingDto,
   type LayoutPutDto,
   type NamedRootstockDto,
@@ -27,7 +27,7 @@ import { evaluateLayout } from './evaluate-layout';
 import { spacingInchesFor } from './placement-notes';
 import type {
   LayoutAreaKinds,
-  LayoutAreaStore,
+  LayoutWalkwayStore,
   LayoutBedReader,
   LayoutGardenReader,
   LayoutPlantingReader,
@@ -36,10 +36,10 @@ import type {
   LayoutYears,
 } from './ports';
 
-function normalizeAreaName(raw: string): { name: string; nameNormalized: string } {
+function normalizeWalkwayName(raw: string): { name: string; nameNormalized: string } {
   const name = raw.trim();
-  if (!name) throw LAYOUT_ERRORS.areaNameRequired();
-  if (name.length > 120) throw LAYOUT_ERRORS.areaNameTooLong();
+  if (!name) throw LAYOUT_ERRORS.walkwayNameRequired();
+  if (name.length > 120) throw LAYOUT_ERRORS.walkwayNameTooLong();
   return { name, nameNormalized: name.toLowerCase() };
 }
 
@@ -50,18 +50,18 @@ export class LayoutService {
     // Layout writes go through `transaction` only, so these read.
     private readonly plantings: LayoutPlantingReader,
     private readonly beds: LayoutBedReader,
-    private readonly areas: LayoutAreaStore,
+    private readonly walkways: LayoutWalkwayStore,
     private readonly years: LayoutYears,
     private readonly soilTests: LayoutSoilTests,
     private readonly plantingAreas: LayoutAreaKinds,
-    /** A layout save writes beds, placements, and areas; all of it or none. */
+    /** A layout save writes beds, placements, and walkways; all of it or none. */
     private readonly transaction: Transaction<LayoutWrites>,
     private readonly gardens: LayoutGardenReader,
   ) {}
 
   /**
    * The plan of a season: the current one, or the next, which is planned
-   * while this one grows. Beds and areas are the property's and the same in
+   * while this one grows. Beds and walkways are the property's and the same in
    * both; plantings are the season's annuals and every perennial.
    *
    * @param season - The current season when left out.
@@ -96,10 +96,10 @@ export class LayoutService {
     // ponytail: bed geometry is shared, so resizing a bed in one season does
     // not re-check the other season's plants; checking both would need a
     // second evaluation.
-    const [bedRows, plantingRows, areaRows] = await Promise.all([
+    const [bedRows, plantingRows, walkwayRows] = await Promise.all([
       this.beds.listByGarden(gardenId),
       this.plantings.listAllForLayout(gardenId, seasons.query),
-      this.areas.listByGarden(gardenId),
+      this.walkways.listByGarden(gardenId),
     ]);
     const bedIds = new Set(bedRows.map((b) => b.id));
     const plantingIds = new Set(plantingRows.map((p) => p.id));
@@ -116,16 +116,17 @@ export class LayoutService {
       }
     }
 
-    const areaIdByName = new Map(areaRows.map((area) => [area.nameNormalized, area.id]));
+    const walkwayIdByName = new Map(walkwayRows.map((w) => [w.nameNormalized, w.id]));
     const seenNames = new Map<string, string>();
-    for (const area of dto.areas ?? []) {
-      const names = normalizeAreaName(area.name);
+    // The wire field stays `areas`, so saved drafts and older clients still load.
+    for (const walkway of dto.areas ?? []) {
+      const names = normalizeWalkwayName(walkway.name);
       const takenId = seenNames.get(names.nameNormalized);
-      if (takenId && takenId !== area.id) throw LAYOUT_ERRORS.areaNameTaken();
-      seenNames.set(names.nameNormalized, area.id);
-      const existingId = areaIdByName.get(names.nameNormalized);
-      if (existingId && existingId !== area.id) throw LAYOUT_ERRORS.areaNameTaken();
-      if (area.lengthInches < 1 || area.widthInches < 1) throw LAYOUT_ERRORS.sizeMin();
+      if (takenId && takenId !== walkway.id) throw LAYOUT_ERRORS.walkwayNameTaken();
+      seenNames.set(names.nameNormalized, walkway.id);
+      const existingId = walkwayIdByName.get(names.nameNormalized);
+      if (existingId && existingId !== walkway.id) throw LAYOUT_ERRORS.walkwayNameTaken();
+      if (walkway.lengthInches < 1 || walkway.widthInches < 1) throw LAYOUT_ERRORS.sizeMin();
     }
 
     const proposedBeds = bedRows.map((row) => {
@@ -166,7 +167,7 @@ export class LayoutService {
     const flags = evaluateLayout(proposedBeds, proposedPlantings, saved);
     if (flags.some((f) => f.blocking)) throw LAYOUT_ERRORS.spacingProblems();
 
-    await this.transaction(async ({ beds, plantings, areas }) => {
+    await this.transaction(async ({ beds, plantings, walkways }) => {
       await Promise.all(
         bedRows.flatMap((row) => {
           const put = dto.beds.find((b) => b.id === row.id);
@@ -194,16 +195,16 @@ export class LayoutService {
       );
 
       await Promise.all(
-        (dto.areas ?? []).map((area) => {
-          const names = normalizeAreaName(area.name);
-          return areas.upsert(gardenId, {
-            id: area.id,
+        (dto.areas ?? []).map((walkway) => {
+          const names = normalizeWalkwayName(walkway.name);
+          return walkways.upsert(gardenId, {
+            id: walkway.id,
             name: names.name,
             nameNormalized: names.nameNormalized,
-            originXInches: area.originXInches,
-            originYInches: area.originYInches,
-            lengthInches: area.lengthInches,
-            widthInches: area.widthInches,
+            originXInches: walkway.originXInches,
+            originYInches: walkway.originYInches,
+            lengthInches: walkway.lengthInches,
+            widthInches: walkway.widthInches,
           });
         }),
       );
@@ -224,10 +225,10 @@ export class LayoutService {
     return { year, current, query: year === current ? undefined : year };
   }
 
-  async deleteArea(userId: string, gardenId: string, areaId: string): Promise<void> {
+  async deleteWalkway(userId: string, gardenId: string, walkwayId: string): Promise<void> {
     gardenAccess(await this.memberships.get(gardenId, userId), 'edit', LAYOUT_ERRORS.viewerLayout);
-    const deleted = await this.areas.delete(gardenId, areaId);
-    if (!deleted) throw LAYOUT_ERRORS.areaNotFound();
+    const deleted = await this.walkways.delete(gardenId, walkwayId);
+    if (!deleted) throw LAYOUT_ERRORS.walkwayNotFound();
   }
 
   private async snapshot(
@@ -235,10 +236,10 @@ export class LayoutService {
     role: GardenRole,
     seasons: { year: number; current: number; query: number | undefined },
   ): Promise<GardenLayoutDto> {
-    const [bedRows, plantingRows, areaRows] = await Promise.all([
+    const [bedRows, plantingRows, walkwayRows] = await Promise.all([
       this.beds.listByGarden(gardenId),
       this.plantings.listAllForLayout(gardenId, seasons.query),
-      this.areas.listByGarden(gardenId),
+      this.walkways.listByGarden(gardenId),
     ]);
     const [advice, soilTests, plantingAreaRows, garden] = await Promise.all([
       this.years.layoutAdvice(gardenId, seasons.year),
@@ -293,7 +294,7 @@ export class LayoutService {
             : null,
       };
     });
-    const areas: LayoutAreaDto[] = areaRows.map((row) => ({
+    const walkways: LayoutWalkwayDto[] = walkwayRows.map((row) => ({
       id: row.id,
       name: row.name,
       originXInches: row.originXInches,
@@ -308,7 +309,7 @@ export class LayoutService {
       currentSeasonYear: seasons.current,
       hardinessZone: garden?.hardinessZone ?? null,
       beds,
-      areas,
+      areas: walkways,
       plantings,
       // Stored layout: anything flagged here was saved, so nothing blocks.
       flags: evaluateLayout(beds, plantings, { beds, plantings }),

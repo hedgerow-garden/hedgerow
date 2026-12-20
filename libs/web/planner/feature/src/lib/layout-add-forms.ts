@@ -156,7 +156,7 @@ export class LayoutNewBedForm {
       <h3>New walkway</h3>
       <label>
         Name
-        <input [(ngModel)]="name" name="areaName" placeholder="Area name" />
+        <input [(ngModel)]="name" name="walkwayName" placeholder="Walkway name" />
       </label>
       <label>
         Length ({{ lengthUnit(units()) }})
@@ -165,7 +165,7 @@ export class LayoutNewBedForm {
           [min]="lengthStep(units())"
           [step]="lengthStep(units())"
           [(ngModel)]="size.length"
-          name="newAreaLength"
+          name="newWalkwayLength"
         />
       </label>
       <label>
@@ -175,11 +175,11 @@ export class LayoutNewBedForm {
           [min]="lengthStep(units())"
           [step]="lengthStep(units())"
           [(ngModel)]="size.width"
-          name="newAreaWidth"
+          name="newWalkwayWidth"
         />
       </label>
       <div class="filters">
-        <button type="submit" class="btn btn-primary" aria-label="Create non-planting area">
+        <button type="submit" class="btn btn-primary" aria-label="Create walkway">
           Create walkway
         </button>
         <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">Cancel</button>

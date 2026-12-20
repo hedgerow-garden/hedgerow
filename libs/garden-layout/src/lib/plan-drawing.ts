@@ -1,6 +1,6 @@
 import type {
   BedGeometryDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   LayoutPlantingDto,
 } from '@hedgerow/shared-types';
@@ -90,7 +90,7 @@ export function marginBands(geo: BedGeometryDto, spacingInches: number): PlanBox
 }
 
 /** The space every drawn bed and walkway covers, for framing the plan. */
-export function contentRects(beds: LayoutBedDto[], areas: LayoutAreaDto[]): PlanRect[] {
+export function contentRects(beds: LayoutBedDto[], walkways: LayoutWalkwayDto[]): PlanRect[] {
   const rects: PlanRect[] = [];
   for (const bed of drawableBeds(beds)) {
     const geo = bed.geometry;
@@ -102,12 +102,12 @@ export function contentRects(beds: LayoutBedDto[], areas: LayoutAreaDto[]): Plan
       y1: geo.originYInches + size.height,
     });
   }
-  for (const area of areas) {
+  for (const walkway of walkways) {
     rects.push({
-      x0: area.originXInches,
-      y0: area.originYInches,
-      x1: area.originXInches + area.lengthInches,
-      y1: area.originYInches + area.widthInches,
+      x0: walkway.originXInches,
+      y0: walkway.originYInches,
+      x1: walkway.originXInches + walkway.lengthInches,
+      y1: walkway.originYInches + walkway.widthInches,
     });
   }
   return rects;

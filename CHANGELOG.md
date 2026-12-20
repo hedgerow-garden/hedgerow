@@ -35,6 +35,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Improvements
 
 - **Tokens out of the web log:** the `web` container's access log records each path without its query string or Referer, so password reset and calendar link tokens no longer appear in `docker compose logs web`. If your reverse proxy keeps an access log, set it to do the same ([deploy guide](docs/deploy.md#logs)).
+- **Walkways:** paths, patios, and sheds on the plan are called walkways everywhere, in their labels, the new walkway form, and their messages, so they are no longer mixed up with a property's vegetable garden, fruit garden, and greenhouse areas (#405).
 
 ### Bug fixes
 

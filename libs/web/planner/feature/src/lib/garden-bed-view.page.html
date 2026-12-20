@@ -9,131 +9,144 @@
       />
       <h2>Bed View</h2>
       @if (!loading() && draft()?.currentSeasonYear; as current) {
-      <og-season-picker
-        [current]="current"
-        [shown]="draft()!.seasonYear ?? current"
-        (picked)="pickSeason($event)"
-      />
+        <og-season-picker
+          [current]="current"
+          [shown]="draft()!.seasonYear ?? current"
+          (picked)="pickSeason($event)"
+        />
       }
     </div>
     @if (!loading() && draft() && bed()) {
-    <div class="planner-toolbar">
-      <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
-      <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
-      <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
-      @if (canEdit()) {
-      <og-plan-save-status />
-      }
-    </div>
+      <div class="planner-toolbar">
+        <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
+        <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
+        <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
+        @if (canEdit()) {
+          <og-plan-save-status />
+        }
+      </div>
     }
   </header>
   @if (status()) {
-  <p role="status">{{ status() }}</p>
-  } @if (selectedPlantingName()) {
-  <p role="status">{{ selectedPlantingName() }}</p>
-  } @if (loading()) {
-  <p class="muted">Loading…</p>
+    <p role="status">{{ status() }}</p>
+  }
+  @if (selectedPlantingName()) {
+    <p role="status">{{ selectedPlantingName() }}</p>
+  }
+  @if (loading()) {
+    <p class="muted">Loading…</p>
   } @else if (!draft() || !bed()) {
-  <p class="muted">Bed unavailable or not found.</p>
+    <p class="muted">Bed unavailable or not found.</p>
   } @else {
-  <div class="planner-alerts">
-    @if (armedPlant(); as picked) {
-    <p class="place-hint" role="status">
-      @if (slotsLeft(picked) === 0) { No room left for {{ plantName(picked) }} ({{
-      spacing(picked.spacingInches) }}). } @else { Click the bed to place {{ plantName(picked) }}.
-      About {{ slotsLeft(picked) }} more fit at {{ spacing(picked.spacingInches) }}. }
-    </p>
-    } @for (flag of flags(); track $index) {
-    <p class="needs-attention" role="status">
-      @if (flag.message) { {{ flag.message }} } @else if (flag.kind === 'spacing') { Too close }
-      @else if (flag.kind === 'fit') { Past the bed edge } @else { Spacing unavailable }
-    </p>
-    }
-  </div>
-  <div class="planner-stage">
-    <og-garden-plan-canvas
-      [beds]="[bed()!]"
-      [plantings]="draft()!.plantings"
-      [priorCrops]="draft()!.priorCrops ?? []"
-      [canEdit]="canEdit()"
-      [online]="online()"
-      [allowBedGeometry]="false"
-      [allowPlantingDrag]="true"
-      [showPlantingMarks]="true"
-      [showBedCaption]="false"
-      [probeSpacing]="armedPlant()?.spacingInches ?? null"
-      [planLabel]="
+    <div class="planner-alerts">
+      @if (armedPlant(); as picked) {
+        <p class="place-hint" role="status">
+          @if (slotsLeft(picked) === 0) {
+            No room left for {{ plantName(picked) }} ({{ spacing(picked.spacingInches) }}).
+          } @else {
+            Click the bed to place {{ plantName(picked) }}. About {{ slotsLeft(picked) }} more fit
+            at {{ spacing(picked.spacingInches) }}.
+          }
+        </p>
+      }
+      @for (flag of flags(); track $index) {
+        <p class="needs-attention" role="status">
+          @if (flag.message) {
+            {{ flag.message }}
+          } @else if (flag.kind === 'spacing') {
+            Too close
+          } @else if (flag.kind === 'fit') {
+            Past the bed edge
+          } @else {
+            Spacing unavailable
+          }
+        </p>
+      }
+    </div>
+    <div class="planner-stage">
+      <og-garden-plan-canvas
+        [beds]="[bed()!]"
+        [plantings]="draft()!.plantings"
+        [priorCrops]="draft()!.priorCrops ?? []"
+        [canEdit]="canEdit()"
+        [online]="online()"
+        [allowBedGeometry]="false"
+        [allowPlantingDrag]="true"
+        [showPlantingMarks]="true"
+        [showBedCaption]="false"
+        [probeSpacing]="armedPlant()?.spacingInches ?? null"
+        [planLabel]="
           armedPlant()
             ? 'Bed plan: press Enter to place ' + plantName(armedPlant()!) + ' in the middle'
             : 'Bed plan'
         "
-      (plantingDrop)="onPlantingDrop($event)"
-      (gestureEnd)="refreshFlags()"
-      (missedBed)="onMissedBed()"
-      (offlineRequired)="onOfflineRequired()"
-      (planActivate)="onPlanActivate()"
-      (planPointer)="onPlanPointer($event)"
-      (selectPlanting)="onSelectPlanting($event)"
-    />
-    <aside class="planner-rail bed-rail">
-      <section id="plant-panel" class="plant-panel" aria-label="Plant panel">
-        <og-bed-plant-panel
-          [gardenId]="gardenId"
-          [station]="bed()?.station"
-          [areaKind]="bed()?.areaKind"
+        (plantingDrop)="onPlantingDrop($event)"
+        (gestureEnd)="refreshFlags()"
+        (missedBed)="onMissedBed()"
+        (offlineRequired)="onOfflineRequired()"
+        (planActivate)="onPlanActivate()"
+        (planPointer)="onPlanPointer($event)"
+        (selectPlanting)="onSelectPlanting($event)"
+      />
+      <aside class="planner-rail bed-rail">
+        <section id="plant-panel" class="plant-panel" aria-label="Plant panel">
+          <og-bed-plant-panel
+            [gardenId]="gardenId"
+            [station]="bed()?.station"
+            [areaKind]="bed()?.areaKind"
+            [canEdit]="canEdit()"
+            [armedId]="armedPlant()?.id ?? null"
+            [zone]="gardenZone()"
+            [bedEmpty]="!inBed().length"
+            [emptyBody]="emptyPlantingBody()"
+            [rootstock]="shownRootstock()"
+            [rootstockGroups]="rootstockGroups()"
+            [rootstockSource]="rootstockSource()"
+            (rootstockChange)="onRootstock($event)"
+            (armDown)="onArmPointerDown($event.event, $event.plant)"
+            (armKey)="onArmKey($event)"
+          />
+        </section>
+        <og-bed-plantings-list
+          [plantings]="inBed()"
           [canEdit]="canEdit()"
-          [armedId]="armedPlant()?.id ?? null"
-          [zone]="gardenZone()"
-          [bedEmpty]="!inBed().length"
-          [emptyBody]="emptyPlantingBody()"
-          [rootstock]="shownRootstock()"
-          [rootstockGroups]="rootstockGroups()"
-          [rootstockSource]="rootstockSource()"
-          (rootstockChange)="onRootstock($event)"
-          (armDown)="onArmPointerDown($event.event, $event.plant)"
-          (armKey)="onArmKey($event)"
+          (remove)="removeFromBed($event)"
+          (markPlanted)="markPlanted($event)"
         />
-      </section>
-      <og-bed-plantings-list
-        [plantings]="inBed()"
-        [canEdit]="canEdit()"
-        (remove)="removeFromBed($event)"
-        (markPlanted)="markPlanted($event)"
-      />
-      @if (plannedPlantings().length) {
-      <!-- Crops picked for the season, ready to place (ADR 0040). -->
-      <og-planting-tray
-        title="Planned, not in a bed"
-        [plantings]="plannedPlantings()"
-        [canEdit]="canEdit()"
-        [online]="online()"
-        (startDrag)="onTrayStart($event)"
-        (offlineRequired)="onOfflineRequired()"
-      />
-      }
-      <og-planting-tray
-        [plantings]="trayPlantings()"
-        [canEdit]="canEdit()"
-        [online]="online()"
-        (startDrag)="onTrayStart($event)"
-        (offlineRequired)="onOfflineRequired()"
-      />
-      <og-soil-test-panel
-        [ownerId]="bedId"
-        [name]="bed()!.name"
-        [test]="bed()!.soilTest ?? null"
-        [inherited]="areaSoilTest()"
-        emptyText="No soil test of this bed or its area yet. Record one from the overview."
-      />
-      <og-pest-sightings-panel
-        [gardenId]="gardenId"
-        [bedId]="bedId"
-        [plantings]="pestPlantings()"
-        [canEdit]="canEdit()"
-        [online]="online()"
-        [pestId]="scoutPest"
-      />
-    </aside>
-  </div>
+        @if (plannedPlantings().length) {
+          <!-- Crops picked for the season, ready to place (ADR 0040). -->
+          <og-planting-tray
+            title="Planned, not in a bed"
+            [plantings]="plannedPlantings()"
+            [canEdit]="canEdit()"
+            [online]="online()"
+            (startDrag)="onTrayStart($event)"
+            (offlineRequired)="onOfflineRequired()"
+          />
+        }
+        <og-planting-tray
+          [plantings]="trayPlantings()"
+          [canEdit]="canEdit()"
+          [online]="online()"
+          (startDrag)="onTrayStart($event)"
+          (offlineRequired)="onOfflineRequired()"
+        />
+        <og-soil-test-panel
+          [ownerId]="bedId"
+          [name]="bed()!.name"
+          [test]="bed()!.soilTest ?? null"
+          [inherited]="areaSoilTest()"
+          emptyText="No soil test of this bed or its area yet. Record one from the overview."
+        />
+        <og-pest-sightings-panel
+          [gardenId]="gardenId"
+          [bedId]="bedId"
+          [plantings]="pestPlantings()"
+          [canEdit]="canEdit()"
+          [online]="online()"
+          [pestId]="scoutPest"
+        />
+      </aside>
+    </div>
   }
 </div>

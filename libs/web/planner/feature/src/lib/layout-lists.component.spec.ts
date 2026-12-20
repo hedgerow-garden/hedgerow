@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type {
   GardenLayoutDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   SoilTestCreateDto,
   SoilTestOwner,
@@ -22,7 +22,7 @@ const bed: LayoutBedDto = {
     orientation: 0,
   },
 };
-const path: LayoutAreaDto = {
+const path: LayoutWalkwayDto = {
   id: 'a1',
   name: 'Path',
   originXInches: 0,
@@ -69,7 +69,7 @@ describe('LayoutBedsList', () => {
 describe('LayoutWalkwaysList', () => {
   it('deletes a walkway only after a confirm', async () => {
     const fixture = TestBed.createComponent(LayoutWalkwaysList);
-    fixture.componentRef.setInput('areas', [path]);
+    fixture.componentRef.setInput('walkways', [path]);
     fixture.componentRef.setInput('canEdit', true);
     const removed: string[] = [];
     fixture.componentInstance.remove.subscribe((a) => removed.push(a.id));
@@ -77,7 +77,7 @@ describe('LayoutWalkwaysList', () => {
     await settled(fixture);
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Path · 4 × 2 ft');
-    byLabel(el, 'Delete area Path')!.click();
+    byLabel(el, 'Delete walkway Path')!.click();
     await settled(fixture);
     byLabel(el, 'Confirm delete Path')!.click();
     expect(removed).toEqual(['a1']);

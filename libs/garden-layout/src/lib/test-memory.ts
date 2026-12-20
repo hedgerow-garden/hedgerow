@@ -146,7 +146,7 @@ export function createLayoutMemory() {
     updatedAt: Date;
   };
 
-  type AreaRow = {
+  type WalkwayRow = {
     id: string;
     gardenId: string;
     name: string;
@@ -159,7 +159,7 @@ export function createLayoutMemory() {
 
   const bedRows = new Map<string, BedRow>();
   const plantingRows = new Map<string, PlantingRow>();
-  const areaRows = new Map<string, AreaRow>();
+  const walkwayRows = new Map<string, WalkwayRow>();
   let seq = 0;
 
   function withPlant(row: PlantingRow): LayoutPlantingRow {
@@ -244,19 +244,19 @@ export function createLayoutMemory() {
     },
   };
 
-  const areaRepo = {
+  const walkwayRepo = {
     async listByGarden(gId: string) {
-      return [...areaRows.values()]
+      return [...walkwayRows.values()]
         .filter((a) => a.gardenId === gId)
         .sort((a, b) => a.name.localeCompare(b.name));
     },
     async getInGarden(gId: string, id: string) {
-      const row = areaRows.get(id);
+      const row = walkwayRows.get(id);
       return row && row.gardenId === gId ? row : null;
     },
     async findByNormalizedName(gId: string, nameNormalized: string) {
       return (
-        [...areaRows.values()].find(
+        [...walkwayRows.values()].find(
           (a) => a.gardenId === gId && a.nameNormalized === nameNormalized,
         ) ?? null
       );
@@ -273,14 +273,14 @@ export function createLayoutMemory() {
         widthInches: number;
       },
     ) {
-      const row: AreaRow = { gardenId: gId, ...input };
-      areaRows.set(row.id, row);
+      const row: WalkwayRow = { gardenId: gId, ...input };
+      walkwayRows.set(row.id, row);
       return row;
     },
     async delete(gId: string, id: string) {
-      const row = areaRows.get(id);
+      const row = walkwayRows.get(id);
       if (!row || row.gardenId !== gId) return false;
-      areaRows.delete(id);
+      walkwayRows.delete(id);
       return true;
     },
   };
@@ -294,7 +294,7 @@ export function createLayoutMemory() {
     membershipRepo,
     plantingRepo,
     bedRepo,
-    areaRepo,
+    walkwayRepo,
     {
       currentYear: async () => new Date().getUTCFullYear(),
       layoutAdvice: async () => ({ prior: [], pests: [], pairs: [] }),
@@ -302,7 +302,7 @@ export function createLayoutMemory() {
     { latestByGarden: async () => soilTests },
     { listByGarden: async () => plantingAreas },
     // In memory there is nothing to roll back; the db specs test that.
-    (work) => work({ beds: bedRepo, plantings: plantingRepo, areas: areaRepo }),
+    (work) => work({ beds: bedRepo, plantings: plantingRepo, walkways: walkwayRepo }),
     { getById: async () => garden },
   );
 

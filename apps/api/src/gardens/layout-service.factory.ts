@@ -1,7 +1,7 @@
 import { LayoutService } from '@hedgerow/garden-layout/server';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
-  AreaRepository,
+  WalkwayRepository,
   BedRepository,
   PlantingAreaRepository,
   PlantingRepository,
@@ -15,14 +15,14 @@ export function openLayoutService(db: AppDatabase): LayoutService {
     new GardenMembershipRepository(db),
     new PlantingRepository(db),
     new BedRepository(db),
-    new AreaRepository(db),
+    new WalkwayRepository(db),
     new YearRecordRepository(db),
     new SoilTestRepository(db),
     new PlantingAreaRepository(db),
     transactionOn(db, (tx) => ({
       beds: new BedRepository(tx),
       plantings: new PlantingRepository(tx),
-      areas: new AreaRepository(tx),
+      walkways: new WalkwayRepository(tx),
     })),
     new GardenRepository(db),
   );

@@ -1,6 +1,6 @@
 import type {
   BedGeometryDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   LayoutPlantingDto,
 } from '@hedgerow/shared-types';
@@ -40,16 +40,16 @@ export type PlanDrag =
       planHeight: number;
     }
   | {
-      type: 'move-area';
-      areaId: string;
+      type: 'move-walkway';
+      walkwayId: string;
       startX: number;
       startY: number;
       originX: number;
       originY: number;
     }
   | {
-      type: 'resize-area';
-      areaId: string;
+      type: 'resize-walkway';
+      walkwayId: string;
       startX: number;
       startY: number;
       length: number;
@@ -60,8 +60,8 @@ export type PlanDrag =
 export interface DragStart {
   /** Beds as drawn, a bed being dragged included. */
   beds: LayoutBedDto[];
-  /** Walkway areas as drawn. */
-  areas: LayoutAreaDto[];
+  /** Walkways as drawn. */
+  walkways: LayoutWalkwayDto[];
   plantings: LayoutPlantingDto[];
   /** Where the pointer went down, in plan inches. */
   plan: Point;
@@ -72,7 +72,7 @@ export interface DragStart {
   /** Whether the member may change the plan. */
   canEdit: boolean;
   online: boolean;
-  /** Whether beds and areas can be moved and resized on this view. */
+  /** Whether beds and walkways can be moved and resized on this view. */
   allowBedGeometry: boolean;
   /** Whether plantings can be dragged on this view. */
   allowPlantingDrag: boolean;
@@ -94,7 +94,7 @@ export function startDrag(at: DragStart): PlanDrag | 'offline' | null {
   const hit = hitTestPlan({
     beds: at.beds,
     plantings: at.plantings,
-    areas: at.allowBedGeometry ? at.areas : [],
+    walkways: at.allowBedGeometry ? at.walkways : [],
     point: at.plan,
     handleInches: at.handleInches,
     includePlantings: at.allowPlantingDrag,
@@ -127,10 +127,10 @@ function editorDrag(at: DragStart, hit: PlanHit): PlanDrag | null {
       return at.allowBedGeometry ? resizeBed(at, hit.bedId) : pan;
     case 'bed':
       return at.allowBedGeometry ? moveBed(at, hit.bedId) : pan;
-    case 'area-handle':
-      return at.allowBedGeometry ? resizeArea(at, hit.areaId) : pan;
-    case 'area':
-      return moveArea(at, hit.areaId);
+    case 'walkway-handle':
+      return at.allowBedGeometry ? resizeWalkway(at, hit.walkwayId) : pan;
+    case 'walkway':
+      return moveWalkway(at, hit.walkwayId);
   }
 }
 
@@ -163,61 +163,62 @@ function resizeBed(at: DragStart, bedId: string): PlanDrag | null {
   };
 }
 
-function moveArea(at: DragStart, areaId: string): PlanDrag | null {
-  const area = at.areas.find((a) => a.id === areaId);
-  if (!area) return null;
+function moveWalkway(at: DragStart, walkwayId: string): PlanDrag | null {
+  const walkway = at.walkways.find((a) => a.id === walkwayId);
+  if (!walkway) return null;
   return {
-    type: 'move-area',
-    areaId,
+    type: 'move-walkway',
+    walkwayId,
     startX: at.plan.x,
     startY: at.plan.y,
-    originX: area.originXInches,
-    originY: area.originYInches,
+    originX: walkway.originXInches,
+    originY: walkway.originYInches,
   };
 }
 
-function resizeArea(at: DragStart, areaId: string): PlanDrag | null {
-  const area = at.areas.find((a) => a.id === areaId);
-  if (!area) return null;
+function resizeWalkway(at: DragStart, walkwayId: string): PlanDrag | null {
+  const walkway = at.walkways.find((a) => a.id === walkwayId);
+  if (!walkway) return null;
   return {
-    type: 'resize-area',
-    areaId,
+    type: 'resize-walkway',
+    walkwayId,
     startX: at.plan.x,
     startY: at.plan.y,
-    length: area.lengthInches,
-    width: area.widthInches,
+    length: walkway.lengthInches,
+    width: walkway.widthInches,
   };
 }
 
-/** The plan as a bed or area drag sees it. */
+/** The plan as a bed or walkway drag sees it. */
 export interface DragPlan {
   /** Beds as saved, before this drag. */
   beds: LayoutBedDto[];
-  /** Walkway areas as saved, before this drag. */
-  areas: LayoutAreaDto[];
+  /** Walkways as saved, before this drag. */
+  walkways: LayoutWalkwayDto[];
   /** The plot the shapes must stay inside. */
   plot: PlanFrame;
   canEdit: boolean;
   allowBedGeometry: boolean;
 }
 
-/** Where a dragged bed or area would land, drawn until pointer up saves it. */
+/** Where a dragged bed or walkway would land, drawn until pointer up saves it. */
 export type DragPreview =
-  { kind: 'bed'; bedId: string; geometry: BedGeometryDto } | { kind: 'area'; area: LayoutAreaDto };
+  | { kind: 'bed'; bedId: string; geometry: BedGeometryDto }
+  | { kind: 'walkway'; walkway: LayoutWalkwayDto };
 
 /**
- * Where the bed or area being moved or resized would land with the pointer at
+ * Where the bed or walkway being moved or resized would land with the pointer at
  * `pointer` (plan inches): snapped to the half foot and kept inside the plot.
  *
- * @returns `null` for a drag that moves no bed or area, or when the drag may
+ * @returns `null` for a drag that moves no bed or walkway, or when the drag may
  *   not change the plan.
  */
 export function dragPreview(drag: PlanDrag, pointer: Point, plan: DragPlan): DragPreview | null {
   switch (drag.type) {
-    case 'move-area':
-      return plan.canEdit ? movedArea(drag, pointer, plan) : null;
-    case 'resize-area':
-      return resizedArea(drag, pointer, plan);
+    case 'move-walkway':
+      return plan.canEdit ? movedWalkway(drag, pointer, plan) : null;
+    case 'resize-walkway':
+      return resizedWalkway(drag, pointer, plan);
     case 'move-bed':
       return plan.allowBedGeometry && plan.canEdit ? movedBed(drag, pointer, plan) : null;
     case 'resize-bed':
@@ -227,35 +228,38 @@ export function dragPreview(drag: PlanDrag, pointer: Point, plan: DragPlan): Dra
   }
 }
 
-function movedArea(
-  drag: Extract<PlanDrag, { type: 'move-area' }>,
+function movedWalkway(
+  drag: Extract<PlanDrag, { type: 'move-walkway' }>,
   pointer: Point,
   plan: DragPlan,
 ): DragPreview | null {
-  const area = plan.areas.find((a) => a.id === drag.areaId);
-  if (!area) return null;
+  const walkway = plan.walkways.find((a) => a.id === drag.walkwayId);
+  if (!walkway) return null;
   const origin = snappedOrigin(drag, pointer, plan.plot, {
-    width: area.lengthInches,
-    height: area.widthInches,
+    width: walkway.lengthInches,
+    height: walkway.widthInches,
   });
-  return { kind: 'area', area: { ...area, ...origin } };
+  return { kind: 'walkway', walkway: { ...walkway, ...origin } };
 }
 
-function resizedArea(
-  drag: Extract<PlanDrag, { type: 'resize-area' }>,
+function resizedWalkway(
+  drag: Extract<PlanDrag, { type: 'resize-walkway' }>,
   pointer: Point,
   plan: DragPlan,
 ): DragPreview | null {
-  const area = plan.areas.find((a) => a.id === drag.areaId);
-  if (!area) return null;
+  const walkway = plan.walkways.find((a) => a.id === drag.walkwayId);
+  if (!walkway) return null;
   const size = clampSizeToPlot(
     plan.plot,
-    area.originXInches,
-    area.originYInches,
+    walkway.originXInches,
+    walkway.originYInches,
     drag.length + (pointer.x - drag.startX),
     drag.width + (pointer.y - drag.startY),
   );
-  return { kind: 'area', area: { ...area, lengthInches: size.width, widthInches: size.height } };
+  return {
+    kind: 'walkway',
+    walkway: { ...walkway, lengthInches: size.width, widthInches: size.height },
+  };
 }
 
 function movedBed(

@@ -1,7 +1,7 @@
 import type {
   BedGeometryDto,
   GardenLayoutDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   SoilTestDto,
   SoilTestOwner,
 } from '@hedgerow/shared-types';
@@ -48,29 +48,29 @@ export function fitBedToPlot(
  * @param plot - As for {@link fitBedToPlot}.
  * @param snapSize - As for {@link fitBedToPlot}.
  */
-export function fitAreaToPlot(
-  area: LayoutAreaDto,
+export function fitWalkwayToPlot(
+  walkway: LayoutWalkwayDto,
   plot: PlanFrame | null,
   snapSize: boolean,
-): LayoutAreaDto {
-  if (!plot) return area;
+): LayoutWalkwayDto {
+  if (!plot) return walkway;
   const size = snapSize
     ? clampSizeToPlot(
         plot,
-        area.originXInches,
-        area.originYInches,
-        area.lengthInches,
-        area.widthInches,
+        walkway.originXInches,
+        walkway.originYInches,
+        walkway.lengthInches,
+        walkway.widthInches,
       )
-    : { width: area.lengthInches, height: area.widthInches };
+    : { width: walkway.lengthInches, height: walkway.widthInches };
   const origin = clampOriginToPlot(
     plot,
-    area.originXInches,
-    area.originYInches,
+    walkway.originXInches,
+    walkway.originYInches,
     size.width,
     size.height,
   );
-  return { ...area, ...origin, lengthInches: size.width, widthInches: size.height };
+  return { ...walkway, ...origin, lengthInches: size.width, widthInches: size.height };
 }
 
 /**

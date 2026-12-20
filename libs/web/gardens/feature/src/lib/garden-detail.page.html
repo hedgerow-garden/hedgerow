@@ -1,231 +1,247 @@
 @if (garden(); as g) {
-<header class="page-head">
-  <div>
-    <h2>{{ g.name }}</h2>
-    <p class="muted">You are {{ g.myRole }} of this garden.</p>
-  </div>
-</header>
-<nav class="settings-nav" aria-label="Settings sections">
-  @for (s of sections; track s.id) {
-  <a [routerLink]="[]" [fragment]="s.id">{{ s.label }}</a>
-  }
-</nav>
-<form class="stack" (ngSubmit)="save()">
-  <section id="property" class="stack settings-section" aria-labelledby="property-heading">
-    <h3 id="property-heading">Property</h3>
-    <label>
-      Name
-      <input [(ngModel)]="name" name="name" [disabled]="!canEdit()" />
-    </label>
-    <label>
-      Notes
-      <textarea [(ngModel)]="notes" name="notes" rows="3" [disabled]="!canEdit()"></textarea>
-    </label>
-    <label>
-      Length ({{ lengthUnit(units()) }})
-      <input
-        type="number"
-        [min]="lengthStep(units())"
-        [step]="lengthStep(units())"
-        name="gardenLength"
-        [(ngModel)]="lengthValue"
-        [disabled]="!canEdit()"
-        required
-      />
-    </label>
-    <label>
-      Width ({{ lengthUnit(units()) }})
-      <input
-        type="number"
-        [min]="lengthStep(units())"
-        [step]="lengthStep(units())"
-        name="gardenWidth"
-        [(ngModel)]="widthValue"
-        [disabled]="!canEdit()"
-        required
-      />
-    </label>
-  </section>
-  <section id="climate" class="stack settings-section" aria-labelledby="climate-heading">
-    <h3 id="climate-heading">Location &amp; climate</h3>
-    <p class="muted">
-      Choosing an address fills in the zone, frost dates, and monthly temperatures from 30 years of
-      weather there. Change them below if your garden differs.
-    </p>
+  <header class="page-head">
     <div>
-      <h4>Address</h4>
-      <p>{{ g.place?.formattedAddress || 'No address is set' }}</p>
-      @if (canEdit()) {
-      <input [(ngModel)]="addressQuery" name="gardenAddress" placeholder="Garden address" />
-      <button type="button" class="btn btn-secondary" (click)="lookup()" [disabled]="lookingUp()">
-        Look up address
-      </button>
-      } @if (lookupError()) {
-      <p class="error">{{ lookupError() }}</p>
-      } @if (truncated()) {
-      <p>Type a more specific address.</p>
-      } @for (candidate of candidates(); track candidate.placeId) { @if (canEdit()) {
-      <button type="button" class="btn btn-secondary" (click)="choose(candidate)">
-        {{ candidate.formattedAddress }}
-      </button>
-      } } @if (mapSrc(); as src) {
-      <iframe
-        class="garden-map"
-        style="width: 100%; height: 220px; border: 0"
-        [src]="src"
-        title="Garden map"
-        (error)="onMapError()"
-      ></iframe>
-      } @if (mapUnavailable()) {
-      <p>The map is unavailable.</p>
-      } @if (seasonNotice()) {
-      <p>{{ seasonNotice() }}</p>
-      } @if (canEdit() && g.place && !pending()) {
-      <button
-        type="button"
-        class="btn btn-secondary"
-        (click)="useAddressClimate()"
-        [attr.aria-busy]="notices.busyMap().has('save-garden') || null"
-        [disabled]="notices.busyMap().has('save-garden')"
-      >
-        Use this address's climate
-      </button>
-      }
+      <h2>{{ g.name }}</h2>
+      <p class="muted">You are {{ g.myRole }} of this garden.</p>
     </div>
-    <label>
-      Hardiness zone
-      <select
-        name="zone"
-        [ngModel]="emptyIfNull(zone)"
-        (ngModelChange)="zone = toOptionalNumber($event)"
-        [disabled]="!canEdit()"
-      >
-        <option value="">Not set</option>
-        @for (z of zones; track z) {
-        <option [value]="z">Zone {{ z }}</option>
-        }
-      </select>
-    </label>
-    @if (g.monthlyMeanC?.length === 12) {
-    <p class="muted">
-      Monthly average temperature: coldest {{ formatTemperature(coldest(g), units()) }}, warmest {{
-      formatTemperature(warmest(g), units()) }}.
-    </p>
-    } @if (g.frostRisk; as risk) {
-    <p class="muted">
-      From 30 years of weather: frost after {{ formatMonthDay(risk.lateLastFrost) }} comes in 1
-      spring in 10, and frost before {{ formatMonthDay(risk.earlyFirstFrost) }} in 1 autumn in 10.
-      For tender crops, plan around these dates instead of the median ones.
-    </p>
-    } @if (g.frostFree && !lastMonth && !firstMonth) {
-    <p class="muted">
-      It rarely frosts here, so sowing times follow the monthly temperatures. Set frost dates only
-      if you get frost.
-    </p>
+  </header>
+  <nav class="settings-nav" aria-label="Settings sections">
+    @for (s of sections; track s.id) {
+      <a [routerLink]="[]" [fragment]="s.id">{{ s.label }}</a>
     }
-    <fieldset class="filters">
-      <legend>Last frost (spring)</legend>
-      @if (!g.lastFrost && !lastMonth) {
-      <span class="muted">Not set</span>
-      }
-      <select
-        name="lastMonth"
-        aria-label="Last frost month"
-        [ngModel]="emptyIfNull(lastMonth)"
-        (ngModelChange)="lastMonth = toOptionalNumber($event)"
-        [disabled]="!canEdit()"
-      >
-        <option value="">Month</option>
-        @for (m of months; track m.value) {
-        <option [value]="m.value">{{ m.label }}</option>
+  </nav>
+  <form class="stack" (ngSubmit)="save()">
+    <section id="property" class="stack settings-section" aria-labelledby="property-heading">
+      <h3 id="property-heading">Property</h3>
+      <label>
+        Name
+        <input [(ngModel)]="name" name="name" [disabled]="!canEdit()" />
+      </label>
+      <label>
+        Notes
+        <textarea [(ngModel)]="notes" name="notes" rows="3" [disabled]="!canEdit()"></textarea>
+      </label>
+      <label>
+        Length ({{ lengthUnit(units()) }})
+        <input
+          type="number"
+          [min]="lengthStep(units())"
+          [step]="lengthStep(units())"
+          name="gardenLength"
+          [(ngModel)]="lengthValue"
+          [disabled]="!canEdit()"
+          required
+        />
+      </label>
+      <label>
+        Width ({{ lengthUnit(units()) }})
+        <input
+          type="number"
+          [min]="lengthStep(units())"
+          [step]="lengthStep(units())"
+          name="gardenWidth"
+          [(ngModel)]="widthValue"
+          [disabled]="!canEdit()"
+          required
+        />
+      </label>
+    </section>
+    <section id="climate" class="stack settings-section" aria-labelledby="climate-heading">
+      <h3 id="climate-heading">Location &amp; climate</h3>
+      <p class="muted">
+        Choosing an address fills in the zone, frost dates, and monthly temperatures from 30 years
+        of weather there. Change them below if your garden differs.
+      </p>
+      <div>
+        <h4>Address</h4>
+        <p>{{ g.place?.formattedAddress || 'No address is set' }}</p>
+        @if (canEdit()) {
+          <input [(ngModel)]="addressQuery" name="gardenAddress" placeholder="Garden address" />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="lookup()"
+            [disabled]="lookingUp()"
+          >
+            Look up address
+          </button>
         }
-      </select>
-      <input
-        type="number"
-        min="1"
-        max="31"
-        [(ngModel)]="lastDay"
-        name="lastDay"
-        aria-label="Last frost day"
-        placeholder="Day"
-        [disabled]="!canEdit()"
-      />
-    </fieldset>
-    <fieldset class="filters">
-      <legend>First frost (fall)</legend>
-      @if (!g.firstFrost && !firstMonth) {
-      <span class="muted">Not set</span>
-      }
-      <select
-        name="firstMonth"
-        aria-label="First frost month"
-        [ngModel]="emptyIfNull(firstMonth)"
-        (ngModelChange)="firstMonth = toOptionalNumber($event)"
-        [disabled]="!canEdit()"
-      >
-        <option value="">Month</option>
-        @for (m of months; track m.value) {
-        <option [value]="m.value">{{ m.label }}</option>
+        @if (lookupError()) {
+          <p class="error">{{ lookupError() }}</p>
         }
-      </select>
-      <input
-        type="number"
-        min="1"
-        max="31"
-        [(ngModel)]="firstDay"
-        name="firstDay"
-        aria-label="First frost day"
-        placeholder="Day"
-        [disabled]="!canEdit()"
-      />
-    </fieldset>
-  </section>
-  @if (canEdit()) {
-  <button
-    type="submit"
-    class="btn btn-primary"
-    [attr.aria-busy]="notices.busyMap().has('save-garden') || null"
-    [disabled]="notices.busyMap().has('save-garden') || !canSave()"
-  >
-    Save garden
-  </button>
-  }
-</form>
+        @if (truncated()) {
+          <p>Type a more specific address.</p>
+        }
+        @for (candidate of candidates(); track candidate.placeId) {
+          @if (canEdit()) {
+            <button type="button" class="btn btn-secondary" (click)="choose(candidate)">
+              {{ candidate.formattedAddress }}
+            </button>
+          }
+        }
+        @if (mapSrc(); as src) {
+          <iframe
+            class="garden-map"
+            style="width: 100%; height: 220px; border: 0"
+            [src]="src"
+            title="Garden map"
+            (error)="onMapError()"
+          ></iframe>
+        }
+        @if (mapUnavailable()) {
+          <p>The map is unavailable.</p>
+        }
+        @if (seasonNotice()) {
+          <p>{{ seasonNotice() }}</p>
+        }
+        @if (canEdit() && g.place && !pending()) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="useAddressClimate()"
+            [attr.aria-busy]="notices.busyMap().has('save-garden') || null"
+            [disabled]="notices.busyMap().has('save-garden')"
+          >
+            Use this address's climate
+          </button>
+        }
+      </div>
+      <label>
+        Hardiness zone
+        <select
+          name="zone"
+          [ngModel]="emptyIfNull(zone)"
+          (ngModelChange)="zone = toOptionalNumber($event)"
+          [disabled]="!canEdit()"
+        >
+          <option value="">Not set</option>
+          @for (z of zones; track z) {
+            <option [value]="z">Zone {{ z }}</option>
+          }
+        </select>
+      </label>
+      @if (g.monthlyMeanC?.length === 12) {
+        <p class="muted">
+          Monthly average temperature: coldest {{ formatTemperature(coldest(g), units()) }}, warmest
+          {{ formatTemperature(warmest(g), units()) }}.
+        </p>
+      }
+      @if (g.frostRisk; as risk) {
+        <p class="muted">
+          From 30 years of weather: frost after {{ formatMonthDay(risk.lateLastFrost) }} comes in 1
+          spring in 10, and frost before {{ formatMonthDay(risk.earlyFirstFrost) }} in 1 autumn in
+          10. For tender crops, plan around these dates instead of the median ones.
+        </p>
+      }
+      @if (g.frostFree && !lastMonth && !firstMonth) {
+        <p class="muted">
+          It rarely frosts here, so sowing times follow the monthly temperatures. Set frost dates
+          only if you get frost.
+        </p>
+      }
+      <fieldset class="filters">
+        <legend>Last frost (spring)</legend>
+        @if (!g.lastFrost && !lastMonth) {
+          <span class="muted">Not set</span>
+        }
+        <select
+          name="lastMonth"
+          aria-label="Last frost month"
+          [ngModel]="emptyIfNull(lastMonth)"
+          (ngModelChange)="lastMonth = toOptionalNumber($event)"
+          [disabled]="!canEdit()"
+        >
+          <option value="">Month</option>
+          @for (m of months; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+        <input
+          type="number"
+          min="1"
+          max="31"
+          [(ngModel)]="lastDay"
+          name="lastDay"
+          aria-label="Last frost day"
+          placeholder="Day"
+          [disabled]="!canEdit()"
+        />
+      </fieldset>
+      <fieldset class="filters">
+        <legend>First frost (fall)</legend>
+        @if (!g.firstFrost && !firstMonth) {
+          <span class="muted">Not set</span>
+        }
+        <select
+          name="firstMonth"
+          aria-label="First frost month"
+          [ngModel]="emptyIfNull(firstMonth)"
+          (ngModelChange)="firstMonth = toOptionalNumber($event)"
+          [disabled]="!canEdit()"
+        >
+          <option value="">Month</option>
+          @for (m of months; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+        <input
+          type="number"
+          min="1"
+          max="31"
+          [(ngModel)]="firstDay"
+          name="firstDay"
+          aria-label="First frost day"
+          placeholder="Day"
+          [disabled]="!canEdit()"
+        />
+      </fieldset>
+    </section>
+    @if (canEdit()) {
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [attr.aria-busy]="notices.busyMap().has('save-garden') || null"
+        [disabled]="notices.busyMap().has('save-garden') || !canSave()"
+      >
+        Save garden
+      </button>
+    }
+  </form>
 
-<section id="members" class="settings-section" aria-label="Members">
-  <og-garden-members [garden]="g" (changed)="load(g.id)" />
-</section>
-<section id="seasons" class="settings-section" aria-label="Seasons">
-  <og-garden-season [gardenId]="g.id" [canEdit]="canEdit()" />
-</section>
-<section id="export" class="settings-section" aria-labelledby="export-heading">
-  <h3 id="export-heading">Export</h3>
-  <p class="muted">Spreadsheets of every season's plantings and harvests, as CSV.</p>
-  <div class="filters">
-    <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'plantings.csv')">
-      Download plantings
-    </a>
-    <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'harvests.csv')">
-      Download harvests
-    </a>
-  </div>
-  <p class="muted">
-    A backup holds the whole property in one file. Restore it from Properties, here or on another
-    Hedgerow, as a new property of your own.
-  </p>
-  <div class="filters">
-    <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'backup.json')">
-      Download backup
-    </a>
-  </div>
-  <og-calendar-feed [gardenId]="g.id" />
-</section>
-<section id="danger" class="settings-section" aria-labelledby="danger-heading">
-  <h3 id="danger-heading">{{ g.myRole === 'owner' ? 'Delete' : 'Leave' }} this property</h3>
-  <og-garden-danger [garden]="g" />
-</section>
+  <section id="members" class="settings-section" aria-label="Members">
+    <og-garden-members [garden]="g" (changed)="load(g.id)" />
+  </section>
+  <section id="seasons" class="settings-section" aria-label="Seasons">
+    <og-garden-season [gardenId]="g.id" [canEdit]="canEdit()" />
+  </section>
+  <section id="export" class="settings-section" aria-labelledby="export-heading">
+    <h3 id="export-heading">Export</h3>
+    <p class="muted">Spreadsheets of every season's plantings and harvests, as CSV.</p>
+    <div class="filters">
+      <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'plantings.csv')">
+        Download plantings
+      </a>
+      <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'harvests.csv')">
+        Download harvests
+      </a>
+    </div>
+    <p class="muted">
+      A backup holds the whole property in one file. Restore it from Properties, here or on another
+      Hedgerow, as a new property of your own.
+    </p>
+    <div class="filters">
+      <a class="btn btn-secondary" download [href]="exportUrl(g.id, 'backup.json')">
+        Download backup
+      </a>
+    </div>
+    <og-calendar-feed [gardenId]="g.id" />
+  </section>
+  <section id="danger" class="settings-section" aria-labelledby="danger-heading">
+    <h3 id="danger-heading">{{ g.myRole === 'owner' ? 'Delete' : 'Leave' }} this property</h3>
+    <og-garden-danger [garden]="g" />
+  </section>
 } @else if (loading()) {
-<p class="muted">Loading…</p>
+  <p class="muted">Loading…</p>
 } @else {
-<p class="muted">Garden unavailable offline or not found.</p>
+  <p class="muted">Garden unavailable offline or not found.</p>
 }

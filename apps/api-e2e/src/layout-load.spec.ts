@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { PlantRepository } from '@hedgerow/plant-catalog-data';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import {
-  AreaRepository,
+  WalkwayRepository,
   BedRepository,
   PlantingAreaRepository,
   PlantingRepository,
@@ -24,14 +24,14 @@ describe.skipIf(!databaseUrl)('layout assembly budget', () => {
     new GardenMembershipRepository(db),
     new PlantingRepository(db),
     new BedRepository(db),
-    new AreaRepository(db),
+    new WalkwayRepository(db),
     new YearRecordRepository(db),
     new SoilTestRepository(db),
     new PlantingAreaRepository(db),
     transactionOn(db, (tx) => ({
       beds: new BedRepository(tx),
       plantings: new PlantingRepository(tx),
-      areas: new AreaRepository(tx),
+      walkways: new WalkwayRepository(tx),
     })),
     new GardenRepository(db),
   );

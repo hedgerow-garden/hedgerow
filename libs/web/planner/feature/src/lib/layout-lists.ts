@@ -3,7 +3,7 @@ import { formatPlanSize } from '@hedgerow/units';
 import {
   MULCH_LABELS,
   type GardenLayoutDto,
-  type LayoutAreaDto,
+  type LayoutWalkwayDto,
   type LayoutBedDto,
   type PropertyAreaDto,
   type SoilTestCreateDto,
@@ -74,37 +74,39 @@ export class LayoutBedsList {
   edit = output<string>();
 }
 
-/** Walkways and other non-planting areas, each deletable after a confirm. */
+/** The walkways on the plan, each deletable after a confirm. */
 @Component({
   selector: 'og-layout-walkways-list',
   standalone: true,
   template: `
-    @if (areas().length) {
+    @if (walkways().length) {
       <h3>Walkways</h3>
       <ul class="card-list">
-        @for (area of areas(); track area.id) {
+        @for (walkway of walkways(); track walkway.id) {
           <li class="stack">
             <span
-              >{{ area.name }} ·
-              {{ formatPlanSize(area.lengthInches, area.widthInches, undefined, units()) }}</span
+              >{{ walkway.name }} ·
+              {{
+                formatPlanSize(walkway.lengthInches, walkway.widthInches, undefined, units())
+              }}</span
             >
             @if (canEdit()) {
-              @if (confirmId() !== area.id) {
+              @if (confirmId() !== walkway.id) {
                 <button
                   type="button"
                   class="btn btn-secondary"
-                  [attr.aria-label]="'Delete area ' + area.name"
-                  (click)="confirmId.set(area.id)"
+                  [attr.aria-label]="'Delete walkway ' + walkway.name"
+                  (click)="confirmId.set(walkway.id)"
                 >
                   Delete
                 </button>
               } @else {
-                <p>Permanently delete {{ area.name }}?</p>
+                <p>Permanently delete {{ walkway.name }}?</p>
                 <button
                   type="button"
                   class="btn btn-destructive"
-                  [attr.aria-label]="'Confirm delete ' + area.name"
-                  (click)="remove.emit(area)"
+                  [attr.aria-label]="'Confirm delete ' + walkway.name"
+                  (click)="remove.emit(walkway)"
                   [attr.aria-busy]="deleting() || null"
                   [disabled]="deleting()"
                 >
@@ -125,10 +127,10 @@ export class LayoutWalkwaysList {
   readonly units = inject(AuthApiService).units;
   readonly formatPlanSize = formatPlanSize;
 
-  areas = input<LayoutAreaDto[]>([]);
+  walkways = input<LayoutWalkwayDto[]>([]);
   canEdit = input(false);
   deleting = input(false);
-  remove = output<LayoutAreaDto>();
+  remove = output<LayoutWalkwayDto>();
   confirmId = signal<string | null>(null);
 }
 

@@ -14,10 +14,10 @@ export const LAYOUT_ERRORS = {
   placementRequired: () => domainError('VALIDATION_ERROR', 'Placement position is required'),
   spacingProblems: () => domainError('VALIDATION_ERROR', 'Layout has spacing or fit problems', 422),
   viewerLayout: () => domainError('FORBIDDEN', 'Viewers cannot update layout'),
-  areaNotFound: () => domainError('NOT_FOUND', 'Area not found'),
-  areaNameRequired: () => domainError('VALIDATION_ERROR', 'Area name is required'),
-  areaNameTooLong: () =>
-    domainError('VALIDATION_ERROR', 'Area name must be at most 120 characters'),
-  areaNameTaken: () =>
-    domainError('CONFLICT', 'That garden already has an area with that name', 409),
+  walkwayNotFound: () => domainError('NOT_FOUND', 'Walkway not found'),
+  walkwayNameRequired: () => domainError('VALIDATION_ERROR', 'Walkway name is required'),
+  walkwayNameTooLong: () =>
+    domainError('VALIDATION_ERROR', 'Walkway name must be at most 120 characters'),
+  walkwayNameTaken: () =>
+    domainError('CONFLICT', 'That garden already has a walkway with that name', 409),
 } as const;

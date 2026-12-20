@@ -9,7 +9,7 @@ import {
   openAdd,
 } from './planner-helpers';
 
-test('planner diagram: names, distinct areas, grid in Bed View, no in-bed marks on Overview', async ({
+test('planner diagram: names, distinct walkways, grid in Bed View, no in-bed marks on Overview', async ({
   browser,
 }) => {
   test.setTimeout(90_000);
@@ -22,16 +22,16 @@ test('planner diagram: names, distinct areas, grid in Bed View, no in-bed marks 
   await openOverview(owner);
   await createSizedBed(owner, 'Raised bed 1');
   await openAdd(owner, 'Add walkway');
-  await owner.getByPlaceholder('Area name').fill('Path');
-  await owner.locator('input[name="newAreaLength"]').fill('4');
-  await owner.locator('input[name="newAreaWidth"]').fill('2');
-  await owner.getByRole('button', { name: 'Create non-planting area' }).click();
+  await owner.getByPlaceholder('Walkway name').fill('Path');
+  await owner.locator('input[name="newWalkwayLength"]').fill('4');
+  await owner.locator('input[name="newWalkwayWidth"]').fill('2');
+  await owner.getByRole('button', { name: 'Create walkway' }).click();
   await saveLayout(owner);
 
   const overview = owner.getByLabel('Garden plan');
   await expect(overview).toContainText('Raised bed 1');
   await expect(overview).toContainText('Path');
-  await expect(owner.locator('.layout-area')).toBeVisible();
+  await expect(owner.locator('.layout-walkway')).toBeVisible();
   await expect(owner.locator('.layout-grid')).toHaveCount(0);
   await expect(owner.locator('.layout-plant')).toHaveCount(0);
 

@@ -72,8 +72,8 @@ export class PlannerDraftService {
   }
 
   /** Whether the server has this walkway yet. */
-  isSavedArea(areaId: string): boolean {
-    return this.saved?.areas.some((a) => a.id === areaId) ?? false;
+  isSavedWalkway(walkwayId: string): boolean {
+    return this.saved?.areas.some((w) => w.id === walkwayId) ?? false;
   }
 
   /**

@@ -651,8 +651,8 @@ og-garden-plan-canvas {
   stroke-width: 2;
 }
 
-.layout-area {
-  fill: url(#og-area-hatch);
+.layout-walkway {
+  fill: url(#og-walkway-hatch);
   fill-opacity: 1;
   stroke: #4a4a4a;
   stroke-width: 1;
@@ -766,7 +766,7 @@ og-garden-plan-canvas {
 }
 
 .layout-bed-frame:focus,
-.layout-area:focus {
+.layout-walkway:focus {
   outline: 2px solid #e8efe4;
   outline-offset: 1px;
 }

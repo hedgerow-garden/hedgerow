@@ -46,7 +46,7 @@ export type { PlanFrame, PlanRect } from './lib/plan-frame';
 export { evaluateLayout } from './lib/evaluate-layout';
 export { placementNotes, spacingInchesFor, sunDisagrees } from './lib/placement-notes';
 export { areaSoilTestFor, phAdvice, soilTestNotes, testForBed } from './lib/soil-advice';
-export { fitAreaToPlot, fitBedToPlot, withoutBed, withSoilTest } from './lib/layout-edits';
+export { fitWalkwayToPlot, fitBedToPlot, withoutBed, withSoilTest } from './lib/layout-edits';
 export {
   directSeedPlanting,
   plannedForBed,

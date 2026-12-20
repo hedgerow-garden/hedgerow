@@ -68,11 +68,11 @@ test('Overview create uses visible viewport center; grab-offset move; viewer can
   const movedY = await originY.inputValue();
 
   await openAdd(owner, 'Add walkway');
-  await owner.getByPlaceholder('Area name').fill('Path');
-  await owner.locator('input[name="newAreaLength"]').fill('4');
-  await owner.locator('input[name="newAreaWidth"]').fill('2');
-  await owner.getByRole('button', { name: 'Create non-planting area' }).click();
-  await expect(owner.locator('[data-area-name="Path"]')).toBeVisible();
+  await owner.getByPlaceholder('Walkway name').fill('Path');
+  await owner.locator('input[name="newWalkwayLength"]').fill('4');
+  await owner.locator('input[name="newWalkwayWidth"]').fill('2');
+  await owner.getByRole('button', { name: 'Create walkway' }).click();
+  await expect(owner.locator('[data-walkway-name="Path"]')).toBeVisible();
 
   await saveLayout(owner);
   await owner.reload({ waitUntil: 'domcontentloaded' });
@@ -80,7 +80,7 @@ test('Overview create uses visible viewport center; grab-offset move; viewer can
   await owner.getByRole('button', { name: 'Edit bed North' }).click();
   await expect(originX).toHaveValue(movedX);
   await expect(originY).toHaveValue(movedY);
-  await expect(owner.locator('[data-area-name="Path"]')).toBeVisible();
+  await expect(owner.locator('[data-walkway-name="Path"]')).toBeVisible();
 
   const gardenId = owner.url().match(/gardens\/([^/]+)/)?.[1];
   expect(gardenId).toBeTruthy();

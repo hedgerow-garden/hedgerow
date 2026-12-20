@@ -76,8 +76,8 @@ describe('LayoutNewBedForm', () => {
 describe('LayoutNewWalkwayForm', () => {
   it('creates a walkway, and Cancel backs out', async () => {
     const view = await render(LayoutNewWalkwayForm);
-    await view.type('areaName', 'Path');
-    await view.type('newAreaWidth', '2');
+    await view.type('walkwayName', 'Path');
+    await view.type('newWalkwayWidth', '2');
     await view.submit();
     expect(view.created).toEqual([{ name: 'Path', lengthInches: 48, widthInches: 24 }]);
     [...view.el.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Cancel')!.click();
