@@ -62,7 +62,7 @@ export class GardenLayoutController {
     return this.layouts.put(user.id, id, parsed.data, season(seasonRaw));
   }
 
-  /** A walkway or other non-planting area; typed areas are under `areas/`. */
+  /** A walkway: a path, patio, or shed on the plan; typed areas are under `areas/`. */
   @Delete('gardens/:id/walkways/:walkwayId')
   @HttpCode(204)
   deleteWalkway(
@@ -70,6 +70,6 @@ export class GardenLayoutController {
     @Param('id') id: string,
     @Param('walkwayId', idOf('Walkway')) walkwayId: string,
   ) {
-    return this.layouts.deleteArea(user.id, id, walkwayId);
+    return this.layouts.deleteWalkway(user.id, id, walkwayId);
   }
 }

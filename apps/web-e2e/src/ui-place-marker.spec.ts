@@ -9,7 +9,7 @@ import {
   openAdd,
 } from './planner-helpers';
 
-test('place marker, Open bed keyboard, click vs drag, Bed/Area labels', async ({ browser }) => {
+test('place marker, Open bed keyboard, click vs drag, Bed/Walkway labels', async ({ browser }) => {
   test.setTimeout(120_000);
   const owner = await newUser(browser, uniqueEmail('ui-place'));
   await owner.goto('/gardens');
@@ -21,17 +21,17 @@ test('place marker, Open bed keyboard, click vs drag, Bed/Area labels', async ({
   await expect(owner.getByLabel('You are here')).toContainText('Garden Overview');
   await createSizedBed(owner, 'North');
   await openAdd(owner, 'Add walkway');
-  await owner.getByPlaceholder('Area name').fill('Path');
-  await owner.locator('input[name="newAreaLength"]').fill('4');
-  await owner.locator('input[name="newAreaWidth"]').fill('2');
-  await owner.getByRole('button', { name: 'Create non-planting area' }).click();
+  await owner.getByPlaceholder('Walkway name').fill('Path');
+  await owner.locator('input[name="newWalkwayLength"]').fill('4');
+  await owner.locator('input[name="newWalkwayWidth"]').fill('2');
+  await owner.getByRole('button', { name: 'Create walkway' }).click();
   await saveLayout(owner);
 
   const plan = owner.getByLabel('Garden plan');
   await expect(plan).toContainText('Bed · North');
-  await expect(plan).toContainText('Area · Path');
+  await expect(plan).toContainText('Walkway · Path');
   await expect(owner.locator('[data-kind="bed"]')).toBeVisible();
-  await expect(owner.locator('[data-kind="area"]')).toBeVisible();
+  await expect(owner.locator('[data-kind="walkway"]')).toBeVisible();
 
   await owner.getByRole('button', { name: 'Open bed North' }).focus();
   await owner.keyboard.press('Enter');

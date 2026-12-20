@@ -83,11 +83,11 @@ export class LayoutApiService {
     }
   }
 
-  async deleteArea(gardenId: string, areaId: string): Promise<void> {
+  async deleteWalkway(gardenId: string, walkwayId: string): Promise<void> {
     this.assertOnline();
     try {
       await firstValueFrom(
-        this.http.delete(`${API}/gardens/${gardenId}/walkways/${areaId}`, {
+        this.http.delete(`${API}/gardens/${gardenId}/walkways/${walkwayId}`, {
           withCredentials: true,
         }),
       );

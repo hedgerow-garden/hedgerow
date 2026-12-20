@@ -44,7 +44,7 @@ describe('hitTestPlan', () => {
       hitTestPlan({
         beds: [bed],
         plantings: [planting],
-        areas: [],
+        walkways: [],
         point: { x: 20, y: 20 },
         handleInches: 8,
         includePlantings: false,
@@ -84,8 +84,8 @@ describe('hitTestPlan', () => {
     ).toEqual({ kind: 'empty' });
   });
 
-  it('hits area handle, then area body, then bed handle, then bed', () => {
-    const area = {
+  it('hits walkway handle, then walkway body, then bed handle, then bed', () => {
+    const walkway = {
       id: 'path',
       name: 'Path',
       originXInches: 90,
@@ -97,31 +97,31 @@ describe('hitTestPlan', () => {
       hitTestPlan({
         beds: [bed],
         plantings: [],
-        areas: [area],
+        walkways: [walkway],
         point: { x: 113, y: 55 },
         handleInches: 8,
       }),
     ).toEqual({
-      kind: 'area-handle',
-      areaId: 'path',
+      kind: 'walkway-handle',
+      walkwayId: 'path',
     });
     expect(
       hitTestPlan({
         beds: [bed],
         plantings: [],
-        areas: [area],
+        walkways: [walkway],
         point: { x: 100, y: 48 },
         handleInches: 8,
       }),
     ).toEqual({
-      kind: 'area',
-      areaId: 'path',
+      kind: 'walkway',
+      walkwayId: 'path',
     });
     expect(
       hitTestPlan({
         beds: [bed],
         plantings: [],
-        areas: [],
+        walkways: [],
         point: { x: 95, y: 47 },
         handleInches: 8,
       }),
@@ -133,7 +133,7 @@ describe('hitTestPlan', () => {
       hitTestPlan({
         beds: [bed],
         plantings: [],
-        areas: [area],
+        walkways: [walkway],
         point: { x: 10, y: 10 },
         handleInches: 8,
       }),
@@ -158,9 +158,9 @@ describe('classifyGesture', () => {
     expect(classifyGesture({ kind: 'bed-handle', bedId: 'bed-1' })).toBe('resize-bed');
   });
 
-  it('moves or resizes an area from body and handle hits', () => {
-    expect(classifyGesture({ kind: 'area', areaId: 'path' })).toBe('move-area');
-    expect(classifyGesture({ kind: 'area-handle', areaId: 'path' })).toBe('resize-area');
+  it('moves or resizes a walkway from body and handle hits', () => {
+    expect(classifyGesture({ kind: 'walkway', walkwayId: 'path' })).toBe('move-walkway');
+    expect(classifyGesture({ kind: 'walkway-handle', walkwayId: 'path' })).toBe('resize-walkway');
   });
 });
 

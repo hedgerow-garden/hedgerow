@@ -13,7 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   areaSoilTestFor,
   drawableBeds,
-  fitAreaToPlot,
+  fitWalkwayToPlot,
   fitBedToPlot,
   originFromCenter,
   withoutBed,
@@ -24,7 +24,7 @@ import type {
   BedGeometryDto,
   GardenLayoutDto,
   BedSite,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   PropertyAreaDto,
   SoilTestCreateDto,
@@ -487,14 +487,14 @@ export class GardenLayoutPage implements OnInit {
     this.refreshFlags();
   }
 
-  createArea(plot: NewPlot) {
+  createWalkway(plot: NewPlot) {
     const d = this.draft();
     if (!d || !this.guardMutate()) return;
     const { name, lengthInches: length, widthInches: width } = plot;
     const id = crypto.randomUUID();
     const center = this.canvas()?.viewportCenterPlan() ?? { x: 0, y: 0 };
     const origin = originFromCenter(center.x, center.y, length, width);
-    const placed = this.placeArea({
+    const placed = this.placeWalkway({
       id,
       name,
       originXInches: origin.originXInches,
@@ -506,24 +506,24 @@ export class GardenLayoutPage implements OnInit {
     this.adding.set(null);
   }
 
-  async deleteArea(area: LayoutAreaDto) {
+  async deleteWalkway(walkway: LayoutWalkwayDto) {
     this.error.set('');
     if (!this.guardMutate()) return;
     const d = this.draft();
     if (!d) return;
-    const inSaved = this.planner.isSavedArea(area.id);
+    const inSaved = this.planner.isSavedWalkway(walkway.id);
     const without = (l: GardenLayoutDto): GardenLayoutDto => ({
       ...l,
-      areas: (l.areas ?? []).filter((a) => a.id !== area.id),
+      areas: (l.areas ?? []).filter((w) => w.id !== walkway.id),
     });
     if (!inSaved) {
       this.planner.edit(without(d));
       return;
     }
-    await this.notices.run('delete-area', async () => {
+    await this.notices.run('delete-walkway', async () => {
       try {
         await this.planner.flush();
-        await this.api.deleteArea(this.gardenId, area.id);
+        await this.api.deleteWalkway(this.gardenId, walkway.id);
         this.planner.applyServerChange(without);
       } catch (err) {
         this.fail(err);
@@ -567,13 +567,13 @@ export class GardenLayoutPage implements OnInit {
     });
   }
 
-  onAreaGeometry(ev: { area: LayoutAreaDto }) {
+  onWalkwayGeometry({ walkway }: { walkway: LayoutWalkwayDto }) {
     if (!this.guardMutate()) return;
     const d = this.draft();
     if (!d) return;
     this.planner.edit({
       ...d,
-      areas: (d.areas ?? []).map((a) => (a.id === ev.area.id ? this.placeArea(ev.area) : a)),
+      areas: (d.areas ?? []).map((w) => (w.id === walkway.id ? this.placeWalkway(walkway) : w)),
     });
   }
 
@@ -598,13 +598,13 @@ export class GardenLayoutPage implements OnInit {
   }
 
   /** A walkway kept inside the garden; its size snaps only when it changed. */
-  private placeArea(area: LayoutAreaDto): LayoutAreaDto {
-    const current = this.draft()?.areas.find((item) => item.id === area.id);
+  private placeWalkway(walkway: LayoutWalkwayDto): LayoutWalkwayDto {
+    const current = this.draft()?.areas.find((item) => item.id === walkway.id);
     const snapSize =
       !current ||
-      current.lengthInches !== area.lengthInches ||
-      current.widthInches !== area.widthInches;
-    return fitAreaToPlot(area, this.configuredPlot(), snapSize);
+      current.lengthInches !== walkway.lengthInches ||
+      current.widthInches !== walkway.widthInches;
+    return fitWalkwayToPlot(walkway, this.configuredPlot(), snapSize);
   }
 
   private fail(err: unknown) {

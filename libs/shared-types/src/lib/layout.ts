@@ -109,7 +109,8 @@ export interface LayoutFlagDto {
   message?: string;
 }
 
-export interface LayoutAreaDto {
+/** A walkway: a path, patio, or shed on the plan, which holds no plants. */
+export interface LayoutWalkwayDto {
   id: string;
   name: string;
   originXInches: number;
@@ -118,7 +119,7 @@ export interface LayoutAreaDto {
   widthInches: number;
 }
 
-export interface LayoutAreaPutDto {
+export interface LayoutWalkwayPutDto {
   id: string;
   name: string;
   originXInches: number;
@@ -141,7 +142,11 @@ export interface GardenLayoutDto {
   /** The property's USDA hardiness zone, for the rootstock hardiness warning; null if not set. */
   hardinessZone?: number | null;
   beds: LayoutBedDto[];
-  areas: LayoutAreaDto[];
+  /**
+   * The walkways. The field keeps its first name so saved offline drafts and
+   * older clients still load; the typed areas are not here.
+   */
+  areas: LayoutWalkwayDto[];
   plantings: LayoutPlantingDto[];
   flags: LayoutFlagDto[];
   priorCrops?: PriorCropDto[];
@@ -195,7 +200,8 @@ export interface LayoutBedPutDto {
 
 export interface LayoutPutDto {
   beds: LayoutBedPutDto[];
-  areas: LayoutAreaPutDto[];
+  /** The walkways; see {@link GardenLayoutDto.areas}. */
+  areas: LayoutWalkwayPutDto[];
   placements: LayoutPlacementDto[];
 }
 

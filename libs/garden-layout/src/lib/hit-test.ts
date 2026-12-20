@@ -1,17 +1,17 @@
-import type { LayoutAreaDto, LayoutBedDto, LayoutPlantingDto } from '@hedgerow/shared-types';
+import type { LayoutWalkwayDto, LayoutBedDto, LayoutPlantingDto } from '@hedgerow/shared-types';
 import { plantingFootprintRadius } from './footprint';
 import { localToPlan, bedPlanSize } from './rotate';
 
 export type PlanHit =
   | { kind: 'planting'; plantingId: string }
-  | { kind: 'area-handle'; areaId: string }
-  | { kind: 'area'; areaId: string }
+  | { kind: 'walkway-handle'; walkwayId: string }
+  | { kind: 'walkway'; walkwayId: string }
   | { kind: 'bed-handle'; bedId: string }
   | { kind: 'bed'; bedId: string }
   | { kind: 'empty' };
 
 export type PlanGesture =
-  'pan' | 'move-planting' | 'move-area' | 'resize-area' | 'move-bed' | 'resize-bed';
+  'pan' | 'move-planting' | 'move-walkway' | 'resize-walkway' | 'move-bed' | 'resize-bed';
 
 /**
  * What dragging from a point on the plan does: pans on empty ground, moves what
@@ -23,10 +23,10 @@ export function classifyGesture(hit: PlanHit): PlanGesture {
       return 'pan';
     case 'planting':
       return 'move-planting';
-    case 'area':
-      return 'move-area';
-    case 'area-handle':
-      return 'resize-area';
+    case 'walkway':
+      return 'move-walkway';
+    case 'walkway-handle':
+      return 'resize-walkway';
     case 'bed':
       return 'move-bed';
     case 'bed-handle':
@@ -55,7 +55,7 @@ export function isClickNotDrag(
 export interface PlanHitQuery {
   beds: LayoutBedDto[];
   plantings: LayoutPlantingDto[];
-  areas?: LayoutAreaDto[];
+  walkways?: LayoutWalkwayDto[];
   /** The point, in plan inches. */
   point: { x: number; y: number };
   /** How far from a corner a resize handle reaches, in plan inches. */
@@ -66,14 +66,14 @@ export interface PlanHitQuery {
 
 /**
  * Hit-test in plan inches.
- * Order: planting, area handle, area body, bed handle, bed body, empty.
- * Later beds/areas/plantings win when overlapping (drawn on top).
+ * Order: planting, walkway handle, walkway body, bed handle, bed body, empty.
+ * Later beds/walkways/plantings win when overlapping (drawn on top).
  */
 export function hitTestPlan(query: PlanHitQuery): PlanHit {
   const { includePlantings = true } = query;
   return (
     (includePlantings ? plantingAt(query) : null) ??
-    areaAt(query) ??
+    walkwayAt(query) ??
     bedAt(query) ?? { kind: 'empty' }
   );
 }
@@ -94,12 +94,14 @@ function plantingAt({ beds, plantings, point }: PlanHitQuery): PlanHit | null {
   return null;
 }
 
-function areaAt({ areas = [], point, handleInches }: PlanHitQuery): PlanHit | null {
-  const drawn = [...areas].reverse();
-  const handle = drawn.find((area) => inHandle(point.x, point.y, areaBox(area), handleInches));
-  if (handle) return { kind: 'area-handle', areaId: handle.id };
-  const body = drawn.find((area) => inBox(point.x, point.y, areaBox(area)));
-  return body ? { kind: 'area', areaId: body.id } : null;
+function walkwayAt({ walkways = [], point, handleInches }: PlanHitQuery): PlanHit | null {
+  const drawn = [...walkways].reverse();
+  const handle = drawn.find((walkway) =>
+    inHandle(point.x, point.y, walkwayBox(walkway), handleInches),
+  );
+  if (handle) return { kind: 'walkway-handle', walkwayId: handle.id };
+  const body = drawn.find((walkway) => inBox(point.x, point.y, walkwayBox(walkway)));
+  return body ? { kind: 'walkway', walkwayId: body.id } : null;
 }
 
 function bedAt({ beds, point, handleInches }: PlanHitQuery): PlanHit | null {
@@ -127,12 +129,12 @@ function bedBox(geo: NonNullable<LayoutBedDto['geometry']>): {
   };
 }
 
-function areaBox(area: LayoutAreaDto): { x0: number; y0: number; x1: number; y1: number } {
+function walkwayBox(walkway: LayoutWalkwayDto): { x0: number; y0: number; x1: number; y1: number } {
   return {
-    x0: area.originXInches,
-    y0: area.originYInches,
-    x1: area.originXInches + area.lengthInches,
-    y1: area.originYInches + area.widthInches,
+    x0: walkway.originXInches,
+    y0: walkway.originYInches,
+    x1: walkway.originXInches + walkway.lengthInches,
+    y1: walkway.originYInches + walkway.widthInches,
   };
 }
 

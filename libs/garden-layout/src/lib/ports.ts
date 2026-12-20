@@ -73,8 +73,8 @@ export interface LayoutBedReader {
   listByGarden(gardenId: string): Promise<LayoutBedRow[]>;
 }
 
-/** A drawn area on the plan. */
-export interface LayoutAreaRow {
+/** A walkway on the plan: a path, patio, or shed, which holds no plants. */
+export interface LayoutWalkwayRow {
   id: string;
   name: string;
   nameNormalized: string;
@@ -84,10 +84,10 @@ export interface LayoutAreaRow {
   widthInches: number;
 }
 
-/** Reads and deletes a property's drawn areas. */
-export interface LayoutAreaStore {
-  listByGarden(gardenId: string): Promise<LayoutAreaRow[]>;
-  /** @returns `false` when the property has no such area. */
+/** Reads and deletes a property's walkways. */
+export interface LayoutWalkwayStore {
+  listByGarden(gardenId: string): Promise<LayoutWalkwayRow[]>;
+  /** @returns `false` when the property has no such walkway. */
   delete(gardenId: string, id: string): Promise<boolean>;
 }
 
@@ -145,10 +145,10 @@ export interface LayoutWrites {
     /** Keeps a direct-seeded planting in its bed but off the drawing. */
     clearLayoutCoords(gardenId: string, id: string): Promise<unknown>;
   };
-  areas: {
+  walkways: {
     upsert(
       gardenId: string,
-      area: {
+      walkway: {
         id: string;
         name: string;
         nameNormalized: string;

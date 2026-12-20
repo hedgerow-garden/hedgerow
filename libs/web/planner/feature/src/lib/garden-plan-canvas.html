@@ -18,186 +18,215 @@
     [style.transform]="cssTransform()"
   >
     <defs>
-      <pattern id="og-area-hatch" patternUnits="userSpaceOnUse" width="8" height="8">
+      <pattern id="og-walkway-hatch" patternUnits="userSpaceOnUse" width="8" height="8">
         <path d="M0 8 L8 0" stroke="#4a4a4a" stroke-width="1.2" fill="none" />
       </pattern>
     </defs>
     @if (allowBedGeometry()) {
-    <rect
-      class="plot-boundary"
-      [attr.x]="plot().x"
-      [attr.y]="plot().y"
-      [attr.width]="plot().w"
-      [attr.height]="plot().h"
-      aria-hidden="true"
-    />
-    } @for (outline of outlines(); track outline.id) {
-    <rect
-      class="area-outline"
-      [attr.x]="outline.x"
-      [attr.y]="outline.y"
-      [attr.width]="outline.w"
-      [attr.height]="outline.h"
-      [attr.data-outline-of]="outline.name"
-      aria-hidden="true"
-    />
-    <!-- Bottom-left: there is always a margin below the beds, not always above. -->
-    <text [attr.x]="outline.x + 3" [attr.y]="outline.y + outline.h - 3" class="area-outline-label">
-      {{ outline.name }}
-    </text>
-    } @for (bed of drawnBeds(); track bed.id) { @if (geometryOf(bed); as geo) {
-    <rect
-      [attr.x]="geo.originXInches"
-      [attr.y]="geo.originYInches"
-      [attr.width]="planSize(geo).width"
-      [attr.height]="planSize(geo).height"
-      class="layout-bed-frame"
-      [class.selected]="selectedId() === bed.id"
-      [attr.data-bed-id]="bed.id"
-      [attr.data-bed-name]="bed.name"
-      [attr.data-kind]="'bed'"
-      [attr.tabindex]="allowBedGeometry() ? 0 : null"
-      [attr.role]="allowBedGeometry() ? 'button' : 'img'"
-      [attr.aria-label]="bed.name"
-      [attr.aria-pressed]="allowBedGeometry() ? selectedId() === bed.id : null"
-      (keydown)="allowBedGeometry() && onBedKey($event, bed.id)"
-    />
-    <rect
-      class="layout-bed"
-      [class.selected]="selectedId() === bed.id"
-      [attr.x]="geo.originXInches + 3"
-      [attr.y]="geo.originYInches + 3"
-      [attr.width]="soilSize(geo).width"
-      [attr.height]="soilSize(geo).height"
-    />
-    @if (allowPlantingDrag()) { @for (line of gridLines(geo); track $index) {
-    <line
-      [attr.x1]="line.x1"
-      [attr.y1]="line.y1"
-      [attr.x2]="line.x2"
-      [attr.y2]="line.y2"
-      class="layout-grid"
-    />
-    } } @if (showBedCaption()) {
-    <text
-      [attr.x]="geo.originXInches + planSize(geo).width / 2"
-      [attr.y]="geo.originYInches + 10"
-      text-anchor="middle"
-      class="layout-label"
-    >
-      Bed · {{ bed.name }} · {{ formatPlanSize(geo.lengthInches, geo.widthInches, undefined,
-      units()) }}
-    </text>
-    @for (name of priorNames(bed.id); track name) {
-    <text
-      [attr.x]="geo.originXInches + planSize(geo).width / 2"
-      [attr.y]="geo.originYInches + planSize(geo).height - 8 - $index * 8"
-      text-anchor="middle"
-      class="layout-label-faded"
-    >
-      {{ name }}
-    </text>
-    } } @if (!allowPlantingDrag()) { @for (label of labelsFor(bed.id); track label.name) {
-    <text
-      [attr.x]="geo.originXInches + planSize(geo).width / 2"
-      [attr.y]="geo.originYInches + 22 + $index * 10"
-      text-anchor="middle"
-      class="layout-label"
-    >
-      {{ label.count > 1 ? label.name + ' ×' + label.count : label.name }}
-    </text>
-    } } @if (canEdit() && allowBedGeometry()) {
-    <rect
-      [attr.x]="geo.originXInches + planSize(geo).width - handleInches"
-      [attr.y]="geo.originYInches + planSize(geo).height - handleInches"
-      [attr.width]="handleInches"
-      [attr.height]="handleInches"
-      class="layout-handle"
-      aria-hidden="true"
-    />
-    } @if (probeSpacing() != null) { @for (band of marginBands(geo); track $index) {
-    <rect
-      [attr.x]="band.x"
-      [attr.y]="band.y"
-      [attr.width]="band.w"
-      [attr.height]="band.h"
-      class="layout-margin"
-      aria-hidden="true"
-    />
-    } @for (planting of placedIn(bed.id); track planting.id) { @if (blockMark(planting, geo); as
-    blocked) {
-    <circle
-      [attr.cx]="blocked.x"
-      [attr.cy]="blocked.y"
-      [attr.r]="blocked.r"
-      class="layout-blocked"
-      aria-hidden="true"
-    />
-    } } } @if (showPlantingMarks()) { @for (planting of placedIn(bed.id); track planting.id) { @if
-    (mark(planting, geo); as m) {
-    <g [attr.aria-label]="plantingLabel(planting)" role="img">
-      <circle
-        [attr.cx]="m.x"
-        [attr.cy]="m.y"
-        [attr.r]="m.r"
-        class="layout-plant"
-        [class.layout-plant-planned]="!planting.plantedOn"
-        [class.layout-plant-invalid]="isPreviewInvalid(planting.id)"
-        [attr.data-planting-id]="planting.id"
+      <rect
+        class="plot-boundary"
+        [attr.x]="plot().x"
+        [attr.y]="plot().y"
+        [attr.width]="plot().w"
+        [attr.height]="plot().h"
+        aria-hidden="true"
       />
-      @let label = markLabel(planting, m.r);
+    }
+    @for (outline of outlines(); track outline.id) {
+      <rect
+        class="area-outline"
+        [attr.x]="outline.x"
+        [attr.y]="outline.y"
+        [attr.width]="outline.w"
+        [attr.height]="outline.h"
+        [attr.data-outline-of]="outline.name"
+        aria-hidden="true"
+      />
+      <!-- Bottom-left: there is always a margin below the beds, not always above. -->
       <text
-        [attr.x]="m.x"
-        [attr.y]="m.y"
-        text-anchor="middle"
-        dominant-baseline="central"
-        class="layout-plant-label"
-        [style.font-size.px]="label.fontSize"
+        [attr.x]="outline.x + 3"
+        [attr.y]="outline.y + outline.h - 3"
+        class="area-outline-label"
       >
-        {{ label.text }}
+        {{ outline.name }}
       </text>
-    </g>
-    } } } } } @for (area of drawnAreas(); track area.id) {
-    <rect
-      [attr.x]="area.originXInches"
-      [attr.y]="area.originYInches"
-      [attr.width]="area.lengthInches"
-      [attr.height]="area.widthInches"
-      class="layout-area"
-      role="img"
-      [attr.aria-label]="'Area ' + area.name"
-      [attr.data-area-id]="area.id"
-      [attr.data-area-name]="area.name"
-      [attr.data-kind]="'area'"
-      tabindex="0"
-    />
-    <text
-      [attr.x]="area.originXInches + area.lengthInches / 2"
-      [attr.y]="area.originYInches + 10"
-      text-anchor="middle"
-      class="layout-label"
-    >
-      Area · {{ area.name }} · {{ formatPlanSize(area.lengthInches, area.widthInches, undefined,
-      units()) }}
-    </text>
-    @if (canEdit() && allowBedGeometry()) {
-    <rect
-      [attr.x]="area.originXInches + area.lengthInches - handleInches"
-      [attr.y]="area.originYInches + area.widthInches - handleInches"
-      [attr.width]="handleInches"
-      [attr.height]="handleInches"
-      class="layout-handle"
-      aria-hidden="true"
-    />
-    } } @if (probeGhost(); as ghost) {
-    <circle
-      [attr.cx]="ghost.x"
-      [attr.cy]="ghost.y"
-      [attr.r]="ghost.r"
-      class="layout-probe"
-      [class.layout-probe-bad]="!ghost.ok"
-      aria-hidden="true"
-    />
+    }
+    @for (bed of drawnBeds(); track bed.id) {
+      @if (geometryOf(bed); as geo) {
+        <rect
+          [attr.x]="geo.originXInches"
+          [attr.y]="geo.originYInches"
+          [attr.width]="planSize(geo).width"
+          [attr.height]="planSize(geo).height"
+          class="layout-bed-frame"
+          [class.selected]="selectedId() === bed.id"
+          [attr.data-bed-id]="bed.id"
+          [attr.data-bed-name]="bed.name"
+          [attr.data-kind]="'bed'"
+          [attr.tabindex]="allowBedGeometry() ? 0 : null"
+          [attr.role]="allowBedGeometry() ? 'button' : 'img'"
+          [attr.aria-label]="bed.name"
+          [attr.aria-pressed]="allowBedGeometry() ? selectedId() === bed.id : null"
+          (keydown)="allowBedGeometry() && onBedKey($event, bed.id)"
+        />
+        <rect
+          class="layout-bed"
+          [class.selected]="selectedId() === bed.id"
+          [attr.x]="geo.originXInches + 3"
+          [attr.y]="geo.originYInches + 3"
+          [attr.width]="soilSize(geo).width"
+          [attr.height]="soilSize(geo).height"
+        />
+        @if (allowPlantingDrag()) {
+          @for (line of gridLines(geo); track $index) {
+            <line
+              [attr.x1]="line.x1"
+              [attr.y1]="line.y1"
+              [attr.x2]="line.x2"
+              [attr.y2]="line.y2"
+              class="layout-grid"
+            />
+          }
+        }
+        @if (showBedCaption()) {
+          <text
+            [attr.x]="geo.originXInches + planSize(geo).width / 2"
+            [attr.y]="geo.originYInches + 10"
+            text-anchor="middle"
+            class="layout-label"
+          >
+            Bed · {{ bed.name }} ·
+            {{ formatPlanSize(geo.lengthInches, geo.widthInches, undefined, units()) }}
+          </text>
+          @for (name of priorNames(bed.id); track name) {
+            <text
+              [attr.x]="geo.originXInches + planSize(geo).width / 2"
+              [attr.y]="geo.originYInches + planSize(geo).height - 8 - $index * 8"
+              text-anchor="middle"
+              class="layout-label-faded"
+            >
+              {{ name }}
+            </text>
+          }
+        }
+        @if (!allowPlantingDrag()) {
+          @for (label of labelsFor(bed.id); track label.name) {
+            <text
+              [attr.x]="geo.originXInches + planSize(geo).width / 2"
+              [attr.y]="geo.originYInches + 22 + $index * 10"
+              text-anchor="middle"
+              class="layout-label"
+            >
+              {{ label.count > 1 ? label.name + ' ×' + label.count : label.name }}
+            </text>
+          }
+        }
+        @if (canEdit() && allowBedGeometry()) {
+          <rect
+            [attr.x]="geo.originXInches + planSize(geo).width - handleInches"
+            [attr.y]="geo.originYInches + planSize(geo).height - handleInches"
+            [attr.width]="handleInches"
+            [attr.height]="handleInches"
+            class="layout-handle"
+            aria-hidden="true"
+          />
+        }
+        @if (probeSpacing() != null) {
+          @for (band of marginBands(geo); track $index) {
+            <rect
+              [attr.x]="band.x"
+              [attr.y]="band.y"
+              [attr.width]="band.w"
+              [attr.height]="band.h"
+              class="layout-margin"
+              aria-hidden="true"
+            />
+          }
+          @for (planting of placedIn(bed.id); track planting.id) {
+            @if (blockMark(planting, geo); as blocked) {
+              <circle
+                [attr.cx]="blocked.x"
+                [attr.cy]="blocked.y"
+                [attr.r]="blocked.r"
+                class="layout-blocked"
+                aria-hidden="true"
+              />
+            }
+          }
+        }
+        @if (showPlantingMarks()) {
+          @for (planting of placedIn(bed.id); track planting.id) {
+            @if (mark(planting, geo); as m) {
+              <g [attr.aria-label]="plantingLabel(planting)" role="img">
+                <circle
+                  [attr.cx]="m.x"
+                  [attr.cy]="m.y"
+                  [attr.r]="m.r"
+                  class="layout-plant"
+                  [class.layout-plant-planned]="!planting.plantedOn"
+                  [class.layout-plant-invalid]="isPreviewInvalid(planting.id)"
+                  [attr.data-planting-id]="planting.id"
+                />
+                @let label = markLabel(planting, m.r);
+                <text
+                  [attr.x]="m.x"
+                  [attr.y]="m.y"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  class="layout-plant-label"
+                  [style.font-size.px]="label.fontSize"
+                >
+                  {{ label.text }}
+                </text>
+              </g>
+            }
+          }
+        }
+      }
+    }
+    @for (walkway of drawnWalkways(); track walkway.id) {
+      <rect
+        [attr.x]="walkway.originXInches"
+        [attr.y]="walkway.originYInches"
+        [attr.width]="walkway.lengthInches"
+        [attr.height]="walkway.widthInches"
+        class="layout-walkway"
+        role="img"
+        [attr.aria-label]="'Walkway ' + walkway.name"
+        [attr.data-walkway-id]="walkway.id"
+        [attr.data-walkway-name]="walkway.name"
+        [attr.data-kind]="'walkway'"
+        tabindex="0"
+      />
+      <text
+        [attr.x]="walkway.originXInches + walkway.lengthInches / 2"
+        [attr.y]="walkway.originYInches + 10"
+        text-anchor="middle"
+        class="layout-label"
+      >
+        Walkway · {{ walkway.name }} ·
+        {{ formatPlanSize(walkway.lengthInches, walkway.widthInches, undefined, units()) }}
+      </text>
+      @if (canEdit() && allowBedGeometry()) {
+        <rect
+          [attr.x]="walkway.originXInches + walkway.lengthInches - handleInches"
+          [attr.y]="walkway.originYInches + walkway.widthInches - handleInches"
+          [attr.width]="handleInches"
+          [attr.height]="handleInches"
+          class="layout-handle"
+          aria-hidden="true"
+        />
+      }
+    }
+    @if (probeGhost(); as ghost) {
+      <circle
+        [attr.cx]="ghost.x"
+        [attr.cy]="ghost.y"
+        [attr.r]="ghost.r"
+        class="layout-probe"
+        [class.layout-probe-bad]="!ghost.ok"
+        aria-hidden="true"
+      />
     }
   </svg>
 </div>

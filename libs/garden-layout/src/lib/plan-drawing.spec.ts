@@ -1,6 +1,6 @@
 import type {
   BedGeometryDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   LayoutPlantingDto,
 } from '@hedgerow/shared-types';
@@ -75,7 +75,7 @@ describe('plantableRect and marginBands', () => {
 
 describe('contentRects', () => {
   it('covers drawable beds and walkways, skipping beds with no size', () => {
-    const path: LayoutAreaDto = {
+    const path: LayoutWalkwayDto = {
       id: 'a',
       name: 'Path',
       originXInches: 0,
@@ -116,8 +116,10 @@ describe('dropTargetAt', () => {
 
   it('misses on walkways, empty ground, and plantings not in a bed', () => {
     expect(dropTargetAt({ kind: 'empty' }, [], at)).toEqual({ kind: 'empty' });
-    expect(dropTargetAt({ kind: 'area', areaId: 'a' }, [], at)).toEqual({ kind: 'empty' });
-    expect(dropTargetAt({ kind: 'area-handle', areaId: 'a' }, [], at)).toEqual({ kind: 'empty' });
+    expect(dropTargetAt({ kind: 'walkway', walkwayId: 'a' }, [], at)).toEqual({ kind: 'empty' });
+    expect(dropTargetAt({ kind: 'walkway-handle', walkwayId: 'a' }, [], at)).toEqual({
+      kind: 'empty',
+    });
     expect(dropTargetAt({ kind: 'planting', plantingId: 'w' }, [waiting], at)).toEqual({
       kind: 'empty',
     });

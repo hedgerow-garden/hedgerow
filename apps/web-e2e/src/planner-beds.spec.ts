@@ -10,7 +10,7 @@ import {
   openAdd,
 } from './planner-helpers';
 
-test('planner beds: create bed and area, select opens Bed View, viewer cannot mutate', async ({
+test('planner beds: create bed and walkway, select opens Bed View, viewer cannot mutate', async ({
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -47,25 +47,25 @@ test('planner beds: create bed and area, select opens Bed View, viewer cannot mu
   await saveLayout(owner);
 
   await openAdd(owner, 'Add walkway');
-  await owner.getByPlaceholder('Area name').fill('Compost');
-  await owner.locator('input[name="newAreaLength"]').fill('3');
-  await owner.locator('input[name="newAreaWidth"]').fill('2');
-  await owner.getByRole('button', { name: 'Create non-planting area' }).click();
-  await expect(owner.locator('[data-area-name="Compost"]')).toBeVisible();
+  await owner.getByPlaceholder('Walkway name').fill('Compost');
+  await owner.locator('input[name="newWalkwayLength"]').fill('3');
+  await owner.locator('input[name="newWalkwayWidth"]').fill('2');
+  await owner.getByRole('button', { name: 'Create walkway' }).click();
+  await expect(owner.locator('[data-walkway-name="Compost"]')).toBeVisible();
   await saveLayout(owner);
 
-  await owner.getByRole('button', { name: 'Delete area Compost' }).click();
+  await owner.getByRole('button', { name: 'Delete walkway Compost' }).click();
   await owner.getByRole('button', { name: 'Cancel' }).click();
-  await expect(owner.locator('[data-area-name="Compost"]')).toBeVisible();
-  await owner.getByRole('button', { name: 'Delete area Compost' }).click();
+  await expect(owner.locator('[data-walkway-name="Compost"]')).toBeVisible();
+  await owner.getByRole('button', { name: 'Delete walkway Compost' }).click();
   await owner.getByRole('button', { name: 'Confirm delete Compost' }).click();
-  await expect(owner.locator('[data-area-name="Compost"]')).toHaveCount(0);
+  await expect(owner.locator('[data-walkway-name="Compost"]')).toHaveCount(0);
 
   await owner.getByRole('button', { name: 'Open bed East' }).click();
   await expect(owner.getByRole('heading', { name: 'Bed View' })).toBeVisible();
   await expect(owner.getByLabel('Bed plan')).toBeVisible();
   await expect(owner.getByRole('button', { name: 'Create bed' })).toHaveCount(0);
-  await expect(owner.getByRole('button', { name: 'Create non-planting area' })).toHaveCount(0);
+  await expect(owner.getByRole('button', { name: 'Create walkway' })).toHaveCount(0);
   await owner.getByRole('link', { name: 'Back to overview' }).click();
 
   await owner.getByRole('button', { name: 'Edit bed East' }).click();

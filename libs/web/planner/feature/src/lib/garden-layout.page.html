@@ -8,169 +8,187 @@
       />
       <h2>Garden Overview</h2>
       @if (!loading() && draft()?.currentSeasonYear; as current) {
-      <og-season-picker
-        [current]="current"
-        [shown]="draft()!.seasonYear ?? current"
-        (picked)="pickSeason($event)"
-      />
+        <og-season-picker
+          [current]="current"
+          [shown]="draft()!.seasonYear ?? current"
+          (picked)="pickSeason($event)"
+        />
       }
     </div>
     @if (!loading() && draft()) {
-    <div class="planner-toolbar">
-      <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
-      <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
-      <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
-      @if (canEdit()) {
-      <div class="add-menu">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          aria-haspopup="true"
-          [attr.aria-expanded]="addMenuOpen()"
-          (click)="addMenuOpen.set(!addMenuOpen())"
-        >
-          Add
-        </button>
-        @if (addMenuOpen()) {
-        <div class="add-menu-list" role="group" aria-label="Add to the plan">
-          <button type="button" aria-label="Add bed" (click)="startAdding('bed')">Bed</button>
-          <button
-            type="button"
-            aria-label="Add vegetable garden"
-            [disabled]="!areasLoaded()"
-            (click)="addVegetable()"
-          >
-            Vegetable garden
-          </button>
-          <button type="button" aria-label="Add tree" (click)="addStation('tree')">Tree</button>
-          <button type="button" aria-label="Add fruit row" (click)="addStation('berry')">
-            Fruit row
-          </button>
-          <button type="button" aria-label="Add tray" (click)="startAdding('tray')">Tray</button>
-          <button type="button" aria-label="Add walkway" (click)="startAdding('walkway')">
-            Walkway
-          </button>
-        </div>
+      <div class="planner-toolbar">
+        <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
+        <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
+        <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
+        @if (canEdit()) {
+          <div class="add-menu">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              aria-haspopup="true"
+              [attr.aria-expanded]="addMenuOpen()"
+              (click)="addMenuOpen.set(!addMenuOpen())"
+            >
+              Add
+            </button>
+            @if (addMenuOpen()) {
+              <div class="add-menu-list" role="group" aria-label="Add to the plan">
+                <button type="button" aria-label="Add bed" (click)="startAdding('bed')">Bed</button>
+                <button
+                  type="button"
+                  aria-label="Add vegetable garden"
+                  [disabled]="!areasLoaded()"
+                  (click)="addVegetable()"
+                >
+                  Vegetable garden
+                </button>
+                <button type="button" aria-label="Add tree" (click)="addStation('tree')">
+                  Tree
+                </button>
+                <button type="button" aria-label="Add fruit row" (click)="addStation('berry')">
+                  Fruit row
+                </button>
+                <button type="button" aria-label="Add tray" (click)="startAdding('tray')">
+                  Tray
+                </button>
+                <button type="button" aria-label="Add walkway" (click)="startAdding('walkway')">
+                  Walkway
+                </button>
+              </div>
+            }
+          </div>
+          <og-plan-save-status />
         }
       </div>
-      <og-plan-save-status />
-      }
-    </div>
     }
   </header>
   @if (error()) {
-  <p class="error">{{ error() }}</p>
-  } @if (status()) {
-  <p role="status">{{ status() }}</p>
-  } @if (canEdit() && needsSite()) {
-  <p class="banner" role="status">
-    Set zone and frost dates so the calendar can show sow windows.
-    <a [routerLink]="['/gardens', gardenId, 'configure']">Set your site</a>
-  </p>
-  } @if (loading()) {
-  <p class="muted">Loading…</p>
-  } @else if (!draft()) {
-  <p class="muted">Garden unavailable or not found.</p>
-  } @else {
-  <div class="planner-alerts">
-    @if (atGardenEdge()) {
-    <p role="status">At the garden edge</p>
-    } @for (flag of flags(); track $index) {
-    <p class="needs-attention" role="status">
-      @if (flag.message) { {{ flag.message }} } @else if (flag.kind === 'spacing') { Too close }
-      @else if (flag.kind === 'fit') { Past the bed edge } @else { Spacing unavailable }
+    <p class="error">{{ error() }}</p>
+  }
+  @if (status()) {
+    <p role="status">{{ status() }}</p>
+  }
+  @if (canEdit() && needsSite()) {
+    <p class="banner" role="status">
+      Set zone and frost dates so the calendar can show sow windows.
+      <a [routerLink]="['/gardens', gardenId, 'configure']">Set your site</a>
     </p>
-    }
-  </div>
-  <div class="planner-stage">
-    <og-garden-plan-canvas
-      [beds]="draft()!.beds"
-      [areas]="draft()!.areas"
-      [plantingAreas]="areas()"
-      [plantings]="draft()!.plantings"
-      [priorCrops]="draft()!.priorCrops ?? []"
-      [selectedId]="selectedId()"
-      [canEdit]="canEdit()"
-      [online]="online()"
-      [allowPlantingDrag]="false"
-      [showPlantingMarks]="false"
-      [allowBedGeometry]="true"
-      [planLabel]="'Garden plan'"
-      [viewKey]="'og-plan-view:' + gardenId"
-      [plotLengthInches]="plotLength()"
-      [plotWidthInches]="plotWidth()"
-      (focusBed)="editGeometry($event)"
-      (bedGeometry)="onBedGeometry($event)"
-      (areaGeometry)="onAreaGeometry($event)"
-      (gestureEnd)="refreshFlags()"
-      (offlineRequired)="onOfflineRequired()"
-    />
-    <aside class="planner-rail">
-      @if (canEdit() && addingNow() === 'bed') {
-      <og-layout-new-bed
-        [note]="draft()!.beds.length ? '' : emptyBedBody()"
-        [canCancel]="draft()!.beds.length > 0"
-        (create)="createBed($event)"
-        (cancelled)="adding.set(null)"
-      />
-      } @else if (canEdit() && addingNow() === 'tray') {
-      <form class="inspector" aria-label="New tray" (ngSubmit)="addTray()">
-        <h3>New tray</h3>
-        <label>
-          Name
-          <input [(ngModel)]="trayName" name="trayName" placeholder="Tray name" />
-        </label>
-        <div class="filters">
-          <button type="submit" class="btn btn-primary">Create tray</button>
-          <button type="button" class="btn btn-secondary" (click)="adding.set(null)">Cancel</button>
-        </div>
-      </form>
-      } @else if (canEdit() && addingNow() === 'walkway') {
-      <og-layout-new-walkway (create)="createArea($event)" (cancelled)="adding.set(null)" />
-      } @else if (canEdit() && selectedBed(); as bed) {
-      <og-layout-bed-inspector
-        [bed]="bed"
-        [saved]="isSaved(bed)"
-        [deleting]="notices.busyMap().has('delete-bed')"
-        [areaSoilTest]="inheritedSoilTest(bed)"
-        [areas]="bedAreas()"
-        [moveToArea]="moveBed"
-        [saveSoilTest]="saveSoilTest"
-        [deleteSoilTest]="deleteSoilTest"
-        (settings)="saveBedSettings(bed, $event)"
-        (geometryChange)="patchSelected($event)"
-        (rotate)="rotateSelected()"
-        (remove)="deleteBed(bed)"
-        (done)="selectedId.set(null)"
-        (saveLayout)="planner.flush()"
-      />
-      } @if (!draft()!.beds.length && !canEdit()) {
-      <og-empty-state title="No beds yet" [body]="emptyBedBody()" />
+  }
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (!draft()) {
+    <p class="muted">Garden unavailable or not found.</p>
+  } @else {
+    <div class="planner-alerts">
+      @if (atGardenEdge()) {
+        <p role="status">At the garden edge</p>
       }
-      <og-layout-beds-list
-        [beds]="sizedBeds()"
+      @for (flag of flags(); track $index) {
+        <p class="needs-attention" role="status">
+          @if (flag.message) {
+            {{ flag.message }}
+          } @else if (flag.kind === 'spacing') {
+            Too close
+          } @else if (flag.kind === 'fit') {
+            Past the bed edge
+          } @else {
+            Spacing unavailable
+          }
+        </p>
+      }
+    </div>
+    <div class="planner-stage">
+      <og-garden-plan-canvas
+        [beds]="draft()!.beds"
+        [walkways]="draft()!.areas"
+        [plantingAreas]="areas()"
+        [plantings]="draft()!.plantings"
+        [priorCrops]="draft()!.priorCrops ?? []"
         [selectedId]="selectedId()"
         [canEdit]="canEdit()"
-        (open)="openBed($event)"
-        (edit)="editGeometry($event)"
+        [online]="online()"
+        [allowPlantingDrag]="false"
+        [showPlantingMarks]="false"
+        [allowBedGeometry]="true"
+        [planLabel]="'Garden plan'"
+        [viewKey]="'og-plan-view:' + gardenId"
+        [plotLengthInches]="plotLength()"
+        [plotWidthInches]="plotWidth()"
+        (focusBed)="editGeometry($event)"
+        (bedGeometry)="onBedGeometry($event)"
+        (walkwayGeometry)="onWalkwayGeometry($event)"
+        (gestureEnd)="refreshFlags()"
+        (offlineRequired)="onOfflineRequired()"
       />
-      <og-layout-walkways-list
-        [areas]="draft()!.areas"
-        [canEdit]="canEdit()"
-        [deleting]="notices.busyMap().has('delete-area')"
-        (remove)="deleteArea($event)"
-      />
-      <og-layout-areas-list
-        [areas]="areas()"
-        [trays]="trays()"
-        [layout]="draft()!"
-        [canEdit]="canEdit()"
-        [saveTest]="saveSoilTest"
-        [removeTest]="deleteSoilTest"
-        (rename)="renamePlantingArea($event)"
-        (remove)="deletePlantingArea($event)"
-      />
-    </aside>
-  </div>
+      <aside class="planner-rail">
+        @if (canEdit() && addingNow() === 'bed') {
+          <og-layout-new-bed
+            [note]="draft()!.beds.length ? '' : emptyBedBody()"
+            [canCancel]="draft()!.beds.length > 0"
+            (create)="createBed($event)"
+            (cancelled)="adding.set(null)"
+          />
+        } @else if (canEdit() && addingNow() === 'tray') {
+          <form class="inspector" aria-label="New tray" (ngSubmit)="addTray()">
+            <h3>New tray</h3>
+            <label>
+              Name
+              <input [(ngModel)]="trayName" name="trayName" placeholder="Tray name" />
+            </label>
+            <div class="filters">
+              <button type="submit" class="btn btn-primary">Create tray</button>
+              <button type="button" class="btn btn-secondary" (click)="adding.set(null)">
+                Cancel
+              </button>
+            </div>
+          </form>
+        } @else if (canEdit() && addingNow() === 'walkway') {
+          <og-layout-new-walkway (create)="createWalkway($event)" (cancelled)="adding.set(null)" />
+        } @else if (canEdit() && selectedBed(); as bed) {
+          <og-layout-bed-inspector
+            [bed]="bed"
+            [saved]="isSaved(bed)"
+            [deleting]="notices.busyMap().has('delete-bed')"
+            [areaSoilTest]="inheritedSoilTest(bed)"
+            [areas]="bedAreas()"
+            [moveToArea]="moveBed"
+            [saveSoilTest]="saveSoilTest"
+            [deleteSoilTest]="deleteSoilTest"
+            (settings)="saveBedSettings(bed, $event)"
+            (geometryChange)="patchSelected($event)"
+            (rotate)="rotateSelected()"
+            (remove)="deleteBed(bed)"
+            (done)="selectedId.set(null)"
+            (saveLayout)="planner.flush()"
+          />
+        }
+        @if (!draft()!.beds.length && !canEdit()) {
+          <og-empty-state title="No beds yet" [body]="emptyBedBody()" />
+        }
+        <og-layout-beds-list
+          [beds]="sizedBeds()"
+          [selectedId]="selectedId()"
+          [canEdit]="canEdit()"
+          (open)="openBed($event)"
+          (edit)="editGeometry($event)"
+        />
+        <og-layout-walkways-list
+          [walkways]="draft()!.areas"
+          [canEdit]="canEdit()"
+          [deleting]="notices.busyMap().has('delete-walkway')"
+          (remove)="deleteWalkway($event)"
+        />
+        <og-layout-areas-list
+          [areas]="areas()"
+          [trays]="trays()"
+          [layout]="draft()!"
+          [canEdit]="canEdit()"
+          [saveTest]="saveSoilTest"
+          [removeTest]="deleteSoilTest"
+          (rename)="renamePlantingArea($event)"
+          (remove)="deletePlantingArea($event)"
+        />
+      </aside>
+    </div>
   }
 </div>

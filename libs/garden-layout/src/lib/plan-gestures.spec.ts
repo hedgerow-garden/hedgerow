@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LayoutAreaDto, LayoutBedDto, LayoutPlantingDto } from '@hedgerow/shared-types';
+import type { LayoutWalkwayDto, LayoutBedDto, LayoutPlantingDto } from '@hedgerow/shared-types';
 import { dragPreview, startDrag, type DragStart, type PlanDrag } from './plan-gestures';
 
 const bed: LayoutBedDto = {
@@ -26,7 +26,7 @@ const turnedBed: LayoutBedDto = {
   },
 };
 
-const area: LayoutAreaDto = {
+const walkway: LayoutWalkwayDto = {
   id: 'path-1',
   name: 'Path',
   originXInches: 0,
@@ -56,7 +56,7 @@ const plot = { x: -36, y: -36, w: 400, h: 240 };
 function pressAt(plan: { x: number; y: number }, overrides: Partial<DragStart> = {}): DragStart {
   return {
     beds: [bed, turnedBed],
-    areas: [area],
+    walkways: [walkway],
     plantings: [planting],
     plan,
     client: { x: 500, y: 300 },
@@ -131,20 +131,20 @@ describe('startDrag', () => {
     });
   });
 
-  it('moves and resizes a walkway area', () => {
+  it('moves and resizes a walkway', () => {
     expect(startDrag(pressAt({ x: 40, y: 130 }))).toMatchObject({
-      type: 'move-area',
-      areaId: 'path-1',
+      type: 'move-walkway',
+      walkwayId: 'path-1',
     });
     expect(startDrag(pressAt({ x: 94, y: 142 }))).toMatchObject({
-      type: 'resize-area',
-      areaId: 'path-1',
+      type: 'resize-walkway',
+      walkwayId: 'path-1',
       length: 96,
       width: 24,
     });
   });
 
-  it('pans over beds and areas on a view that keeps them fixed', () => {
+  it('pans over beds and walkways on a view that keeps them fixed', () => {
     const fixed = { allowBedGeometry: false, allowPlantingDrag: false };
     expect(startDrag(pressAt({ x: 60, y: 40 }, fixed))).toMatchObject({ type: 'pan' });
     expect(startDrag(pressAt({ x: 246, y: 94 }, fixed))).toMatchObject({ type: 'pan' });
@@ -164,7 +164,7 @@ describe('startDrag', () => {
 describe('dragPreview', () => {
   const plan = {
     beds: [bed, turnedBed],
-    areas: [area],
+    walkways: [walkway],
     plot,
     canEdit: true,
     allowBedGeometry: true,
@@ -210,8 +210,8 @@ describe('dragPreview', () => {
     };
     expect(dragPreview(drag, { x: 90, y: 40 }, { ...plan, canEdit: false })).toBeNull();
     expect(dragPreview(drag, { x: 90, y: 40 }, { ...plan, allowBedGeometry: false })).toBeNull();
-    const areaDrag: PlanDrag = { ...drag, type: 'move-area', areaId: 'path-1' };
-    expect(dragPreview(areaDrag, { x: 90, y: 40 }, { ...plan, canEdit: false })).toBeNull();
+    const walkwayDrag: PlanDrag = { ...drag, type: 'move-walkway', walkwayId: 'path-1' };
+    expect(dragPreview(walkwayDrag, { x: 90, y: 40 }, { ...plan, canEdit: false })).toBeNull();
   });
 
   it('resizes a turned bed along its own length and width', () => {
@@ -231,38 +231,38 @@ describe('dragPreview', () => {
     });
   });
 
-  it('moves and resizes a walkway area', () => {
+  it('moves and resizes a walkway', () => {
     const move: PlanDrag = {
-      type: 'move-area',
-      areaId: 'path-1',
+      type: 'move-walkway',
+      walkwayId: 'path-1',
       startX: 40,
       startY: 130,
       originX: 0,
       originY: 120,
     };
     expect(dragPreview(move, { x: 52, y: 130 }, plan)).toEqual({
-      kind: 'area',
-      area: { ...area, originXInches: 12 },
+      kind: 'walkway',
+      walkway: { ...walkway, originXInches: 12 },
     });
     const resize: PlanDrag = {
-      type: 'resize-area',
-      areaId: 'path-1',
+      type: 'resize-walkway',
+      walkwayId: 'path-1',
       startX: 94,
       startY: 142,
       length: 96,
       width: 24,
     };
     expect(dragPreview(resize, { x: 106, y: 154 }, plan)).toEqual({
-      kind: 'area',
-      area: { ...area, lengthInches: 108, widthInches: 36 },
+      kind: 'walkway',
+      walkway: { ...walkway, lengthInches: 108, widthInches: 36 },
     });
   });
 
   it('previews nothing for a pan, or for a shape that is gone', () => {
     expect(dragPreview({ type: 'pan', lastX: 0, lastY: 0 }, { x: 0, y: 0 }, plan)).toBeNull();
     const gone: PlanDrag = {
-      type: 'resize-area',
-      areaId: 'gone',
+      type: 'resize-walkway',
+      walkwayId: 'gone',
       startX: 0,
       startY: 0,
       length: 1,

@@ -46,7 +46,7 @@ import {
 import { dragPreview, startDrag, type PlanDrag } from '@hedgerow/garden-layout/plan-gestures';
 import type {
   BedGeometryDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutBedDto,
   LayoutPlantingDto,
   PriorCropDto,
@@ -64,7 +64,7 @@ type Gesture = PlanDrag | { type: 'pinch'; startDist: number; startScale: number
 /**
  * The garden plan drawn to scale: beds, walkways, and plantings, which the
  * member pans, zooms, and drags. Which drag a press starts, and where a dragged
- * bed or area lands, are layout rules (`plan-gestures`); the zoom and pan live
+ * bed or walkway lands, are layout rules (`plan-gestures`); the zoom and pan live
  * in {@link PlanViewport}. This component draws and wires pointer events to them.
  */
 @Component({
@@ -85,7 +85,7 @@ export class GardenPlanCanvas {
       .map((crop) => crop.commonName);
   }
   readonly beds = input<LayoutBedDto[]>([]);
-  readonly areas = input<LayoutAreaDto[]>([]);
+  readonly walkways = input<LayoutWalkwayDto[]>([]);
   /** The property's typed areas, outlined around their beds when there are two or more. */
   readonly plantingAreas = input<PropertyAreaDto[]>([]);
   readonly outlines = computed(() => areaOutlines(this.beds(), this.plantingAreas()));
@@ -117,7 +117,7 @@ export class GardenPlanCanvas {
     target: DropTarget;
   }>();
   readonly bedGeometry = output<{ bedId: string; geometry: BedGeometryDto }>();
-  readonly areaGeometry = output<{ area: LayoutAreaDto }>();
+  readonly walkwayGeometry = output<{ walkway: LayoutWalkwayDto }>();
   readonly gestureEnd = output();
   readonly missedBed = output();
   readonly offlineRequired = output();
@@ -130,7 +130,7 @@ export class GardenPlanCanvas {
   private readonly viewport = new PlanViewport({
     size: () => this.viewportSize(),
     plot: () => this.plot(),
-    content: () => contentRects(this.beds(), this.areas()),
+    content: () => contentRects(this.beds(), this.walkways()),
     key: () => this.viewKey(),
   });
   readonly cssTransform = this.viewport.transform;
@@ -163,7 +163,7 @@ export class GardenPlanCanvas {
   readonly probePoint = signal<{ x: number; y: number } | null>(null);
   private readonly previewInvalid = signal(false);
   private readonly previewBed = signal<{ id: string; geometry: BedGeometryDto } | null>(null);
-  private readonly previewArea = signal<LayoutAreaDto | null>(null);
+  private readonly previewWalkway = signal<LayoutWalkwayDto | null>(null);
   private gesture: Gesture | null = null;
   private pointers = new Map<number, { x: number; y: number }>();
   private pointerStart = { x: 0, y: 0 };
@@ -175,9 +175,11 @@ export class GardenPlanCanvas {
     );
   });
 
-  readonly drawnAreas = computed(() => {
-    const preview = this.previewArea();
-    return this.areas().map((area) => (preview && area.id === preview.id ? preview : area));
+  readonly drawnWalkways = computed(() => {
+    const preview = this.previewWalkway();
+    return this.walkways().map((walkway) =>
+      preview && walkway.id === preview.id ? preview : walkway,
+    );
   });
 
   private readonly plantingsByBed = computed(() => {
@@ -211,16 +213,16 @@ export class GardenPlanCanvas {
         return `${bed.id}:${geo.lengthInches}:${geo.widthInches}:${geo.orientation}`;
       })
       .join(',');
-    const areas = this.areas()
-      .map((area) => `${area.id}:${area.lengthInches}:${area.widthInches}`)
+    const walkways = this.walkways()
+      .map((walkway) => `${walkway.id}:${walkway.lengthInches}:${walkway.widthInches}`)
       .join(',');
-    return `${beds}|${areas}`;
+    return `${beds}|${walkways}`;
   });
 
   private readonly camera = linkedSignal<string, PlanFrame>({
     source: () => this.structureKey(),
     computation: (_source, previous) => {
-      const rects = untracked(() => contentRects(this.beds(), this.areas()));
+      const rects = untracked(() => contentRects(this.beds(), this.walkways()));
       const next = frameAround(rects);
       if (previous && rectsFit(previous.value, rects)) return previous.value;
       return next;
@@ -244,13 +246,13 @@ export class GardenPlanCanvas {
       y: bed.geometry.originYInches,
       ...bedPlanSize(bed.geometry),
     }));
-    const areas = this.drawnAreas().map((area) => ({
-      x: area.originXInches,
-      y: area.originYInches,
-      width: area.lengthInches,
-      height: area.widthInches,
+    const walkways = this.drawnWalkways().map((walkway) => ({
+      x: walkway.originXInches,
+      y: walkway.originYInches,
+      width: walkway.lengthInches,
+      height: walkway.widthInches,
     }));
-    return [...beds, ...areas].some((r) => rectAtPlotEdge(frame, r.x, r.y, r.width, r.height));
+    return [...beds, ...walkways].some((r) => rectAtPlotEdge(frame, r.x, r.y, r.width, r.height));
   });
 
   zoomIn() {
@@ -408,7 +410,7 @@ export class GardenPlanCanvas {
     this.pointerStart = { x: ev.clientX, y: ev.clientY };
     const drag = startDrag({
       beds: this.drawnBeds(),
-      areas: this.drawnAreas(),
+      walkways: this.drawnWalkways(),
       plantings: this.plantings(),
       plan,
       client: { x: ev.clientX, y: ev.clientY },
@@ -469,16 +471,16 @@ export class GardenPlanCanvas {
     this.viewport.pinchTo(g.startScale, Math.hypot(b.x - a.x, b.y - a.y) / g.startDist);
   }
 
-  /** Draws where the bed or area being dragged would land. */
+  /** Draws where the bed or walkway being dragged would land. */
   private previewGeometry(g: PlanDrag, plan: { x: number; y: number }) {
     const preview = dragPreview(g, plan, {
       beds: this.beds(),
-      areas: this.areas(),
+      walkways: this.walkways(),
       plot: this.plot(),
       canEdit: this.canEdit(),
       allowBedGeometry: this.allowBedGeometry(),
     });
-    if (preview?.kind === 'area') this.previewArea.set(preview.area);
+    if (preview?.kind === 'walkway') this.previewWalkway.set(preview.walkway);
     if (preview?.kind === 'bed') {
       this.previewBed.set({ id: preview.bedId, geometry: preview.geometry });
     }
@@ -517,7 +519,7 @@ export class GardenPlanCanvas {
     this.previewPlant.set(null);
     this.previewInvalid.set(false);
     this.previewBed.set(null);
-    this.previewArea.set(null);
+    this.previewWalkway.set(null);
     if (g?.type !== 'pan' || !click) return;
     if (this.allowPlantingDrag()) {
       this.planPointer.emit({ clientX: ev.clientX, clientY: ev.clientY });
@@ -555,13 +557,13 @@ export class GardenPlanCanvas {
     this.gestureEnd.emit();
   }
 
-  /** A bed or area was moved or resized: save where it landed. */
+  /** A bed or walkway was moved or resized: save where it landed. */
   private endGeometryDrag() {
-    const area = this.previewArea();
+    const walkway = this.previewWalkway();
     const bed = this.previewBed();
-    this.previewArea.set(null);
+    this.previewWalkway.set(null);
     this.previewBed.set(null);
-    if (area) this.areaGeometry.emit({ area });
+    if (walkway) this.walkwayGeometry.emit({ walkway });
     if (bed) this.bedGeometry.emit({ bedId: bed.id, geometry: bed.geometry });
     this.gestureEnd.emit();
   }

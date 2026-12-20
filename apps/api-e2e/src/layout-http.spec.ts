@@ -408,23 +408,23 @@ describe.skipIf(!liveEnabled)('layout http', () => {
     expect(tooFar.status()).toBe(400);
   });
 
-  test('area DELETE 401/403/404 and PUT empty/duplicate area names', async () => {
+  test('walkway DELETE 401/403/404 and PUT empty/duplicate walkway names', async () => {
     const stamp = Date.now();
     const owner = new LiveClient();
     const friend = new LiveClient();
     const anon = new LiveClient();
     try {
-      await register(owner, `layout-area-owner-${stamp}@example.com`);
-      const friendUser = await register(friend, `layout-area-friend-${stamp}@example.com`);
+      await register(owner, `layout-walkway-owner-${stamp}@example.com`);
+      const friendUser = await register(friend, `layout-walkway-friend-${stamp}@example.com`);
       const created = await owner.post('/api/gardens', {
-        data: { place: fixturePlace, name: 'Area API plot' },
+        data: { place: fixturePlace, name: 'Walkway API plot' },
       });
       expect(created.status()).toBe(201);
       const garden = (await created.json()) as GardenDetail;
-      const areaId = crypto.randomUUID();
+      const walkwayId = crypto.randomUUID();
       const otherId = crypto.randomUUID();
-      const area = {
-        id: areaId,
+      const walkway = {
+        id: walkwayId,
         name: 'Path',
         originXInches: 0,
         originYInches: 0,
@@ -433,12 +433,12 @@ describe.skipIf(!liveEnabled)('layout http', () => {
       };
 
       const emptyName = await owner.put(`/api/gardens/${garden.id}/layout`, {
-        data: { beds: [], placements: [], areas: [{ ...area, name: '' }] },
+        data: { beds: [], placements: [], areas: [{ ...walkway, name: '' }] },
       });
       expect(emptyName.status()).toBe(400);
 
       const first = await owner.put(`/api/gardens/${garden.id}/layout`, {
-        data: { beds: [], placements: [], areas: [area] },
+        data: { beds: [], placements: [], areas: [walkway] },
       });
       expect(first.status(), await first.text()).toBe(200);
 
@@ -446,28 +446,28 @@ describe.skipIf(!liveEnabled)('layout http', () => {
         data: {
           beds: [],
           placements: [],
-          areas: [area, { ...area, id: otherId, originYInches: 30 }],
+          areas: [walkway, { ...walkway, id: otherId, originYInches: 30 }],
         },
       });
       expect(duplicate.status()).toBe(409);
       expect(errorMessage(await json(duplicate))).toBe(
-        'That garden already has an area with that name',
+        'That garden already has a walkway with that name',
       );
 
       const missing = crypto.randomUUID();
-      const anonDel = await anon.delete(`/api/gardens/${garden.id}/walkways/${areaId}`);
+      const anonDel = await anon.delete(`/api/gardens/${garden.id}/walkways/${walkwayId}`);
       expect(anonDel.status()).toBe(401);
 
       const stranger = new LiveClient();
-      await register(stranger, `layout-area-stranger-${stamp}@example.com`);
-      const strangerDel = await stranger.delete(`/api/gardens/${garden.id}/walkways/${areaId}`);
+      await register(stranger, `layout-walkway-stranger-${stamp}@example.com`);
+      const strangerDel = await stranger.delete(`/api/gardens/${garden.id}/walkways/${walkwayId}`);
       expect(strangerDel.status()).toBe(404);
       stranger.dispose();
 
       await owner.post(`/api/gardens/${garden.id}/members`, {
         data: { email: friendUser.email, role: 'viewer' },
       });
-      const viewerDel = await friend.delete(`/api/gardens/${garden.id}/walkways/${areaId}`);
+      const viewerDel = await friend.delete(`/api/gardens/${garden.id}/walkways/${walkwayId}`);
       expect(viewerDel.status()).toBe(403);
 
       const missingDel = await owner.delete(`/api/gardens/${garden.id}/walkways/${missing}`);

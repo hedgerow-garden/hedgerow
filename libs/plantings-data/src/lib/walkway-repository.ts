@@ -2,11 +2,10 @@ import { and, asc, eq } from 'drizzle-orm';
 import { type AppDatabase, gardenNonPlantingAreas, returnedRow } from '@hedgerow/database';
 
 /**
- * Shapes on the plan that hold no plants, such as a path, patio, or shed. Not
- * the typed areas (vegetable garden, fruit garden, greenhouse), which are
- * `PlantingAreaRepository`.
+ * Walkways: shapes on the plan that hold no plants, such as a path, patio,
+ * or shed. They are stored in `garden_non_planting_areas`.
  */
-export class AreaRepository {
+export class WalkwayRepository {
   constructor(private readonly db: AppDatabase) {}
 
   async listByGarden(gardenId: string) {

@@ -1,12 +1,12 @@
 import type {
   BedGeometryDto,
   GardenLayoutDto,
-  LayoutAreaDto,
+  LayoutWalkwayDto,
   LayoutPlantingDto,
   SoilTestDto,
 } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
-import { fitAreaToPlot, fitBedToPlot, withoutBed, withSoilTest } from './layout-edits';
+import { fitWalkwayToPlot, fitBedToPlot, withoutBed, withSoilTest } from './layout-edits';
 
 const plot = { x: 0, y: 0, w: 240, h: 120 };
 const geo = (over: Partial<BedGeometryDto> = {}): BedGeometryDto => ({
@@ -75,8 +75,8 @@ describe('fitBedToPlot', () => {
   });
 });
 
-describe('fitAreaToPlot', () => {
-  const path: LayoutAreaDto = {
+describe('fitWalkwayToPlot', () => {
+  const path: LayoutWalkwayDto = {
     id: 'a',
     name: 'Path',
     originXInches: 230,
@@ -86,11 +86,11 @@ describe('fitAreaToPlot', () => {
   };
 
   it('leaves a walkway as it is when the garden has no size', () => {
-    expect(fitAreaToPlot(path, null, true)).toBe(path);
+    expect(fitWalkwayToPlot(path, null, true)).toBe(path);
   });
 
   it('snaps a resized walkway to the half foot and shrinks it to fit', () => {
-    expect(fitAreaToPlot(path, plot, true)).toEqual({
+    expect(fitWalkwayToPlot(path, plot, true)).toEqual({
       ...path,
       originXInches: 228,
       lengthInches: 6,
@@ -98,7 +98,7 @@ describe('fitAreaToPlot', () => {
   });
 
   it('moves an unchanged walkway inside without resizing it', () => {
-    expect(fitAreaToPlot(path, plot, false)).toEqual({ ...path, originXInches: 204 });
+    expect(fitWalkwayToPlot(path, plot, false)).toEqual({ ...path, originXInches: 204 });
   });
 });
 

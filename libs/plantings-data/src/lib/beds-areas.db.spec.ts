@@ -1,8 +1,8 @@
 // Repository integration tests against a real PostgreSQL (PGlite): beds,
-// non-planting areas, typed planting areas, and trays. Every
+// walkways, typed planting areas, and trays. Every
 // garden-scoped call must leave other properties' rows alone.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AreaRepository } from './area-repository';
+import { WalkwayRepository } from './walkway-repository';
 import { BedRepository } from './bed-repository';
 import { PlantingAreaRepository } from './planting-area-repository';
 import { TrayRepository } from './tray-repository';
@@ -16,14 +16,14 @@ import {
 
 let t: TestDb;
 let beds: BedRepository;
-let areas: AreaRepository;
+let walkways: WalkwayRepository;
 let plantingAreas: PlantingAreaRepository;
 let trays: TrayRepository;
 
 beforeAll(async () => {
   t = await createTestDb();
   beds = new BedRepository(t.db);
-  areas = new AreaRepository(t.db);
+  walkways = new WalkwayRepository(t.db);
   plantingAreas = new PlantingAreaRepository(t.db);
   trays = new TrayRepository(t.db);
 });
@@ -114,11 +114,11 @@ describe('BedRepository', () => {
   });
 });
 
-describe('AreaRepository (non-planting areas)', () => {
+describe('WalkwayRepository', () => {
   it('upserts by id, stays inside its property, and deletes', async () => {
     const { mine, other } = await twoGardens();
     const id = crypto.randomUUID();
-    const area = {
+    const walkway = {
       id,
       name: 'Path',
       nameNormalized: 'path',
@@ -127,21 +127,21 @@ describe('AreaRepository (non-planting areas)', () => {
       lengthInches: 48,
       widthInches: 24,
     };
-    expect(await areas.upsert(mine.id, area)).toMatchObject({ id, name: 'Path' });
+    expect(await walkways.upsert(mine.id, walkway)).toMatchObject({ id, name: 'Path' });
     expect(
-      await areas.upsert(mine.id, {
-        ...area,
+      await walkways.upsert(mine.id, {
+        ...walkway,
         name: 'Walkway',
         nameNormalized: 'walkway',
         lengthInches: 60,
       }),
     ).toMatchObject({ id, name: 'Walkway', lengthInches: 60 });
-    expect((await areas.listByGarden(mine.id)).map((a) => a.name)).toEqual(['Walkway']);
-    expect((await areas.findByNormalizedName(mine.id, 'walkway'))?.id).toBe(id);
-    expect(await areas.getInGarden(other.id, id)).toBeNull();
-    expect(await areas.delete(other.id, id)).toBe(false);
-    expect(await areas.delete(mine.id, id)).toBe(true);
-    expect(await areas.listByGarden(mine.id)).toEqual([]);
+    expect((await walkways.listByGarden(mine.id)).map((a) => a.name)).toEqual(['Walkway']);
+    expect((await walkways.findByNormalizedName(mine.id, 'walkway'))?.id).toBe(id);
+    expect(await walkways.getInGarden(other.id, id)).toBeNull();
+    expect(await walkways.delete(other.id, id)).toBe(false);
+    expect(await walkways.delete(mine.id, id)).toBe(true);
+    expect(await walkways.listByGarden(mine.id)).toEqual([]);
   });
 });
 

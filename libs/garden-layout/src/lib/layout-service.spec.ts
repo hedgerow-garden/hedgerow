@@ -288,7 +288,7 @@ describe('LayoutService areas', () => {
         areas: [{ ...area, name: '   ' }],
         placements: [],
       }),
-    ).rejects.toMatchObject({ message: 'Area name is required' });
+    ).rejects.toMatchObject({ message: 'Walkway name is required' });
 
     await expect(
       mem.service.put(mem.ownerId, mem.gardenId, {
@@ -304,21 +304,21 @@ describe('LayoutService areas', () => {
         placements: [],
       }),
     ).rejects.toMatchObject({
-      message: 'That garden already has an area with that name',
+      message: 'That garden already has a walkway with that name',
       httpStatus: 409,
     });
 
-    await mem.service.deleteArea(mem.ownerId, mem.gardenId, area.id);
+    await mem.service.deleteWalkway(mem.ownerId, mem.gardenId, area.id);
     const after = await mem.service.get(mem.ownerId, mem.gardenId);
     expect(after.areas).toHaveLength(0);
 
-    await expect(mem.service.deleteArea(mem.viewerId, mem.gardenId, area.id)).rejects.toMatchObject(
-      {
-        message: 'Viewers cannot update layout',
-      },
-    );
     await expect(
-      mem.service.deleteArea(mem.strangerId, mem.gardenId, area.id),
+      mem.service.deleteWalkway(mem.viewerId, mem.gardenId, area.id),
+    ).rejects.toMatchObject({
+      message: 'Viewers cannot update layout',
+    });
+    await expect(
+      mem.service.deleteWalkway(mem.strangerId, mem.gardenId, area.id),
     ).rejects.toMatchObject({
       message: 'Garden not found',
     });

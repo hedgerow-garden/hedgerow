@@ -269,6 +269,10 @@ Use one word per concept, in the UI and in code comments:
   tree has a bed of its own, and canes, bushes, and vines grow in a **fruit
   row**.
 - **Tray** — a named seed-starting tray in a greenhouse. Nothing else is a tray.
+- **Walkway** — a shape on the plan that holds no plants: a path, patio, or
+  shed. It is not an area. Two older names stay because renaming them would
+  break something: the `garden_non_planting_areas` table, and the layout's
+  `areas` field, which saved offline drafts and older clients use.
 - **Planting** — one plant grown in a property, for a season or across seasons.
 - **Direct seed** — a planting sown where it grows.
 - **Transplant** — a planting started elsewhere and moved into a bed.
