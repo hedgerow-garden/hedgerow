@@ -21,7 +21,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "eslint \"libs/web/gardens/feature/**/*.ts\"",
+        "command": "eslint \"libs/web/gardens/feature/**/*.ts\" \"libs/web/gardens/feature/**/*.html\"",
         "cwd": "{workspaceRoot}"
       }
     }

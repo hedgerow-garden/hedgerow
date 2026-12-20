@@ -1,7 +1,7 @@
 import type { SoilTestDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { placementNotes } from './placement-notes';
-import { phAdvice, soilTestNotes, testForBed } from './soil-advice';
+import { areaSoilTestFor, phAdvice, soilTestNotes, testForBed } from './soil-advice';
 
 const test = (over: Partial<SoilTestDto> = {}): SoilTestDto => ({
   id: 't',
@@ -113,5 +113,22 @@ describe('placementNotes soil', () => {
           'Blueberry needs pH 4.5–5.5; the soil here tested 7.2: lower it with sulfur over a season',
       },
     ]);
+  });
+});
+
+describe('areaSoilTestFor', () => {
+  const areas = [{ id: 'veg', name: 'Kitchen garden' }];
+  const vegTest = test({ bedId: null, areaId: 'veg' });
+
+  it('names the area whose test applies to the bed', () => {
+    expect(areaSoilTestFor({ areaId: 'veg' }, areas, [vegTest])).toEqual({
+      name: 'Kitchen garden',
+      test: vegTest,
+    });
+  });
+
+  it('is null for a bed in no area, or in an area with no test', () => {
+    expect(areaSoilTestFor({ areaId: null }, areas, [vegTest])).toBeNull();
+    expect(areaSoilTestFor({ areaId: 'veg' }, areas)).toBeNull();
   });
 });

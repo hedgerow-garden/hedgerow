@@ -11,13 +11,18 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  areaSoilTestFor,
   catalogDropOutcome,
+  directSeedPlanting,
   fitsInBed,
+  plannedForBed,
   plantingDropOutcome,
   remainingGridCount,
   rootstockOptions,
   plantTreeInBed,
+  treePlanting,
   treeSpacingInches,
+  waitingTransplants,
   type RootstockOptionGroup,
 } from '@hedgerow/garden-layout';
 import { formatLength, formatSpacing } from '@hedgerow/units';
@@ -61,160 +66,7 @@ import { localIso } from '@hedgerow/web-shared-util';
     SoilTestPanel,
     PestSightingsPanel,
   ],
-  template: `
-    <p class="back-link"><a [routerLink]="['/gardens', gardenId, 'layout']">Back to overview</a></p>
-    <div class="planner">
-      <header class="page-head">
-        <div>
-          <og-place-marker
-            [gardenId]="gardenId"
-            [gardenName]="gardenName()"
-            [current]="bed()?.name ?? 'Bed'"
-          />
-          <h2>Bed View</h2>
-          @if (!loading() && draft()?.currentSeasonYear; as current) {
-            <og-season-picker
-              [current]="current"
-              [shown]="draft()!.seasonYear ?? current"
-              (picked)="pickSeason($event)"
-            />
-          }
-        </div>
-        @if (!loading() && draft() && bed()) {
-          <div class="planner-toolbar">
-            <button type="button" class="btn btn-secondary" (click)="zoomIn()">Zoom in</button>
-            <button type="button" class="btn btn-secondary" (click)="zoomOut()">Zoom out</button>
-            <button type="button" class="btn btn-secondary" (click)="fit()">Fit</button>
-            @if (canEdit()) {
-              <og-plan-save-status />
-            }
-          </div>
-        }
-      </header>
-      @if (status()) {
-        <p role="status">{{ status() }}</p>
-      }
-      @if (selectedPlantingName()) {
-        <p role="status">{{ selectedPlantingName() }}</p>
-      }
-      @if (loading()) {
-        <p class="muted">Loading…</p>
-      } @else if (!draft() || !bed()) {
-        <p class="muted">Bed unavailable or not found.</p>
-      } @else {
-        <div class="planner-alerts">
-          @if (armedPlant(); as picked) {
-            <p class="place-hint" role="status">
-              @if (slotsLeft(picked) === 0) {
-                No room left for {{ plantName(picked) }} ({{ spacing(picked.spacingInches) }}).
-              } @else {
-                Click the bed to place {{ plantName(picked) }}. About {{ slotsLeft(picked) }} more
-                fit at {{ spacing(picked.spacingInches) }}.
-              }
-            </p>
-          }
-          @for (flag of flags(); track $index) {
-            <p class="needs-attention" role="status">
-              @if (flag.message) {
-                {{ flag.message }}
-              } @else if (flag.kind === 'spacing') {
-                Too close
-              } @else if (flag.kind === 'fit') {
-                Past the bed edge
-              } @else {
-                Spacing unavailable
-              }
-            </p>
-          }
-        </div>
-        <div class="planner-stage">
-          <og-garden-plan-canvas
-            [beds]="[bed()!]"
-            [plantings]="draft()!.plantings"
-            [priorCrops]="draft()!.priorCrops ?? []"
-            [canEdit]="canEdit()"
-            [online]="online()"
-            [allowBedGeometry]="false"
-            [allowPlantingDrag]="true"
-            [showPlantingMarks]="true"
-            [showBedCaption]="false"
-            [probeSpacing]="armedPlant()?.spacingInches ?? null"
-            [planLabel]="
-              armedPlant()
-                ? 'Bed plan: press Enter to place ' + plantName(armedPlant()!) + ' in the middle'
-                : 'Bed plan'
-            "
-            (plantingDrop)="onPlantingDrop($event)"
-            (gestureEnd)="refreshFlags()"
-            (missedBed)="onMissedBed()"
-            (offlineRequired)="onOfflineRequired()"
-            (planActivate)="onPlanActivate()"
-            (planPointer)="onPlanPointer($event)"
-            (selectPlanting)="onSelectPlanting($event)"
-          />
-          <aside class="planner-rail bed-rail">
-            <section id="plant-panel" class="plant-panel" aria-label="Plant panel">
-              <og-bed-plant-panel
-                [gardenId]="gardenId"
-                [station]="bed()?.station"
-                [areaKind]="bed()?.areaKind"
-                [canEdit]="canEdit()"
-                [armedId]="armedPlant()?.id ?? null"
-                [zone]="gardenZone()"
-                [bedEmpty]="!inBed().length"
-                [emptyBody]="emptyPlantingBody()"
-                [rootstock]="shownRootstock()"
-                [rootstockGroups]="rootstockGroups()"
-                [rootstockSource]="rootstockSource()"
-                (rootstockChange)="onRootstock($event)"
-                (armDown)="onArmPointerDown($event.event, $event.plant)"
-                (armKey)="onArmKey($event)"
-              />
-            </section>
-            <og-bed-plantings-list
-              [plantings]="inBed()"
-              [canEdit]="canEdit()"
-              (remove)="removeFromBed($event)"
-              (markPlanted)="markPlanted($event)"
-            />
-            @if (plannedPlantings().length) {
-              <!-- Crops picked for the season, ready to place (ADR 0040). -->
-              <og-planting-tray
-                title="Planned, not in a bed"
-                [plantings]="plannedPlantings()"
-                [canEdit]="canEdit()"
-                [online]="online()"
-                (startDrag)="onTrayStart($event)"
-                (offlineRequired)="onOfflineRequired()"
-              />
-            }
-            <og-planting-tray
-              [plantings]="trayPlantings()"
-              [canEdit]="canEdit()"
-              [online]="online()"
-              (startDrag)="onTrayStart($event)"
-              (offlineRequired)="onOfflineRequired()"
-            />
-            <og-soil-test-panel
-              [ownerId]="bedId"
-              [name]="bed()!.name"
-              [test]="bed()!.soilTest ?? null"
-              [inherited]="areaSoilTest()"
-              emptyText="No soil test of this bed or its area yet. Record one from the overview."
-            />
-            <og-pest-sightings-panel
-              [gardenId]="gardenId"
-              [bedId]="bedId"
-              [plantings]="pestPlantings()"
-              [canEdit]="canEdit()"
-              [online]="online()"
-              [pestId]="scoutPest"
-            />
-          </aside>
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './garden-bed-view.page.html',
 })
 export class GardenBedViewPage implements OnInit {
   readonly plantName = plantName;
@@ -320,35 +172,17 @@ export class GardenBedViewPage implements OnInit {
 
   /** Its area's latest soil test, which applies while the bed has none of its own. */
   areaSoilTest(): { name: string; test: SoilTestDto } | null {
-    const areaId = this.bed()?.areaId;
-    const area = this.areas().find((a) => a.id === areaId);
-    const test = this.draft()?.areaSoilTests?.find((t) => t.areaId === areaId);
-    return area && test ? { name: area.name, test } : null;
+    const bed = this.bed();
+    return bed ? areaSoilTestFor(bed, this.areas(), this.draft()?.areaSoilTests) : null;
   }
 
   trayPlantings() {
-    return (
-      this.draft()?.plantings.filter(
-        (p) => p.startMethod === 'transplant' && p.placement === null,
-      ) ?? []
-    );
+    return waitingTransplants(this.draft()?.plantings ?? []);
   }
 
-  /**
-   * Planned direct seeds not on any bed's plan yet: crops picked for the
-   * season (ADR 0040). One dragged off this bed's plan comes back here.
-   */
+  /** Planned direct seeds this bed can take (ADR 0040); one dragged off its plan comes back here. */
   plannedPlantings() {
-    return (
-      this.draft()?.plantings.filter(
-        (p) =>
-          p.startMethod === 'direct_seed' &&
-          p.placement === null &&
-          !p.plantedOn &&
-          !p.trayId &&
-          (p.bedId === null || p.bedId === this.bedId),
-      ) ?? []
-    );
+    return plannedForBed(this.draft()?.plantings ?? [], this.bedId);
   }
 
   inBed() {
@@ -541,43 +375,26 @@ export class GardenBedViewPage implements OnInit {
       this.rejectCatalog(outcome, plant.spacingInches);
       return;
     }
-    const local = planToLocal(bed.geometry, planX, planY);
-    const id = crypto.randomUUID();
-    const planting: LayoutPlantingDto = {
-      id,
-      plantId: plant.id,
-      commonName: plant.commonName,
-      species: plant.species,
-      cultivar: plant.cultivar,
-      plantType: plant.plantType,
-      family: plant.family ?? null,
-      status: 'active',
+    const planting = directSeedPlanting(plant, {
+      id: crypto.randomUUID(),
       bedId: bed.id,
-      spacingInches: plant.spacingInches,
-      startMethod: 'direct_seed',
-      indoorStartedOn: null,
-      placement: {
-        plantingId: id,
-        bedId: bed.id,
-        xInches: local.x,
-        yInches: local.y,
-      },
-    };
+      at: planToLocal(bed.geometry, planX, planY),
+    });
     this.planner.edit({ ...d, plantings: [planting, ...d.plantings] });
     this.armedPlant.set(null);
     this.refreshFlags();
   }
 
-  /**
-   * A tree goes in the middle of its bed, and the bed takes the tree's
-   * spacing on the chosen rootstock. Underplanting keeps its place.
-   */
   /** This page's bed, as the list a hit test takes; empty before it loads. */
   private bedList() {
     const bed = this.bed();
     return bed ? [bed] : [];
   }
 
+  /**
+   * A tree goes in the middle of its bed, and the bed takes the tree's
+   * spacing on the chosen rootstock. Underplanting keeps its place.
+   */
   private placeTree(plant: PlantSummaryDto) {
     const d = this.draft();
     const bed = this.bed();
@@ -587,33 +404,13 @@ export class GardenBedViewPage implements OnInit {
       this.notices.error('A tree bed holds one tree');
       return;
     }
-    const choice =
-      rootstockChoice(plant, this.rootstock()) ??
-      rootstockChoice(plant, ROOTSTOCK_LABELS.semiDwarf);
-    const spacing = choice && treeSpacingInches(plant, choice);
-    if (!choice || spacing == null) return;
-    const id = crypto.randomUUID();
-    const tree: LayoutPlantingDto = {
-      id,
-      plantId: plant.id,
-      commonName: plant.commonName,
-      species: plant.species,
-      cultivar: plant.cultivar,
-      plantType: plant.plantType,
-      family: plant.family ?? null,
-      status: 'active',
+    const tree = treePlanting(plant, {
+      id: crypto.randomUUID(),
       bedId: bed.id,
-      spacingInches: spacing,
-      spacingFeet: null,
-      rootstock: choice.name,
-      rootstockSpacingInches: plant.rootstockSpacingInches ?? null,
-      namedRootstocks: plant.namedRootstocks ?? null,
-      life: 'tree',
-      startMethod: 'direct_seed',
-      indoorStartedOn: null,
-      placement: null,
-    };
-    this.planner.edit(plantTreeInBed(d, bed.id, tree, spacing));
+      rootstock: this.rootstock(),
+    });
+    if (tree?.spacingInches == null) return;
+    this.planner.edit(plantTreeInBed(d, bed.id, tree, tree.spacingInches));
     this.armedPlant.set(null);
     this.refreshFlags();
   }
@@ -625,11 +422,11 @@ export class GardenBedViewPage implements OnInit {
     else this.notices.error(this.fitMessage(spacingInches));
   }
 
-  /** A plant too big for the whole bed, or one placed too near its edge. */
   spacing(inches: number | null | undefined): string {
     return inches == null ? '' : formatSpacing(inches, this.units());
   }
 
+  /** A plant too big for the whole bed, or one placed too near its edge. */
   private fitMessage(spacingInches: number | null): string {
     const geo = this.bed()?.geometry;
     if (

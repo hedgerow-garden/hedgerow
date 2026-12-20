@@ -13,6 +13,23 @@ export function testForBed(
   return bed.soilTest ?? areaTests.find((t) => bed.areaId && t.areaId === bed.areaId) ?? null;
 }
 
+/**
+ * A bed's area's latest soil test, with the area's name, which applies while
+ * the bed has no test of its own.
+ *
+ * @returns `null` when the bed is in no area, or its area has no test.
+ * @see ADR 0033
+ */
+export function areaSoilTestFor(
+  bed: { areaId?: string | null },
+  areas: readonly { id: string; name: string }[],
+  areaTests: readonly SoilTestDto[] = [],
+): { name: string; test: SoilTestDto } | null {
+  const area = bed.areaId ? areas.find((a) => a.id === bed.areaId) : undefined;
+  const test = area && areaTests.find((t) => t.areaId === area.id);
+  return area && test ? { name: area.name, test } : null;
+}
+
 /** Below this, a garden soil benefits from compost; 3–5% is the usual target. */
 export const LOW_ORGANIC_MATTER_PCT = 3;
 /** Soil changes slowly; extension services advise a new test every 2–3 years. */
