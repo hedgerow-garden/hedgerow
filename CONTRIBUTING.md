@@ -129,11 +129,10 @@ Expectations for new code (from [AGENTS.md](AGENTS.md)):
 - Angular components and anything that needs Angular's injector get a
   `*.component.spec.ts` next to the file. These run under Angular's own Vitest
   runner in a simulated browser, with `TestBed` and `HttpTestingController`;
-  see `apps/web/src/app/auth/login.page.component.spec.ts`. Each web project
-  runs its own (`npx nx test web`, `npx nx test web-shared-ui`, …), with
-  `settled` from `@hedgerow/web-shared-ui/testing`. Plain functions keep
-  ordinary `*.spec.ts` files: in a web library, the root Vitest run finds
-  them; in `apps/web`, list them in `vitest.config.mts`.
+  see `libs/web/account/feature/src/lib/login.page.component.spec.ts`. Each
+  web library with such specs runs its own (`npx nx test web-shared-ui`, …),
+  with `settled` from `@hedgerow/web-shared-ui/testing`. Plain functions keep
+  ordinary `*.spec.ts` files, which the root Vitest run finds.
 - Once a feature has UI and API, add live HTTP (`apps/api-e2e`) and Playwright
   (`apps/web-e2e`) tests. See [apps/web-e2e/CONVENTION.md](apps/web-e2e/CONVENTION.md).
 - Prefer role-based Playwright locators, and never fixed sleeps.
@@ -449,7 +448,7 @@ machine does.
 | Path | Nx project | Tags |
 |------|------------|------|
 | `apps/api` | `api` | type:app, scope:api |
-| `apps/web` | `web` | type:app, scope:web |
+| `apps/web` | `web` | type:app, scope:web (the shell: root component, routes, bootstrap; ADR 0058) |
 | `apps/api-e2e` | `api-e2e` | type:e2e, scope:api |
 | `apps/web-e2e` | `web-e2e` | type:e2e, scope:web |
 | `libs/shared-types` | `shared-types` | scope:shared, layer:types |
@@ -478,6 +477,10 @@ machine does.
 | `libs/web/care/feature` | `web-care-feature` | scope:web, layer:feature, platform:browser (the reminders page; ADR 0058) |
 | `libs/web/care/feature-pest-sightings` | `web-care-feature-pest-sightings` | scope:web, layer:feature, platform:browser (the pest sightings panel and form the bed page uses; ADR 0058) |
 | `libs/web/care/util` | `web-care-util` | scope:web, layer:util, platform:browser (the water note; ADR 0058) |
+| `libs/web/planner/feature` | `web-planner-feature` | scope:web, layer:feature, platform:browser (the layout and bed pages, the plan canvas, and their forms, inspector, and lists; ADR 0058) |
+| `libs/web/planner/ui` | `web-planner-ui` | scope:web, layer:ui, platform:browser (the area and soil test panels, the bed plantings list, the planting tray; ADR 0058) |
+| `libs/web/plantings/feature` | `web-plantings-feature` | scope:web, layer:feature, platform:browser (the plantings, transplants, and harvests pages, and the planting editor; ADR 0058) |
+| `libs/web/plantings/util` | `web-plantings-util` | scope:web, layer:util, platform:browser (harvest amounts; ADR 0058) |
 | `libs/database` | `database` | scope:shared, layer:persistence (connection, schema, migrations, test database; ADR 0057) |
 | `libs/plant-catalog-data` | `plant-catalog-data` | scope:plant, layer:persistence (plants, plant sources, favourites, catalog companions and pests, pipeline runs; ADR 0057) |
 | `libs/account-data` | `account-data` | scope:shared, layer:persistence (accounts, sessions, password resets; ADR 0057) |

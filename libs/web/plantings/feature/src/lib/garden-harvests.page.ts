@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import type { HarvestTotalsDto } from '@hedgerow/shared-types';
 import { EmptyState, formatDay } from '@hedgerow/web-shared-ui';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
-import { harvestAmount } from './harvest-amount';
+import { harvestAmount } from '@hedgerow/web-plantings-util';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 
 /** What a property's crops yielded in a season, by crop (ADR 0038). */

@@ -25,7 +25,7 @@ import {
 } from '@hedgerow/units';
 import { formatDay } from '@hedgerow/web-shared-ui';
 import { localIso } from '@hedgerow/web-shared-util';
-import { harvestAmount } from './harvest-amount';
+import { harvestAmount } from '@hedgerow/web-plantings-util';
 import {
   plantName,
   rootstockChoice,

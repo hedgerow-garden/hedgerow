@@ -127,6 +127,6 @@ Hedgerow is licensed under the [GNU Affero General Public License v3.0 or later]
 (`AGPL-3.0-or-later`). You may use, modify, and self-host it. If you run a modified
 version for other people over a network, you must offer them its source code
 (section 13); the app's **Source code** link does this — point
-`apps/web/src/app/source-link.ts` at your modified source. The plant catalog comes from [hedgerow-data](https://github.com/hedgerow-garden/hedgerow-data), dedicated to the public domain under CC0; the API image bundles a release of it. Crop icons come from its `icons/` (CC0), most of them from OpenFarm's
+`libs/web/shared/util/src/lib/source-link.ts` at your modified source. The plant catalog comes from [hedgerow-data](https://github.com/hedgerow-garden/hedgerow-data), dedicated to the public domain under CC0; the API image bundles a release of it. Crop icons come from its `icons/` (CC0), most of them from OpenFarm's
 [open-crop-icons](https://github.com/openfarmcc/open-crop-icons); see its
 [credits](https://github.com/hedgerow-garden/hedgerow-data/blob/main/icons/CREDITS.md).

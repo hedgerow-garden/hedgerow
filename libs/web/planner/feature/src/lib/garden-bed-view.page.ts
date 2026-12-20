@@ -33,13 +33,13 @@ import type {
 } from '@hedgerow/shared-types';
 import { ROOTSTOCK_LABELS, ROOTSTOCKS, rootstockChoice } from '@hedgerow/shared-types';
 import { GardenPlanCanvas } from './garden-plan-canvas';
-import { PlantingTray } from './planting-tray';
+import { PlantingTray } from '@hedgerow/web-planner-ui';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { BedPlantPanel } from './bed-plant-panel';
-import { BedPlantingsList } from './bed-plantings-list';
+import { BedPlantingsList } from '@hedgerow/web-planner-ui';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from '@hedgerow/web-shared-ui';
-import { SoilTestPanel } from './soil-test-panel';
+import { SoilTestPanel } from '@hedgerow/web-planner-ui';
 import { PestSightingsPanel } from '@hedgerow/web-care-feature-pest-sightings';
 import { OnlineRequiredError, GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
