@@ -26,6 +26,12 @@ export default tseslint.config(
     plugins: { '@nx': nxPlugin },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // `interface BedDto extends z.infer<typeof bedSchema> {}` names a schema's
+      // type, so a hover shows `BedDto` and its doc, not the whole object (ADR 0059).
+      '@typescript-eslint/no-empty-object-type': [
+        'error',
+        { allowInterfaces: 'with-single-extends' },
+      ],
       // Fakes and fixtures implement Promise-returning interfaces without awaiting.
       '@typescript-eslint/require-await': 'off',
       // Angular's HttpErrorResponse is the error HttpClient throws; it does not extend Error.

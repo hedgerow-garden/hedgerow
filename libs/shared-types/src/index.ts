@@ -1,5 +1,6 @@
 export * from './lib/dates';
 export * from './lib/plant';
+export * from './lib/pests';
 export * from './lib/plant.schemas';
 export * from './lib/garden';
 export * from './lib/garden.schemas';
@@ -18,6 +19,5 @@ export { domainError, type DomainError, type DomainErrorCode } from './lib/domai
 export { gardenAccess, roleAllows, type GardenAccess } from './lib/garden-access';
 export type { Transaction } from './lib/transaction';
 export * from './lib/pest-sightings';
-export * from './lib/pest-sightings.schemas';
 export * from './lib/backup.schemas';
 export { exportFilename } from './lib/export-filename';

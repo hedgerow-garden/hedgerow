@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { Logger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { Logger, StandardSchemaSerializerInterceptor } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
@@ -8,6 +8,8 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { json } from 'express';
 import { assertBootEnv } from './boot-env';
 import { logLevels, requestLog } from './common/request-log';
+import { mountApiDocs } from './api-docs';
+import { schemaValidationPipe } from './common/schema-validation';
 
 assertBootEnv();
 
@@ -35,6 +37,10 @@ async function bootstrap() {
     credentials: true,
   });
   app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalPipes(schemaValidationPipe());
+  // A route's `@Returns(schema)` answer is parsed by it before it leaves.
+  app.useGlobalInterceptors(new StandardSchemaSerializerInterceptor(app.get(Reflector)));
+  if (process.env['NODE_ENV'] !== 'production') mountApiDocs(app);
   const port = Number(process.env['PORT'] ?? 3000);
   await app.listen(port);
   new Logger('Bootstrap').log(`API listening on http://localhost:${port}/api`);
