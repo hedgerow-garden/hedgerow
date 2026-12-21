@@ -1,17 +1,7 @@
 import { z } from 'zod';
+import { plantTypeSchema } from './plant';
 import { AREA_KINDS } from './placement';
 import { isoDate } from './planting.schemas';
-
-export const plantTypeSchema = z.enum([
-  'vegetable',
-  'herb',
-  'flower',
-  'fruit',
-  'cane',
-  'shrub',
-  'vine',
-  'tree',
-]);
 
 export const plantListQuerySchema = z.object({
   q: z.string().optional(),

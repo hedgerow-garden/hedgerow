@@ -10,13 +10,7 @@ import {
   YearRecordRepository,
 } from '@hedgerow/plantings-data';
 import { transactionOn, type AppDatabase } from '@hedgerow/database';
-import {
-  BedService,
-  domainError,
-  PlantingService,
-  SoilTestService,
-} from '@hedgerow/seasonal-plantings';
-import { soilTestCreateSchema, type SoilTestCreateDto } from '@hedgerow/shared-types';
+import { BedService, PlantingService, SoilTestService } from '@hedgerow/seasonal-plantings';
 
 export function openPlantingService(db: AppDatabase) {
   const memberships = new GardenMembershipRepository(db);
@@ -59,12 +53,4 @@ export function openSoilTestService(db: AppDatabase) {
     new BedRepository(db),
     new SoilTestRepository(db),
   );
-}
-
-export function parseSoilTest(body: unknown): SoilTestCreateDto {
-  const parsed = soilTestCreateSchema.safeParse(body);
-  if (!parsed.success) {
-    throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Check the soil test');
-  }
-  return parsed.data;
 }
