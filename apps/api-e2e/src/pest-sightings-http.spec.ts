@@ -123,12 +123,23 @@ describe.skipIf(!liveEnabled)('pest sightings http', () => {
     expect(earwigsRes.status(), await earwigsRes.text()).toBe(201);
     const earwigs = (await earwigsRes.json()) as { id: string };
     expect((await own({ name: 'earwigs', crops: ['potato'] })).status()).toBe(409);
+    // Renaming answers the pest as the schema gives it, and nothing more (ADR 0059).
+    const renamed = await owner.patch(`${base}/own-pests/${earwigs.id}`, {
+      data: { name: 'Common earwigs', crops: ['potato'] },
+    });
+    expect(renamed.status(), await renamed.text()).toBe(200);
+    expect(await renamed.json()).toEqual({
+      id: earwigs.id,
+      name: 'Common earwigs',
+      crops: ['potato'],
+      sightings: 0,
+    });
     const ownSeen = (await (
       await owner.post(`${base}/pest-sightings`, {
         data: { ...sighting, pest: { source: 'property', id: earwigs.id }, severity: 'few' },
       })
     ).json()) as Sighting;
-    expect(ownSeen.pest).toEqual({ source: 'property', id: earwigs.id, name: 'Earwigs' });
+    expect(ownSeen.pest).toEqual({ source: 'property', id: earwigs.id, name: 'Common earwigs' });
 
     // Viewers read both lists; the bed's sightings, newest first.
     const listed = (await (
