@@ -45,6 +45,12 @@ With `SEED_DEMO_USERS=true` (the `.env.example` default) you can sign in as
 `gardener@example.com` / `password123`, or `admin@example.com` / `password123`
 for the admin pages.
 
+The API describes its routes at http://localhost:3000/api/docs (Swagger UI),
+with the spec at `/api/openapi.json` for an IDE or REST client. Sign in with
+`POST /api/auth/login` there first; the session cookie covers the rest. A
+route's body and answer come from zod schemas in `shared-types`
+([ADR 0059](docs/adr/0059-openapi-from-zod-schemas.md)).
+
 Migrations run automatically through `npm run api:sync-plants` and on every API
 container start. They are tracked, so each one runs once per database. To add
 one, change the area's file in `libs/database/src/lib/schema/` and run

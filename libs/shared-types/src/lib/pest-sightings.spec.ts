@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  gardenPestSchema,
+  gardenPestInputSchema,
   pestSightingCreateSchema,
   pestSightingPatchSchema,
-} from './pest-sightings.schemas';
+  pestSightingSchema,
+} from './pest-sightings';
 
 const sighting = {
   bedId: crypto.randomUUID(),
@@ -39,13 +40,28 @@ describe('pest sighting schemas', () => {
   });
 
   it('needs a property pest to have a name and at least one crop, given by id', () => {
-    expect(gardenPestSchema.safeParse({ name: ' Earwigs ', crops: ['kale'] })).toMatchObject({
+    expect(gardenPestInputSchema.safeParse({ name: ' Earwigs ', crops: ['kale'] })).toMatchObject({
       success: true,
       data: { name: 'Earwigs' },
     });
-    expect(gardenPestSchema.safeParse({ name: ' ', crops: ['kale'] }).success).toBe(false);
-    expect(gardenPestSchema.safeParse({ name: 'Earwigs', crops: ['Kale Leaves'] }).success).toBe(
-      false,
-    );
+    expect(gardenPestInputSchema.safeParse({ name: ' ', crops: ['kale'] }).success).toBe(false);
+    expect(
+      gardenPestInputSchema.safeParse({ name: 'Earwigs', crops: ['Kale Leaves'] }).success,
+    ).toBe(false);
+  });
+
+  it('drops a field a sighting response does not name, so nothing extra leaves the API', () => {
+    const answer = {
+      id: crypto.randomUUID(),
+      bedId: crypto.randomUUID(),
+      bedName: 'North bed',
+      plantingId: null,
+      pest: { source: 'catalog', id: 'flea-beetles', name: 'Flea beetles' },
+      seenOn: '2026-06-01',
+      severity: 'few',
+      note: null,
+      recordedBy: 'Sam',
+    };
+    expect(pestSightingSchema.parse({ ...answer, recordedByUserId: 'secret' })).toEqual(answer);
   });
 });

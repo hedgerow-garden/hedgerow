@@ -21,6 +21,9 @@ const ALLOWED = new Set([
   'MIT-0',
   'MPL-2.0',
   'Python-2.0',
+  // The PSF agreement alone, the first part of Python-2.0; GPL-compatible per
+  // the FSF. argparse 3, through @nestjs/swagger's js-yaml, uses it.
+  'PSF-2.0',
   'Unlicense',
   'LGPL-3.0-or-later',
   'GPL-3.0-or-later',

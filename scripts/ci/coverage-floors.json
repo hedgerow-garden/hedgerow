@@ -1,5 +1,5 @@
 {
-  "apps/api": 30,
+  "apps/api": 44,
   "apps/web": 64,
   "libs/account-data": 100,
   "libs/auth": 100,
@@ -19,7 +19,7 @@
   "libs/planting-calendar": 99,
   "libs/plantings-data": 100,
   "libs/reminder-delivery": 100,
-  "libs/seasonal-plantings": 87,
+  "libs/seasonal-plantings": 88,
   "libs/shared-types": 97,
   "libs/units": 100,
   "libs/web/account/feature": 89,

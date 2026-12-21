@@ -11,33 +11,32 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import type { ZodType } from 'zod';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 import type { AuthUser } from '@hedgerow/auth';
 import type { PestSightingService } from '@hedgerow/pest-sightings';
 import type { AppDatabase } from '@hedgerow/database';
 import {
   domainError,
+  gardenPestInputSchema,
   gardenPestSchema,
+  pestLookupItemSchema,
   pestSightingCreateSchema,
   pestSightingPatchSchema,
+  pestSightingSchema,
+  plantPestSchema,
+  type GardenPestInputDto,
+  type PestSightingCreateDto,
+  type PestSightingPatchDto,
 } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { idOf, isUuid } from '../common/ids';
+import { Returns } from '../common/returns';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
 import { openPestSightingService } from './pest-sighting-service.factory';
 
 /** Today on the server, as YYYY-MM-DD; the service allows a day ahead for time zones. */
 const today = () => new Date().toISOString().slice(0, 10);
-
-/** Parses a body, answering the first problem as a validation error. */
-export function parseBody<T>(schema: ZodType<T>, body: unknown): T {
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid request');
-  }
-  return parsed.data;
-}
 
 /** An optional `?bedId=`; anything but a uuid finds no bed. */
 export function bedQuery(bedId: string | undefined): string | undefined {
@@ -58,12 +57,14 @@ export class GardenPestSightingsController {
 
   /** The pests a sighting can name; with `?bedId=`, those of the bed's crops first. */
   @Get('pests')
+  @Returns(pestLookupItemSchema, { isArray: true })
   lookup(@CurrentUser() user: AuthUser, @Param('id') id: string, @Query('bedId') bedId?: string) {
     return this.sightings.lookup(id, user.id, bedQuery(bedId));
   }
 
   /** A catalog pest's controls, with guidance for the property's country and zone. */
   @Get('pests/:pestId')
+  @Returns(plantPestSchema)
   guidance(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -73,28 +74,36 @@ export class GardenPestSightingsController {
   }
 
   @Get('own-pests')
+  @Returns(gardenPestSchema, { isArray: true })
   listOwnPests(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.sightings.listGardenPests(id, user.id);
   }
 
   @Post('own-pests')
-  addOwnPest(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
-    return this.sightings.addPest(id, user.id, parseBody(gardenPestSchema, body));
+  @Returns(gardenPestSchema, { status: 201 })
+  addOwnPest(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body({ schema: gardenPestInputSchema }) body: GardenPestInputDto,
+  ) {
+    return this.sightings.addPest(id, user.id, body);
   }
 
   @Patch('own-pests/:pestId')
+  @Returns(gardenPestSchema)
   changeOwnPest(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Param('pestId', idOf('Pest')) pestId: string,
-    @Body() body: unknown,
+    @Body({ schema: gardenPestInputSchema }) body: GardenPestInputDto,
   ) {
-    return this.sightings.changePest(id, user.id, pestId, parseBody(gardenPestSchema, body));
+    return this.sightings.changePest(id, user.id, pestId, body);
   }
 
   /** Refused (409) while sightings name the pest. */
   @Delete('own-pests/:pestId')
   @HttpCode(204)
+  @ApiNoContentResponse()
   async deleteOwnPest(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -105,6 +114,7 @@ export class GardenPestSightingsController {
 
   /** The property's sightings, newest first; with `?bedId=`, that bed's only. */
   @Get('pest-sightings')
+  @Returns(pestSightingSchema, { isArray: true })
   listSightings(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -114,28 +124,29 @@ export class GardenPestSightingsController {
   }
 
   @Post('pest-sightings')
-  record(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
-    return this.sightings.record(id, user.id, parseBody(pestSightingCreateSchema, body), today());
+  @Returns(pestSightingSchema, { status: 201 })
+  record(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body({ schema: pestSightingCreateSchema }) body: PestSightingCreateDto,
+  ) {
+    return this.sightings.record(id, user.id, body, today());
   }
 
   @Patch('pest-sightings/:sightingId')
+  @Returns(pestSightingSchema)
   changeSighting(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Param('sightingId', idOf('Sighting')) sightingId: string,
-    @Body() body: unknown,
+    @Body({ schema: pestSightingPatchSchema }) body: PestSightingPatchDto,
   ) {
-    return this.sightings.changeSighting(
-      id,
-      user.id,
-      sightingId,
-      parseBody(pestSightingPatchSchema, body),
-      today(),
-    );
+    return this.sightings.changeSighting(id, user.id, sightingId, body, today());
   }
 
   @Delete('pest-sightings/:sightingId')
   @HttpCode(204)
+  @ApiNoContentResponse()
   async deleteSighting(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
