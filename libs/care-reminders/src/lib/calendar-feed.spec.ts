@@ -1,4 +1,5 @@
 import type { CalendarEntryDto, ReminderItemDto } from '@hedgerow/shared-types';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { CalendarFeedService } from './calendar-feed';
 
@@ -90,6 +91,23 @@ function service(members = new Set(['u1', 'u2'])) {
 
 const now = new Date('2026-06-01T08:30:15.123Z');
 
+/** A feed for a property with this name and nothing to do. */
+const namedFeed = (name: string) =>
+  new CalendarFeedService(
+    {
+      save: async () => undefined,
+      madeAt: async () => null,
+      remove: async () => undefined,
+      resolve: async () => ({ userId: 'u1', gardenId: 'g1' }),
+    },
+    {
+      isMember: async () => true,
+      gardenName: async () => name,
+      tasks: async () => [],
+      calendar: async () => ({ seasonYear: 2026, entries: [] }),
+    },
+  );
+
 describe('CalendarFeedService (ADR 0055)', () => {
   it('makes a link that is not stored as is, and says when it was made', async () => {
     const { svc, rows } = service();
@@ -132,21 +150,7 @@ describe('CalendarFeedService (ADR 0055)', () => {
   });
 
   it('folds long lines at 75 octets without splitting a character', async () => {
-    const long = new CalendarFeedService(
-      {
-        save: async () => undefined,
-        madeAt: async () => null,
-        remove: async () => undefined,
-        resolve: async () => ({ userId: 'u1', gardenId: 'g1' }),
-      },
-      {
-        isMember: async () => true,
-        gardenName: async () => 'é'.repeat(80),
-        tasks: async () => [],
-        calendar: async () => ({ seasonYear: 2026, entries: [] }),
-      },
-    );
-    const ics = (await long.feed('a'.repeat(64), '2026-06-01', now))!;
+    const ics = (await namedFeed('é'.repeat(80)).feed('a'.repeat(64), '2026-06-01', now))!;
     const lines = ics.split('\r\n');
     for (const line of lines) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
     const name = lines.findIndex((l) => l.startsWith('X-WR-CALNAME:'));
@@ -154,6 +158,30 @@ describe('CalendarFeedService (ADR 0055)', () => {
       .map((l, i) => (i === 0 ? l : l!.slice(1)))
       .join('');
     expect(unfolded).toBe(`X-WR-CALNAME:${'é'.repeat(80)} (Hedgerow)`);
+  });
+
+  it('keeps a name with a lone carriage return or a control character on its own line', async () => {
+    const ics = (await namedFeed('Back\rEND:VCALENDAR\r\nX\n\u0000Y\u007f\tZ').feed(
+      'a'.repeat(64),
+      '2026-06-01',
+      now,
+    ))!;
+    expect(ics).toContain(
+      'X-WR-CALNAME:Back\\nEND:VCALENDAR\\nX\\nY\tZ (Hedgerow)\r\nREFRESH-INTERVAL',
+    );
+    expect(ics.match(/END:VCALENDAR\r\n/g)).toHaveLength(1);
+  });
+
+  it('never lets a name add a line or a control character to the feed', async () => {
+    const lineCount = (ics: string) => ics.split('\r\n').filter((l) => !l.startsWith(' ')).length;
+    const plain = lineCount((await namedFeed('').feed('a'.repeat(64), '2026-06-01', now))!);
+    await fc.assert(
+      fc.asyncProperty(fc.string({ unit: 'binary' }), async (name) => {
+        const ics = (await namedFeed(name).feed('a'.repeat(64), '2026-06-01', now))!;
+        expect(lineCount(ics)).toBe(plain);
+        expect(ics.replaceAll('\r\n', '')).not.toMatch(/(?!\t)\p{Cc}/u);
+      }),
+    );
   });
 
   it('stops a link that was replaced or turned off, or whose member left', async () => {
