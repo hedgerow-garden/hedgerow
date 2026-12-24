@@ -106,12 +106,14 @@ export const plantingPatchSchema = z.object({
   spacingFeet: z.number().int().min(1).max(200).nullable().optional(),
 });
 
-export const companionPairSchema = z.object({
-  plantId: z.uuid(),
-  otherPlantId: z.uuid(),
-  kind: z.enum(['helps', 'hinders', 'pollinates']),
-  reason: z.string().trim().min(1).max(280),
-});
+export const companionPairSchema = z
+  .object({
+    plantId: z.uuid(),
+    otherPlantId: z.uuid(),
+    kind: z.enum(['helps', 'hinders', 'pollinates']),
+    reason: z.string().trim().min(1).max(280),
+  })
+  .meta({ id: 'CompanionPairBody', description: 'A companion pair a household adds.' });
 
 export type CompanionPairParsed = z.infer<typeof companionPairSchema>;
 
