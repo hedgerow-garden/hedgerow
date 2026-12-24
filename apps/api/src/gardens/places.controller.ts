@@ -1,47 +1,46 @@
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { FixturePlaceLookup, NominatimPlaceLookup, type PlaceLookup } from '@hedgerow/garden-place';
 import {
-  FixturePlaceLookup,
-  NominatimPlaceLookup,
-  PlaceLookupError,
-  type PlaceLookup,
-} from '@hedgerow/garden-place';
-import type { PlaceLookupDto } from '@hedgerow/shared-types';
-import { placeLookupBodySchema } from '@hedgerow/shared-types';
-import { domainError } from '@hedgerow/gardens';
+  placeCandidateSchema,
+  placeLookupBodySchema,
+  placeLookupSchema,
+  placePinBodySchema,
+  type PlaceCandidateDto,
+  type PlaceLookupDto,
+} from '@hedgerow/shared-types';
+import type { z } from 'zod';
 import { SessionGuard } from '../auth/session.guard';
+import { Returns } from '../common/returns';
 
 @Controller('places')
 @UseGuards(SessionGuard)
 export class PlacesController {
-  private readonly lookup: PlaceLookup;
+  private readonly places: PlaceLookup;
 
   constructor() {
-    this.lookup =
+    this.places =
       process.env['PLACE_PROVIDER'] === 'live'
         ? new NominatimPlaceLookup()
         : new FixturePlaceLookup();
   }
 
+  /** Street addresses for a property, or with `scope: area` any place, to centre the pin map on. */
   @Post('lookup')
   @HttpCode(200)
-  async lookupPlace(@Body() body: unknown): Promise<PlaceLookupDto> {
-    const query =
-      body !== null && typeof body === 'object' && 'query' in body ? body.query : undefined;
-    if (typeof query !== 'string' || query.trim() === '') {
-      throw domainError('VALIDATION_ERROR', 'A garden address is required');
-    }
-    const parsed = placeLookupBodySchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError(
-        'VALIDATION_ERROR',
-        'Type a street address. A city, region, or country is not a garden site.',
-      );
-    }
-    try {
-      return await this.lookup.lookup(parsed.data.query);
-    } catch (err) {
-      if (err instanceof PlaceLookupError) throw err;
-      throw err;
-    }
+  @Returns(placeLookupSchema)
+  lookupPlace(
+    @Body({ schema: placeLookupBodySchema }) body: z.infer<typeof placeLookupBodySchema>,
+  ): Promise<PlaceLookupDto> {
+    return this.places.lookup(body.query, body.scope);
+  }
+
+  /** The place for a point pinned on the map, for a home whose address cannot be found (#506). */
+  @Post('pin')
+  @HttpCode(200)
+  @Returns(placeCandidateSchema)
+  pinPlace(
+    @Body({ schema: placePinBodySchema }) body: z.infer<typeof placePinBodySchema>,
+  ): Promise<PlaceCandidateDto> {
+    return this.places.atPin(body.latitude, body.longitude);
   }
 }

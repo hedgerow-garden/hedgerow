@@ -1,4 +1,4 @@
-import type { PlaceCandidateDto, PlaceLookupDto } from '@hedgerow/shared-types';
+import type { PlaceCandidateDto, PlaceLookupDto, PlaceScope } from '@hedgerow/shared-types';
 
 export interface MonthDay {
   month: number;
@@ -25,7 +25,20 @@ export interface FrostRisk {
 }
 
 export interface PlaceLookup {
-  lookup(query: string): Promise<PlaceLookupDto>;
+  /**
+   * @param scope - `street` keeps street addresses only; `area` takes any
+   *   place, such as a village, to centre the pin map on.
+   * @throws {@link PlaceLookupError} when nothing usable was found or the
+   *   service did not answer.
+   */
+  lookup(query: string, scope?: PlaceScope): Promise<PlaceLookupDto>;
+  /**
+   * The place for a point pinned on the map, named after what is around it.
+   *
+   * @throws {@link PlaceLookupError} `SERVICE_UNAVAILABLE` when the service did
+   *   not answer.
+   */
+  atPin(latitude: number, longitude: number): Promise<PlaceCandidateDto>;
 }
 
 export interface ClimateLookup {

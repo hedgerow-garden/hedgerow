@@ -44,23 +44,20 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
   await expect(owner.getByRole('button', { name: 'Create property' })).toBeDisabled();
 
   await lookup(owner, WASHINGTON);
-  const map = owner.locator('iframe.garden-map');
+  const map = owner.locator('.garden-map');
   await expect(map).toBeVisible();
-  await expect(map).toHaveAttribute(
-    'src',
-    /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/,
-  );
-  await expect(map).toHaveAttribute('src', /38\.8977/);
-  await expect(map).toHaveAttribute('src', /-77\.0365/);
-  await expect(map).not.toHaveAttribute('src', /key=/);
+  await expect(map).toHaveAttribute('data-latitude', '38.8977');
+  await expect(map).toHaveAttribute('data-longitude', '-77.0365');
+  // The map is drawn from OpenStreetMap's tiles, with its attribution.
+  await expect(map.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible();
   await owner.getByRole('button', { name: 'Create property' }).click();
   await expect(owner.getByRole('link', { name: /Mapped garden/ })).toBeVisible();
 
   await owner.getByRole('link', { name: /Mapped garden/ }).click();
-  await expect(owner.locator('iframe.garden-map')).toHaveCount(0);
+  await expect(owner.locator('.garden-map')).toHaveCount(0);
   await openConfiguration(owner);
   await expect(owner.getByText(/1600 Pennsylvania Avenue NW/)).toBeVisible();
-  await expect(owner.locator('iframe.garden-map')).toBeVisible();
+  await expect(owner.locator('.garden-map')).toBeVisible();
   await expect(owner.locator('select[name="zone"] option:checked')).toHaveText('Zone 8');
 
   await owner.locator('select[name="zone"]').selectOption({ label: 'Zone 6' });
@@ -72,7 +69,7 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
 
   await lookup(owner, '100 Main Street');
   await owner.getByRole('button', { name: /Springfield, IL/ }).click();
-  await expect(owner.locator('iframe.garden-map')).toBeVisible();
+  await expect(owner.locator('.garden-map')).toBeVisible();
   await expect(owner.getByRole('button', { name: 'Save garden' })).toBeEnabled();
   await saveGarden(owner);
   await expect(
@@ -82,7 +79,7 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
         'This place was saved. Enter the growing zone and frost dates that could not be determined.',
       ),
   ).toBeVisible();
-  await expect(owner.locator('iframe.garden-map')).toBeVisible();
+  await expect(owner.locator('.garden-map')).toBeVisible();
 
   const gardenId = owner.url().match(/\/gardens\/([^/?#]+)/)?.[1];
   expect(gardenId).toBeTruthy();
@@ -90,7 +87,7 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
   await inviteViewer(owner, `place-viewer-${stamp}@example.com`);
   await viewer.goto(`/gardens/${gardenId}/configure`);
   await expect(viewer.getByText(/100 Main Street, Springfield, IL/)).toBeVisible();
-  await expect(viewer.locator('iframe.garden-map')).toBeVisible();
+  await expect(viewer.locator('.garden-map')).toBeVisible();
   await expect(viewer.locator('select[name="zone"]')).toBeDisabled();
   await expect(viewer.getByRole('button', { name: 'Look up address' })).toHaveCount(0);
   await expect(viewer.getByRole('button', { name: 'Save garden' })).toHaveCount(0);
@@ -100,9 +97,7 @@ test('address lookup, map, and who can see the garden', async ({ browser }) => {
   await expect(stranger.getByText(/Main Street/)).toHaveCount(0);
 
   await owner.goto('/gardens');
-  await owner
-    .context()
-    .route(/^https:\/\/www\.openstreetmap\.org\/export\/embed/, (route) => route.abort());
+  await owner.context().route(/^https:\/\/tile\.openstreetmap\.org\//, (route) => route.abort());
   await owner.reload();
   await expect(owner.getByRole('link', { name: /Mapped garden/ })).toBeVisible();
   await owner.getByRole('button', { name: 'New property' }).click();

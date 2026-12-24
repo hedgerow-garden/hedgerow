@@ -1,3 +1,5 @@
+import type { PlaceCandidateDto } from './garden.schemas';
+
 /**
  * How a member sees lengths. Lengths are stored in inches either way.
  *
@@ -104,20 +106,6 @@ export interface SeasonDto {
   plantAgain: { plantId: string; bedId: string; commonName: string; bedName: string }[];
   pairs: import('./layout').CompanionPairDto[];
   householdPlants: { id: string; commonName: string }[];
-}
-
-export interface PlaceCandidateDto {
-  formattedAddress: string;
-  latitude: number;
-  longitude: number;
-  placeId: string;
-  postalCode: string | null;
-  countryCode: string | null;
-}
-
-export interface PlaceLookupDto {
-  candidates: PlaceCandidateDto[];
-  truncated: boolean;
 }
 
 export interface GardenDetailDto extends GardenSummaryDto {

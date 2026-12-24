@@ -34,6 +34,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- **Properties without a findable address:** a property no longer needs an address OpenStreetMap knows. Choose **Pin it on a map** to move a map until its cross is on your garden (find a nearby town, use your device's location, or type the coordinates); the zone, frost dates, and weather come from that spot as they would from an address. Or choose **Create it without a location** and enter the zone and frost dates yourself; you can pin it later in Settings. The map that shows a property's place is now drawn by Hedgerow itself rather than an OpenStreetMap page inside it, and can be moved and zoomed (#506).
 - **Tokens out of the web log:** the `web` container's access log records each path without its query string or Referer, so password reset and calendar link tokens no longer appear in `docker compose logs web`. If your reverse proxy keeps an access log, set it to do the same ([deploy guide](docs/deploy.md#logs)).
 - **Walkways:** paths, patios, and sheds on the plan are called walkways everywhere, in their labels, the new walkway form, and their messages, so they are no longer mixed up with a property's vegetable garden, fruit garden, and greenhouse areas (#405).
 
@@ -46,6 +47,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 - [ADR 0055](docs/adr/0055-calendar-links.md): calendar links, one per member and property, shown once and kept only as a hash.
 - [ADR 0056](docs/adr/0056-property-backup.md): a property's backup file, and why a restore always makes a new property.
+- [ADR 0060](docs/adr/0060-pinned-places.md): a property pinned on a map or with no location, and the map library and outside services it uses.
 
 ### Security
 

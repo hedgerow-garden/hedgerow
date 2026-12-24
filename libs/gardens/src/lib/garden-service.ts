@@ -37,8 +37,9 @@ export class GardenService {
     const name = requireName(dto.name);
     const nameNormalized = normalizeName(name);
     validateNotes(dto.notes);
-    const place = requirePlace(dto.place, 'A garden address is required');
-    const season = await this.seasonFrom(place, dto);
+    // A property may have no place (#506): its zone and frost dates are then typed in.
+    const place = dto.place == null ? null : requirePlace(dto.place);
+    const season = place ? await this.seasonFrom(place, dto) : typedSeason(dto, null);
     const taken = await this.gardens.findOwnedByNormalizedName(actorId, nameNormalized);
     if (taken) {
       throw domainError('CONFLICT', 'You already own a garden with that name');
@@ -54,7 +55,7 @@ export class GardenService {
       lengthInches: gardenInches(dto.lengthInches ?? DEFAULT_LENGTH_INCHES),
       widthInches: gardenInches(dto.widthInches ?? DEFAULT_WIDTH_INCHES),
       ...frostColumns(season.lastFrost, season.firstFrost),
-      ...placeColumns(place),
+      ...(place ? placeColumns(place) : NO_PLACE_COLUMNS),
     });
     return { ...(await this.toDetail(garden, actorId)), seasonNotice: season.seasonNotice };
   }
@@ -103,10 +104,7 @@ export class GardenService {
     const nextName = dto.name !== undefined ? requireName(dto.name) : garden.name;
     const nextNotes = dto.notes !== undefined ? normalizeNotes(dto.notes) : garden.notes;
     if (dto.notes !== undefined) validateNotes(dto.notes);
-    const nextPlace =
-      dto.place !== undefined
-        ? requirePlace(dto.place, 'A confirmed garden address is required')
-        : null;
+    const nextPlace = dto.place !== undefined ? requirePlace(dto.place) : null;
     const season = nextPlace ? await this.seasonFrom(nextPlace, dto) : null;
     const nextZone = season
       ? season.hardinessZone
@@ -243,24 +241,7 @@ export class GardenService {
     frostRisk: FrostRisk | null;
     seasonNotice: string | null;
   }> {
-    if (!this.climate) {
-      const lastFrost = dto.lastFrost ?? null;
-      const firstFrost = dto.firstFrost ?? null;
-      validateSiteProfile({
-        hardinessZone: dto.hardinessZone,
-        lastFrost,
-        firstFrost,
-        latitude: place.latitude,
-      });
-      return {
-        hardinessZone: dto.hardinessZone ?? null,
-        lastFrost,
-        firstFrost,
-        monthlyMeanC: null,
-        frostRisk: null,
-        seasonNotice: null,
-      };
-    }
+    if (!this.climate) return typedSeason(dto, place.latitude);
     let facts: ClimateFacts = NO_CLIMATE;
     try {
       facts = await this.climate.lookup(place);
@@ -279,6 +260,28 @@ export class GardenService {
             : SEASON_PARTIAL;
     return { ...facts, frostRisk: facts.frostRisk ?? null, seasonNotice };
   }
+}
+
+/** The zone and frost dates as the household typed them, checked, with no climate looked up. */
+function typedSeason(
+  dto: {
+    hardinessZone?: number | null;
+    lastFrost?: MonthDayDto | null;
+    firstFrost?: MonthDayDto | null;
+  },
+  latitude: number | null,
+) {
+  const lastFrost = dto.lastFrost ?? null;
+  const firstFrost = dto.firstFrost ?? null;
+  validateSiteProfile({ hardinessZone: dto.hardinessZone, lastFrost, firstFrost, latitude });
+  return {
+    hardinessZone: dto.hardinessZone ?? null,
+    lastFrost,
+    firstFrost,
+    monthlyMeanC: null,
+    frostRisk: null,
+    seasonNotice: null,
+  };
 }
 
 const NO_CLIMATE: ClimateFacts = {
@@ -327,8 +330,7 @@ function toIso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
-function requirePlace(place: PlaceCandidateDto | undefined, missing: string): PlaceCandidateDto {
-  if (place == null) throw domainError('VALIDATION_ERROR', missing);
+function requirePlace(place: PlaceCandidateDto): PlaceCandidateDto {
   const formattedAddress = place.formattedAddress?.trim() ?? '';
   const placeId = place.placeId?.trim() ?? '';
   const latitude = place.latitude;
@@ -349,6 +351,14 @@ function requirePlace(place: PlaceCandidateDto | undefined, missing: string): Pl
   }
   return { ...place, formattedAddress, placeId };
 }
+
+const NO_PLACE_COLUMNS = {
+  formattedAddress: null,
+  latitude: null,
+  longitude: null,
+  placeId: null,
+  countryCode: null,
+};
 
 function placeColumns(place: PlaceCandidateDto) {
   const country = place.countryCode?.trim().toUpperCase() ?? '';

@@ -1,7 +1,6 @@
 import { formatMonthDay, formatMonthName, NoticeService } from '@hedgerow/web-shared-ui';
-import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { snapHalfFoot } from '@hedgerow/garden-layout';
 import {
@@ -12,13 +11,14 @@ import {
   lengthStep,
   lengthUnit,
 } from '@hedgerow/units';
-import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type { GardenDetailDto, PlaceCandidateDto, Units } from '@hedgerow/shared-types';
 import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { CalendarFeedSection } from './calendar-feed.section';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardenMembersSection } from './garden-members.section';
 import { GardenSeasonSection } from './garden-season.section';
+import { PlaceMap, type PlaceMapStatus } from './place-map';
+import { PlacePin } from './place-pin';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 @Component({
@@ -30,12 +30,13 @@ import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
     GardenMembersSection,
     GardenDangerSection,
     CalendarFeedSection,
+    PlaceMap,
+    PlacePin,
   ],
   templateUrl: './garden-detail.page.html',
 })
-export class GardenDetailPage implements OnInit, OnDestroy {
+export class GardenDetailPage implements OnInit {
   private readonly api = inject(GardensApiService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly auth = inject(AuthApiService);
   private readonly planner = inject(PlannerDraftService);
   readonly notices = inject(NoticeService);
@@ -79,11 +80,12 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   readonly candidates = signal<PlaceCandidateDto[]>([]);
   readonly truncated = signal(false);
   readonly pending = signal<PlaceCandidateDto | null>(null);
-  readonly mapSrc = signal<SafeResourceUrl | null>(null);
   readonly mapReady = signal(false);
   readonly mapFailed = signal(false);
   readonly lookingUp = signal(false);
   readonly lookupError = signal('');
+  /** The pin map is open, for an address the lookup cannot find (#506). */
+  readonly pinning = signal(false);
   readonly seasonNotice = signal<string | null>(null);
   zones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
   /** A download of the property's plantings, harvests, or whole backup (#301). */
@@ -102,17 +104,11 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   ];
   /** Month names in the app's language; the saved value stays 1–12. */
   months = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: formatMonthName(i + 1) }));
-  private mapGen = 0;
-  private mapWatch: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit() {
     this.planner.discard();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) void this.load(id);
-  }
-
-  ngOnDestroy() {
-    this.clearMapWatch();
   }
 
   canSave(): boolean {
@@ -158,53 +154,35 @@ export class GardenDetailPage implements OnInit, OnDestroy {
     this.refreshMap();
   }
 
-  onMapError() {
-    this.clearMapWatch();
-    this.mapFailed.set(true);
-    this.mapReady.set(false);
+  startPin() {
+    this.lookupError.set('');
+    this.pinning.set(true);
+  }
+
+  /** A pinned spot waits to be saved, like a found address. */
+  pinned(place: PlaceCandidateDto) {
+    this.pinning.set(false);
+    this.candidates.set([]);
+    this.truncated.set(false);
+    this.choose(place);
+  }
+
+  /** The place the map shows: the one waiting to be saved, else the saved one. */
+  mapPlace(): PlaceCandidateDto | null {
+    const pending = this.pending();
+    if (pending != null && this.truncated()) return null;
+    return pending ?? this.garden()?.place ?? null;
+  }
+
+  /** The place map showed, or could not: a new place is saved only once its map has been seen. */
+  onMapStatus(status: PlaceMapStatus) {
+    this.mapReady.set(status === 'ready');
+    this.mapFailed.set(status === 'unavailable');
   }
 
   private refreshMap() {
-    this.clearMapWatch();
-    const pending = this.pending();
-    const point = pending ?? this.garden()?.place ?? null;
     this.mapReady.set(false);
     this.mapFailed.set(false);
-    if (!point || (pending != null && this.truncated())) {
-      this.mapSrc.set(null);
-      return;
-    }
-    const url = embedMapUrl(point.latitude, point.longitude);
-    // Safe: embedMapUrl builds a fixed-origin URL from two numbers.
-    // eslint-disable-next-line sonarjs/no-angular-bypass-sanitization
-    this.mapSrc.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
-    this.watchMap(url);
-  }
-
-  /** ponytail: iframe load also fires when the embed is aborted, and the parent cannot read that document. A no-cors fetch is the failure signal. Upgrade path is a load event that only fires for a finished document. */
-  private watchMap(url: string) {
-    this.clearMapWatch();
-    const gen = this.mapGen;
-    this.mapWatch = setTimeout(() => {
-      if (gen === this.mapGen) this.onMapError();
-    }, 3000);
-    void embedMapReachable(url).then((ok) => {
-      if (gen !== this.mapGen) return;
-      if (!ok) {
-        this.onMapError();
-        return;
-      }
-      this.clearMapWatch();
-      this.mapFailed.set(false);
-      this.mapReady.set(true);
-    });
-  }
-
-  private clearMapWatch() {
-    this.mapGen++;
-    if (this.mapWatch == null) return;
-    clearTimeout(this.mapWatch);
-    this.mapWatch = null;
   }
 
   canEdit() {
