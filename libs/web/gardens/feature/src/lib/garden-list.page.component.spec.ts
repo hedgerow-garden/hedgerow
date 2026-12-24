@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GardenListPage } from './garden-list.page';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
+import { PlaceMap } from './place-map';
 import { PlacePin } from './place-pin';
 
 const garden = (over: Partial<GardenSummaryDto> = {}): GardenSummaryDto => ({
@@ -149,10 +150,6 @@ describe('GardenListPage without a findable address (#506)', () => {
   });
 
   it('shows a pinned spot on the map to confirm, like a found address', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(null, { status: 200 })),
-    );
     const view = await render([], { tasks: [], gardens: [] });
     view.button('Pin it on a map')!.click();
     await settled(view.fixture);
@@ -168,8 +165,30 @@ describe('GardenListPage without a findable address (#506)', () => {
     });
     await settled(view.fixture);
     expect(view.fixture.debugElement.query(By.directive(PlacePin))).toBeNull();
-    expect(view.el.querySelector('iframe.garden-map')?.getAttribute('src')).toContain('52.1');
+    const placeMap = view.fixture.debugElement.query(By.directive(PlaceMap));
+    expect(placeMap.nativeElement.querySelector('.garden-map').dataset.latitude).toBe('52.1');
     expect(view.fixture.componentInstance.selected()?.placeId).toBe('pin:52.10000,-1.20000');
-    vi.unstubAllGlobals();
+    // The property is created only once the household has seen it on the map.
+    expect(view.fixture.componentInstance.canCreate()).toBe(false);
+    (placeMap.componentInstance as PlaceMap).status.emit('ready');
+    expect(view.fixture.componentInstance.canCreate()).toBe(true);
+  });
+
+  it('will not create at a place whose map could not show', async () => {
+    const view = await render([], { tasks: [], gardens: [] });
+    view.fixture.componentInstance.choose({
+      formattedAddress: '1 Main St',
+      latitude: 38.9,
+      longitude: -77,
+      placeId: 'p1',
+      postalCode: null,
+      countryCode: 'US',
+    });
+    await settled(view.fixture);
+    const placeMap = view.fixture.debugElement.query(By.directive(PlaceMap));
+    (placeMap.componentInstance as PlaceMap).status.emit('unavailable');
+    await settled(view.fixture);
+    expect(view.text()).toContain('The map is unavailable.');
+    expect(view.fixture.componentInstance.canCreate()).toBe(false);
   });
 });

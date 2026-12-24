@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (#506). Amends [ADR 0016](0016-garden-place.md).
+Accepted (#506). Amends [ADR 0016](0016-garden-place.md): the OpenStreetMap
+embed is replaced by a Leaflet map.
 
 ## Context
 
@@ -19,7 +20,10 @@ weather. Its country picks pest guidance. Its map embed lets the household
 check the place before saving it.
 
 The property map is an OpenStreetMap embed in an iframe. It shows a point but
-cannot take a click, so it cannot be used to choose one.
+cannot take a click, so it cannot be used to choose one. A page cannot tell
+whether a cross-origin iframe loaded, so the app checked it with a no-cors
+fetch and a 3-second timeout, and the e2e suite needed a click workaround for
+it (#187).
 
 ## Decision
 
@@ -33,17 +37,26 @@ cannot take a click, so it cannot be used to choose one.
    with that area's postal code and country, so the climate lookup and pest
    guidance work as they do for an address. Where Nominatim names nothing
    (open sea, unmapped land), it is "Pin at" the coordinates, with no
-   country. A pin is confirmed on the same map embed and saved through the
+   country. A pin is confirmed on the same place map and saved through the
    same `place` field, so ADR 0016's rule holds: the address, coordinates,
    and place id are all set or all empty. Reverse lookups share the search's
    queue (one request a second) and its one-hour cache. At most ten lookups
    wait in that queue; past that one is refused as busy, so a member sending
    pins or searches in a loop cannot hold everyone's lookups up.
-3. **The pin map is Leaflet.** Leaflet is the standard open-source map
-   library: BSD-2, no dependencies, about 42 KB gzipped. The pin component
-   imports it on demand, so it is not in the first page load. Tiles come from
-   `tile.openstreetmap.org` with its attribution, within the OpenStreetMap
-   tile usage policy for an app this size; the web CSP allows those images.
+3. **Leaflet is the one map library.** It draws both maps: the pin map, and
+   the place map that shows a property's place with a marker on the create
+   form and in Settings, replacing the embed. Leaflet is the standard
+   open-source map library: BSD-2, no dependencies, about 42 KB gzipped
+   (OpenLayers, also considered, is about 94 KB and built for full GIS work).
+   It is imported on demand, so it is not in the first page load. Tiles come
+   from `tile.openstreetmap.org` with its attribution, within the
+   OpenStreetMap tile usage policy for an app this size. The place map is
+   ready once a tile has loaded; if none loads, it says the map is
+   unavailable and the place cannot be saved, as before. The web CSP allows
+   those tile images and nothing else from outside: no frames
+   (`frame-src 'none'`) and no outside fetches (`connect-src 'self'`).
+   Leaflet 1.x is CommonJS, so its loader handles both module shapes;
+   Leaflet 2.0, once stable, is a native module and drops that.
 4. **The pin is the map's centre.** A fixed cross marks it, and the household
    moves the map under it. Dragging, a click or tap, the arrow keys, and + and
    − all move the map, so no step needs a mouse; latitude and longitude
@@ -58,9 +71,10 @@ cannot take a click, so it cannot be used to choose one.
 
 - A household anywhere can make a property and get its climate, with or
   without an address in OpenStreetMap.
-- The web app has its first map library, and browsers load OpenStreetMap
-  tiles when the pin map is open. The e2e suite answers those requests
-  itself, as it does the embed.
+- One map library draws every map, and OpenStreetMap is used only for its
+  data: tiles and Nominatim. The iframe, its load check, its CSP entries, and
+  the e2e click workaround are gone. The e2e suite answers tile requests
+  itself.
 - A pin's postal code and country are the area's, not the house's; the
   climate comes from the pinned coordinates themselves.
 - Nominatim learns roughly where a pinned garden is, as it already learns a

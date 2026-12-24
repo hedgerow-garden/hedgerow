@@ -10,10 +10,11 @@ import {
   type AfterViewInit,
   type OnDestroy,
 } from '@angular/core';
-import type { Map as LeafletMap } from 'leaflet';
+import type * as Leaflet from 'leaflet';
 import type { PlaceCandidateDto } from '@hedgerow/shared-types';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
+import { LEAFLET_MAPS } from './leaflet';
 
 /** Closer than this the map shows streets and fields, so a pin lands on a garden, not a county. */
 const PIN_ZOOM = 14;
@@ -31,7 +32,7 @@ const DECIMALS = 5;
 @Component({
   selector: 'og-place-pin',
   standalone: true,
-  styleUrl: './place-pin.css',
+  styleUrl: './maps.css',
   // Leaflet builds the map's DOM itself, so its styles cannot be scoped.
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -63,7 +64,12 @@ const DECIMALS = 5;
         </button>
       </div>
       <div class="place-pin-frame">
-        <div #map class="place-pin-map" aria-label="Map of where to pin the property"></div>
+        <div
+          #map
+          class="place-pin-map"
+          role="region"
+          aria-label="Map of where to pin the property"
+        ></div>
         <span class="place-pin-cross" aria-hidden="true"></span>
       </div>
       <div class="place-pin-point">
@@ -111,6 +117,7 @@ const DECIMALS = 5;
   `,
 })
 export class PlacePin implements AfterViewInit, OnDestroy {
+  private readonly leaflet = inject(LEAFLET_MAPS);
   private readonly api = inject(GardensApiService);
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
   /** Where the map opens: the property's current place, or the whole world. */
@@ -123,7 +130,7 @@ export class PlacePin implements AfterViewInit, OnDestroy {
   readonly townQuery = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
-  private map: LeafletMap | null = null;
+  private map: Leaflet.Map | null = null;
   private destroyed = false;
 
   ngAfterViewInit() {
@@ -133,21 +140,20 @@ export class PlacePin implements AfterViewInit, OnDestroy {
   }
 
   private async openMap() {
-    const loaded = await import('leaflet');
-    // Leaflet 1.x is CommonJS: the production bundle hands it over as `default`,
-    // the test runner as the module itself.
-    const L = (('default' in loaded ? loaded.default : loaded) ?? loaded) as typeof loaded;
+    let L: typeof Leaflet;
+    try {
+      L = await this.leaflet.load();
+    } catch {
+      this.error.set('The map could not load. Try again when you are online.');
+      return;
+    }
     if (this.destroyed) return;
     const map = L.map(this.mapElement().nativeElement, {
       center: [this.latitude(), this.longitude()],
       zoom: this.zoom(),
       worldCopyJump: true,
     });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    this.leaflet.addTiles(L, map);
     map.on('moveend', () => {
       const centre = map.getCenter().wrap();
       this.centre(centre.lat, centre.lng, map.getZoom());

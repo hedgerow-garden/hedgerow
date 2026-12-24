@@ -2,6 +2,13 @@
    because Leaflet builds the map's DOM itself, outside Angular's templates. */
 @import 'leaflet/dist/leaflet.css';
 
+.garden-map {
+  height: 220px;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
 .place-pin-frame {
   position: relative;
 }

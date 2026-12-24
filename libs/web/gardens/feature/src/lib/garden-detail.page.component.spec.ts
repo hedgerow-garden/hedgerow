@@ -10,6 +10,7 @@ import { GardenDetailPage } from './garden-detail.page';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
+import { PlaceMap } from './place-map';
 import { PlacePin } from './place-pin';
 
 const place = {
@@ -143,10 +144,6 @@ describe('GardenDetailPage (Settings)', () => {
   });
 
   it('pins a property without an address and saves the pinned spot (#506)', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(null, { status: 200 })),
-    );
     const { fixture, el, api, button } = await render('owner', { place: null });
     expect(el.textContent).toContain('No address is set');
     button("Can't find the address? Pin it on a map")!.click();
@@ -160,10 +157,22 @@ describe('GardenDetailPage (Settings)', () => {
       pinned,
     );
     await settled(fixture);
-    await vi.waitFor(() => expect(fixture.componentInstance.canSave()).toBe(true));
+    expect(fixture.componentInstance.canSave()).toBe(false);
+    (fixture.debugElement.query(By.directive(PlaceMap)).componentInstance as PlaceMap).status.emit(
+      'ready',
+    );
+    expect(fixture.componentInstance.canSave()).toBe(true);
     await fixture.componentInstance.save();
     expect(api.patch).toHaveBeenCalledWith('g1', expect.objectContaining({ place: pinned }));
-    vi.unstubAllGlobals();
+  });
+
+  it('says when the map of the saved place cannot show', async () => {
+    const { fixture, el } = await render();
+    (fixture.debugElement.query(By.directive(PlaceMap)).componentInstance as PlaceMap).status.emit(
+      'unavailable',
+    );
+    await settled(fixture);
+    expect(el.textContent).toContain('The map is unavailable.');
   });
 
   it('keeps the pin map from viewers', async () => {

@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { planOutlineFrame, snapHalfFoot } from '@hedgerow/garden-layout';
 import {
@@ -10,7 +9,6 @@ import {
   lengthStep,
   lengthUnit,
 } from '@hedgerow/units';
-import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type {
   GardenSummaryDto,
   PlaceCandidateDto,
@@ -22,12 +20,13 @@ import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-da
 import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
 import { nextTaskByGarden } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
+import { PlaceMap, type PlaceMapStatus } from './place-map';
 import { PlacePin } from './place-pin';
 import { RestoreBackup } from './restore-backup';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyState, PlacePin, RestoreBackup],
+  imports: [FormsModule, RouterLink, EmptyState, PlaceMap, PlacePin, RestoreBackup],
   template: `
     <h2>Properties</h2>
     @if (error()) {
@@ -107,14 +106,10 @@ import { RestoreBackup } from './restore-backup';
             </button>
           </p>
         }
-        @if (mapSrc(); as src) {
-          <iframe
-            class="garden-map"
-            style="width: 100%; height: 220px; border: 0"
-            [src]="src"
-            title="Garden map"
-            (error)="onMapError()"
-          ></iframe>
+        @if (selected(); as place) {
+          @if (!truncated()) {
+            <og-place-map [place]="place" (status)="onMapStatus($event)" />
+          }
         }
         @if (mapUnavailable()) {
           <p>The map is unavailable.</p>
@@ -211,9 +206,8 @@ import { RestoreBackup } from './restore-backup';
     }
   `,
 })
-export class GardenListPage implements OnInit, OnDestroy {
+export class GardenListPage implements OnInit {
   private readonly api = inject(GardensApiService);
-  private readonly sanitizer = inject(DomSanitizer);
   readonly notices = inject(NoticeService);
   private readonly router = inject(Router);
   /** The household's first property, just created: offer its guided setup. */
@@ -241,7 +235,6 @@ export class GardenListPage implements OnInit, OnDestroy {
   readonly candidates = signal<PlaceCandidateDto[]>([]);
   readonly truncated = signal(false);
   readonly selected = signal<PlaceCandidateDto | null>(null);
-  readonly mapSrc = signal<SafeResourceUrl | null>(null);
   readonly mapReady = signal(false);
   readonly mapFailed = signal(false);
   readonly lookingUp = signal(false);
@@ -257,15 +250,9 @@ export class GardenListPage implements OnInit, OnDestroy {
   loading = signal(true);
   error = signal('');
   private loadGen = 0;
-  private mapGen = 0;
-  private mapWatch: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit() {
     void this.load();
-  }
-
-  ngOnDestroy() {
-    this.clearMapWatch();
   }
 
   canCreate(): boolean {
@@ -326,51 +313,17 @@ export class GardenListPage implements OnInit, OnDestroy {
   choose(candidate: PlaceCandidateDto) {
     this.selected.set(candidate);
     this.clearMap();
-    if (this.truncated()) return;
-    const url = embedMapUrl(candidate.latitude, candidate.longitude);
-    // Safe: embedMapUrl builds a fixed-origin URL from two numbers.
-    // eslint-disable-next-line sonarjs/no-angular-bypass-sanitization
-    this.mapSrc.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
-    this.watchMap(url);
   }
 
-  onMapError() {
-    this.clearMapWatch();
-    this.mapFailed.set(true);
-    this.mapReady.set(false);
+  /** The place map showed, or could not: a place is created only once its map has been seen. */
+  onMapStatus(status: PlaceMapStatus) {
+    this.mapReady.set(status === 'ready');
+    this.mapFailed.set(status === 'unavailable');
   }
 
   private clearMap() {
-    this.clearMapWatch();
-    this.mapSrc.set(null);
     this.mapReady.set(false);
     this.mapFailed.set(false);
-  }
-
-  /** ponytail: iframe load also fires when the embed is aborted, and the parent cannot read that document. A no-cors fetch is the failure signal. Upgrade path is a load event that only fires for a finished document. */
-  private watchMap(url: string) {
-    this.clearMapWatch();
-    const gen = this.mapGen;
-    this.mapWatch = setTimeout(() => {
-      if (gen === this.mapGen) this.onMapError();
-    }, 3000);
-    void embedMapReachable(url).then((ok) => {
-      if (gen !== this.mapGen) return;
-      if (!ok) {
-        this.onMapError();
-        return;
-      }
-      this.clearMapWatch();
-      this.mapFailed.set(false);
-      this.mapReady.set(true);
-    });
-  }
-
-  private clearMapWatch() {
-    this.mapGen++;
-    if (this.mapWatch == null) return;
-    clearTimeout(this.mapWatch);
-    this.mapWatch = null;
   }
 
   startSetup(id: string) {

@@ -55,9 +55,9 @@ test('pins a property near a town and gets its climate', async ({ browser }) => 
   await page.getByLabel('Longitude').press('Tab');
   await page.getByRole('button', { name: 'Use this spot' }).click();
 
-  const map = page.locator('iframe.garden-map');
-  await expect(map).toHaveAttribute('src', /38\.9/);
-  await expect(map).toHaveAttribute('src', /-77\.1/);
+  const map = page.locator('.garden-map');
+  await expect(map).toHaveAttribute('data-latitude', '38.9');
+  await expect(map).toHaveAttribute('data-longitude', '-77.1');
   await page.getByRole('button', { name: 'Create property' }).click();
   await expect(page.getByText('Next: set up your new property')).toBeVisible();
 
@@ -85,7 +85,7 @@ test('pins an existing property from its settings', async ({ browser }) => {
   await page.getByLabel('Longitude').fill('-30');
   await page.getByLabel('Longitude').press('Tab');
   await page.getByRole('button', { name: 'Use this spot' }).click();
-  await expect(page.locator('iframe.garden-map')).toBeVisible();
+  await expect(page.locator('.garden-map')).toBeVisible();
   await saveGarden(page);
   await page.reload();
   await expect(page.getByText('Pin at 10.00000, -30.00000')).toBeVisible();

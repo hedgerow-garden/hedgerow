@@ -27,15 +27,8 @@ async function newContext(browser: Browser, locale: string): Promise<BrowserCont
   await closeContexts((id) => id !== testId);
   const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers: 'block', locale });
   opened.set(context, testId);
-  // The property map is an OpenStreetMap page; tests never load the real site.
-  await context.route(/^https:\/\/www\.openstreetmap\.org\/export\/embed/, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<!doctype html><title>map</title>',
-    }),
-  );
-  // So are the pin map's tiles: a blank tile stands in for each.
+  // The maps' tiles come from OpenStreetMap; tests never load the real site.
+  // A blank tile stands in for each.
   await context.route(/^https:\/\/tile\.openstreetmap\.org\//, (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: BLANK_TILE }),
   );
