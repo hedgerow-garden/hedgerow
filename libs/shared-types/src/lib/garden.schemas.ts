@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { UNITS } from './garden';
 
-export const gardenRoleSchema = z.enum(['owner', 'collaborator', 'viewer']);
+/** What a member may do with a property. */
+export const gardenRoleSchema = z
+  .enum(['owner', 'collaborator', 'viewer'])
+  .meta({ id: 'GardenRole' });
 export const inviteRoleSchema = z.enum(['collaborator', 'viewer']);
 
 export const monthDaySchema = z.object({

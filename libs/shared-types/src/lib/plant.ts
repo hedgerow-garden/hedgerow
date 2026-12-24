@@ -1,23 +1,37 @@
+import { z } from 'zod';
 import type { PlantPestDto } from './pests';
 
 /**
  * Habit first: `cane`, `shrub`, `vine` (a woody perennial vine such as grape),
  * and `tree` are that whatever their use; an herb of any habit is an herb.
  */
-export type PlantType =
-  'vegetable' | 'herb' | 'flower' | 'fruit' | 'cane' | 'shrub' | 'vine' | 'tree';
+export const plantTypeSchema = z
+  .enum(['vegetable', 'herb', 'flower', 'fruit', 'cane', 'shrub', 'vine', 'tree'])
+  .meta({ id: 'PlantType' });
+/** A plant's type, habit first; see {@link plantTypeSchema}. */
+export type PlantType = z.infer<typeof plantTypeSchema>;
 
-export type PlantStatus = 'active' | 'deprecated';
+/** Whether the dataset still lists a plant, or has retired it. */
+export const plantStatusSchema = z.enum(['active', 'deprecated']).meta({ id: 'PlantStatus' });
+/** Whether the dataset still lists a plant, or has retired it. */
+export type PlantStatus = z.infer<typeof plantStatusSchema>;
 
 export const ROOTSTOCKS = ['dwarf', 'semiDwarf', 'standard'] as const;
-export type Rootstock = (typeof ROOTSTOCKS)[number];
+/** A rootstock size class. */
+export const rootstockSchema = z.enum(ROOTSTOCKS).meta({ id: 'Rootstock' });
+/** A rootstock size class. */
+export type Rootstock = z.infer<typeof rootstockSchema>;
 export const ROOTSTOCK_LABELS: Record<Rootstock, string> = {
   dwarf: 'Dwarf',
   semiDwarf: 'Semi-dwarf',
   standard: 'Standard',
 };
-/** A tree's spacing on each rootstock; null where the catalog has none. */
-export type RootstockSpacingDto = Record<Rootstock, number | null>;
+/** A tree's spacing on each rootstock, in inches; null where the catalog has none. */
+export const rootstockSpacingSchema = z
+  .record(rootstockSchema, z.number().nullable())
+  .meta({ id: 'RootstockSpacing' });
+/** A tree's spacing on each rootstock, in inches; null where the catalog has none. */
+export type RootstockSpacingDto = z.infer<typeof rootstockSpacingSchema>;
 
 /**
  * The three spacing columns as one value, in inches.
@@ -38,7 +52,38 @@ export function rootstockSpacing(row: {
 }
 
 /** Whether a tree on a rootstock needs a stake or trellis: not at all, while young, or for life. */
-export type RootstockSupport = 'none' | 'young' | 'always';
+export const rootstockSupportSchema = z
+  .enum(['none', 'young', 'always'])
+  .meta({ id: 'RootstockSupport' });
+/** Whether a tree on a rootstock needs a stake or trellis; see {@link rootstockSupportSchema}. */
+export type RootstockSupport = z.infer<typeof rootstockSupportSchema>;
+
+/** Schema for a min to max range of numbers. */
+export const numberRangeSchema = z
+  .object({ min: z.number(), max: z.number() })
+  .meta({ id: 'NumberRange' });
+
+/** Schema for {@link NamedRootstockDto}. */
+export const namedRootstockSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    sizeClass: rootstockSchema,
+    /** Tree size as a percent of a tree on standard (seedling) rootstock; null if unknown. */
+    sizePercent: numberRangeSchema.nullable(),
+    /** Its own spacing, where it differs from the class's; null to use the class's. */
+    spacingInches: z.number().nullable(),
+    /** Null where the dataset doesn't say. */
+    support: rootstockSupportSchema.nullable(),
+    /** Hardiness, disease, and soil notes in the dataset's words; null if none. */
+    notes: z.string().nullable(),
+    /**
+     * The coldest USDA hardiness zone a tree on it survives; null or absent
+     * where the dataset gives none.
+     */
+    minZone: z.number().nullable().optional(),
+  })
+  .meta({ id: 'NamedRootstock', description: 'A rootstock sold under a name, from the dataset.' });
 
 /**
  * A rootstock sold under a name (M.9, Bud 9, Gisela 5), from the dataset.
@@ -48,24 +93,7 @@ export type RootstockSupport = 'none' | 'young' | 'always';
  *
  * @see ADR 0021
  */
-export interface NamedRootstockDto {
-  id: string;
-  name: string;
-  sizeClass: Rootstock;
-  /** Tree size as a percent of a tree on standard (seedling) rootstock; null if unknown. */
-  sizePercent: { min: number; max: number } | null;
-  /** Its own spacing, where it differs from the class's; null to use the class's. */
-  spacingInches: number | null;
-  /** Null where the dataset doesn't say. */
-  support: RootstockSupport | null;
-  /** Hardiness, disease, and soil notes in the dataset's words; null if none. */
-  notes: string | null;
-  /**
-   * The coldest USDA hardiness zone a tree on it survives; null or absent
-   * where the dataset gives none.
-   */
-  minZone?: number | null;
-}
+export interface NamedRootstockDto extends z.infer<typeof namedRootstockSchema> {}
 
 /**
  * A tree's rootstock: a size class, and the named rootstock within it when
@@ -113,16 +141,26 @@ export type RootstockCropCoefficientsDto = Partial<
   Record<Rootstock, Omit<CropCoefficientsDto, 'stageDays'>>
 >;
 
+/** Schema for {@link RootstockClassGrowthDto}. */
+export const rootstockClassGrowthSchema = z
+  .object({
+    /** Mature height in metres; null where the dataset gives none. */
+    heightM: numberRangeSchema.nullable(),
+    /** Years from planting to the first crop; null where the dataset gives none. */
+    yearsToFruit: numberRangeSchema.nullable(),
+  })
+  .meta({ id: 'RootstockClassGrowth' });
+
 /** How tall a tree grows on one rootstock class, and how soon it fruits (#397). */
-export interface RootstockClassGrowthDto {
-  /** Mature height in metres; null where the dataset gives none. */
-  heightM: { min: number; max: number } | null;
-  /** Years from planting to the first crop; null where the dataset gives none. */
-  yearsToFruit: { min: number; max: number } | null;
-}
+export interface RootstockClassGrowthDto extends z.infer<typeof rootstockClassGrowthSchema> {}
 
 /** A tree's height and years to fruit by rootstock class, where the dataset has them. */
-export type RootstockGrowthDto = Partial<Record<Rootstock, RootstockClassGrowthDto>>;
+export const rootstockGrowthSchema = z
+  .partialRecord(rootstockSchema, rootstockClassGrowthSchema)
+  .meta({ id: 'RootstockGrowth' });
+
+/** A tree's height and years to fruit by rootstock class, where the dataset has them. */
+export type RootstockGrowthDto = z.infer<typeof rootstockGrowthSchema>;
 
 /**
  * A planting's crop coefficients: its rootstock class's where the catalog
@@ -184,10 +222,12 @@ export interface SowingTemperatureDto {
 }
 
 /** The soil pH a crop grows best in, from the dataset. */
-export interface SoilPhDto {
-  min: number;
-  max: number;
-}
+export const soilPhSchema = z
+  .object({ min: z.number(), max: z.number() })
+  .meta({ id: 'SoilPh', description: 'The soil pH range a crop grows best in.' });
+
+/** The soil pH a crop grows best in, from the dataset. */
+export interface SoilPhDto extends z.infer<typeof soilPhSchema> {}
 
 /**
  * Crop coefficients (Kc) from the dataset, after FAO-56: the crop uses
@@ -336,16 +376,8 @@ export interface ApiErrorDto {
   };
 }
 
-export const PLANT_TYPES: readonly PlantType[] = [
-  'vegetable',
-  'herb',
-  'flower',
-  'fruit',
-  'cane',
-  'shrub',
-  'vine',
-  'tree',
-] as const;
+/** Every plant type, in the catalog's order. */
+export const PLANT_TYPES: readonly PlantType[] = plantTypeSchema.options;
 
 /**
  * How a plant is named to people: a dataset crop and its varieties share a
