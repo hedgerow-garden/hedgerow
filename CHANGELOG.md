@@ -27,6 +27,31 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+
+### Improvements
+
+
+### Bug fixes
+
+
+### Documentation
+
+
+### Security
+
+
+### Known issues
+
+
+### Deprecated features
+
+## v0.7.0 (2026-12-24)
+
+### Summary
+
+
+### New features
+
 - **Property backup:** Settings → Export → Download backup saves the whole property in one file: its areas, beds, trays, plantings with their notes and photos, harvests, care and scouting history, soil tests, pests and sightings, and companion pairs. Properties → Restore a backup brings that file back as a new property of your own, on this Hedgerow or another; nothing you already have is changed. Members are not in the file, so invite them again. A plant this Hedgerow's catalog doesn't have is named and left out (#301).
 - **Calendar link:** Settings → Export → Calendar makes a link that a calendar app subscribes to, showing the property's tasks on their due days and this season's sowing and planting windows. It is yours alone and shown once; making a new one or turning it off stops the old one, and it stops when you leave the property (#301).
 - **Spreadsheet export:** a property's Settings page has an Export section with two downloads: every season's plantings, and every harvest, as CSV files that open in a spreadsheet. Any member can download them. Harvest weights are in your units, and a note that looks like a formula stays text (#301).
