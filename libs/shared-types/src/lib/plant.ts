@@ -310,12 +310,13 @@ export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
   varieties: PlantVarietyDto[];
 }
 
+/** Schema for {@link PlantReplacementDto}. */
+export const plantReplacementSchema = z
+  .object({ id: z.guid(), commonName: z.string(), cultivar: z.string().nullable() })
+  .meta({ id: 'PlantReplacement', description: 'The plant to grow instead of a retired one.' });
+
 /** The plant to grow instead of a retired one, so a planting can move to it. */
-export interface PlantReplacementDto {
-  id: string;
-  commonName: string;
-  cultivar: string | null;
-}
+export interface PlantReplacementDto extends z.infer<typeof plantReplacementSchema> {}
 
 /** A catalog entry of the same crop, with what tells it apart. */
 export interface PlantVarietyDto {
