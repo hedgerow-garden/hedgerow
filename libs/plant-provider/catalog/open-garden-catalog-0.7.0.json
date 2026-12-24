@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "license": "CC0-1.0",
   "units": {
     "length": "cm",
@@ -203,6 +203,10 @@
           }
         }
       },
+      "soilPh": {
+        "min": 6,
+        "max": 7.5
+      },
       "cropCoefficients": {
         "initial": 0.45,
         "mid": 0.85,
@@ -303,6 +307,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "ucce-orchard-soil-ph",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -2771,6 +2781,7 @@
         "betweenRows": 30
       },
       "sowingDepthCm": 1.3,
+      "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6,
         "max": 8
@@ -2852,6 +2863,12 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "fontana-scorzonera",
+          "fields": [
+            "minSoilTemperatureC"
+          ]
         }
       ]
     },
@@ -2889,6 +2906,10 @@
             "max": 8
           }
         }
+      },
+      "soilPh": {
+        "min": 6.5,
+        "max": 7.2
       },
       "windows": {
         "transplant": {
@@ -2950,6 +2971,12 @@
             "windows",
             "varieties",
             "notes"
+          ]
+        },
+        {
+          "id": "ksu-l731",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -3417,6 +3444,7 @@
         "optimal": 18,
         "max": 24
       },
+      "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6,
         "max": 7.5
@@ -3525,6 +3553,12 @@
           "id": "mu-chinese-cabbage",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "ucce-nevada-cool-season",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -5274,6 +5308,7 @@
         "min": 21,
         "max": 21
       },
+      "minSoilTemperatureC": 13,
       "soilPh": {
         "min": 5.8,
         "max": 6.5
@@ -5409,6 +5444,12 @@
           "id": "osu-pnw548",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "territorial-celery-celeriac",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -5801,6 +5842,10 @@
         "betweenRows": 30
       },
       "sowingDepthCm": 0.6,
+      "germinationDays": {
+        "min": 7,
+        "max": 14
+      },
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -5914,6 +5959,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "johnnys-chives-growing",
+          "fields": [
+            "germinationDays"
           ]
         }
       ]
@@ -6616,6 +6667,10 @@
         "min": 7,
         "max": 21
       },
+      "temperatureC": {
+        "min": 10,
+        "max": 25
+      },
       "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 5.5,
@@ -6707,6 +6762,12 @@
           "id": "johnnys-dill-bouquet",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "ephytia-dill",
+          "fields": [
+            "temperatureC"
           ]
         }
       ]
@@ -7475,6 +7536,10 @@
           }
         }
       },
+      "soilPh": {
+        "min": 5.5,
+        "max": 6.5
+      },
       "windows": {
         "transplant": {
           "frost": "last",
@@ -7575,6 +7640,12 @@
             "windows",
             "varieties",
             "notes"
+          ]
+        },
+        {
+          "id": "psu-walnut",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -10844,6 +10915,10 @@
         "inRow": 90,
         "betweenRows": 90
       },
+      "soilPh": {
+        "min": 6.5,
+        "max": 7
+      },
       "cropCoefficients": {
         "initial": 0.7,
         "mid": 1.05,
@@ -10898,7 +10973,8 @@
         {
           "id": "mu-g6470",
           "fields": [
-            "frostTolerance"
+            "frostTolerance",
+            "soilPh"
           ]
         },
         {
@@ -12295,6 +12371,10 @@
         "min": 14,
         "max": 28
       },
+      "soilPh": {
+        "min": 6.5,
+        "max": 7
+      },
       "cropCoefficients": {
         "initial": 0.7,
         "mid": 1.05,
@@ -12388,6 +12468,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "grow-organic-miners-lettuce",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -13025,6 +13111,11 @@
         "min": 7,
         "max": 14
       },
+      "temperatureC": {
+        "min": 15,
+        "max": 25
+      },
+      "minSoilTemperatureC": 13,
       "soilPh": {
         "min": 5.5,
         "max": 7.5
@@ -13107,6 +13198,18 @@
           "id": "uconn-plant-ph",
           "fields": [
             "soilPh"
+          ]
+        },
+        {
+          "id": "hortiedu-nasturtium",
+          "fields": [
+            "temperatureC"
+          ]
+        },
+        {
+          "id": "botanical-interests-nasturtium",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -15359,6 +15462,10 @@
           }
         }
       },
+      "soilPh": {
+        "min": 6,
+        "max": 7
+      },
       "windows": {
         "transplant": {
           "frost": "last",
@@ -15541,6 +15648,12 @@
             "rootstocks",
             "varieties",
             "notes"
+          ]
+        },
+        {
+          "id": "okstate-hla6247",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -16109,7 +16222,11 @@
         {
           "id": "potato-yukon-gold",
           "name": "Yukon Gold",
-          "notes": "An early-midseason, all-purpose potato, between waxy and floury."
+          "daysToMaturity": {
+            "min": 95,
+            "max": 95
+          },
+          "notes": "An early-midseason, all-purpose potato, between waxy and floury. In University of Florida trials it took about 95 days from planting to harvest."
         }
       ],
       "notes": "Grown from seed potatoes (tubers or pieces with eyes), not seed. Mound soil over the stems as they grow so tubers stay covered and green-free. Plants stand a light frost but not a hard freeze.",
@@ -16188,6 +16305,12 @@
         },
         {
           "id": "johnnys-potato-yukon-gold",
+          "fields": [
+            "varieties"
+          ]
+        },
+        {
+          "id": "uf-hs1296",
           "fields": [
             "varieties"
           ]
@@ -16527,6 +16650,7 @@
         "optimal": 18,
         "max": 29
       },
+      "minSoilTemperatureC": 5,
       "soilPh": {
         "min": 6,
         "max": 6.8
@@ -16712,6 +16836,12 @@
           "fields": [
             "lifeCycle",
             "varieties"
+          ]
+        },
+        {
+          "id": "johnnys-radicchio",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -17911,6 +18041,7 @@
         "min": 8,
         "max": 10
       },
+      "minSoilTemperatureC": 7,
       "soilPh": {
         "min": 5.8,
         "max": 7.5
@@ -18006,6 +18137,12 @@
           "id": "osu-pnw548",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "kgs-salsify",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -18831,6 +18968,10 @@
         "min": 7,
         "max": 21
       },
+      "soilPh": {
+        "min": 6.7,
+        "max": 7.2
+      },
       "cropCoefficients": {
         "initial": 0.45,
         "mid": 0.95,
@@ -18896,6 +19037,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "bonnie-stevia",
+          "fields": [
+            "soilPh"
           ]
         }
       ]
@@ -19469,6 +19616,11 @@
       "spacingCm": {
         "inRow": 15
       },
+      "germinationDays": {
+        "min": 8,
+        "max": 10
+      },
+      "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
         "max": 7.5
@@ -19567,6 +19719,18 @@
           "id": "uconn-plant-ph",
           "fields": [
             "soilPh"
+          ]
+        },
+        {
+          "id": "johnnys-alyssum-growing",
+          "fields": [
+            "germinationDays"
+          ]
+        },
+        {
+          "id": "botanical-interests-alyssum",
+          "fields": [
+            "minSoilTemperatureC"
           ]
         }
       ]
@@ -20605,7 +20769,17 @@
       "water": "low",
       "feeding": "light",
       "spacingCm": {
-        "inRow": 45
+        "inRow": 45,
+        "betweenRows": 60
+      },
+      "soilPh": {
+        "min": 4.8,
+        "max": 7.5
+      },
+      "cropCoefficients": {
+        "initial": 0.7,
+        "mid": 1.05,
+        "end": 0.95
       },
       "windows": {
         "transplant": {
@@ -20614,7 +20788,7 @@
           "weeksLatest": 2
         }
       },
-      "notes": "Its flowers draw lacewings, lady beetles, parasitic wasps, and tachinid flies, natural enemies of garden pests. Invasive in much of North America and a prohibited noxious weed in several states, including Colorado and Minnesota; check local rules before planting. Toxic to people and livestock. Spreads by rhizomes, root fragments, and wind-blown seed, so grow it contained and cut flowers before they set seed. Plant or divide in spring as new growth emerges.",
+      "notes": "Its flowers draw lacewings, lady beetles, parasitic wasps, and tachinid flies, natural enemies of garden pests. Invasive in much of North America and a prohibited noxious weed in several states, including Colorado and Minnesota; check local rules first. Toxic to people and livestock. Spreads by rhizomes, root pieces, and seed, so grow it contained and cut flowers before they seed. Plant or divide in spring as new growth emerges. Crop coefficients are FAO-56's small-vegetable values, a stand-in.",
       "references": [
         {
           "id": "wikidata",
@@ -20663,6 +20837,20 @@
           "id": "umn-dividing-perennials",
           "fields": [
             "windows",
+            "notes"
+          ]
+        },
+        {
+          "id": "true-leaf-tansy",
+          "fields": [
+            "spacingCm",
+            "soilPh"
+          ]
+        },
+        {
+          "id": "fao-56",
+          "fields": [
+            "cropCoefficients",
             "notes"
           ]
         }
@@ -26851,12 +27039,12 @@
     },
     {
       "id": "mu-af1007",
-      "title": "Growing and marketing Chinese chestnuts (AF1007)",
+      "title": "Growing Chinese chestnuts in Missouri (AF1007)",
       "publisher": "University of Missouri Center for Agroforestry",
       "authors": "R. Revord, M. Gold, N. Meier, J. B. Webber, K. Hunt, M. Warmund",
       "year": 2022,
       "kind": "extension",
-      "url": "https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/agguides/agroforestry/af1007.pdf"
+      "url": "https://extension.missouri.edu/publications/af1007"
     },
     {
       "id": "usu-walnut",
@@ -28942,6 +29130,147 @@
       "publisher": "UC Davis Foundation Plant Services",
       "kind": "database",
       "url": "https://fps.ucdavis.edu/treedetails.cfm?v=3301"
+    },
+    {
+      "id": "ksu-l731",
+      "title": "Planting black walnut in Kansas (L731)",
+      "publisher": "Kansas State University Research and Extension",
+      "year": 2025,
+      "kind": "extension",
+      "url": "https://bookstore.ksre.ksu.edu/download/planting-black-walnut-in-kansas_L731"
+    },
+    {
+      "id": "psu-walnut",
+      "title": "Walnut (PlantVillage)",
+      "publisher": "Penn State University, PlantVillage",
+      "kind": "extension",
+      "url": "https://plantvillage.psu.edu/topics/walnut/infos"
+    },
+    {
+      "id": "okstate-hla6247",
+      "title": "Establishing a pecan orchard (HLA-6247)",
+      "publisher": "Oklahoma Cooperative Extension Service",
+      "kind": "extension",
+      "url": "https://pods.okstate.edu/fact-sheets/HLA-6247pod2015.pdf"
+    },
+    {
+      "id": "ucce-orchard-soil-ph",
+      "title": "Interpreting soil pH and saturation percentage measurements",
+      "publisher": "University of California Cooperative Extension, Tehama, Glenn, Colusa and Shasta Counties",
+      "authors": "A. Fulton",
+      "kind": "extension",
+      "url": "https://oc4h.ucanr.edu/sites/default/files/2017-05/263156.pdf"
+    },
+    {
+      "id": "ucce-nevada-cool-season",
+      "title": "Spring and fall cool-season vegetables",
+      "publisher": "UCCE Nevada County Master Gardeners",
+      "year": 2015,
+      "kind": "extension",
+      "url": "https://ucanr.edu/sites/default/files/2015-08/219478.pdf"
+    },
+    {
+      "id": "johnnys-radicchio",
+      "title": "Radicchio key growing information",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/growers-library/vegetables/radicchio-chicory/radicchio-key-growing-information.html"
+    },
+    {
+      "id": "uf-hs1296",
+      "title": "University of Florida potato variety trials spotlight: 'Yukon Gold'",
+      "publisher": "UF/IFAS Extension",
+      "authors": "M. H. M. L. Andrade, R. Z. Mwatuwa, C. T. Christensen, P. Solano, L. Zotarelli",
+      "kind": "extension",
+      "url": "https://edis.ifas.ufl.edu/publication/HS1296/pdf"
+    },
+    {
+      "id": "johnnys-chives-growing",
+      "title": "Chives key growing information",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/growers-library/herbs/chives/chives-key-growing-information.html"
+    },
+    {
+      "id": "johnnys-alyssum-growing",
+      "title": "Alyssum key growing information",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/growers-library/flowers/alyssum/alyssum-key-growing-information.html"
+    },
+    {
+      "id": "kgs-salsify",
+      "title": "Salsify sowing instructions",
+      "publisher": "Kitchen Garden Seeds",
+      "year": 2020,
+      "kind": "catalog",
+      "url": "https://www.kitchengardenseeds.com/blog/post/salsify"
+    },
+    {
+      "id": "fontana-scorzonera",
+      "title": "Everything you need to know about scorzonera (black salsify) seeds",
+      "publisher": "Fontana Seeds",
+      "kind": "catalog",
+      "url": "https://www.fontanaseeds.com/pages/everything-you-need-to-know-about-schorzonera-black-salsify-seeds"
+    },
+    {
+      "id": "territorial-celery-celeriac",
+      "title": "Celery and celeriac growing guide",
+      "publisher": "Territorial Seed Company",
+      "kind": "catalog",
+      "url": "https://territorialseed.com/pages/growing-guide/celery-celeriac"
+    },
+    {
+      "id": "ephytia-dill",
+      "title": "Tropileg: dill",
+      "publisher": "INRAE Ephytia",
+      "year": 2022,
+      "kind": "database",
+      "url": "https://ephytia.inrae.fr/en/C/23973/Tropileg-Dill",
+      "terms": "All rights reserved. Facts only, in our own words."
+    },
+    {
+      "id": "bonnie-stevia",
+      "title": "Growing stevia",
+      "publisher": "Bonnie Plants",
+      "kind": "catalog",
+      "url": "https://bonnieplants.com/how-to-grow/growing-stevia/"
+    },
+    {
+      "id": "hortiedu-nasturtium",
+      "title": "Nasturtium",
+      "publisher": "Slovak University of Agriculture in Nitra, Faculty of Horticulture and Landscape Engineering (HortiEdu)",
+      "kind": "database",
+      "url": "https://hortiedu.uniag.sk/en/plant/nasturtium",
+      "terms": "Copyright, no reuse terms stated. Facts only, in our own words."
+    },
+    {
+      "id": "botanical-interests-nasturtium",
+      "title": "Jewel Blend nasturtium seeds",
+      "publisher": "Botanical Interests",
+      "kind": "catalog",
+      "url": "https://botanicalinterests.com/products/Jewel-Blend-Nasturtium-Seeds"
+    },
+    {
+      "id": "botanical-interests-alyssum",
+      "title": "Allure Pastel Blend sweet alyssum seeds",
+      "publisher": "Botanical Interests",
+      "kind": "catalog",
+      "url": "https://botanicalinterests.com/products/allure-pastel-blend-sweet-alyssum-seeds"
+    },
+    {
+      "id": "true-leaf-tansy",
+      "title": "Tansy flower seeds",
+      "publisher": "True Leaf Market",
+      "kind": "catalog",
+      "url": "https://trueleafmarket.com/collections/tansy-seeds/products/tansy"
+    },
+    {
+      "id": "grow-organic-miners-lettuce",
+      "title": "Miner's lettuce seeds (organic)",
+      "publisher": "Peaceful Valley Farm & Garden Supply (Grow Organic)",
+      "kind": "catalog",
+      "url": "https://www.groworganic.com/products/out-spc-rpk-pv-org-lettuce-miner-s-1oz"
     }
   ]
 }
