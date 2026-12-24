@@ -22,8 +22,6 @@ const NOT_YET_DESCRIBED = new Set([
   'GardenCalendarController',
   'GardenCalendarFeedController',
   'GardenExportController',
-  'GardenHarvestsController',
-  'GardenPlantingsController',
   'GardenRemindersController',
   'GardenRestoreController',
   'GardenTransplantsController',

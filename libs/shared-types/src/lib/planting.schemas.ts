@@ -8,10 +8,24 @@ const optionalIsoDate = isoDate.nullable().optional();
 
 export const startMethodSchema = z.enum(['direct_seed', 'transplant']);
 
-export const plantingListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(500).default(200),
-});
+const listQueryProblem = 'Invalid list query';
+
+/** A page of a property's plantings. */
+export const plantingListQuerySchema = z
+  .object({
+    page: z.coerce
+      .number(listQueryProblem)
+      .int(listQueryProblem)
+      .min(1, listQueryProblem)
+      .default(1),
+    pageSize: z.coerce
+      .number(listQueryProblem)
+      .int(listQueryProblem)
+      .min(1, listQueryProblem)
+      .max(500, listQueryProblem)
+      .default(200),
+  })
+  .meta({ id: 'PlantingListQuery', description: "A page of a property's plantings." });
 
 export const plantingCreateSchema = z
   .object({
@@ -50,7 +64,8 @@ export const plantingCreateSchema = z
         path: ['indoorStartedOn'],
       });
     }
-  });
+  })
+  .meta({ id: 'PlantingCreate', description: 'A new planting.' });
 
 /**
  * Log a harvest: the day, and optionally its weight in grams and a count.
@@ -63,7 +78,8 @@ export const harvestLogSchema = z
     grams: z.number().int().min(0).max(10_000_000).nullable().optional(),
     count: z.number().int().min(0).max(100_000).nullable().optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'HarvestLog', description: 'A harvest to log.' });
 
 /** The most sowings one series adds (half a year, sowing weekly). */
 export const MAX_SUCCESSION_SOWINGS = 26;
@@ -78,7 +94,8 @@ export const plantingRepeatSchema = z
       .max(12, 'Repeat at most every 12 weeks'),
     until: isoDate,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'PlantingRepeat', description: 'Sow it again every few weeks until a date.' });
 
 const photoField = z
   .string()
@@ -89,22 +106,24 @@ const photoField = z
     error: 'Photo must be an image',
   });
 
-export const plantingPatchSchema = z.object({
-  plantId: z.uuid().optional(),
-  plannedOn: optionalIsoDate,
-  plantedOn: optionalIsoDate,
-  harvestedOn: optionalIsoDate,
-  bedId: z.uuid().nullable().optional(),
-  trayId: z.uuid().nullable().optional(),
-  clientMutationId: z.string().min(1).max(128).optional(),
-  life: z.enum(['annual', 'perennial', 'tree']).optional(),
-  note: z.string().trim().max(2000).nullable().optional(),
-  photo: photoField,
-  plantedYear: z.number().int().min(1900).max(2500).nullable().optional(),
-  rootstock: z.string().trim().max(120).nullable().optional(),
-  yearsToFruit: z.number().int().min(0).max(100).nullable().optional(),
-  spacingFeet: z.number().int().min(1).max(200).nullable().optional(),
-});
+export const plantingPatchSchema = z
+  .object({
+    plantId: z.uuid().optional(),
+    plannedOn: optionalIsoDate,
+    plantedOn: optionalIsoDate,
+    harvestedOn: optionalIsoDate,
+    bedId: z.uuid().nullable().optional(),
+    trayId: z.uuid().nullable().optional(),
+    clientMutationId: z.string().min(1).max(128).optional(),
+    life: z.enum(['annual', 'perennial', 'tree']).optional(),
+    note: z.string().trim().max(2000).nullable().optional(),
+    photo: photoField,
+    plantedYear: z.number().int().min(1900).max(2500).nullable().optional(),
+    rootstock: z.string().trim().max(120).nullable().optional(),
+    yearsToFruit: z.number().int().min(0).max(100).nullable().optional(),
+    spacingFeet: z.number().int().min(1).max(200).nullable().optional(),
+  })
+  .meta({ id: 'PlantingPatch', description: 'A change to a planting.' });
 
 export const companionPairSchema = z
   .object({
