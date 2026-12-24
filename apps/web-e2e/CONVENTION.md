@@ -88,6 +88,8 @@ Two page journeys that assert the **same visible outcome** collapse to one. Dist
 | Click a link that is always there; it waits for it | Branching on `isVisible()` or `count()`, which read the page once |
 | `saveGarden` / wait for Invite member email / mutation notice before another page acts | Click then immediately `goto`/`reload` on another context |
 
+`npm run lint` checks these with eslint-plugin-playwright. On a pull request, CI runs each browser spec it adds or changes five more times (`E2E_BURN_IN` in `scripts/ci/e2e.sh`); set it yourself to do the same locally.
+
 `test.setTimeout` may stay as a ceiling. It is not a wait. Playwright contexts use `serviceWorkers: 'block'` so production SW cannot bypass `page.route` (offline tests still use IndexedDB). Default test timeout is 90s.
 
 ## Catalog isolation
