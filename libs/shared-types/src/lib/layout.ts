@@ -10,8 +10,7 @@ import {
   rootstockSpacingSchema,
   soilPhSchema,
 } from './plant';
-import type { GardenRole } from './garden';
-import type { ReminderItemDto } from './reminders';
+import { reminderItemSchema } from './reminders';
 import { isoDate, startMethodSchema } from './planting.schemas';
 
 export type { StartMethod } from './planting';
@@ -326,10 +325,15 @@ export const seasonQuerySchema = z.object({
   season: z.coerce.number().int().min(1900).max(2500).optional(),
 });
 
+/** Schema for {@link TransplantListDto}. */
+export const transplantListSchema = z
+  .object({
+    gardenId: z.guid(),
+    myRole: gardenRoleSchema,
+    plantings: z.array(layoutPlantingSchema),
+    indoorReminders: z.array(reminderItemSchema),
+  })
+  .meta({ id: 'TransplantList', description: 'The transplants waiting for a bed.' });
+
 /** The transplants waiting for a bed, and their indoor reminders. */
-export interface TransplantListDto {
-  gardenId: string;
-  myRole: GardenRole;
-  plantings: LayoutPlantingDto[];
-  indoorReminders: ReminderItemDto[];
-}
+export interface TransplantListDto extends z.infer<typeof transplantListSchema> {}

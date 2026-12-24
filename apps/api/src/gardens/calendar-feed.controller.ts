@@ -10,13 +10,20 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
 import { CalendarFeedService, domainError } from '@hedgerow/care-reminders';
 import { CalendarFeedRepository } from '@hedgerow/care-data';
 import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
-import type { CalendarFeedDto, CalendarFeedLinkDto } from '@hedgerow/shared-types';
+import {
+  calendarFeedLinkSchema,
+  calendarFeedSchema,
+  type CalendarFeedDto,
+  type CalendarFeedLinkDto,
+} from '@hedgerow/shared-types';
+import { Returns } from '../common/returns';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { localDay } from '../common/local-day';
@@ -52,6 +59,7 @@ export class GardenCalendarFeedController {
   }
 
   @Get()
+  @Returns(calendarFeedSchema)
   status(@CurrentUser() user: AuthUser, @Param('id') id: string): Promise<CalendarFeedDto> {
     return this.feeds.status(user.id, id);
   }
@@ -59,12 +67,14 @@ export class GardenCalendarFeedController {
   /** The token is in this answer only. */
   @Post()
   @HttpCode(201)
+  @Returns(calendarFeedLinkSchema, { status: 201 })
   async make(@CurrentUser() user: AuthUser, @Param('id') id: string): Promise<CalendarFeedLinkDto> {
     return { token: await this.feeds.make(user.id, id) };
   }
 
   @Delete()
   @HttpCode(204)
+  @ApiNoContentResponse()
   turnOff(@CurrentUser() user: AuthUser, @Param('id') id: string): Promise<void> {
     return this.feeds.turnOff(user.id, id);
   }
@@ -83,6 +93,11 @@ export class CalendarFeedController {
   }
 
   @Get()
+  @ApiProduces('text/calendar')
+  @ApiOkResponse({
+    description: 'The iCalendar feed (RFC 5545).',
+    content: { 'text/calendar': { schema: { type: 'string' } } },
+  })
   async feed(@Query('token') token: unknown, @Res({ passthrough: true }) res: Response) {
     const now = new Date();
     const body =

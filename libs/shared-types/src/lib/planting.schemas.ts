@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { isIsoDate } from './dates';
 
 /** A real calendar day as YYYY-MM-DD (2026-02-30 is refused). */
-export const isoDate = z.string().refine(isIsoDate, 'Date must be YYYY-MM-DD');
+export const isoDate = z
+  .string({ error: 'Date must be YYYY-MM-DD' })
+  .refine(isIsoDate, 'Date must be YYYY-MM-DD');
 
 const optionalIsoDate = isoDate.nullable().optional();
 
