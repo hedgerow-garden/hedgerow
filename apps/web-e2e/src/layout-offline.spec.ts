@@ -181,8 +181,8 @@ test('offline Overview/Bed/Transplant mutations stay unchanged', async ({ browse
   await expect(page.getByRole('button', { name: 'Open bed East' })).toHaveCount(1);
 
   await page.context().setOffline(false);
-  const dismiss = page.getByRole('button', { name: 'Dismiss' });
-  if (await dismiss.isVisible()) await dismiss.click();
+  // An error notice stays until dismissed.
+  await page.getByRole('button', { name: 'Dismiss' }).click();
   await page.getByRole('link', { name: 'Transplants' }).click();
   await expect(page.getByRole('heading', { name: 'Transplants', exact: true })).toBeVisible();
   // The heading shows before the list loads; going offline mid-load leaves no search form.

@@ -86,13 +86,11 @@ test('planner drag: place, restore, direct-seed, miss-bed, viewer cannot drag', 
   await viewer.getByRole('button', { name: 'Open bed North' }).click();
   await expect(viewer.getByLabel('Waiting transplants')).toBeVisible();
   await expect(viewer.getByRole('button', { name: 'Direct seed' })).toHaveCount(0);
-  const before = await viewer.getByLabel('Waiting transplants').locator('button').count();
-  if (before > 0) {
-    await viewer
-      .getByLabel('Waiting transplants')
-      .locator('button')
-      .first()
-      .dragTo(viewer.locator('[data-bed-name="North"]'));
-    await expect(viewer.getByLabel('Waiting transplants').locator('button')).toHaveCount(before);
-  }
+  // The tomato that was too close is still waiting; a viewer's drag leaves it there.
+  const tomato = viewer
+    .getByLabel('Waiting transplants')
+    .getByRole('button', { name: 'Tomato (Cherry)' });
+  await tomato.dragTo(viewer.locator('[data-bed-name="North"]'));
+  await expect(tomato).toBeVisible();
+  await expect(viewer.getByRole('img', { name: 'Tomato (Cherry)' })).toHaveCount(0);
 });

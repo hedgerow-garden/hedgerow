@@ -36,13 +36,15 @@ test('a first property is set up in three steps: climate, crops, a first bed', a
 
 test('a second property is not offered the guided setup', async ({ browser }) => {
   const page = await signedInPage(browser, `onboarding-second-${Date.now()}@example.com`);
-  for (const name of ['One plot', 'Two plot']) {
-    if (name === 'Two plot') await page.getByRole('button', { name: 'New property' }).click();
+  const create = async (name: string) => {
     await page.getByPlaceholder('Property name').fill(name);
     await confirmFixtureAddress(page);
     await page.getByRole('button', { name: 'Create property' }).click();
     await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
-  }
+  };
+  await create('One plot');
+  await page.getByRole('button', { name: 'New property' }).click();
+  await create('Two plot');
   // The first one was offered setup; the second, not.
   await expect(page.getByRole('button', { name: 'Start setup' })).toHaveCount(0);
 });
