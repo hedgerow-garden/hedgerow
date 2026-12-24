@@ -228,7 +228,7 @@ PW_STATUS=0
 # shards by test order, and the later specs are the lighter ones.
 PW_ARGS=()
 if [[ -n "${E2E_SHARD:-}" ]]; then
-  PW_ARGS=(-- "--shard=${E2E_SHARD}")
+  PW_ARGS=("--shard=${E2E_SHARD}")
 fi
 if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
   E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
@@ -238,7 +238,13 @@ if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
     apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
 fi
 # ${a[@]+...}: an empty array is "unbound" under set -u in macOS bash 3.2.
-npx nx e2e web-e2e --output-style=static ${PW_ARGS[@]+"${PW_ARGS[@]}"} || PW_STATUS=$?
+npx nx e2e web-e2e --output-style=static -- ${PW_ARGS[@]+"${PW_ARGS[@]}"} --project=chromium ||
+  PW_STATUS=$?
+# The timing specs, after the others and one at a time, so they time the page
+# rather than the browsers beside it (playwright.config.ts, project "load"). A
+# shard may hold none of them.
+PW_REPORT_DIR=playwright-report/load npx nx e2e web-e2e --output-style=static -- \
+  ${PW_ARGS[@]+"${PW_ARGS[@]}"} --project=load --pass-with-no-tests || PW_STATUS=$?
 # Burn-in: the browser specs a change adds or edits (E2E_BURN_IN, separated by
 # spaces; CI sets it on one shard of a pull request) run five more times, so a
 # test that passes only sometimes fails before it merges (AGENTS.md).
