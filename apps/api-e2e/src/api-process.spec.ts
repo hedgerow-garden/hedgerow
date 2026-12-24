@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { Client } from 'pg';
 import { afterEach, describe, expect, test } from 'vitest';
 import { liveEnabled, waitUntil } from './live-http';
 
@@ -26,12 +27,20 @@ async function startApi() {
   api.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
   api.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));
   const exited = new Promise<number>((resolve) => api.on('exit', () => resolve(Date.now())));
-  await waitUntil(
-    async () => (await fetch(`${ORIGIN}/api/health`).catch(() => null))?.ok ?? false,
-    30_000,
-    'second API did not start',
-  );
+  // Each try gives up after 2 s: an API still starting can accept the
+  // connection and not answer, and a fetch with no limit then waited past the
+  // test's own timeout.
+  await waitUntil(isHealthy, 60_000, 'second API did not start').catch((error: Error) => {
+    throw new Error(`${error.message}; it printed:\n${output}`);
+  });
   return { api, exited, output: () => output };
+}
+
+async function isHealthy(): Promise<boolean> {
+  const res = await fetch(`${ORIGIN}/api/health`, { signal: AbortSignal.timeout(2_000) }).catch(
+    () => null,
+  );
+  return res?.ok ?? false;
 }
 
 const started: ChildProcess[] = [];
@@ -54,7 +63,35 @@ describe.skipIf(!runnable)('the API process', () => {
     const tookMs = (await exited) - stoppedAt;
     expect(output()).toContain('database.pool_closed signal=SIGTERM');
     expect(tookMs).toBeLessThan(5_000);
-  }, 45_000);
+  }, 90_000);
+
+  test('answers again after Postgres terminates its database connections', async () => {
+    const { api, output } = await startApi();
+    // A health check just now leaves a client idle in the pool (for 10 s).
+    expect(await isHealthy()).toBe(true);
+    const admin = new Client({ connectionString: process.env['DATABASE_URL'] });
+    await admin.connect();
+    try {
+      // pg_terminate_backend sits in the select list so it only runs on rows
+      // that passed the filter; in WHERE, Postgres may call it on every row.
+      const killed = await admin.query<{ terminated: boolean }>(
+        `select pg_terminate_backend(pid) as terminated from pg_stat_activity
+        where application_name = 'hedgerow-api' and pid <> pg_backend_pid()`,
+      );
+      expect(killed.rows.some((row) => row.terminated)).toBe(true);
+    } finally {
+      await admin.end();
+    }
+    // The idle client now emits 'error'. Without the pool's listener that
+    // exits the process; with it, the pool says so and drops the client.
+    await waitUntil(
+      async () => output().includes('Idle client error'),
+      10_000,
+      'the pool did not report its lost client',
+    );
+    expect(await isHealthy()).toBe(true);
+    expect(api.exitCode).toBeNull();
+  }, 90_000);
 
   test('logs each request with its id, and a failed sign-in as a security event', async () => {
     const { output } = await startApi();
@@ -73,5 +110,5 @@ describe.skipIf(!runnable)('the API process', () => {
     expect(output()).toMatch(/security\.sign_in_failed account=[0-9a-f]{12} ip=\S+/);
     expect(output()).not.toContain(email);
     expect(output()).not.toContain('not-the-password');
-  }, 45_000);
+  }, 90_000);
 });

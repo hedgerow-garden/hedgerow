@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { signedInPage as newUser } from './session';
-import { confirmFixtureAddress, openPlanting } from './planner-helpers';
+import { confirmFixtureAddress, openPlanting, openTasks } from './planner-helpers';
 
 async function abortReminders(page: Page) {
   await page.route('**/api/gardens/**/reminders**', (route) => route.abort());
@@ -8,17 +8,6 @@ async function abortReminders(page: Page) {
 
 async function restoreReminders(page: Page) {
   await page.unroute('**/api/gardens/**/reminders**');
-}
-
-async function goToReminders(page: Page) {
-  const onGardenDetail = page.getByRole('link', { name: 'Tasks', exact: true });
-  if (await onGardenDetail.isVisible()) {
-    await onGardenDetail.click();
-  } else {
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
-    await page.getByRole('link', { name: 'Tasks', exact: true }).click();
-  }
-  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
 }
 
 async function openRemindersWithPlant(page: Page, gardenName: string) {
@@ -49,7 +38,7 @@ async function openRemindersWithPlant(page: Page, gardenName: string) {
     ),
     tomato.getByRole('button', { name: 'Save planting' }).click(),
   ]);
-  await goToReminders(page);
+  await openTasks(page);
   await expect(page.getByText('Harvest', { exact: true })).toBeVisible();
 }
 
