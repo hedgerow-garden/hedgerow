@@ -27,10 +27,10 @@ import type {
  * (`gh attestation verify`); bump all three together.
  */
 export const BUNDLED_CATALOG = {
-  version: '0.6.0',
+  version: '0.7.0',
   /** Relative to the working directory: the repository root, or /app in the API image. */
-  file: 'libs/plant-provider/catalog/open-garden-catalog-0.6.0.json',
-  sha256: 'bf44403b1f922a9e09b57992e05dd164bb9187985db9c24ab2d58117e1b4f49f',
+  file: 'libs/plant-provider/catalog/open-garden-catalog-0.7.0.json',
+  sha256: '64ad3eee5475c143bcf268bbfc1d1614acaaab9e802fe35df32eb2a8faba653f',
 } as const;
 
 /**
