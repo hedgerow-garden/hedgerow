@@ -3,6 +3,7 @@ import type { PlaceCandidateDto } from '@hedgerow/shared-types';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LEAFLET_MAPS, type LeafletMaps } from './leaflet';
 import { PlacePin } from './place-pin';
 
 const pin: PlaceCandidateDto = {
@@ -143,5 +144,24 @@ describe('PlacePin', () => {
     view.fixture.componentInstance.cancelled.subscribe(cancelled);
     view.button('Cancel').click();
     expect(cancelled).toHaveBeenCalled();
+  });
+
+  it('says so when the map cannot load, as when offline', async () => {
+    const offline = {
+      load: async () => Promise.reject(new Error('Failed to fetch')),
+      addTiles: () => undefined,
+    } as unknown as LeafletMaps;
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: GardensApiService, useValue: {} },
+        { provide: LEAFLET_MAPS, useValue: offline },
+      ],
+    });
+    const fixture = TestBed.createComponent(PlacePin);
+    fixture.autoDetectChanges();
+    await settled(fixture);
+    expect(fixture.nativeElement.textContent).toContain(
+      'The map could not load. Try again when you are online.',
+    );
   });
 });
