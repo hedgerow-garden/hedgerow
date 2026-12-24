@@ -12,21 +12,15 @@ export const calendarAddSchema = z
 const listQueryProblem = 'Invalid list query';
 
 /** A page of the planting calendar. */
-export const calendarListQuerySchema = z
-  .object({
-    page: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .default(1),
-    pageSize: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .max(200, listQueryProblem)
-      .default(100),
-  })
-  .meta({ id: 'CalendarListQuery', description: 'A page of the planting calendar.' });
+export const calendarListQuerySchema = z.object({
+  page: z.coerce.number(listQueryProblem).int(listQueryProblem).min(1, listQueryProblem).default(1),
+  pageSize: z.coerce
+    .number(listQueryProblem)
+    .int(listQueryProblem)
+    .min(1, listQueryProblem)
+    .max(200, listQueryProblem)
+    .default(100),
+});
 
 export type CalendarAddParsed = z.infer<typeof calendarAddSchema>;
 export type CalendarListQueryParsed = z.infer<typeof calendarListQuerySchema>;

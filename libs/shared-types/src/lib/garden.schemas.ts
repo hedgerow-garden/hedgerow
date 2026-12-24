@@ -25,21 +25,15 @@ export const monthDaySchema = z
 const listQueryProblem = 'Invalid list query';
 
 /** A page of the member's properties. */
-export const gardenListQuerySchema = z
-  .object({
-    page: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .default(1),
-    pageSize: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .max(100, listQueryProblem)
-      .default(20),
-  })
-  .meta({ id: 'GardenListQuery', description: "A page of the member's properties." });
+export const gardenListQuerySchema = z.object({
+  page: z.coerce.number(listQueryProblem).int(listQueryProblem).min(1, listQueryProblem).default(1),
+  pageSize: z.coerce
+    .number(listQueryProblem)
+    .int(listQueryProblem)
+    .min(1, listQueryProblem)
+    .max(100, listQueryProblem)
+    .default(20),
+});
 /** A page of the member's properties, once defaults are applied. */
 export type GardenListQuery = z.infer<typeof gardenListQuerySchema>;
 

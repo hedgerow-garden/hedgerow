@@ -89,7 +89,12 @@ describe.skipIf(!runnable)('the API process', () => {
       10_000,
       'the pool did not report its lost client',
     );
-    expect(await isHealthy()).toBe(true);
+    // Waited for, not read once: the pool may hold more than one idle client,
+    // and the log line above can come from the first while a request still
+    // draws a second that has not yet seen its connection close (#528's CI).
+    await waitUntil(isHealthy, 10_000, 'the API did not answer again').catch((error: Error) => {
+      throw new Error(`${error.message}; it printed:\n${output()}`);
+    });
     expect(api.exitCode).toBeNull();
   }, 90_000);
 

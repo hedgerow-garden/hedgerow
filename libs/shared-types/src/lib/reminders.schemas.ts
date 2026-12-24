@@ -35,9 +35,7 @@ export const pestMutationSchema = z
   .meta({ id: 'PestMutation', description: 'A pest to mark not a problem, or a problem again.' });
 
 /** The member's today, `?asOf=YYYY-MM-DD`. */
-export const asOfQuerySchema = z
-  .object({ asOf: isoDate })
-  .meta({ id: 'AsOfQuery', description: "The member's today." });
+export const asOfQuerySchema = z.object({ asOf: isoDate });
 
 // A push service URL and the browser's keys (base64url). Bounded so a client
 // cannot store arbitrary amounts of data.

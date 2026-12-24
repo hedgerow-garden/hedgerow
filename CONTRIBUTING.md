@@ -200,7 +200,7 @@ through the ruleset's code-scanning rule, the rest as required checks.
 | `workflows` | actionlint and zizmor on the GitHub Actions workflows |
 | `Analyze (javascript-typescript)`, `Analyze (actions)` | CodeQL (default and security-extended queries) on the code and on the workflows (`codeql.yml`, a workflow rather than the organization's default setup, which never ran for pull requests from forks). The main ruleset blocks a merge on a high or critical security alert, or an error |
 | `images (api)`, `images (web)` | hadolint, image build, and Trivy image scan (fixable HIGH/CRITICAL fail, except time-limited entries in `.trivyignore`, ADR 0041); skipped for documentation-only changes |
-| `e2e` | Live HTTP, then Playwright (4 workers, no retries) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
+| `e2e` | Live HTTP, then Playwright (4 workers, no retries; the 2 s load specs run after the rest, one at a time) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
 
 The `e2e` job passes without running browsers when a pull request only changes
 documentation, editor or formatter config, the lockfile, development

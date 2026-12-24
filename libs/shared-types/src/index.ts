@@ -7,6 +7,7 @@ export * from './lib/garden';
 export * from './lib/garden.schemas';
 export * from './lib/calendar';
 export * from './lib/calendar.schemas';
+export * from './lib/plant-detail';
 export * from './lib/placement';
 export * from './lib/planting';
 export * from './lib/beds';
