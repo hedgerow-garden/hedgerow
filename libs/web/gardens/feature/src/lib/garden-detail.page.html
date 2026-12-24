@@ -79,6 +79,21 @@
             </button>
           }
         }
+        @if (canEdit()) {
+          @if (pinning()) {
+            <og-place-pin
+              [start]="pending() ?? g.place"
+              (picked)="pinned($event)"
+              (cancelled)="pinning.set(false)"
+            />
+          } @else {
+            <p>
+              <button type="button" class="btn btn-secondary" (click)="startPin()">
+                Can't find the address? Pin it on a map
+              </button>
+            </p>
+          }
+        }
         @if (mapSrc(); as src) {
           <iframe
             class="garden-map"

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import type { GardenDetailDto, GardenRole } from '@hedgerow/shared-types';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,7 @@ import { GardenDetailPage } from './garden-detail.page';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
+import { PlacePin } from './place-pin';
 
 const place = {
   formattedAddress: '1 Main St',
@@ -138,5 +140,34 @@ describe('GardenDetailPage (Settings)', () => {
     expect(
       (await render('owner', { place: null })).button("Use this address's climate"),
     ).toBeUndefined();
+  });
+
+  it('pins a property without an address and saves the pinned spot (#506)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 200 })),
+    );
+    const { fixture, el, api, button } = await render('owner', { place: null });
+    expect(el.textContent).toContain('No address is set');
+    button("Can't find the address? Pin it on a map")!.click();
+    await settled(fixture);
+    const pinned = {
+      ...place,
+      formattedAddress: 'Pin near Little Hamlet',
+      placeId: 'pin:38.90000,-77.00000',
+    };
+    (fixture.debugElement.query(By.directive(PlacePin)).componentInstance as PlacePin).picked.emit(
+      pinned,
+    );
+    await settled(fixture);
+    await vi.waitFor(() => expect(fixture.componentInstance.canSave()).toBe(true));
+    await fixture.componentInstance.save();
+    expect(api.patch).toHaveBeenCalledWith('g1', expect.objectContaining({ place: pinned }));
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the pin map from viewers', async () => {
+    const { button } = await render('viewer', { place: null });
+    expect(button("Can't find the address? Pin it on a map")).toBeUndefined();
   });
 });

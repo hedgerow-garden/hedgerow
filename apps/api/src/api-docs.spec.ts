@@ -33,7 +33,6 @@ const NOT_YET_DESCRIBED = new Set([
   'HealthController',
   'NotificationsController',
   'PipelineRunsController',
-  'PlacesController',
   'PlantsController',
 ]);
 

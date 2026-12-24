@@ -19,18 +19,64 @@ export const gardenListQuerySchema = z.object({
 
 const confirmedAddress = 'A confirmed garden address is required';
 
-export const placeCandidateSchema = z.object({
-  formattedAddress: z.string().trim().min(1, confirmedAddress).max(300, confirmedAddress),
-  latitude: z.number().min(-90, confirmedAddress).max(90, confirmedAddress),
-  longitude: z.number().min(-180, confirmedAddress).max(180, confirmedAddress),
-  placeId: z.string().trim().min(1, confirmedAddress).max(300, confirmedAddress),
-  postalCode: z.string().nullable(),
-  countryCode: z.string().nullable(),
-});
+/** A confirmed place for a property: a street address, or a point pinned on the map. */
+export const placeCandidateSchema = z
+  .object({
+    /** The address as shown, or `Pin near …` for a pinned point. */
+    formattedAddress: z.string().trim().min(1, confirmedAddress).max(300, confirmedAddress),
+    /** Degrees, -90 to 90. */
+    latitude: z.number().min(-90, confirmedAddress).max(90, confirmedAddress),
+    /** Degrees, -180 to 180. */
+    longitude: z.number().min(-180, confirmedAddress).max(180, confirmedAddress),
+    /** The OpenStreetMap object (`node/123`), or `pin:` and the point for a pinned one. */
+    placeId: z.string().trim().min(1, confirmedAddress).max(300, confirmedAddress),
+    postalCode: z.string().nullable(),
+    /** ISO 3166-1 alpha-2, upper case; null when unknown. */
+    countryCode: z.string().nullable(),
+  })
+  .meta({ id: 'PlaceCandidate', description: 'A confirmed place for a property.' });
+export interface PlaceCandidateDto extends z.infer<typeof placeCandidateSchema> {}
 
-export const placeLookupBodySchema = z.object({
-  query: z.string().trim().min(1).max(300),
-});
+/** What an address search found. */
+export const placeLookupSchema = z
+  .object({
+    /** At most five. */
+    candidates: z.array(placeCandidateSchema),
+    /** More matched than were returned; the household should type more of the address. */
+    truncated: z.boolean(),
+  })
+  .meta({ id: 'PlaceLookup', description: 'What an address search found.' });
+export interface PlaceLookupDto extends z.infer<typeof placeLookupSchema> {}
+
+const addressRequired = 'A garden address is required';
+
+/** An address search. */
+export const placeLookupBodySchema = z
+  .object({
+    query: z
+      .string({ error: addressRequired })
+      .trim()
+      .min(1, addressRequired)
+      .max(300, 'Type a street address. A city, region, or country is not a garden site.'),
+    /**
+     * `street` (the default) answers only street addresses, which a property
+     * can be saved at; `area` answers any place, such as a village, to centre
+     * the pin map on.
+     */
+    scope: z.enum(['street', 'area']).default('street'),
+  })
+  .meta({ id: 'PlaceLookupBody', description: 'An address search.' });
+export type PlaceScope = z.infer<typeof placeLookupBodySchema>['scope'];
+
+const pinOnMap = 'Pin a point on the map';
+
+/** A point a household pinned on the map, for a property without a findable address. */
+export const placePinBodySchema = z
+  .object({
+    latitude: z.number({ error: pinOnMap }).min(-90, pinOnMap).max(90, pinOnMap),
+    longitude: z.number({ error: pinOnMap }).min(-180, pinOnMap).max(180, pinOnMap),
+  })
+  .meta({ id: 'PlacePinBody', description: 'A point pinned on the map.' });
 
 export const gardenCreateSchema = z.object({
   name: z.string().min(1).max(120),
@@ -40,7 +86,8 @@ export const gardenCreateSchema = z.object({
   firstFrost: monthDaySchema.nullable().optional(),
   lengthInches: z.number().int().min(6).max(2400).optional(),
   widthInches: z.number().int().min(6).max(2400).optional(),
-  place: placeCandidateSchema,
+  /** Leave out for a property with no location: its zone and frost dates are entered by hand. */
+  place: placeCandidateSchema.optional(),
 });
 
 export const gardenPatchSchema = z.object({

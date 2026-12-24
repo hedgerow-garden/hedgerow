@@ -70,7 +70,7 @@ export class GardensController {
   async create(@CurrentUser() user: AuthUser, @Body() body: unknown) {
     const parsed = gardenCreateSchema.safeParse(body);
     if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', gardenIssueMessage(body, parsed.error.issues[0]));
+      throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid garden');
     }
     return this.gardens.create(user.id, parsed.data);
   }
@@ -97,16 +97,4 @@ export class GardensController {
   remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.gardens.remove(user.id, id);
   }
-}
-
-function gardenIssueMessage(
-  body: unknown,
-  issue: { path: PropertyKey[]; message: string } | undefined,
-): string {
-  const place =
-    body && typeof body === 'object' && 'place' in body
-      ? (body as { place?: unknown }).place
-      : undefined;
-  if (issue?.path[0] === 'place' && place == null) return 'A garden address is required';
-  return issue?.message ?? 'Invalid garden';
 }

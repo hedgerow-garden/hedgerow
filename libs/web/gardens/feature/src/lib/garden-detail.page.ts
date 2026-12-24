@@ -19,6 +19,7 @@ import { CalendarFeedSection } from './calendar-feed.section';
 import { GardenDangerSection } from './garden-danger.section';
 import { GardenMembersSection } from './garden-members.section';
 import { GardenSeasonSection } from './garden-season.section';
+import { PlacePin } from './place-pin';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 @Component({
@@ -30,6 +31,7 @@ import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
     GardenMembersSection,
     GardenDangerSection,
     CalendarFeedSection,
+    PlacePin,
   ],
   templateUrl: './garden-detail.page.html',
 })
@@ -84,6 +86,8 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   readonly mapFailed = signal(false);
   readonly lookingUp = signal(false);
   readonly lookupError = signal('');
+  /** The pin map is open, for an address the lookup cannot find (#506). */
+  readonly pinning = signal(false);
   readonly seasonNotice = signal<string | null>(null);
   zones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
   /** A download of the property's plantings, harvests, or whole backup (#301). */
@@ -156,6 +160,19 @@ export class GardenDetailPage implements OnInit, OnDestroy {
   choose(candidate: PlaceCandidateDto) {
     this.pending.set(candidate);
     this.refreshMap();
+  }
+
+  startPin() {
+    this.lookupError.set('');
+    this.pinning.set(true);
+  }
+
+  /** A pinned spot waits to be saved, like a found address. */
+  pinned(place: PlaceCandidateDto) {
+    this.pinning.set(false);
+    this.candidates.set([]);
+    this.truncated.set(false);
+    this.choose(place);
   }
 
   onMapError() {

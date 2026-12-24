@@ -22,11 +22,12 @@ import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-da
 import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
 import { nextTaskByGarden } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
+import { PlacePin } from './place-pin';
 import { RestoreBackup } from './restore-backup';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyState, RestoreBackup],
+  imports: [FormsModule, RouterLink, EmptyState, PlacePin, RestoreBackup],
   template: `
     <h2>Properties</h2>
     @if (error()) {
@@ -83,6 +84,29 @@ import { RestoreBackup } from './restore-backup';
             {{ candidate.formattedAddress }}
           </button>
         }
+        @if (pinning()) {
+          <og-place-pin (picked)="pinned($event)" (cancelled)="pinning.set(false)" />
+        } @else if (noPlace()) {
+          <p>
+            Without a location, the zone, frost dates, and weather cannot be looked up. Enter the
+            zone and frost dates on the property's page, or add a location there later.
+          </p>
+          <p>
+            <button type="button" class="btn btn-secondary" (click)="noPlace.set(false)">
+              Add a location after all
+            </button>
+          </p>
+        } @else if (!selected()) {
+          <p class="muted">Can't find your address?</p>
+          <p>
+            <button type="button" class="btn btn-secondary" (click)="startPin()">
+              Pin it on a map
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="skipPlace()">
+              Create it without a location
+            </button>
+          </p>
+        }
         @if (mapSrc(); as src) {
           <iframe
             class="garden-map"
@@ -108,7 +132,7 @@ import { RestoreBackup } from './restore-backup';
     @if (setUpId(); as id) {
       <section class="card stack" aria-labelledby="setup-heading">
         <h3 id="setup-heading">Next: set up your new property</h3>
-        <p>Check the climate its address gave it, pick a few easy crops, and add a first bed.</p>
+        <p>Check its climate, pick a few easy crops, and add a first bed.</p>
         <p>
           <button type="button" class="btn btn-primary" (click)="startSetup(id)">
             Start setup
@@ -222,6 +246,10 @@ export class GardenListPage implements OnInit, OnDestroy {
   readonly mapFailed = signal(false);
   readonly lookingUp = signal(false);
   readonly lookupError = signal('');
+  /** The pin map is open, for an address the lookup cannot find. */
+  readonly pinning = signal(false);
+  /** The household chose to create the property without a location. */
+  readonly noPlace = signal(false);
   items = signal<GardenSummaryDto[]>([]);
   /** Each property's most urgent task from Today, for its card. */
   nextTasks = signal(new Map<string, TodayTaskDto>());
@@ -241,7 +269,28 @@ export class GardenListPage implements OnInit, OnDestroy {
   }
 
   canCreate(): boolean {
+    if (this.noPlace()) return true;
     return this.selected() != null && this.mapReady() && !this.mapFailed() && !this.truncated();
+  }
+
+  startPin() {
+    this.lookupError.set('');
+    this.pinning.set(true);
+  }
+
+  /** A property with no location (#506): the household types its zone and frost dates. */
+  skipPlace() {
+    this.lookupError.set('');
+    this.candidates.set([]);
+    this.noPlace.set(true);
+  }
+
+  /** A pinned spot is confirmed the same way as a found address: on the map. */
+  pinned(place: PlaceCandidateDto) {
+    this.pinning.set(false);
+    this.candidates.set([]);
+    this.truncated.set(false);
+    this.choose(place);
   }
 
   mapUnavailable(): boolean {
@@ -250,6 +299,8 @@ export class GardenListPage implements OnInit, OnDestroy {
 
   async lookup() {
     this.lookupError.set('');
+    this.noPlace.set(false);
+    this.pinning.set(false);
     this.candidates.set([]);
     this.selected.set(null);
     this.truncated.set(false);
@@ -371,8 +422,8 @@ export class GardenListPage implements OnInit, OnDestroy {
   }
 
   async create() {
-    const place = this.selected();
-    if (!place || !this.canCreate()) return;
+    const place = this.noPlace() ? null : this.selected();
+    if (!this.canCreate()) return;
     this.error.set('');
     const first = this.items().length === 0;
     await this.notices.run('create-garden', async () => {
@@ -382,7 +433,7 @@ export class GardenListPage implements OnInit, OnDestroy {
           notes: this.notes.trim() ? this.notes : null,
           lengthInches: gardenInches(this.lengthValue, this.sizeUnits),
           widthInches: gardenInches(this.widthValue, this.sizeUnits),
-          place,
+          ...(place ? { place } : {}),
         });
         this.name = '';
         this.notes = '';
@@ -390,6 +441,8 @@ export class GardenListPage implements OnInit, OnDestroy {
         this.candidates.set([]);
         this.selected.set(null);
         this.truncated.set(false);
+        this.noPlace.set(false);
+        this.pinning.set(false);
         this.clearMap();
         this.sizeUnits = this.units();
         this.lengthValue = lengthInput(240, this.sizeUnits);

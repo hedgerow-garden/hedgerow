@@ -18,7 +18,9 @@ import type {
   TrayDto,
   MemberDto,
   PageDto,
+  PlaceCandidateDto,
   PlaceLookupDto,
+  PlaceScope,
   RestoreResultDto,
 } from '@hedgerow/shared-types';
 import { GardenCacheService } from './garden-cache.service';
@@ -120,13 +122,30 @@ export class GardensApiService {
     }
   }
 
-  async lookupPlace(query: string): Promise<PlaceLookupDto> {
+  /** @param scope - `area` also finds towns and villages, to centre the pin map on. */
+  async lookupPlace(query: string, scope: PlaceScope = 'street'): Promise<PlaceLookupDto> {
     this.assertOnline();
     try {
       return await firstValueFrom(
         this.http.post<PlaceLookupDto>(
           `${API}/places/lookup`,
-          { query },
+          { query, scope },
+          { withCredentials: true },
+        ),
+      );
+    } catch (err) {
+      this.rethrowConnectivity(err);
+    }
+  }
+
+  /** The place for a point pinned on the map, named after what is around it. */
+  async pinPlace(latitude: number, longitude: number): Promise<PlaceCandidateDto> {
+    this.assertOnline();
+    try {
+      return await firstValueFrom(
+        this.http.post<PlaceCandidateDto>(
+          `${API}/places/pin`,
+          { latitude, longitude },
           { withCredentials: true },
         ),
       );
