@@ -19,7 +19,8 @@ await build.watch();
 const api = spawn(
   process.execPath,
   ['--enable-source-maps', `--watch-path=${outdir}`, `${outdir}/main.js`],
-  { stdio: 'inherit' },
+  // The API serves its docs only when asked (ADR 0059).
+  { stdio: 'inherit', env: { ...process.env, API_DOCS: process.env.API_DOCS ?? 'true' } },
 );
 const stop = () => api.kill('SIGTERM');
 process.on('SIGINT', stop);
