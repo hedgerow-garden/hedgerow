@@ -14,16 +14,13 @@ import { apiDocument } from './api-docs';
  * test fails while a listed controller is already fully described, so the
  * list only shrinks.
  */
-const NOT_YET_DESCRIBED = new Set([
-  'AccountController',
-  'AuthController',
-  'FavoritesController',
-  'GardenExportController',
-  'GardenRestoreController',
-  'HealthController',
-  'PipelineRunsController',
-  'PlantsController',
-]);
+const NOT_YET_DESCRIBED = new Set(['FavoritesController', 'PlantsController']);
+
+/**
+ * Bodies a service parses itself, documented with `@ApiBody`. A restore
+ * answers with where a backup is damaged, which the validation pipe cannot.
+ */
+const PARSED_BY_SERVICE = new Set(['GardenRestoreController.restore']);
 
 interface Operation {
   controller: string;
@@ -99,7 +96,8 @@ describe('the OpenAPI document', () => {
   it('parses every body and query with a schema outside the controllers not yet converted', () => {
     const unparsed = unparsedInputs
       .filter(({ controller }) => !NOT_YET_DESCRIBED.has(controller))
-      .map(({ controller, handler }) => `${controller}.${handler}`);
+      .map(({ controller, handler }) => `${controller}.${handler}`)
+      .filter((name) => !PARSED_BY_SERVICE.has(name));
     expect(unparsed).toEqual([]);
   });
 
@@ -117,5 +115,11 @@ describe('the OpenAPI document', () => {
     const list = document.paths['/api/gardens/{id}/pest-sightings']?.get?.responses['200'];
     expect(JSON.stringify(list)).toMatch(/"type":"array".*PestSighting/);
     expect(document.components?.schemas).toHaveProperty('PestSighting');
+  });
+
+  it('documents a body parsed by its service with a schema the document defines', () => {
+    const restore = document.paths['/api/gardens/restore']?.post;
+    expect(JSON.stringify(restore?.requestBody)).toContain('#/components/schemas/PropertyBackup');
+    expect(document.components?.schemas).toHaveProperty('PropertyBackup');
   });
 });
