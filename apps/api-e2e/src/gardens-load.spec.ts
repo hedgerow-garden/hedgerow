@@ -3,6 +3,7 @@ import { GardenMembershipRepository, GardenRepository } from '@hedgerow/gardens-
 import { createDb, users } from '@hedgerow/database';
 import { WASHINGTON_PLACE } from '@hedgerow/garden-place';
 import { GardenService } from '@hedgerow/gardens';
+import { fastestOfThree } from './live-http';
 
 const databaseUrl = process.env['DATABASE_URL'];
 
@@ -26,9 +27,7 @@ describe.skipIf(!databaseUrl)('garden list assembly budget', () => {
     if (!user) throw new Error('failed to insert user');
 
     const first = await gardens.create(user.id, { name: 'Solo garden', place: WASHINGTON_PLACE });
-    const oneStart = Date.now();
-    await gardens.list(user.id, 1, 1);
-    const oneMs = Date.now() - oneStart;
+    const oneMs = await fastestOfThree(() => gardens.list(user.id, 1, 1));
 
     for (let i = 1; i < 20; i++) {
       await gardens.create(user.id, {
@@ -36,9 +35,8 @@ describe.skipIf(!databaseUrl)('garden list assembly budget', () => {
         place: WASHINGTON_PLACE,
       });
     }
-    const twentyStart = Date.now();
+    const twentyMs = await fastestOfThree(() => gardens.list(user.id, 1, 20));
     const page = await gardens.list(user.id, 1, 20);
-    const twentyMs = Date.now() - twentyStart;
     expect(page.items).toHaveLength(20);
     expect(page.items.every((g) => g.bedCount === 0 && g.placementCount === 0)).toBe(true);
     expect(page.items.find((g) => g.id === first.id)).toBeTruthy();

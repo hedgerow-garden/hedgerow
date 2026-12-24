@@ -126,6 +126,21 @@ export class LiveClient {
   }
 }
 
+/**
+ * The fastest of three timed runs of `run`, in ms: a timing budget's best of a
+ * few tries (ADR 0013), so one try slowed by a busy runner does not fail it,
+ * while a slow query slows every try.
+ */
+export async function fastestOfThree(run: () => Promise<unknown>): Promise<number> {
+  let fastest = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const started = performance.now();
+    await run();
+    fastest = Math.min(fastest, performance.now() - started);
+  }
+  return Math.round(fastest);
+}
+
 export async function waitUntil(
   check: () => Promise<boolean>,
   timeoutMs = 30_000,

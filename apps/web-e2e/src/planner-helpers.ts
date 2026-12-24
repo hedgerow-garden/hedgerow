@@ -92,19 +92,23 @@ export async function openOverview(page: Page) {
   await expect(page.getByRole('heading', { name: 'Garden Overview' })).toBeVisible();
 }
 
+// The property nav always has Settings and Tasks. Clicking waits for the link;
+// checking isVisible() first read the page before it had drawn the nav.
 export async function openConfiguration(page: Page) {
-  await page.waitForURL(/\/gardens\/[^/?#]+/);
-  const config = page
+  await page
     .locator('nav[aria-label="Garden"]')
-    .getByRole('link', { name: 'Settings', exact: true });
-  if (await config.isVisible()) {
-    await config.click();
-  } else {
-    const id = page.url().match(/\/gardens\/([^/?#]+)/)?.[1];
-    expect(id).toBeTruthy();
-    await page.goto(`/gardens/${id}/configure`);
-  }
+    .getByRole('link', { name: 'Settings', exact: true })
+    .click();
   await expect(page.getByRole('navigation', { name: 'Settings sections' })).toBeVisible();
+}
+
+/** Opens a property's Tasks page from its nav. */
+export async function openTasks(page: Page) {
+  await page
+    .locator('nav[aria-label="Garden"]')
+    .getByRole('link', { name: 'Tasks', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
 }
 
 export async function inviteViewer(owner: Page, email: string) {

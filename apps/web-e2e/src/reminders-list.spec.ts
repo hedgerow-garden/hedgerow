@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { signedInPage as newUser } from './session';
-import { addTransplant, confirmFixtureAddress, openPlanting } from './planner-helpers';
+import { addTransplant, confirmFixtureAddress, openPlanting, openTasks } from './planner-helpers';
 
 async function openReminders(page: Page, name: string) {
   await page.goto('/gardens');
@@ -9,17 +9,6 @@ async function openReminders(page: Page, name: string) {
   await page.getByRole('button', { name: 'Create property' }).click();
   await page.getByRole('link', { name: new RegExp(name) }).click();
   await page.getByRole('link', { name: 'Tasks', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
-}
-
-async function goToReminders(page: Page) {
-  const onGardenDetail = page.getByRole('link', { name: 'Tasks', exact: true });
-  if (await onGardenDetail.isVisible()) {
-    await onGardenDetail.click();
-  } else {
-    await page.getByRole('link', { name: 'Settings', exact: true }).click();
-    await page.getByRole('link', { name: 'Tasks', exact: true }).click();
-  }
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
 }
 
@@ -69,7 +58,7 @@ test('reminders list: harvest, one water reminder, empty CTA, viewer read-only',
     tomato.getByRole('button', { name: 'Save planting' }).click(),
   ]);
 
-  await goToReminders(owner);
+  await openTasks(owner);
   await expect(owner.getByText('Harvest', { exact: true })).toBeVisible();
   // Watering since January is one overdue reminder, not one per missed week.
   await expect(

@@ -132,3 +132,19 @@ export async function signedInViaLoginForm(browser: Browser, email = uniqueEmail
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   return page;
 }
+
+/**
+ * Holds the page's requests to `url` (only those with `method`, when given)
+ * until the returned function is called, so a test sees the busy state in
+ * between on a fast machine or a slow one. A fixed delay could end before a
+ * loaded runner checked for it.
+ */
+export async function holdRequests(page: Page, url: string, method?: string): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    if (!method || route.request().method() === method) await released;
+    await route.fallback();
+  });
+  return release;
+}

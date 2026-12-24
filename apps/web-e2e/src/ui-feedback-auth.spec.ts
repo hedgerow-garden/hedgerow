@@ -1,19 +1,17 @@
 import { expect } from '@playwright/test';
 import { test } from './browser-coverage';
-import { signedInPage, uniqueEmail } from './session';
+import { holdRequests, signedInPage, uniqueEmail } from './session';
 import { confirmFixtureAddress } from './planner-helpers';
 
 test('login shows busy then lands on Today without leftover notice', async ({ page }) => {
-  await page.route('**/api/auth/login', async (route) => {
-    await new Promise((r) => setTimeout(r, 400));
-    await route.continue();
-  });
+  const release = await holdRequests(page, '**/api/auth/login');
   await page.goto('/login');
   await page.getByPlaceholder('Email').fill('gardener@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   const login = page.getByRole('button', { name: 'Login' });
   await login.click();
   await expect(login).toHaveAttribute('aria-busy', 'true');
+  release();
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.getByLabel('Notification')).toHaveCount(0);
 });

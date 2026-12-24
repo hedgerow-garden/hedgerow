@@ -84,7 +84,8 @@ Two page journeys that assert the **same visible outcome** collapse to one. Dist
 |---------|-----------|
 | `expect(locator).toBeVisible()` / toHaveText / response predicate | `page.waitForTimeout` |
 | `expect.poll` / deadline loop that re-checks a condition | Sleep-then-click / sleep-then-assert |
-| Route mock that **injects** delay so busy UI is visible (`ui-feedback-auth.spec.ts`, `ui-feedback-planner.spec.ts`) | Sleep “for the app to catch up” |
+| `holdRequests` (`session.ts`) holds a request until the busy UI was seen, then releases it (`ui-feedback-auth.spec.ts`, `ui-feedback-planner.spec.ts`) | A fixed delay on a route, or a sleep “for the app to catch up” |
+| Click a link that is always there; it waits for it | Branching on `isVisible()` or `count()`, which read the page once |
 | `saveGarden` / wait for Invite member email / mutation notice before another page acts | Click then immediately `goto`/`reload` on another context |
 
 `test.setTimeout` may stay as a ceiling. It is not a wait. Playwright contexts use `serviceWorkers: 'block'` so production SW cannot bypass `page.route` (offline tests still use IndexedDB). Default test timeout is 90s.
