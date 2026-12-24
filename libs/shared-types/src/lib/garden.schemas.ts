@@ -149,7 +149,7 @@ export type GardenPatchParsed = z.infer<typeof gardenPatchSchema>;
 export type GardenInviteParsed = z.infer<typeof gardenInviteSchema>;
 export type GardenMemberPatchParsed = z.infer<typeof gardenMemberPatchSchema>;
 
+const unitsProblem = 'Units must be imperial or metric';
 export const unitsSchema = z
-  .object({ units: z.enum(UNITS) })
-  .strict()
+  .strictObject({ units: z.enum(UNITS, { error: unitsProblem }) }, { error: unitsProblem })
   .meta({ id: 'UnitsBody', description: 'How a member sees lengths.' });

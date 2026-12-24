@@ -2,6 +2,7 @@ export * from './lib/dates';
 export * from './lib/plant';
 export * from './lib/pests';
 export * from './lib/plant.schemas';
+export * from './lib/account';
 export * from './lib/garden';
 export * from './lib/garden.schemas';
 export * from './lib/calendar';
