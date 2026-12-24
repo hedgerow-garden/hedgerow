@@ -17,16 +17,10 @@ import { apiDocument } from './api-docs';
 const NOT_YET_DESCRIBED = new Set([
   'AccountController',
   'AuthController',
-  'CalendarFeedController',
   'FavoritesController',
-  'GardenCalendarController',
-  'GardenCalendarFeedController',
   'GardenExportController',
-  'GardenRemindersController',
   'GardenRestoreController',
-  'GardenTransplantsController',
   'HealthController',
-  'NotificationsController',
   'PipelineRunsController',
   'PlantsController',
 ]);

@@ -3,7 +3,8 @@ import type { AuthUser } from '@hedgerow/auth';
 import { deriveIndoorReminders } from '@hedgerow/care-reminders';
 import { CareEventRepository } from '@hedgerow/care-data';
 import { type AppDatabase } from '@hedgerow/database';
-import { asOfQuerySchema } from '@hedgerow/shared-types';
+import { asOfQuerySchema, transplantListSchema } from '@hedgerow/shared-types';
+import { Returns } from '../common/returns';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
@@ -20,7 +21,9 @@ export class GardenTransplantsController {
     this.events = new CareEventRepository(bundle.db);
   }
 
+  /** `?asOf=` is the member's today; a missing or impossible date means the server's. */
   @Get()
+  @Returns(transplantListSchema)
   async list(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
