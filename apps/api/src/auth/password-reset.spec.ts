@@ -3,10 +3,10 @@ import type { Response } from 'express';
 import { AuthService } from '@hedgerow/auth';
 import { AuthController } from './auth.controller';
 import { openAuthService } from './auth-service.factory';
+import * as senders from '../notifications/senders';
 import { resetEmail, resetLink } from './password-reset';
 
 const send = vi.fn(async () => undefined);
-vi.mock('../notifications/senders', () => ({ smtpEmailSender: () => ({ send }) }));
 
 const TOKEN = 'c'.repeat(64);
 const res = { req: { headers: {}, socket: { remoteAddress: '10.0.0.1' } } } as unknown as Response;
@@ -21,6 +21,9 @@ describe('password reset by email', () => {
     vi.stubEnv('SMTP_FROM', 'garden@example.com');
     vi.stubEnv('APP_URL', 'https://garden.example.com/');
     send.mockClear();
+    // A spy, not vi.mock: unit files share a worker, and a file that loaded the
+    // real senders module first (the app's, in api-docs.spec) would keep it.
+    vi.spyOn(senders, 'smtpEmailSender').mockReturnValue({ send });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
