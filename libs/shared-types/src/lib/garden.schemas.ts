@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { UNITS } from './garden';
+
+/**
+ * How a member sees lengths. Lengths are stored in inches either way.
+ *
+ * @see ADR 0024
+ */
+export const UNITS = ['imperial', 'metric'] as const;
+/** How a member sees lengths. */
+export type Units = (typeof UNITS)[number];
 
 /** What a member may do with a property. */
 export const gardenRoleSchema = z
@@ -7,15 +15,33 @@ export const gardenRoleSchema = z
   .meta({ id: 'GardenRole' });
 export const inviteRoleSchema = z.enum(['collaborator', 'viewer']);
 
-export const monthDaySchema = z.object({
-  month: z.number().int().min(1).max(12),
-  day: z.number().int().min(1).max(31),
-});
+export const monthDaySchema = z
+  .object({
+    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(31),
+  })
+  .meta({ id: 'MonthDay', description: 'A day of the year.' });
 
-export const gardenListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-});
+const listQueryProblem = 'Invalid list query';
+
+/** A page of the member's properties. */
+export const gardenListQuerySchema = z
+  .object({
+    page: z.coerce
+      .number(listQueryProblem)
+      .int(listQueryProblem)
+      .min(1, listQueryProblem)
+      .default(1),
+    pageSize: z.coerce
+      .number(listQueryProblem)
+      .int(listQueryProblem)
+      .min(1, listQueryProblem)
+      .max(100, listQueryProblem)
+      .default(20),
+  })
+  .meta({ id: 'GardenListQuery', description: "A page of the member's properties." });
+/** A page of the member's properties, once defaults are applied. */
+export type GardenListQuery = z.infer<typeof gardenListQuerySchema>;
 
 const confirmedAddress = 'A confirmed garden address is required';
 
@@ -78,41 +104,52 @@ export const placePinBodySchema = z
   })
   .meta({ id: 'PlacePinBody', description: 'A point pinned on the map.' });
 
-export const gardenCreateSchema = z.object({
-  name: z.string().min(1).max(120),
-  notes: z.string().max(4000).nullable().optional(),
-  hardinessZone: z.number().int().min(1).max(13).nullable().optional(),
-  lastFrost: monthDaySchema.nullable().optional(),
-  firstFrost: monthDaySchema.nullable().optional(),
-  lengthInches: z.number().int().min(6).max(2400).optional(),
-  widthInches: z.number().int().min(6).max(2400).optional(),
-  /** Leave out for a property with no location: its zone and frost dates are entered by hand. */
-  place: placeCandidateSchema.optional(),
-});
+export const gardenCreateSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    notes: z.string().max(4000).nullable().optional(),
+    hardinessZone: z.number().int().min(1).max(13).nullable().optional(),
+    lastFrost: monthDaySchema.nullable().optional(),
+    firstFrost: monthDaySchema.nullable().optional(),
+    lengthInches: z.number().int().min(6).max(2400).optional(),
+    widthInches: z.number().int().min(6).max(2400).optional(),
+    /** Leave out for a property with no location: its zone and frost dates are entered by hand. */
+    place: placeCandidateSchema.optional(),
+  })
+  .meta({ id: 'GardenCreate', description: 'A new property.' });
 
-export const gardenPatchSchema = z.object({
-  name: z.string().min(1).max(120).optional(),
-  notes: z.string().max(4000).nullable().optional(),
-  hardinessZone: z.number().int().min(1).max(13).nullable().optional(),
-  lastFrost: monthDaySchema.nullable().optional(),
-  firstFrost: monthDaySchema.nullable().optional(),
-  lengthInches: z.number().int().min(6).max(2400).optional(),
-  widthInches: z.number().int().min(6).max(2400).optional(),
-  place: placeCandidateSchema.optional(),
-});
+export const gardenPatchSchema = z
+  .object({
+    name: z.string().min(1).max(120).optional(),
+    notes: z.string().max(4000).nullable().optional(),
+    hardinessZone: z.number().int().min(1).max(13).nullable().optional(),
+    lastFrost: monthDaySchema.nullable().optional(),
+    firstFrost: monthDaySchema.nullable().optional(),
+    lengthInches: z.number().int().min(6).max(2400).optional(),
+    widthInches: z.number().int().min(6).max(2400).optional(),
+    place: placeCandidateSchema.optional(),
+  })
+  .meta({ id: 'GardenPatch', description: 'A change to a property.' });
 
-export const gardenInviteSchema = z.object({
-  email: z.email(),
-  role: inviteRoleSchema,
-});
+export const gardenInviteSchema = z
+  .object({
+    email: z.email(),
+    role: inviteRoleSchema,
+  })
+  .meta({ id: 'GardenInvite', description: 'An invitation to a property.' });
 
-export const gardenMemberPatchSchema = z.object({
-  role: gardenRoleSchema,
-});
+export const gardenMemberPatchSchema = z
+  .object({
+    role: gardenRoleSchema,
+  })
+  .meta({ id: 'GardenMemberPatch', description: "A member's new role." });
 
 export type GardenCreateParsed = z.infer<typeof gardenCreateSchema>;
 export type GardenPatchParsed = z.infer<typeof gardenPatchSchema>;
 export type GardenInviteParsed = z.infer<typeof gardenInviteSchema>;
 export type GardenMemberPatchParsed = z.infer<typeof gardenMemberPatchSchema>;
 
-export const unitsSchema = z.object({ units: z.enum(UNITS) }).strict();
+export const unitsSchema = z
+  .object({ units: z.enum(UNITS) })
+  .strict()
+  .meta({ id: 'UnitsBody', description: 'How a member sees lengths.' });
