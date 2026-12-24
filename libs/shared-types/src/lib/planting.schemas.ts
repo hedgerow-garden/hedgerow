@@ -13,21 +13,15 @@ export const startMethodSchema = z.enum(['direct_seed', 'transplant']);
 const listQueryProblem = 'Invalid list query';
 
 /** A page of a property's plantings. */
-export const plantingListQuerySchema = z
-  .object({
-    page: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .default(1),
-    pageSize: z.coerce
-      .number(listQueryProblem)
-      .int(listQueryProblem)
-      .min(1, listQueryProblem)
-      .max(500, listQueryProblem)
-      .default(200),
-  })
-  .meta({ id: 'PlantingListQuery', description: "A page of a property's plantings." });
+export const plantingListQuerySchema = z.object({
+  page: z.coerce.number(listQueryProblem).int(listQueryProblem).min(1, listQueryProblem).default(1),
+  pageSize: z.coerce
+    .number(listQueryProblem)
+    .int(listQueryProblem)
+    .min(1, listQueryProblem)
+    .max(500, listQueryProblem)
+    .default(200),
+});
 
 export const plantingCreateSchema = z
   .object({
