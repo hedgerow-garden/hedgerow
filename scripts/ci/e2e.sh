@@ -187,7 +187,8 @@ ensure_port_free 4200
 
 # Run the API from the same esbuild bundle the Docker image ships.
 node scripts/docker/build-api.mjs >/dev/null
-API_ENV=(PORT=3000)
+# API_DOCS: api-docs-http.spec.ts reads the docs; an API serves them only when asked.
+API_ENV=(PORT=3000 API_DOCS=true)
 API_NODE_ARGS=(--enable-source-maps)
 if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   # Record which API code the live HTTP and Playwright suites exercise.

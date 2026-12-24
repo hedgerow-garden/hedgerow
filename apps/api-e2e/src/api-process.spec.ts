@@ -17,9 +17,9 @@ const runnable =
   existsSync(MAIN);
 
 /** A second API from the shipped bundle, with everything it prints. */
-async function startApi() {
+async function startApi(env: NodeJS.ProcessEnv = {}) {
   const api = spawn(process.execPath, [MAIN], {
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, ...env, PORT: String(PORT) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   started.push(api);
@@ -91,6 +91,13 @@ describe.skipIf(!runnable)('the API process', () => {
     );
     expect(await isHealthy()).toBe(true);
     expect(api.exitCode).toBeNull();
+  }, 90_000);
+
+  test('serves no API docs unless API_DOCS=true', async () => {
+    await startApi({ API_DOCS: undefined, NODE_ENV: undefined });
+    for (const path of ['/api/docs', '/api/openapi.json', '/api/openapi.yaml']) {
+      expect((await fetch(`${ORIGIN}${path}`)).status, path).toBe(404);
+    }
   }, 90_000);
 
   test('logs each request with its id, and a failed sign-in as a security event', async () => {

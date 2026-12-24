@@ -40,7 +40,9 @@ async function bootstrap() {
   app.useGlobalPipes(schemaValidationPipe());
   // A route's `@Returns(schema)` answer is parsed by it before it leaves.
   app.useGlobalInterceptors(new StandardSchemaSerializerInterceptor(app.get(Reflector)));
-  if (process.env['NODE_ENV'] !== 'production') mountApiDocs(app);
+  // Off unless asked for, so an API started without settings does not
+  // advertise its routes (#515). `nx serve api` and the e2e stack ask.
+  if (process.env['API_DOCS'] === 'true') mountApiDocs(app);
   const port = Number(process.env['PORT'] ?? 3000);
   await app.listen(port);
   new Logger('Bootstrap').log(`API listening on http://localhost:${port}/api`);
