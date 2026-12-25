@@ -87,10 +87,16 @@ export const sessionUserSchema = z
   })
   .meta({ id: 'SessionUser', description: 'The signed-in member.' });
 
+/** The signed-in member; see {@link sessionUserSchema}. */
+export interface SessionUserDto extends z.infer<typeof sessionUserSchema> {}
+
 /** What sign-up and sign-in answer; the session itself is the cookie. */
 export const sessionSchema = z
   .object({ user: sessionUserSchema })
   .meta({ id: 'Session', description: 'The member a new session belongs to.' });
+
+/** What sign-up and sign-in answer; see {@link sessionSchema}. */
+export interface SessionDto extends z.infer<typeof sessionSchema> {}
 
 export const passwordResetOptionsSchema = z
   .object({
@@ -98,6 +104,9 @@ export const passwordResetOptionsSchema = z
     byEmail: z.boolean(),
   })
   .meta({ id: 'PasswordResetOptions', description: 'How a password can be reset here.' });
+
+/** How a password can be reset on this server; see {@link passwordResetOptionsSchema}. */
+export interface PasswordResetOptionsDto extends z.infer<typeof passwordResetOptionsSchema> {}
 
 /** Docker's health check: the API and its database answer. */
 export const healthSchema = z

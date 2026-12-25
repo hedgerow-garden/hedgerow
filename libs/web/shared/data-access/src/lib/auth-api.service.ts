@@ -1,17 +1,20 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { Units } from '@hedgerow/shared-types';
+import type {
+  PasswordResetOptionsDto,
+  SessionDto,
+  SessionUserDto,
+  Units,
+} from '@hedgerow/shared-types';
 import { clearDeviceData, recordDeviceOwner } from './device-data';
 
 const API = '/api';
 
-type SignedInUser = { id: string; email: string; role: string; units?: Units };
-
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
   private readonly http = inject(HttpClient);
-  private user: SignedInUser | null = null;
+  private user: SessionUserDto | null = null;
   /** Counts sign-ins, so a reply to a request sent before one can be told apart. */
   private signIns = 0;
   /**
@@ -32,7 +35,7 @@ export class AuthApiService {
 
   async login(email: string, password: string) {
     const res = await firstValueFrom(
-      this.http.post<{ user: SignedInUser }>(
+      this.http.post<SessionDto>(
         `${API}/auth/login`,
         { email, password },
         { withCredentials: true },
@@ -45,7 +48,7 @@ export class AuthApiService {
 
   async register(email: string, password: string, displayName?: string) {
     const res = await firstValueFrom(
-      this.http.post<{ user: SignedInUser }>(
+      this.http.post<SessionDto>(
         `${API}/auth/register`,
         { email, password, displayName },
         { withCredentials: true },
@@ -118,7 +121,7 @@ export class AuthApiService {
   async resetByEmail(): Promise<boolean> {
     try {
       const res = await firstValueFrom(
-        this.http.get<{ byEmail: boolean }>(`${API}/auth/password-reset`),
+        this.http.get<PasswordResetOptionsDto>(`${API}/auth/password-reset`),
       );
       return res.byEmail;
     } catch {
@@ -151,15 +154,14 @@ export class AuthApiService {
     sessionStorage.setItem('og_authed', '1');
   }
 
-  private persistUser(user: SignedInUser) {
+  private persistUser(user: SessionUserDto) {
     this.signIns += 1;
     this.user = user;
     sessionStorage.setItem('og_user_id', user.id);
     sessionStorage.setItem('og_role', user.role);
     sessionStorage.setItem('og_authed', '1');
-    const units = user.units === 'metric' ? 'metric' : 'imperial';
-    sessionStorage.setItem('og_units', units);
-    this.units.set(units);
+    sessionStorage.setItem('og_units', user.units);
+    this.units.set(user.units);
   }
 }
 

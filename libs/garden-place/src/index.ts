@@ -20,7 +20,6 @@ export {
   keepFrostPair,
   zoneFromMinimum,
 } from './lib/climate';
-export { shiftIsoDate } from './lib/dates';
 export {
   FixtureWaterOutlook,
   OpenMeteoWaterOutlook,
