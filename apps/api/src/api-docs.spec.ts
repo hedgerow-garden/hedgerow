@@ -105,6 +105,12 @@ describe('the OpenAPI document', () => {
     );
   });
 
+  it('documents an optional body as optional, with its schema', () => {
+    const body = document.paths['/api/favorites/{plantId}']?.put?.requestBody;
+    expect(body).toMatchObject({ required: false });
+    expect(JSON.stringify(body)).toContain('FavoriteMutation');
+  });
+
   it('documents a body parsed by its service with a schema the document defines', () => {
     const restore = document.paths['/api/gardens/restore']?.post;
     expect(JSON.stringify(restore?.requestBody)).toContain('#/components/schemas/PropertyBackup');

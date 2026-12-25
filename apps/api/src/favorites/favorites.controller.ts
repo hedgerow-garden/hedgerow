@@ -14,7 +14,7 @@ import type { AuthUser } from '@hedgerow/auth';
 import { FavoritesService } from '@hedgerow/plant-favorites';
 import { FavoriteRepository, PlantRepository } from '@hedgerow/plant-catalog-data';
 import { type AppDatabase } from '@hedgerow/database';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiBody, ApiNoContentResponse } from '@nestjs/swagger';
 import {
   favoriteMutationSchema,
   favoritePageSchema,
@@ -51,6 +51,8 @@ export class FavoritesController {
 
   @Put(':plantId')
   @Returns(favoriteSchema)
+  // The schema allows no body; the document would otherwise mark one required.
+  @ApiBody({ required: false })
   async add(
     @CurrentUser() user: AuthUser,
     @Param('plantId', idOf('Plant')) plantId: string,
