@@ -9,7 +9,7 @@ export const planting = (over: Partial<ClientPlanting> = {}): ClientPlanting => 
   cultivar: null,
   plantType: 'vegetable',
   status: 'active',
-  plantedOn: '2027-05-01',
+  plantedOn: '2026-05-01',
   harvestedOn: null,
   bedId: null,
   startMethod: 'direct_seed',

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { PlantingPatchDto } from '@hedgerow/shared-types';
+import { addIsoDateDays, type PlantingPatchDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { PlantingEditor } from './planting-editor';
 import { localIso } from '@hedgerow/web-shared-util';
@@ -35,13 +35,13 @@ async function render(p: ClientPlanting) {
 describe('PlantingEditor', () => {
   it('fills the saved dates and emits the edited planting', async () => {
     const view = await render(planting());
-    expect(view.field<HTMLInputElement>('planted-p1').value).toBe('2027-05-01');
+    expect(view.field<HTMLInputElement>('planted-p1').value).toBe('2026-05-01');
     view.field<HTMLInputElement>('harvested-p1').value = '2027-08-01';
     view.field<HTMLSelectElement>('bed-p1').value = 'b1';
     await view.type('note-p1', 'Staked');
     view.button('Save planting')!.click();
     expect(view.saved[0]).toMatchObject({
-      plantedOn: '2027-05-01',
+      plantedOn: '2026-05-01',
       harvestedOn: '2027-08-01',
       bedId: 'b1',
       note: 'Staked',
@@ -119,22 +119,39 @@ describe('PlantingEditor', () => {
 
   it('puts the saved date back after a rejected save reloads the planting', async () => {
     const view = await render(planting());
-    view.field<HTMLInputElement>('planted-p1').value = '2027-09-09';
+    view.field<HTMLInputElement>('planted-p1').value = '2026-09-09';
     view.button('Save planting')!.click();
     view.fixture.componentRef.setInput('planting', planting());
     await settled(view.fixture);
-    expect(view.field<HTMLInputElement>('planted-p1').value).toBe('2027-05-01');
+    expect(view.field<HTMLInputElement>('planted-p1').value).toBe('2026-05-01');
   });
 
   it('keeps a date typed while an earlier save was in flight', async () => {
     const view = await render(planting());
     const planted = view.field<HTMLInputElement>('planted-p1');
-    planted.value = '2027-06-01';
+    planted.value = '2026-06-01';
     view.button('Save planting')!.click();
-    planted.value = '2027-07-01';
-    view.fixture.componentRef.setInput('planting', planting({ plantedOn: '2027-06-01' }));
+    planted.value = '2026-07-01';
+    view.fixture.componentRef.setInput('planting', planting({ plantedOn: '2026-06-01' }));
     await settled(view.fixture);
-    expect(planted.value).toBe('2027-07-01');
+    expect(planted.value).toBe('2026-07-01');
+  });
+
+  it('takes a Planted date up to tomorrow, and sends a later one to Planned for (#338)', async () => {
+    const view = await render(planting());
+    const failures: string[] = [];
+    view.fixture.componentInstance.failed.subscribe((m) => failures.push(m));
+    const planted = view.field<HTMLInputElement>('planted-p1');
+    const tomorrow = addIsoDateDays(localIso(), 1);
+    expect(planted.max).toBe(tomorrow);
+    expect(view.el.textContent).toContain('A later day goes in Planned for.');
+    planted.value = addIsoDateDays(localIso(), 2);
+    view.button('Save planting')!.click();
+    expect(view.saved).toEqual([]);
+    expect(failures).toEqual(['Planted is the day it went in. Put a later day in Planned for.']);
+    planted.value = tomorrow;
+    view.button('Save planting')!.click();
+    expect(view.saved[0]).toMatchObject({ plantedOn: tomorrow });
   });
 
   it('removes only after confirming', async () => {

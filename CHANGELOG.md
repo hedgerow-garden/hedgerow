@@ -30,6 +30,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- The Planted date in the planting editor stops at tomorrow and says a later day goes in Planned for, instead of moving the date there on save (#338).
 - Reminders go out at the reminder hour in each member's own time zone, which the app fills in from their browser and they can change on the Today page (#316).
 
 ### Bug fixes
