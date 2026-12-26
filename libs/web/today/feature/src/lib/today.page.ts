@@ -11,6 +11,7 @@ import { groupTodayTasks, type TodayGroup } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
 
 type Alert = NonNullable<TodayDto['alerts']>[number];
+type CoveredBed = NonNullable<Alert['covered']>[number];
 
 /** The home page: what needs doing today across every property. */
 @Component({
@@ -49,8 +50,43 @@ type Alert = NonNullable<TodayDto['alerts']>[number];
                   <p>
                     <a [routerLink]="['/gardens', alert.gardenId, 'layout']">{{
                       alert.gardenName
-                    }}</a>: {{ advice(alert) }}
+                    }}</a>:
+                    @if (alert.plantings.length) {
+                      {{ advice(alert) }}
+                    } @else {
+                      every bed at risk is covered.
+                    }
                   </p>
+                  @if (canEdit(alert)) {
+                    <!-- A bed under row cover or in a cold frame, for this night only (ADR 0032). -->
+                    @for (bed of bedsAtRisk(alert); track bed.bedId) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary"
+                        [disabled]="busy()"
+                        [attr.aria-label]="'Mark ' + bed.bedName + ' covered for this frost'"
+                        (click)="cover(alert, bed)"
+                      >
+                        Covered: {{ bed.bedName }}
+                      </button>
+                    }
+                  }
+                  @for (bed of alert.covered ?? []; track bed.bedId) {
+                    <p class="muted">
+                      {{ bed.bedName }} is covered.
+                      @if (canEdit(alert)) {
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          [disabled]="busy()"
+                          [attr.aria-label]="'Undo: ' + bed.bedName + ' covered'"
+                          (click)="uncover(alert, bed)"
+                        >
+                          Undo
+                        </button>
+                      }
+                    </p>
+                  }
                 </div>
               </li>
             }
@@ -126,7 +162,10 @@ export class TodayPage implements OnInit {
   readonly groups = signal<TodayGroup[]>([]);
   /** Frost and heat ahead for plants in beds, soonest first. */
   readonly alerts = signal<Alert[]>([]);
+  readonly busy = signal(false);
   private tasks: TodayTaskDto[] = [];
+  /** Properties where the member may change things: owners and collaborators. */
+  private editable = new Set<string>();
 
   ngOnInit() {
     void this.load();
@@ -139,6 +178,44 @@ export class TodayPage implements OnInit {
   advice(alert: Alert) {
     const text = alertAdvice(alert);
     return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  canEdit(alert: Alert) {
+    return alert.kind === 'frost' && this.editable.has(alert.gardenId);
+  }
+
+  /** Each bed an alert names, once, for its Covered button. */
+  bedsAtRisk(alert: Alert): CoveredBed[] {
+    const beds = new Map<string, string>();
+    for (const p of alert.plantings) {
+      if (p.bedId && !beds.has(p.bedId)) beds.set(p.bedId, p.bedName ?? '');
+    }
+    return [...beds].map(([bedId, bedName]) => ({ bedId, bedName }));
+  }
+
+  cover(alert: Alert, bed: CoveredBed) {
+    return this.changeCover(() =>
+      this.gardens.coverBed(alert.gardenId, { bedId: bed.bedId, date: alert.date }),
+    );
+  }
+
+  uncover(alert: Alert, bed: CoveredBed) {
+    return this.changeCover(() =>
+      this.gardens.uncoverBed(alert.gardenId, { bedId: bed.bedId, date: alert.date }),
+    );
+  }
+
+  private async changeCover(save: () => Promise<void>) {
+    this.error.set('');
+    this.busy.set(true);
+    try {
+      await save();
+      this.showToday(await this.gardens.today(localIso()));
+    } catch (err) {
+      this.error.set(errorMessage(err, 'Could not save the cover'));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   taskKey(task: TodayTaskDto) {
@@ -173,13 +250,18 @@ export class TodayPage implements OnInit {
         this.gardens.today(localIso()),
       ]);
       this.hasProperties.set(page.items.length > 0);
-      this.tasks = today.tasks;
-      this.groups.set(groupTodayTasks(this.tasks));
-      this.alerts.set([...(today.alerts ?? [])].sort((a, b) => a.date.localeCompare(b.date)));
+      this.editable = new Set(page.items.filter((g) => g.myRole !== 'viewer').map((g) => g.id));
+      this.showToday(today);
     } catch (err) {
       this.error.set(errorMessage(err, 'Could not load today’s tasks'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private showToday(today: TodayDto) {
+    this.tasks = today.tasks;
+    this.groups.set(groupTodayTasks(this.tasks));
+    this.alerts.set([...(today.alerts ?? [])].sort((a, b) => a.date.localeCompare(b.date)));
   }
 }

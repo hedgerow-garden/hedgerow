@@ -9,4 +9,6 @@ export const CARE_ERRORS = {
   dateRequired: () => domainError('VALIDATION_ERROR', 'Date must be YYYY-MM-DD'),
   careKindRequired: () => domainError('VALIDATION_ERROR', 'Care kind is required'),
   viewerReminders: () => domainError('FORBIDDEN', 'Viewers cannot update reminders'),
+  bedNotFound: () => domainError('NOT_FOUND', 'Bed not found'),
+  viewerCovers: () => domainError('FORBIDDEN', 'Viewers cannot mark a bed covered'),
 } as const;

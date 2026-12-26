@@ -33,6 +33,16 @@ test('Today warns about frost ahead for tender plants in beds', async ({ browser
   const weather = page.getByRole('region', { name: 'Weather' });
   await expect(weather.getByText(/^Frost likely \w{3}, \w{3} \d+ \(low 28 °F\)$/)).toBeVisible();
   await expect(weather.getByText('Cover Tomato (North)')).toBeVisible();
+
+  // Under row cover for the night: the alert leaves the bed out, and Undo brings it back (#315).
+  await weather.getByRole('button', { name: 'Mark North covered for this frost' }).click();
+  await expect(weather.getByText('every bed at risk is covered.')).toBeVisible();
+  await expect(weather.getByText('North is covered.')).toBeVisible();
+  await page.reload();
+  await expect(weather.getByText('North is covered.')).toBeVisible();
+  await weather.getByRole('button', { name: 'Undo: North covered' }).click();
+  await expect(weather.getByText('Cover Tomato (North)')).toBeVisible();
+
   await weather.getByRole('link', { name: 'Frost plot' }).click();
   await expect(page.getByRole('heading', { name: 'Garden Overview' })).toBeVisible();
 });

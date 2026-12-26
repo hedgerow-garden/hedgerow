@@ -27,6 +27,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- A frost alert on Today can mark a bed covered (row cover, a cold frame) for that night, so the alert and the day's push and email leave it out; Undo brings it back (#315).
 
 ### Improvements
 

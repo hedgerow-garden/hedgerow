@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type {
+  FrostCoverDto,
   CalendarFeedDto,
   CalendarFeedLinkDto,
   GardenCreateDto,
@@ -45,6 +46,23 @@ export class GardensApiService {
     const params = new HttpParams().set('asOf', asOf);
     return firstValueFrom(
       this.http.get<TodayDto>(`${API}/gardens/today`, { params, withCredentials: true }),
+    );
+  }
+
+  /** Marks a bed covered for a frost night, so that night's alert leaves it out (ADR 0032). */
+  async coverBed(gardenId: string, cover: FrostCoverDto): Promise<void> {
+    await firstValueFrom(
+      this.http.put(`${API}/gardens/${gardenId}/frost-covers`, cover, { withCredentials: true }),
+    );
+  }
+
+  /** Takes a frost cover back. */
+  async uncoverBed(gardenId: string, cover: FrostCoverDto): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`${API}/gardens/${gardenId}/frost-covers`, {
+        body: cover,
+        withCredentials: true,
+      }),
     );
   }
 

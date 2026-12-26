@@ -114,6 +114,24 @@ export const gardenScoutEvents = pgTable(
 );
 
 /**
+ * A bed covered against a night's frost (row cover, a cold frame): that
+ * night's frost alert leaves the bed out. One row per bed and night.
+ *
+ * @see ADR 0032
+ */
+export const gardenFrostCovers = pgTable(
+  'garden_frost_covers',
+  {
+    bedId: uuid('bed_id')
+      .notNull()
+      .references(() => gardenBeds.id, { onDelete: 'cascade' }),
+    coveredOn: date('covered_on', { mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.bedId, t.coveredOn] })],
+);
+
+/**
  * Pests a household marked not a problem at its property. Scout
  * tasks there leave them out. A pest id, not a reference: the catalog's pests
  * are replaced on each import, and a pest that leaves it is simply not named.
