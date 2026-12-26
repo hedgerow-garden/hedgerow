@@ -103,7 +103,7 @@ export class ReminderDelivery {
   }
 
   private async sendPush(push: PushSender, recipient: Recipient, today: TodayDto, day: string) {
-    const payload = pushMessage(today.tasks, today.alerts ?? [], recipient.units);
+    const payload = pushMessage(today.tasks, alertsToSend(today), recipient.units);
     if (!payload || !(await this.store.claim(recipient.userId, 'push', day))) return false;
     let delivered = false;
     for (const subscription of recipient.push) {
@@ -120,7 +120,7 @@ export class ReminderDelivery {
   }
 
   private async sendEmail(email: EmailSender, recipient: Recipient, today: TodayDto, day: string) {
-    const message = digestEmail(today.tasks, this.appUrl, today.alerts ?? [], recipient.units);
+    const message = digestEmail(today.tasks, this.appUrl, alertsToSend(today), recipient.units);
     if (!message || !(await this.store.claim(recipient.userId, 'email', day))) return false;
     try {
       await email.send(recipient.email, message.subject, message.text);
@@ -130,4 +130,9 @@ export class ReminderDelivery {
       return false;
     }
   }
+}
+
+/** Alerts with plants still at risk: one whose every bed is covered says nothing new (ADR 0032). */
+function alertsToSend(today: TodayDto): NonNullable<TodayDto['alerts']> {
+  return (today.alerts ?? []).filter((alert) => alert.plantings.length > 0);
 }

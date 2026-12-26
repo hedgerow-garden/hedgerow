@@ -1,5 +1,5 @@
 {
-  "apps/api": 51,
+  "apps/api": 52,
   "apps/web": 64,
   "libs/account-data": 100,
   "libs/auth": 100,
@@ -32,7 +32,7 @@
   "libs/web/care/feature-pest-sightings": 91,
   "libs/web/care/util": 100,
   "libs/web/catalog/data-access": 48,
-  "libs/web/catalog/feature": 80,
+  "libs/web/catalog/feature": 81,
   "libs/web/catalog/feature-plant-picker": 82,
   "libs/web/catalog/ui": 100,
   "libs/web/gardens/data-access": 12,
@@ -48,6 +48,6 @@
   "libs/web/shared/ui": 93,
   "libs/web/shared/util": 100,
   "libs/web/today/data-access": 57,
-  "libs/web/today/feature": 63,
+  "libs/web/today/feature": 70,
   "libs/web/today/util": 100
 }

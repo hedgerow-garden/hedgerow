@@ -4,6 +4,8 @@ import type { FrostTolerance, WeatherAlertDto } from '@hedgerow/shared-types';
 export interface AlertPlanting {
   name: string;
   bedName: string | null;
+  /** Its bed, so a member can mark it covered for a frost night. */
+  bedId?: string | null;
   frostTolerance: FrostTolerance | null;
   /** The top of the crop's growing range, °C. */
   growMaxC: number | null;
@@ -21,15 +23,26 @@ const FROST_AT_C: Record<FrostTolerance, number | null> = {
   hardy: null,
 };
 
+/** The key of a bed covered for a frost night, in the set {@link weatherAlerts} takes. */
+export function coverKey(bedId: string, day: string): string {
+  return `${bedId}|${day}`;
+}
+
 /**
  * Frost and heat alerts for one property: for each, the soonest day in the
  * forecast that puts a plant at risk, and every plant at risk that day.
  * Advice only; nothing is blocked.
+ *
+ * @param covered - Beds covered for a frost night, by {@link coverKey}. That
+ *   night's frost alert lists them under `covered` instead of their plants,
+ *   with empty `plantings` when every bed at risk is covered. Heat ignores them.
+ * @see ADR 0032
  */
 export function weatherAlerts(
   plantings: AlertPlanting[],
   forecast: Record<string, { minC: number; maxC: number }> | null,
   asOf: string,
+  covered: ReadonlySet<string> = new Set(),
 ): WeatherAlertDto[] {
   if (!forecast) return [];
   const days = Object.entries(forecast)
@@ -42,7 +55,16 @@ export function weatherAlerts(
       return limit != null && minC <= limit;
     });
     if (atRisk.length) {
-      alerts.push({ kind: 'frost', date: day, tempC: minC, plantings: unique(atRisk) });
+      const isCovered = (p: AlertPlanting) =>
+        p.bedId != null && covered.has(coverKey(p.bedId, day));
+      const coveredBeds = coveredBedsOf(atRisk.filter(isCovered));
+      alerts.push({
+        kind: 'frost',
+        date: day,
+        tempC: minC,
+        plantings: unique(atRisk.filter((p) => !isCovered(p))),
+        ...(coveredBeds.length ? { covered: coveredBeds } : {}),
+      });
       break;
     }
   }
@@ -60,11 +82,20 @@ export function weatherAlerts(
 function unique(plantings: AlertPlanting[]): WeatherAlertDto['plantings'] {
   const seen = new Set<string>();
   const out: WeatherAlertDto['plantings'] = [];
-  for (const { name, bedName } of plantings) {
+  for (const { name, bedName, bedId } of plantings) {
     const key = `${name}\u0000${bedName ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, bedName });
+    out.push(bedId ? { name, bedName, bedId } : { name, bedName });
   }
   return out;
+}
+
+/** Each covered bed once, in the order given. */
+function coveredBedsOf(plantings: AlertPlanting[]): NonNullable<WeatherAlertDto['covered']> {
+  const beds = new Map<string, string>();
+  for (const { bedId, bedName } of plantings) {
+    if (bedId && !beds.has(bedId)) beds.set(bedId, bedName ?? '');
+  }
+  return [...beds].map(([bedId, bedName]) => ({ bedId, bedName }));
 }

@@ -1,4 +1,5 @@
-import { weatherAlerts } from '@hedgerow/care-reminders';
+import { coverKey, weatherAlerts } from '@hedgerow/care-reminders';
+import { FrostCoverRepository } from '@hedgerow/care-data';
 import { climateLookupFor, temperatureOutlookFor } from '@hedgerow/garden-place';
 import { GardenRepository } from '@hedgerow/gardens-data';
 import { PlantingRepository } from '@hedgerow/plantings-data';
@@ -15,6 +16,7 @@ export function todaySources(db: AppDatabase): TodaySources {
   const forecast = temperatureOutlookFor();
   const gardenRows = new GardenRepository(db);
   const plantings = new PlantingRepository(db);
+  const covers = new FrostCoverRepository(db);
   const gardens = openGardenService(db, climate);
   const calendar = openCalendarService(db);
   const reminders = openCareReminderService(db);
@@ -37,11 +39,16 @@ export function todaySources(db: AppDatabase): TodaySources {
         inBeds.map((p) => ({
           name: plantName(p),
           bedName: p.bedName,
+          bedId: p.bedId,
           frostTolerance: isFrostTolerance(p.frostTolerance) ? p.frostTolerance : null,
           growMaxC: p.growMaxC,
         })),
         await forecast.daily(garden.latitude, garden.longitude, asOf),
         asOf,
+        // Beds a member covered for a frost night (ADR 0032).
+        new Set(
+          (await covers.listForGarden(gardenId, asOf)).map((c) => coverKey(c.bedId, c.coveredOn)),
+        ),
       );
     },
   };

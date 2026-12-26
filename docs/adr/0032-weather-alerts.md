@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted.
+Accepted. Amended for #315: a bed can be marked covered for a frost night
+(decision 5).
 
 ## Context
 
@@ -48,6 +49,15 @@ read the second but not the first.
    Nov 18 (low 28 °F)", "cover Tomato (North)") lives in one place,
    `reminder-delivery`'s `messages.ts`, which the web app also imports.
 
+5. **Covered for the night** (#315). On Today, an owner or collaborator
+   marks a bed in a frost alert covered (row cover, a cold frame) for that
+   night: one row per bed and night in `garden_frost_covers`. That night's
+   frost alert lists the bed under `covered` instead of its plants, with an
+   Undo, and an alert whose every bed is covered sends no push or email. The
+   next frost night asks again, and heat alerts ignore covers. No protection
+   figure is assumed: the household says the bed is safe for that night.
+   Covers are not in property backups; each lasts one night.
+
 ## Consequences
 
 - A forecast that cannot be read means no alert, never a failed Today page.
@@ -55,5 +65,6 @@ read the second but not the first.
   install with a few properties stays well within Open-Meteo's free use.
 - The thresholds are a simple reading of the dataset's tolerance classes. A
   crop with its own frost temperature in the dataset would replace them.
-- Plants in a cold frame or under fleece are warned about like any other: the
-  app does not know about covers yet.
+- A bed kept in a cold frame all winter has to be marked covered each frost
+  night. A lasting cover with its own protection would replace that, once a
+  household asks for it.

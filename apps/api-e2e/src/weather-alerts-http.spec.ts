@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { fixturePlace } from './fixture-place';
-import { liveEnabled, LiveClient } from './live-http';
+import { liveEnabled, LiveClient, uniqueEmail } from './live-http';
 
 describe.skipIf(!liveEnabled)('weather alerts http', () => {
   type Today = {
@@ -10,7 +10,8 @@ describe.skipIf(!liveEnabled)('weather alerts http', () => {
       kind: string;
       date: string;
       tempC: number;
-      plantings: Array<{ name: string; bedName: string | null }>;
+      plantings: Array<{ name: string; bedName: string | null; bedId?: string | null }>;
+      covered?: Array<{ bedId: string; bedName: string }>;
     }>;
   };
 
@@ -70,8 +71,37 @@ describe.skipIf(!liveEnabled)('weather alerts http', () => {
         kind: 'frost',
         date: '2026-11-18',
         tempC: -2,
-        plantings: [{ name: 'Tomato', bedName: 'North' }],
+        plantings: [{ name: 'Tomato', bedName: 'North', bedId: bed.id }],
       },
+    ]);
+
+    // Covered for that night (#315): the alert leaves the bed out until Undo.
+    const viewer = new LiveClient();
+    const viewerUser = await viewer.register(uniqueEmail('weather-viewer'));
+    await owner.post(`/api/gardens/${garden.id}/members`, {
+      data: { email: viewerUser.email, role: 'viewer' },
+    });
+    const covers = `/api/gardens/${garden.id}/frost-covers`;
+    const night = { bedId: bed.id, date: '2026-11-18' };
+    const refused = await viewer.put(covers, { data: night });
+    expect(refused.status()).toBe(403);
+    expect(await refused.text()).toContain('Viewers cannot mark a bed covered');
+    expect((await owner.put(covers, { data: { bedId: bed.id, date: 'soon' } })).status()).toBe(400);
+    const elsewhere = { ...night, bedId: crypto.randomUUID() };
+    expect((await owner.put(covers, { data: elsewhere })).status()).toBe(404);
+
+    expect((await owner.put(covers, { data: night })).status()).toBe(204);
+    const covered = (await (await owner.get('/api/gardens/today?asOf=2026-11-17')).json()) as Today;
+    expect(covered.alerts?.[0]).toMatchObject({
+      date: '2026-11-18',
+      plantings: [],
+      covered: [{ bedId: bed.id, bedName: 'North' }],
+    });
+
+    expect((await owner.delete(covers, { data: night })).status()).toBe(204);
+    const again = (await (await owner.get('/api/gardens/today?asOf=2026-11-17')).json()) as Today;
+    expect(again.alerts?.[0]?.plantings).toEqual([
+      { name: 'Tomato', bedName: 'North', bedId: bed.id },
     ]);
   });
 });

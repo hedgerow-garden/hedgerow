@@ -115,8 +115,18 @@ export interface TodayTaskDto extends z.infer<typeof todayTaskSchema> {}
 
 /** Schema for {@link WeatherAlertDto}'s `plantings`. */
 export const alertPlantingSchema = z
-  .object({ name: z.string(), bedName: z.string().nullable() })
+  .object({
+    name: z.string(),
+    bedName: z.string().nullable(),
+    /** Its bed, to mark covered; absent from older cached copies. */
+    bedId: z.guid().nullable().optional(),
+  })
   .meta({ id: 'AlertPlanting', description: 'A plant in a bed that the weather puts at risk.' });
+
+/** Schema for a bed a frost alert leaves out because it is covered. */
+export const coveredBedSchema = z
+  .object({ bedId: z.guid(), bedName: z.string() })
+  .meta({ id: 'CoveredBed', description: 'A bed covered against the frost night of an alert.' });
 
 /** Schema for {@link WeatherAlertDto}. */
 export const weatherAlertSchema = z
@@ -126,8 +136,13 @@ export const weatherAlertSchema = z
     date: isoDate,
     /** The forecast low (frost) or high (heat) that day, °C. */
     tempC: z.number(),
-    /** The plants in beds at risk, by name, with their bed. */
+    /** The plants in beds at risk, by name, with their bed; empty when every bed is covered. */
     plantings: z.array(alertPlantingSchema),
+    /**
+     * Beds at risk that a member covered for this night, so left out of
+     * `plantings`; frost only, and absent from older cached copies.
+     */
+    covered: z.array(coveredBedSchema).optional(),
   })
   .meta({ id: 'WeatherAlert', description: 'Frost or heat ahead that can hurt plants in beds.' });
 

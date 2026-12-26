@@ -21,6 +21,18 @@ export const reminderMutationSchema = z
   })
   .meta({ id: 'ReminderMutation', description: 'A task to complete, undo, or dismiss.' });
 
+/** A bed covered, or uncovered, against one night's frost (ADR 0032). */
+export const frostCoverSchema = z
+  .object({
+    bedId: z.uuid({ error: 'A bed is required' }),
+    /** The frost night, as the alert dates it. */
+    date: isoDate,
+  })
+  .meta({ id: 'FrostCover', description: "A bed covered against one night's frost." });
+
+/** A bed and frost night to cover or uncover; see {@link frostCoverSchema}. */
+export interface FrostCoverDto extends z.infer<typeof frostCoverSchema> {}
+
 /** A dataset pest id, such as `colorado-potato-beetle`. */
 const pestIdRequired = 'A pest id is required';
 

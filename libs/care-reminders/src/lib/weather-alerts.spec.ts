@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { weatherAlerts, type AlertPlanting } from './weather-alerts';
+import { coverKey, weatherAlerts, type AlertPlanting } from './weather-alerts';
 
 const tomato: AlertPlanting = {
   name: 'Tomato',
@@ -84,5 +84,69 @@ describe('weatherAlerts', () => {
     ]);
     expect(weatherAlerts([tomato], null, '2026-11-17')).toEqual([]);
     expect(weatherAlerts([], { '2026-11-17': day(-5, 40) }, '2026-11-17')).toEqual([]);
+  });
+});
+
+describe('weatherAlerts with covered beds (#315)', () => {
+  const north = { ...tomato, bedId: 'b-north' };
+  const southTomato = { ...tomato, bedName: 'South', bedId: 'b-south' };
+  const frostNight = { '2026-11-18': day(-1, 8), '2026-11-19': day(-1, 8) };
+
+  it('lists a bed covered that night under covered, not its plants', () => {
+    const [frost] = weatherAlerts(
+      [north, southTomato],
+      frostNight,
+      '2026-11-17',
+      new Set([coverKey('b-north', '2026-11-18')]),
+    );
+    expect(frost).toEqual({
+      kind: 'frost',
+      date: '2026-11-18',
+      tempC: -1,
+      plantings: [{ name: 'Tomato', bedName: 'South', bedId: 'b-south' }],
+      covered: [{ bedId: 'b-north', bedName: 'North' }],
+    });
+  });
+
+  it('keeps the alert, with no plants, when every bed at risk is covered', () => {
+    const [frost] = weatherAlerts(
+      [north],
+      frostNight,
+      '2026-11-17',
+      new Set([coverKey('b-north', '2026-11-18')]),
+    );
+    expect(frost).toMatchObject({
+      date: '2026-11-18',
+      plantings: [],
+      covered: [{ bedId: 'b-north' }],
+    });
+  });
+
+  it('a cover lasts one night: another night warns again', () => {
+    const [frost] = weatherAlerts(
+      [north],
+      { '2026-11-19': day(-1, 8) },
+      '2026-11-19',
+      new Set([coverKey('b-north', '2026-11-18')]),
+    );
+    expect(frost?.plantings).toEqual([{ name: 'Tomato', bedName: 'North', bedId: 'b-north' }]);
+    expect(frost).not.toHaveProperty('covered');
+  });
+
+  it('a cover does not quiet a heat alert', () => {
+    const alerts = weatherAlerts(
+      [north],
+      { '2026-07-02': day(20, 38) },
+      '2026-07-02',
+      new Set([coverKey('b-north', '2026-07-02')]),
+    );
+    expect(alerts).toEqual([
+      {
+        kind: 'heat',
+        date: '2026-07-02',
+        tempC: 38,
+        plantings: [{ name: 'Tomato', bedName: 'North', bedId: 'b-north' }],
+      },
+    ]);
   });
 });

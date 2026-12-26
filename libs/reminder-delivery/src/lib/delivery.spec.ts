@@ -167,6 +167,32 @@ describe('ReminderDelivery', () => {
     expect(JSON.parse(pushed[0]!).notification.title).toBe('Frost likely Wed, Nov 18 (low -2 °C)');
   });
 
+  it('sends nothing for a frost alert whose every bed is covered (#315)', async () => {
+    const { store } = memoryStore([{ ...ann, push: [device('phone')] }]);
+    const allCovered: TodayDto = {
+      tasks: [],
+      gardens: [],
+      alerts: [
+        {
+          gardenId: 'g',
+          gardenName: 'Home',
+          kind: 'frost',
+          date: '2026-11-18',
+          tempC: -2,
+          plantings: [],
+          covered: [{ bedId: '00000000-0000-4000-8000-000000000001', bedName: 'North' }],
+        },
+      ],
+    };
+    const delivery = new ReminderDelivery(
+      store,
+      async () => allCovered,
+      { push: { send: async () => 'sent' } },
+      options,
+    );
+    expect(await delivery.run(noon('2026-11-17'))).toEqual({ push: 0, email: 0 });
+  });
+
   it('sends each member at the reminder hour of their own day, for that day', async () => {
     const auckland: Recipient = { ...ann, userId: 'kiri', timeZone: 'Pacific/Auckland' };
     const losAngeles: Recipient = { ...ann, userId: 'lou', timeZone: 'America/Los_Angeles' };

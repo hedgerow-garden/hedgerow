@@ -260,6 +260,13 @@
       "when": 1798323435507,
       "tag": "0036_member_show_conventional",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798325611817,
+      "tag": "0037_frost_covers",
+      "breakpoints": true
     }
   ]
 }
