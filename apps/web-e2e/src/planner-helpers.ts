@@ -12,7 +12,7 @@ export async function confirmFixtureAddress(page: Page) {
     await address.fill(WASHINGTON_ADDRESS);
   }
   await page.getByRole('button', { name: 'Look up address' }).click();
-  await expect(page.locator('iframe.garden-map')).toBeVisible();
+  await expect(page.locator('.garden-map')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create property' })).toBeEnabled();
 }
 
@@ -44,33 +44,13 @@ export async function saveLayout(page: Page) {
   await expect(page.getByText('All changes saved')).toBeVisible();
 }
 
-/**
- * Clicks a control that sits below the address map, after scrolling it into
- * view and letting the browser paint. The map is a cross-origin iframe, and
- * Chromium can route a click made in the same frame as the scroll to where
- * the map was before it, so the click never reaches the page (#187). A person
- * never clicks within a frame of a scroll; Playwright does.
- */
-export async function clickBelowMap(target: Locator) {
-  await target.scrollIntoViewIfNeeded();
-  await target
-    .page()
-    .evaluate(
-      () =>
-        new Promise<void>((done) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => done())),
-        ),
-    );
-  await target.click();
-}
-
 /** Wait for the garden PATCH to finish before navigating away. */
 export async function saveGarden(page: Page) {
   const pending = page.waitForResponse((res) => {
     const path = new URL(res.url()).pathname;
     return res.request().method() === 'PATCH' && /\/api\/gardens\/[^/]+$/.test(path);
   });
-  await clickBelowMap(page.getByRole('button', { name: 'Save garden' }));
+  await page.getByRole('button', { name: 'Save garden' }).click();
   expect((await pending).ok()).toBeTruthy();
 }
 
@@ -112,19 +92,23 @@ export async function openOverview(page: Page) {
   await expect(page.getByRole('heading', { name: 'Garden Overview' })).toBeVisible();
 }
 
+// The property nav always has Settings and Tasks. Clicking waits for the link;
+// checking isVisible() first read the page before it had drawn the nav.
 export async function openConfiguration(page: Page) {
-  await page.waitForURL(/\/gardens\/[^/?#]+/);
-  const config = page
+  await page
     .locator('nav[aria-label="Garden"]')
-    .getByRole('link', { name: 'Settings', exact: true });
-  if (await config.isVisible()) {
-    await config.click();
-  } else {
-    const id = page.url().match(/\/gardens\/([^/?#]+)/)?.[1];
-    expect(id).toBeTruthy();
-    await page.goto(`/gardens/${id}/configure`);
-  }
+    .getByRole('link', { name: 'Settings', exact: true })
+    .click();
   await expect(page.getByRole('navigation', { name: 'Settings sections' })).toBeVisible();
+}
+
+/** Opens a property's Tasks page from its nav. */
+export async function openTasks(page: Page) {
+  await page
+    .locator('nav[aria-label="Garden"]')
+    .getByRole('link', { name: 'Tasks', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
 }
 
 export async function inviteViewer(owner: Page, email: string) {

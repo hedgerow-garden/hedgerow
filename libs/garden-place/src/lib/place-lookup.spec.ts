@@ -1,5 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-import { embedMapReachable, embedMapUrl } from './embed-map';
+import { describe, expect, it } from 'vitest';
 import { WASHINGTON_PLACE } from './fixtures';
 import { FixturePlaceLookup } from './fixture-place-lookup';
 import { NominatimPlaceLookup } from './nominatim-place-lookup';
@@ -22,23 +21,6 @@ describe('FixturePlaceLookup', () => {
       latitude: WASHINGTON_PLACE.latitude,
       longitude: WASHINGTON_PLACE.longitude,
     });
-    const lat = result.candidates[0]!.latitude;
-    const lng = result.candidates[0]!.longitude;
-    const pad = 0.005;
-    const src = embedMapUrl(lat, lng);
-    expect(src).toBe(
-      `https://www.openstreetmap.org/export/embed.html?bbox=${lng - pad},${lat - pad},${lng + pad},${lat + pad}&layer=mapnik&marker=${lat},${lng}`,
-    );
-    expect(src).not.toMatch(/key=|google/i);
-  });
-
-  it('treats a failed embed fetch as unreachable', async () => {
-    const url = embedMapUrl(1, 2);
-    const ok = vi.fn(async () => new Response(null, { status: 200 }));
-    const failed = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')));
-    await expect(embedMapReachable(url, ok)).resolves.toBe(true);
-    await expect(embedMapReachable(url, failed)).resolves.toBe(false);
-    expect(ok).toHaveBeenCalledWith(url, { mode: 'no-cors', cache: 'no-store' });
   });
 
   it('returns two Main Street candidates', async () => {

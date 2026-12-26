@@ -206,9 +206,19 @@ function icsCalendar(input: {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-/** A TEXT value (RFC 5545 §3.3.11): backslashes, semicolons, commas, and line breaks escaped. */
+/**
+ * A TEXT value (RFC 5545 §3.3.11): backslashes, semicolons, commas, and line breaks escaped,
+ * and other control characters dropped, so a name cannot start a line of its own (#514).
+ */
 function text(value: string): string {
-  return value.replaceAll(/[\\;,]/g, (c) => `\\${c}`).replaceAll(/\r?\n/g, '\\n');
+  return (
+    value
+      .replaceAll(/[\\;,]/g, (c) => `\\${c}`)
+      // A lone carriage return ends a line in some calendar apps, as a newline does.
+      .replaceAll(/\r\n?|\n/g, String.raw`\n`)
+      // TEXT allows a tab but no other control character.
+      .replaceAll(/(?!\t)\p{Cc}/gu, '')
+  );
 }
 
 /** A content line folded at 75 octets, never inside a character (RFC 5545 §3.1). */

@@ -252,6 +252,20 @@ kind of test lives is in `CONTRIBUTING.md`.
 - **No fixed sleeps.** Wait for the condition, or use fake timers. A timing
   budget (ADR 0013) takes the best of a few tries, so runner noise cannot fail
   it.
+- **Browser and live tests hold on a slow machine.** A test passes as well on a
+  loaded laptop as on a fast runner, or it is not done:
+  - To see a busy state, hold the request until the test has seen it
+    (`holdRequests`), never delay it by a fixed time.
+  - Wait for what the page shows once it has finished, not for the network to
+    go quiet (`networkidle`) or a count to be zero at one moment.
+  - Don't branch on `isVisible()` or `count()`: they read the page once.
+    Click what is always there, and assert what must be there.
+  - Every network call in a wait loop has its own time limit, and a failure
+    says what the server printed.
+  - `npm run lint` enforces the Playwright side (eslint-plugin-playwright),
+    and CI runs each added or changed browser spec five times before it merges.
+    A test that fails once in five gets fixed, not retried; Playwright retries
+    stay at 0.
 - **Keep the suites fast.** `npm test` runs every unit test in about 10 s, and
   the browser suite takes about 3 minutes. A change that makes either noticeably slower says why
   in its pull request.

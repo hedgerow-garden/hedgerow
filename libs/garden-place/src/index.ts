@@ -1,4 +1,3 @@
-export { embedMapReachable, embedMapUrl } from './lib/embed-map';
 export {
   HONOLULU_PLACE,
   HONOLULU_QUERY,
@@ -21,7 +20,6 @@ export {
   keepFrostPair,
   zoneFromMinimum,
 } from './lib/climate';
-export { shiftIsoDate } from './lib/dates';
 export {
   FixtureWaterOutlook,
   OpenMeteoWaterOutlook,

@@ -44,6 +44,18 @@ export const MAIN_STREET_PLACES: PlaceCandidateDto[] = [
   },
 ];
 
+/** A town, not a street address: only an `area` search finds it, to centre the pin map. */
+export const WASHINGTON_AREA_QUERY = 'Washington, DC';
+
+export const WASHINGTON_AREA: PlaceCandidateDto = {
+  formattedAddress: 'Washington, District of Columbia, United States',
+  latitude: 38.8951,
+  longitude: -77.0364,
+  placeId: 'fixture-washington-area',
+  postalCode: null,
+  countryCode: 'US',
+};
+
 /** Whether a point is the Washington, DC test place, to within about 10 m. */
 export function isWashingtonPoint(latitude: number, longitude: number): boolean {
   return (

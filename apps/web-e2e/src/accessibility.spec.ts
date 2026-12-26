@@ -7,8 +7,6 @@ import { signedInPage } from './session';
 async function problems(page: Page) {
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    // The OpenStreetMap embed is another site's page.
-    .exclude('iframe.garden-map')
     .analyze();
   return result.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')

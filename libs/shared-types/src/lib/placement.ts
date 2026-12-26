@@ -1,13 +1,24 @@
+import { z } from 'zod';
 import type { PlantType } from './plant';
 
 export const AREA_KINDS = ['vegetable', 'fruit', 'greenhouse'] as const;
-export type AreaKind = (typeof AREA_KINDS)[number];
-export type BedSite = 'raised' | 'in_ground';
+/** A typed area of a property: vegetable garden, fruit garden, or greenhouse. */
+export const areaKindSchema = z.enum(AREA_KINDS).meta({ id: 'AreaKind' });
+/** A typed area of a property: vegetable garden, fruit garden, or greenhouse. */
+export type AreaKind = z.infer<typeof areaKindSchema>;
+
+/** Whether a bed is raised or in the ground. */
+export const bedSiteSchema = z.enum(['raised', 'in_ground']).meta({ id: 'BedSite' });
+/** Whether a bed is raised or in the ground. */
+export type BedSite = z.infer<typeof bedSiteSchema>;
+
 /**
  * A bed's shape in a fruit garden: `tree` holds one tree (with underplanting),
  * `berry` is a row of canes, bushes, or vines. Vegetable beds have none.
  */
-export type BedStation = 'tree' | 'berry';
+export const bedStationSchema = z.enum(['tree', 'berry']).meta({ id: 'BedStation' });
+/** A bed's shape in a fruit garden; see {@link bedStationSchema}. */
+export type BedStation = z.infer<typeof bedStationSchema>;
 
 export const MULCHES = [
   'none',
@@ -18,7 +29,10 @@ export const MULCHES = [
   'paper',
   'plastic',
 ] as const;
-export type Mulch = (typeof MULCHES)[number];
+/** What covers a bed's soil. */
+export const mulchSchema = z.enum(MULCHES).meta({ id: 'Mulch' });
+/** What covers a bed's soil. */
+export type Mulch = z.infer<typeof mulchSchema>;
 
 export const MULCH_LABELS: Record<Mulch, string> = {
   none: 'No mulch',

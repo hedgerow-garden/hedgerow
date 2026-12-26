@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint';
 import sonarjs from 'eslint-plugin-sonarjs';
 import jsdoc from 'eslint-plugin-jsdoc';
 import tsdoc from 'eslint-plugin-tsdoc';
+import playwright from 'eslint-plugin-playwright';
 
 export default tseslint.config(
   {
@@ -367,6 +368,16 @@ export default tseslint.config(
     rules: {
       // `x != null` deliberately matches both null and undefined.
       '@angular-eslint/template/eqeqeq': ['error', { allowNullOrUndefined: true }],
+    },
+  },
+  {
+    // Waits that hold on a slow machine (apps/web-e2e/CONVENTION.md, "Waits").
+    files: ['apps/web-e2e/src/**/*.ts'],
+    ...playwright.configs['flat/recommended'],
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      // test.skip(!env, reason) says why, as the Vitest suites do.
+      'playwright/no-skipped-test': ['warn', { allowConditional: true }],
     },
   },
 );

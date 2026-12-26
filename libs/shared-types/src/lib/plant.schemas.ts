@@ -1,74 +1,67 @@
 import { z } from 'zod';
+import { plantTypeSchema } from './plant';
 import { AREA_KINDS } from './placement';
 import { isoDate } from './planting.schemas';
+import { gardenListQuerySchema } from './garden.schemas';
 
-export const plantTypeSchema = z.enum([
-  'vegetable',
-  'herb',
-  'flower',
-  'fruit',
-  'cane',
-  'shrub',
-  'vine',
-  'tree',
-]);
+const listQueryProblem = 'Invalid list query';
 
+/** A filter the web app may send empty; empty means no filter. */
+const blankAsMissing = <T extends z.ZodType>(schema: T) =>
+  z
+    .union([z.literal('').transform(() => undefined), schema], { error: listQueryProblem })
+    .optional();
+
+/** A page of the catalog, filtered. */
 export const plantListQuerySchema = z.object({
-  q: z.string().optional(),
-  zone: z.coerce.number().int().min(1).max(13).optional(),
-  plantType: plantTypeSchema.optional(),
-  area: z.enum(AREA_KINDS).optional(),
-  family: z.string().trim().min(1).max(80).optional(),
-  sowNowFor: z.uuid().optional(),
-  asOf: isoDate.optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string(listQueryProblem).optional(),
+  zone: blankAsMissing(
+    z.coerce
+      .number(listQueryProblem)
+      .int(listQueryProblem)
+      .min(1, listQueryProblem)
+      .max(13, listQueryProblem),
+  ),
+  plantType: blankAsMissing(z.enum(plantTypeSchema.options, listQueryProblem)),
+  /** Only plants this area type takes (`AREA_TYPES`). */
+  area: blankAsMissing(z.enum(AREA_KINDS, listQueryProblem)),
+  /** Botanical family, as the catalog names it. */
+  family: blankAsMissing(
+    z.string(listQueryProblem).trim().min(1, listQueryProblem).max(80, listQueryProblem),
+  ),
+  /** A property: only crops whose sowing or planting window there is open this week. */
+  sowNowFor: blankAsMissing(z.uuid(listQueryProblem)),
+  /** The member's local date (YYYY-MM-DD) that "this week" starts from. */
+  asOf: blankAsMissing(isoDate),
+  page: z.coerce.number(listQueryProblem).int(listQueryProblem).min(1, listQueryProblem).default(1),
+  pageSize: z.coerce
+    .number(listQueryProblem)
+    .int(listQueryProblem)
+    .min(1, listQueryProblem)
+    .max(100, listQueryProblem)
+    .default(20),
 });
 
-/**
- * A password to set. bcrypt reads only its first 72 bytes, so anything after
- * would not protect the account: refuse it rather than ignore it silently.
- */
-const newPassword = z
-  .string()
-  .min(8, 'The new password needs at least 8 characters')
-  .refine((p) => new TextEncoder().encode(p).length <= 72, {
-    error: 'Use a password of at most 72 bytes (about 72 letters, fewer with accents or emoji)',
-  });
+const invalidFavorite = 'Invalid favorite request';
+export const favoriteMutationSchema = z
+  .object(
+    {
+      clientMutationId: z
+        .string(invalidFavorite)
+        .min(1, invalidFavorite)
+        .max(128, invalidFavorite)
+        .optional(),
+    },
+    { error: invalidFavorite },
+  )
+  .meta({ id: 'FavoriteMutation', description: 'Marks a plant as a favorite.' })
+  // A favorite needs no body; one only names the change for offline replay.
+  .optional();
 
-export const authLoginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1),
-});
-
-export const authRegisterSchema = z.object({
-  email: z.email(),
-  password: newPassword,
-  displayName: z.string().min(1).max(120).optional(),
-});
-
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1),
-    newPassword,
-  })
-  .strict();
-
-export const deleteAccountSchema = z.object({ password: z.string().min(1) }).strict();
-
-export const passwordResetRequestSchema = z.object({ email: z.email() }).strict();
-
-export const passwordResetSchema = z
-  .object({
-    token: z.string().regex(/^[0-9a-f]{64}$/, 'This reset link is not complete'),
-    password: newPassword,
-  })
-  .strict();
-
-export const favoriteMutationSchema = z.object({
-  clientMutationId: z.string().min(1).max(128).optional(),
-});
+/** A favorite to add, as parsed. */
+export type FavoriteMutation = z.infer<typeof favoriteMutationSchema>;
 
 export type PlantListQueryParsed = z.infer<typeof plantListQuerySchema>;
-export type AuthRegisterParsed = z.infer<typeof authRegisterSchema>;
-export type AuthLoginParsed = z.infer<typeof authLoginSchema>;
+
+/** A page of the member's favorites: the same page and size as a property list. */
+export const favoriteListQuerySchema = gardenListQuerySchema;

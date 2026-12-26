@@ -417,7 +417,23 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+      - name: Browser specs this pull request adds or changes
+        id: burn-in
+        if: github.event_name == 'pull_request' && matrix.shard == 1
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "${BASE_REF}"
+          # Only plain spec names: a file name from the pull request must not
+          # reach the shell as anything else.
+          specs=$(git diff --name-only --diff-filter=AM "origin/${BASE_REF}" HEAD \
+            -- 'apps/web-e2e/src/*.spec.ts' \
+            | grep -E '^apps/web-e2e/src/[A-Za-z0-9._-]+\.spec\.ts$' | tr '\n' ' ' || true)
+          echo "specs=${specs}" >> "$GITHUB_OUTPUT"
+          echo "Burn-in: ${specs:-none}"
       - name: End-to-end tests
+        env:
+          E2E_BURN_IN: ${{ steps.burn-in.outputs.specs }}
         run: bash scripts/ci/e2e.sh
       - name: Upload live-test coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

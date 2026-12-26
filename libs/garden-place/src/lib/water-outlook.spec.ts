@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAIN_STREET_PLACES, WASHINGTON_PLACE } from './fixtures';
-import { shiftIsoDate } from './dates';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 import {
   FixtureWaterOutlook,
   OpenMeteoWaterOutlook,
@@ -36,8 +36,8 @@ describe('water outlook', () => {
     const wet = await fixture.daily(WASHINGTON_PLACE.latitude, WASHINGTON_PLACE.longitude, asOf);
     expect(Object.keys(wet)).toHaveLength(37);
     expect(wet[asOf]).toEqual({ et0Mm: 4, rainMm: 5 });
-    expect(wet[shiftIsoDate(asOf, -30)]).toEqual({ et0Mm: 4, rainMm: 0 });
-    expect(wet[shiftIsoDate(asOf, 6)]).toEqual({ et0Mm: 4, rainMm: 0 });
+    expect(wet[addIsoDateDays(asOf, -30)]).toEqual({ et0Mm: 4, rainMm: 0 });
+    expect(wet[addIsoDateDays(asOf, 6)]).toEqual({ et0Mm: 4, rainMm: 0 });
     const dry = await fixture.daily(
       MAIN_STREET_PLACES[1]!.latitude,
       MAIN_STREET_PLACES[1]!.longitude,

@@ -16,7 +16,7 @@ export function apiDocument(app: INestApplication): OpenAPIObject {
 
 /**
  * Serves the spec at `/api/openapi.json` and Swagger UI at `/api/docs`.
- * Development only: a production API does not advertise its routes.
+ * Only with `API_DOCS=true`: an API does not advertise its routes unless asked.
  */
 export function mountApiDocs(app: INestApplication): void {
   SwaggerModule.setup('docs', app, () => apiDocument(app), {

@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import type { AuthUser } from '@hedgerow/auth';
 import { PropertyBackupService } from '@hedgerow/gardens';
 import {
@@ -24,10 +25,11 @@ import {
   domainError,
   type PlantingExportFile,
 } from '@hedgerow/seasonal-plantings';
-import type { RestoreResultDto } from '@hedgerow/shared-types';
+import { propertyBackupSchema, restoreResultSchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
+import { Returns } from '../common/returns';
 
 const FILES = new Map<string, PlantingExportFile>([
   ['plantings.csv', 'plantings'],
@@ -70,6 +72,9 @@ export class GardenExportController {
 
   // Declared before `:file`, which would otherwise take this name.
   @Get('backup.json')
+  // Documented, not parsed on the way out: a backup is the property as it is,
+  // even past the sizes a restore accepts.
+  @ApiOkResponse({ description: 'The backup file.', standardSchema: propertyBackupSchema })
   async backup(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -81,6 +86,11 @@ export class GardenExportController {
   }
 
   @Get(':file')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({
+    description: '`plantings.csv` or `harvests.csv`.',
+    content: { 'text/csv': { schema: { type: 'string' } } },
+  })
   async csv(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -107,7 +117,11 @@ export class GardenRestoreController {
 
   @Post()
   @HttpCode(201)
-  restore(@CurrentUser() user: AuthUser, @Body() body: unknown): Promise<RestoreResultDto> {
+  @Returns(restoreResultSchema, { status: 201 })
+  // The service parses the file itself, so a damaged one is answered with
+  // where it is damaged, which the validation pipe's message cannot say.
+  @ApiBody({ schema: { $ref: '#/components/schemas/PropertyBackup' } })
+  restore(@CurrentUser() user: AuthUser, @Body() body: unknown) {
     return this.backups.restore(user.id, body);
   }
 }

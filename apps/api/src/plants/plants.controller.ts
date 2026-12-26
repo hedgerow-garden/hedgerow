@@ -10,12 +10,19 @@ import {
 } from '@hedgerow/plant-catalog-data';
 import { GardenRepository } from '@hedgerow/gardens-data';
 import { type AppDatabase } from '@hedgerow/database';
-import { plantListQuerySchema } from '@hedgerow/shared-types';
+import {
+  plantDetailSchema,
+  plantFamilySchema,
+  plantListQuerySchema,
+  plantPageSchema,
+  type PlantListQueryParsed,
+} from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
-import { domainError, localDateOf } from '@hedgerow/shared-types';
+import { localDateOf } from '@hedgerow/shared-types';
 import { DATABASE } from '../database/database.tokens';
 import { openCalendarService } from '../gardens/calendar-service.factory';
 import { idOf } from '../common/ids';
+import { Returns } from '../common/returns';
 
 @Controller('plants')
 @UseGuards(SessionGuard)
@@ -46,48 +53,29 @@ export class PlantsController {
   }
 
   @Get()
+  @Returns(plantPageSchema)
   async list(
     @CurrentUser() user: AuthUser,
-    @Query('q') q?: string,
-    @Query('zone') zoneRaw?: string,
-    @Query('plantType') plantType?: string,
-    @Query('area') area?: string,
-    @Query('family') family?: string,
-    @Query('sowNowFor') sowNowFor?: string,
-    @Query('asOf') asOf?: string,
-    @Query('page') pageRaw?: string,
-    @Query('pageSize') pageSizeRaw?: string,
+    @Query({ schema: plantListQuerySchema }) query: PlantListQueryParsed,
   ) {
-    const parsed = plantListQuerySchema.safeParse({
-      q,
-      zone: blankToUndefined(zoneRaw),
-      plantType: blankToUndefined(plantType),
-      area: blankToUndefined(area),
-      family: blankToUndefined(family),
-      sowNowFor: blankToUndefined(sowNowFor),
-      asOf: blankToUndefined(asOf),
-      page: pageRaw,
-      pageSize: pageSizeRaw,
-    });
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid query');
-    }
     const started = Date.now();
-    const { sowNowFor: gardenId, asOf: asOfDate } = parsed.data;
+    const { sowNowFor: gardenId, asOf: asOfDate } = query;
     const keep = gardenId
       ? await this.calendar.sowableNow(user.id, gardenId, localDate(asOfDate))
       : undefined;
-    const result = await this.catalog.list(parsed.data, keep);
+    const result = await this.catalog.list(query, keep);
     this.logger.debug(`plants.list.assembly_ms=${Date.now() - started}`);
     return result;
   }
 
   @Get('families')
+  @Returns(plantFamilySchema, { isArray: true })
   families() {
     return this.catalog.families();
   }
 
   @Get(':id')
+  @Returns(plantDetailSchema)
   async detail(@Param('id', idOf('Plant')) id: string, @CurrentUser() user: AuthUser) {
     const plant = await this.details.getById(id, user.id);
     if (!plant) {
@@ -97,10 +85,6 @@ export class PlantsController {
     }
     return plant;
   }
-}
-
-function blankToUndefined(value: string | undefined): string | undefined {
-  return value === undefined || value === '' ? undefined : value;
 }
 
 /** The member's local date, or the server's when the client sent none. */

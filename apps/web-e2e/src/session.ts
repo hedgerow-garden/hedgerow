@@ -27,16 +27,19 @@ async function newContext(browser: Browser, locale: string): Promise<BrowserCont
   await closeContexts((id) => id !== testId);
   const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers: 'block', locale });
   opened.set(context, testId);
-  // The property map is an OpenStreetMap page; tests never load the real site.
-  await context.route(/^https:\/\/www\.openstreetmap\.org\/export\/embed/, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<!doctype html><title>map</title>',
-    }),
+  // The maps' tiles come from OpenStreetMap; tests never load the real site.
+  // A blank tile stands in for each.
+  await context.route(/^https:\/\/tile\.openstreetmap\.org\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: BLANK_TILE }),
   );
   return context;
 }
+
+/** A 1×1 transparent PNG. */
+const BLANK_TILE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
 
 test.afterEach(() => closeContexts(() => true));
 
@@ -128,4 +131,20 @@ export async function signedInViaLoginForm(browser: Browser, email = uniqueEmail
   await page.getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   return page;
+}
+
+/**
+ * Holds the page's requests to `url` (only those with `method`, when given)
+ * until the returned function is called, so a test sees the busy state in
+ * between on a fast machine or a slow one. A fixed delay could end before a
+ * loaded runner checked for it.
+ */
+export async function holdRequests(page: Page, url: string, method?: string): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    if (!method || route.request().method() === method) await released;
+    await route.fallback();
+  });
+  return release;
 }

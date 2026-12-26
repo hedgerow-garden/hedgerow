@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const LOAD_SPECS = /-load\.spec\.ts$/;
+
 export default defineConfig({
   testDir: './src',
   fullyParallel: true,
@@ -12,7 +14,14 @@ export default defineConfig({
   workers: 4,
   outputDir: 'test-results',
   reporter: process.env['CI']
-    ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    ? [
+        ['list'],
+        // The load run writes its own report, so it does not replace the main run's.
+        [
+          'html',
+          { open: 'never', outputFolder: process.env['PW_REPORT_DIR'] ?? 'playwright-report' },
+        ],
+      ]
     : [['list']],
   use: {
     baseURL: 'http://localhost:4200',
@@ -28,6 +37,18 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: LOAD_SPECS,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // The 2 s budgets (ADR 0013) time the page, so they run one at a time:
+    // beside three other browsers on a 4-CPU runner they timed the runner
+    // instead (#384, #528). CI runs this project after the others.
+    {
+      name: 'load',
+      testMatch: LOAD_SPECS,
+      workers: 1,
+      // Its own folder: a run cleans only the folders of the projects it runs.
+      outputDir: 'test-results/load',
       use: { ...devices['Desktop Chrome'] },
     },
   ],
