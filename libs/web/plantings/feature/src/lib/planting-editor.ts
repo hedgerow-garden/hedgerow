@@ -27,6 +27,7 @@ import { formatDay } from '@hedgerow/web-shared-ui';
 import { localIso } from '@hedgerow/web-shared-util';
 import { harvestAmount } from '@hedgerow/web-plantings-util';
 import {
+  addIsoDateDays,
   plantName,
   rootstockChoice,
   type PlantingPatchDto,
@@ -54,7 +55,14 @@ type Life = NonNullable<ClientPlanting['life']>;
       </label>
       <label>
         Planted
-        <input #plantedInput type="date" [attr.name]="'planted-' + p.id" />
+        <input
+          #plantedInput
+          type="date"
+          [attr.name]="'planted-' + p.id"
+          [max]="latestPlanted"
+          [attr.aria-describedby]="'planted-hint-' + p.id"
+        />
+        <small class="muted" [id]="'planted-hint-' + p.id">A later day goes in Planned for.</small>
       </label>
       <label>
         Harvest
@@ -316,6 +324,8 @@ export class PlantingEditor {
   readonly harvestAmount = harvestAmount;
   readonly weightUnit = weightUnit;
   harvestOn = localIso();
+  /** Planted is a day it happened; tomorrow allows for a time zone ahead of the server's (ADR 0040). */
+  readonly latestPlanted = addIsoDateDays(localIso(), 1);
   harvestWeight: number | string | null = null;
   harvestCount: number | string | null = null;
   /** Succession planting: the same crop every `everyWeeks` weeks until `until`. */
@@ -464,6 +474,10 @@ export class PlantingEditor {
     const plannedOn = this.plannedInput().nativeElement.value || null;
     const plantedOn = this.plantedInput().nativeElement.value || null;
     const harvestedOn = this.harvestInput().nativeElement.value || null;
+    if (plantedOn && plantedOn > this.latestPlanted) {
+      this.failed.emit('Planted is the day it went in. Put a later day in Planned for.');
+      return;
+    }
     this.shown = { planned: plannedOn, planted: plantedOn, harvested: harvestedOn };
     this.save.emit({
       plannedOn,

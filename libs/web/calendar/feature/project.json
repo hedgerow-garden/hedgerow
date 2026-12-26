@@ -5,6 +5,19 @@
   "projectType": "library",
   "tags": ["type:lib", "scope:web", "layer:feature", "platform:browser"],
   "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "tsConfig": "libs/web/calendar/feature/tsconfig.spec.json",
+        "runner": "vitest",
+        "include": ["**/*.component.spec.ts"],
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["json"]
+      },
+      "outputs": ["{workspaceRoot}/coverage/web-calendar-feature"]
+    },
     "lint": {
       "executor": "nx:run-commands",
       "options": {

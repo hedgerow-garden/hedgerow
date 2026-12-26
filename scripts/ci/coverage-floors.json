@@ -26,7 +26,7 @@
   "libs/web/admin/data-access": 100,
   "libs/web/admin/feature": 96,
   "libs/web/calendar/data-access": 10,
-  "libs/web/calendar/feature": 0,
+  "libs/web/calendar/feature": 88,
   "libs/web/care/data-access": 65,
   "libs/web/care/feature": 59,
   "libs/web/care/feature-pest-sightings": 91,

@@ -110,7 +110,7 @@ describe('GardenPlantingsPage', () => {
     const view = await render({ list: load, update });
     view.byLabel('Edit Tomato')!.click();
     await settled(view.fixture);
-    view.el.querySelector<HTMLInputElement>('[name="harvested-p1"]')!.value = '2027-01-01';
+    view.el.querySelector<HTMLInputElement>('[name="harvested-p1"]')!.value = '2026-01-01';
     view.button('Save planting')!.click();
     await vi.waitFor(() => expect(view.el.querySelector('.error')).not.toBeNull());
     expect(update).not.toHaveBeenCalled();
