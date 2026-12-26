@@ -12,6 +12,11 @@ async function fillDate(input: Locator, value: string) {
   }, value);
 }
 
+/** The UTC day `days` days before now, as the server dates it: `YYYY-MM-DD`. */
+function daysAgo(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+}
+
 test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, reach a calendar link, and restore from a backup', async ({
   browser,
 }) => {
@@ -25,17 +30,20 @@ test('harvests logged on a planting and on a Harvest task add up by crop, downlo
   await page.getByRole('button', { name: 'Search catalog' }).click();
   await page.getByRole('button', { name: 'Add Tomato (Cherry)' }).click();
 
-  // Planted this spring, so its Harvest task is due by now.
-  const y = new Date().getFullYear();
+  // Planted 120 days ago, so its Harvest task is due on any day the test runs,
+  // in January as in June. The season is the property's current one, this year.
+  const y = new Date().getUTCFullYear();
+  const plantedOn = daysAgo(120);
+  const harvestedOn = daysAgo(1);
   const tomato = page.locator('article').filter({ hasText: 'Tomato (Cherry)' }).first();
   await openPlanting(tomato);
-  await fillDate(tomato.locator('input[name^="planted-"]'), `${y}-03-01`);
+  await fillDate(tomato.locator('input[name^="planted-"]'), plantedOn);
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok()),
     tomato.getByRole('button', { name: 'Save planting' }).click(),
   ]);
 
-  await fillDate(tomato.locator('input[name="harvestOn"]'), `${y}-06-01`);
+  await fillDate(tomato.locator('input[name="harvestOn"]'), harvestedOn);
   await tomato.locator('input[name="harvestWeight"]').fill('2');
   await tomato.getByRole('button', { name: 'Log harvest' }).click();
   await expect(page.getByText('Harvest of Tomato (Cherry) saved.')).toBeVisible();
@@ -68,12 +76,12 @@ test('harvests logged on a planting and on a Harvest task add up by crop, downlo
   const plantings = await download('Download plantings');
   expect(plantings.name).toMatch(/^harvest-plot-plantings-\d{4}-\d{2}-\d{2}\.csv$/);
   expect(plantings.text).toContain(`Tomato,Cherry,`);
-  expect(plantings.text).toContain(`,${y}-03-01,`);
+  expect(plantings.text).toContain(`,${plantedOn},`);
   const harvests = await download('Download harvests');
   expect(harvests.text.split('\r\n')[0]).toBe(
     '\uFEFFDate,Plant,Variety,Season,Bed,Weight (lb),Picked,Planting ID',
   );
-  expect(harvests.text).toMatch(new RegExp(`\\r\\n${y}-06-01,Tomato,Cherry,${y},[^,]*,2,`));
+  expect(harvests.text).toMatch(new RegExp(`\\r\\n${harvestedOn},Tomato,Cherry,${y},[^,]*,2,`));
 
   // A calendar link, shown once, serves the property's tasks to a calendar app (ADR 0055).
   await page.getByRole('button', { name: 'Make a calendar link' }).click();
