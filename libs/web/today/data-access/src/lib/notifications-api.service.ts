@@ -27,4 +27,11 @@ export class NotificationsApiService {
   async setEmailDigest(enabled: boolean): Promise<void> {
     await firstValueFrom(this.http.put(`${API}/email`, { enabled }, { withCredentials: true }));
   }
+
+  /** When reminders go out: the reminder hour of this zone's day. */
+  async setTimeZone(timeZone: string): Promise<void> {
+    await firstValueFrom(
+      this.http.put(`${API}/time-zone`, { timeZone }, { withCredentials: true }),
+    );
+  }
 }

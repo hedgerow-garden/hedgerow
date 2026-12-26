@@ -10,6 +10,7 @@ describe.skipIf(!liveEnabled)('notifications http', () => {
     emailDigest: boolean;
     pushDevices: number;
     reminderHour: number;
+    timeZone: string | null;
   };
 
   async function member(): Promise<LiveClient> {
@@ -51,6 +52,25 @@ describe.skipIf(!liveEnabled)('notifications http', () => {
     expect(off.status()).toBe(204);
     settings = (await (await request.get('/api/notifications')).json()) as Settings;
     expect(settings.pushDevices).toBe(0);
+  });
+
+  test('a member sets the time zone reminders go out in, and an unknown one is refused', async () => {
+    const request = await member();
+    const before = (await (await request.get('/api/notifications')).json()) as Settings;
+    expect(before.timeZone).toBeNull();
+
+    const set = await request.put('/api/notifications/time-zone', {
+      data: { timeZone: 'Pacific/Auckland' },
+    });
+    expect(set.status()).toBe(204);
+    const after = (await (await request.get('/api/notifications')).json()) as Settings;
+    expect(after.timeZone).toBe('Pacific/Auckland');
+
+    const unknown = await request.put('/api/notifications/time-zone', {
+      data: { timeZone: 'Mars/Olympus_Mons' },
+    });
+    expect(unknown.status()).toBe(400);
+    expect(await unknown.text()).toContain('Choose a time zone from the list');
   });
 
   test('refuses an endpoint that is not a browser push service', async () => {

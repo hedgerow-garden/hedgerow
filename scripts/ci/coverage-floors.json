@@ -1,5 +1,5 @@
 {
-  "apps/api": 50,
+  "apps/api": 51,
   "apps/web": 64,
   "libs/account-data": 100,
   "libs/auth": 100,
@@ -20,7 +20,7 @@
   "libs/plantings-data": 100,
   "libs/reminder-delivery": 100,
   "libs/seasonal-plantings": 88,
-  "libs/shared-types": 98,
+  "libs/shared-types": 99,
   "libs/units": 100,
   "libs/web/account/feature": 89,
   "libs/web/admin/data-access": 100,
@@ -47,7 +47,7 @@
   "libs/web/shared/data-access": 86,
   "libs/web/shared/ui": 93,
   "libs/web/shared/util": 100,
-  "libs/web/today/data-access": 16,
-  "libs/web/today/feature": 45,
+  "libs/web/today/data-access": 57,
+  "libs/web/today/feature": 63,
   "libs/web/today/util": 100
 }

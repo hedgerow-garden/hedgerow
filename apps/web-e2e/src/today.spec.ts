@@ -60,3 +60,36 @@ test('Today is home: it explains itself when empty and completes due tasks', asy
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
   await expect(page.locator('li').filter({ hasText: 'Harvest' })).toHaveCount(0);
 });
+
+test('reminders go out in the member’s time zone, filled from the browser and kept when changed', async ({
+  browser,
+}) => {
+  const page = await newUser(browser, `time-zone-${Date.now()}@example.com`);
+  const browserZone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // Today shows the Reminders card once the member has a property.
+  await page.goto('/today');
+  await page.getByRole('link', { name: 'Add a property' }).click();
+  await page.getByPlaceholder('Property name').fill('Time zone plot');
+  await confirmFixtureAddress(page);
+  await page.getByRole('button', { name: 'Create property' }).click();
+  await expect(page.getByRole('link', { name: /Time zone plot/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  const zone = page
+    .getByRole('region', { name: 'Reminders' })
+    .getByRole('combobox', { name: 'Time zone' });
+  // The browser's zone is shown once it is saved.
+  await expect(zone).toHaveValue(browserZone);
+  await expect(zone).toBeEnabled();
+
+  // No runner's clock is set to the Chatham Islands.
+  const choice = 'Pacific/Chatham';
+  await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === 'PUT' && r.url().endsWith('/notifications/time-zone') && r.ok(),
+    ),
+    zone.selectOption(choice),
+  ]);
+  await page.reload();
+  await expect(zone).toHaveValue(choice);
+});

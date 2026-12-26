@@ -9,6 +9,7 @@ import {
   notificationSettingsSchema,
   pushSubscriptionSchema,
   pushUnsubscribeSchema,
+  timeZoneSchema,
   type NotificationSettingsDto,
   type PushSubscriptionDto,
 } from '@hedgerow/shared-types';
@@ -40,6 +41,7 @@ export class NotificationsController {
       emailDigest: mine.emailDigest,
       pushDevices: mine.pushDevices,
       reminderHour: this.config.reminderHour,
+      timeZone: mine.timeZone,
     };
   }
 
@@ -79,5 +81,16 @@ export class NotificationsController {
       throw domainError('VALIDATION_ERROR', 'Email reminders are not set up');
     }
     await this.repo.setEmailDigest(user.id, body.enabled);
+  }
+
+  /** When reminders go out: the reminder hour of this zone's day (ADR 0061). */
+  @Put('time-zone')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async timeZone(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: timeZoneSchema }) body: { timeZone: string },
+  ): Promise<void> {
+    await this.repo.setTimeZone(user.id, body.timeZone);
   }
 }

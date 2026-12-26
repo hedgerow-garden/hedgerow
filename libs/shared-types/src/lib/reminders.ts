@@ -114,8 +114,13 @@ export const notificationSettingsSchema = z
     emailDigest: z.boolean(),
     /** Browsers and phones this member turned push on for. */
     pushDevices: z.number().int(),
-    /** The hour reminders go out, in the server's time zone. */
+    /** The hour of the member's day reminders go out from, 0 to 23. */
     reminderHour: z.number().int(),
+    /**
+     * The member's IANA time zone; null until set, when the server's is used
+     * (ADR 0061).
+     */
+    timeZone: z.string().nullable(),
   })
   .meta({ id: 'NotificationSettings', description: "A member's reminder settings." });
 

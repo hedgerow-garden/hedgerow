@@ -30,6 +30,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- Reminders go out at the reminder hour in each member's own time zone, which the app fills in from their browser and they can change on the Today page (#316).
 
 ### Bug fixes
 
