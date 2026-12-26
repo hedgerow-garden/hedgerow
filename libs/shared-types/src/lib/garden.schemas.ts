@@ -147,3 +147,12 @@ const unitsProblem = 'Units must be imperial or metric';
 export const unitsSchema = z
   .strictObject({ units: z.enum(UNITS, { error: unitsProblem }) }, { error: unitsProblem })
   .meta({ id: 'UnitsBody', description: 'How a member sees lengths.' });
+
+const conventionalProblem = 'Say whether to show conventional options';
+/** Whether pest advice lists conventional products beside organic ones (ADR 0044). */
+export const conventionalOptionsSchema = z
+  .strictObject({ show: z.boolean({ error: conventionalProblem }) }, { error: conventionalProblem })
+  .meta({
+    id: 'ConventionalOptionsBody',
+    description: 'Whether pest advice lists conventional products beside organic ones.',
+  });

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNotNull, ne } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 import type { GardenRole } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
@@ -243,6 +243,26 @@ export class GardenRepository {
       .where(eq(gardens.id, id))
       .returning();
     return row ?? null;
+  }
+
+  /** Properties with a pin and no country: saved before the country was kept (ADR 0045). */
+  async pinnedWithoutCountry(): Promise<
+    Array<{ id: string; latitude: number; longitude: number }>
+  > {
+    const rows = await this.db
+      .select({ id: gardens.id, latitude: gardens.latitude, longitude: gardens.longitude })
+      .from(gardens)
+      .where(
+        and(isNull(gardens.countryCode), isNotNull(gardens.latitude), isNotNull(gardens.longitude)),
+      );
+    return rows.flatMap(({ id, latitude, longitude }) =>
+      latitude != null && longitude != null ? [{ id, latitude, longitude }] : [],
+    );
+  }
+
+  /** Saves a property's country without touching its updated time; a household did not change it. */
+  async setCountry(id: string, countryCode: string): Promise<void> {
+    await this.db.update(gardens).set({ countryCode }).where(eq(gardens.id, id));
   }
 
   async hardDelete(id: string) {

@@ -11,6 +11,8 @@ export interface AccountRecord {
   role: string;
   /** imperial or metric. */
   units: string;
+  /** Pest advice lists conventional products too (ADR 0044). */
+  showConventional: boolean;
 }
 
 /** Where accounts are kept. Emails are stored trimmed and lower-cased. */
@@ -31,6 +33,7 @@ export interface AccountStore {
   /** @returns `false` when no account has the email. */
   setRoleByEmail(email: string, role: string): Promise<boolean>;
   setUnits(id: string, units: string): Promise<void>;
+  setShowConventional(id: string, show: boolean): Promise<void>;
   /** The names of properties the account owns that someone else also belongs to. */
   sharedPropertyNames(ownerId: string): Promise<string[]>;
   /** Deletes the account; its sessions, memberships, and sole-owner properties go with it. */

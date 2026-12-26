@@ -15,6 +15,7 @@ import { ApiNoContentResponse } from '@nestjs/swagger';
 import {
   changePasswordSchema,
   deleteAccountSchema,
+  conventionalOptionsSchema,
   unitsSchema,
   type ChangePassword,
   type DeleteAccount,
@@ -44,6 +45,17 @@ export class AccountController {
     @Body({ schema: unitsSchema }) body: { units: Units },
   ) {
     await this.auth.setUnits(user.id, body.units);
+  }
+
+  /** Remembers "Show conventional options" for the member (ADR 0044, #344). */
+  @Put('conventional-options')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async setShowConventional(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: conventionalOptionsSchema }) body: { show: boolean },
+  ) {
+    await this.auth.setShowConventional(user.id, body.show);
   }
 
   /** Change the password; every other session is signed out. */

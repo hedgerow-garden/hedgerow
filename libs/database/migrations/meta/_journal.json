@@ -246,6 +246,20 @@
       "when": 1798212651634,
       "tag": "0034_member_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798323352392,
+      "tag": "0035_perennial_crop_plantings",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798323435507,
+      "tag": "0036_member_show_conventional",
+      "breakpoints": true
     }
   ]
 }

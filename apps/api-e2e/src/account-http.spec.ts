@@ -25,6 +25,27 @@ describe.skipIf(!liveEnabled)('account http', () => {
     expect(((await again.json()) as { user: { units: string } }).user.units).toBe('metric');
   });
 
+  test('a member keeps "Show conventional options", and signing in again brings it back (#344)', async () => {
+    const request = new LiveClient();
+    const email = `conventional-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
+    type Session = { user: { showConventional: boolean } };
+    const registered = await request.post('/api/auth/register', {
+      data: { email, password: 'password123' },
+    });
+    expect(((await registered.json()) as Session).user.showConventional).toBe(false);
+
+    const put = (data: unknown) => request.put('/api/account/conventional-options', { data });
+    expect((await put({ show: true })).status()).toBe(204);
+    const refused = await put({ show: 'yes' });
+    expect(refused.status()).toBe(400);
+    expect(await refused.text()).toContain('Say whether to show conventional options');
+
+    const again = await new LiveClient().post('/api/auth/login', {
+      data: { email, password: 'password123' },
+    });
+    expect(((await again.json()) as Session).user.showConventional).toBe(true);
+  });
+
   test('units need a session', async () => {
     const res = await new LiveClient().put('/api/account/units', { data: { units: 'metric' } });
     expect(res.status()).toBe(401);

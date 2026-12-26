@@ -14,6 +14,7 @@ import { GardenAreasController } from './garden-areas.controller';
 import { GardenExportController, GardenRestoreController } from './garden-export.controller';
 import { CalendarFeedController, GardenCalendarFeedController } from './calendar-feed.controller';
 import { GardenMembershipGuard } from './garden-membership.guard';
+import { CountryFill } from './country-fill';
 
 @Module({
   controllers: [
@@ -35,6 +36,6 @@ import { GardenMembershipGuard } from './garden-membership.guard';
     CalendarFeedController,
     GardenPestSightingsController,
   ],
-  providers: [GardenMembershipGuard],
+  providers: [GardenMembershipGuard, CountryFill],
 })
 export class GardensModule {}

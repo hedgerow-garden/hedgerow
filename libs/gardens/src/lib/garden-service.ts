@@ -361,15 +361,24 @@ const NO_PLACE_COLUMNS = {
 };
 
 function placeColumns(place: PlaceCandidateDto) {
-  const country = place.countryCode?.trim().toUpperCase() ?? '';
   return {
     formattedAddress: place.formattedAddress,
     latitude: place.latitude,
     longitude: place.longitude,
     placeId: place.placeId,
-    // Kept for regional pest guidance (ADR 0045); anything but a two-letter code is dropped.
-    countryCode: /^[A-Z]{2}$/.test(country) ? country : null,
+    countryCode: storedCountryCode(place.countryCode),
   };
+}
+
+/**
+ * A country as a property keeps it, for regional pest guidance (ADR 0045).
+ *
+ * @returns The upper-cased ISO 3166-1 alpha-2 code, or `null` for anything
+ *   but two letters.
+ */
+export function storedCountryCode(raw: string | null | undefined): string | null {
+  const country = raw?.trim().toUpperCase() ?? '';
+  return /^[A-Z]{2}$/.test(country) ? country : null;
 }
 
 function storedPlace(garden: {

@@ -35,7 +35,12 @@ describe('AccountRepository', () => {
   it('creates an account with imperial units, and refuses a second one by the same email', async () => {
     const address = email();
     const account = await newAccount(address);
-    expect(account).toMatchObject({ email: address, role: 'user', units: 'imperial' });
+    expect(account).toMatchObject({
+      email: address,
+      role: 'user',
+      units: 'imperial',
+      showConventional: false,
+    });
     expect(account).not.toHaveProperty('passwordHash');
     expect(
       await accounts.create({ email: address, passwordHash: 'x', displayName: null, role: 'user' }),
@@ -57,15 +62,17 @@ describe('AccountRepository', () => {
     ).rejects.toThrow('connection lost');
   });
 
-  it('changes a password, role, and units, and promotes by email only an account that exists', async () => {
+  it('changes a password, role, units, and conventional options, and promotes by email only an account that exists', async () => {
     const account = await newAccount();
     await accounts.setPasswordHash(account.id, 'new-hash');
     await accounts.setUnits(account.id, 'metric');
     await accounts.setRole(account.id, 'admin');
+    await accounts.setShowConventional(account.id, true);
     expect(await accounts.passwordHashOf(account.id)).toBe('new-hash');
     expect(await accounts.findByEmail(account.email)).toMatchObject({
       role: 'admin',
       units: 'metric',
+      showConventional: true,
     });
     expect(await accounts.setRoleByEmail(email(), 'admin')).toBe(false);
     expect(await accounts.passwordHashOf(crypto.randomUUID())).toBeNull();
@@ -105,6 +112,7 @@ describe('SessionRepository', () => {
       displayName: null,
       role: 'user',
       units: 'imperial',
+      showConventional: false,
     });
     expect(await sessions.accountFor(token, new Date(now.getTime() + 2 * HOUR))).toBeNull();
     await sessions.remove(token);

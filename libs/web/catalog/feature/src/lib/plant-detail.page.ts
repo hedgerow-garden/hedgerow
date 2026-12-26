@@ -207,7 +207,7 @@ const BENEFIT_LABELS: Record<CatalogCompanionDto['benefits'][number], string> = 
             <input
               type="checkbox"
               [checked]="showConventional()"
-              (change)="showConventional.set(!showConventional())"
+              (change)="auth.setShowConventional(!showConventional())"
             />
             Show conventional options
           </label>
@@ -234,7 +234,8 @@ export class PlantDetailPage implements OnInit {
   private readonly api = inject(PlantsApiService);
   private readonly favorites = inject(FavoritesApiService);
   readonly notices = inject(NoticeService);
-  readonly units = inject(AuthApiService).units;
+  readonly auth = inject(AuthApiService);
+  readonly units = this.auth.units;
   readonly formatSpacing = formatSpacing;
   readonly plantName = plantName;
   readonly formatTemperature = formatTemperature;
@@ -243,7 +244,8 @@ export class PlantDetailPage implements OnInit {
   pending = signal(false);
   loading = signal(true);
   /** Conventional products are shown only on request (ADR 0044). */
-  showConventional = signal(false);
+  /** Remembered for the member (ADR 0044, #344). */
+  readonly showConventional = this.auth.showConventional;
   /** The plant being shown; a slower earlier load must not replace it. */
   private current = '';
 

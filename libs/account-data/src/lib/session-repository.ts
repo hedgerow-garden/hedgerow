@@ -18,6 +18,7 @@ export class SessionRepository {
         displayName: users.displayName,
         role: users.role,
         units: users.units,
+        showConventional: users.showConventional,
       })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))

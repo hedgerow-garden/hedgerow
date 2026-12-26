@@ -177,6 +177,29 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     expect(await gardens.update(garden.id, { notes: 'x' })).toBeNull();
   });
 
+  it('finds pinned properties with no country, and saves one (#343)', async () => {
+    const owner = await insertUser(t.db);
+    const pin = { latitude: -41.3, longitude: 174.8 };
+    const place = { ...pin, formattedAddress: 'Wellington', placeId: 'osm:1' };
+    const old = await gardens.createOwned({
+      ...gardenInput(owner.id),
+      ...place,
+      countryCode: null,
+    });
+    const known = await gardens.createOwned({
+      ...gardenInput(owner.id),
+      ...place,
+      countryCode: 'NZ',
+    });
+    const unpinned = await gardens.createOwned(gardenInput(owner.id));
+    const mine = new Set([old.id, known.id, unpinned.id]);
+    const found = (await gardens.pinnedWithoutCountry()).filter((p) => mine.has(p.id));
+    expect(found).toEqual([{ id: old.id, ...pin }]);
+    await gardens.setCountry(old.id, 'NZ');
+    expect((await gardens.getById(old.id))?.countryCode).toBe('NZ');
+    expect((await gardens.pinnedWithoutCountry()).some((p) => p.id === old.id)).toBe(false);
+  });
+
   it('manages members: list, change role, remove, and look up users by email', async () => {
     const owner = await insertUser(t.db, 'owner-members@example.com');
     const friend = await insertUser(t.db, 'friend-members@example.com');

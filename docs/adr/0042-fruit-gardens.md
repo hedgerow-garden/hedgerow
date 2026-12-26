@@ -79,5 +79,7 @@ grow in a vegetable garden as watermelon does.
 + Adding woody fruit is a data change; no new area type per habit.
 - A fruit row takes a tree. That is real (an espalier or a hedgerow), and
   spacing still applies, but nothing stops a row of standard trees.
-- An existing planting of a herbaceous perennial keeps the life it was given
-  (most are annual). The household changes it in the planting's editor.
+- An existing planting of a herbaceous perennial, cane, bush, or vine made
+  before this decision became perennial by migration 0035 (#341), even one a
+  household had set to annual. The household changes it back in the
+  planting's editor.

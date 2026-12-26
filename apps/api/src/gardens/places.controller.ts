@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { FixturePlaceLookup, NominatimPlaceLookup, type PlaceLookup } from '@hedgerow/garden-place';
+import type { PlaceLookup } from '@hedgerow/garden-place';
 import {
   placeCandidateSchema,
   placeLookupBodySchema,
@@ -11,18 +11,12 @@ import {
 import type { z } from 'zod';
 import { SessionGuard } from '../auth/session.guard';
 import { Returns } from '../common/returns';
+import { placeLookup } from './place-lookup';
 
 @Controller('places')
 @UseGuards(SessionGuard)
 export class PlacesController {
-  private readonly places: PlaceLookup;
-
-  constructor() {
-    this.places =
-      process.env['PLACE_PROVIDER'] === 'live'
-        ? new NominatimPlaceLookup()
-        : new FixturePlaceLookup();
-  }
+  private readonly places: PlaceLookup = placeLookup();
 
   /** Street addresses for a property, or with `scope: area` any place, to centre the pin map on. */
   @Post('lookup')
