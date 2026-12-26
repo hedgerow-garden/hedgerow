@@ -7,6 +7,7 @@ import {
   saveLayout,
   confirmFixtureAddress,
 } from './planner-helpers';
+import { holdRequests } from './session';
 
 test('the plan saves itself, says why a save failed, retries, and undoes', async ({ browser }) => {
   test.setTimeout(90_000);
@@ -21,14 +22,12 @@ test('the plan saves itself, says why a save failed, retries, and undoes', async
   await saveLayout(page);
 
   const layout = '**/api/gardens/**/layout**';
-  await page.route(layout, async (route) => {
-    if (route.request().method() === 'PUT') await new Promise((r) => setTimeout(r, 400));
-    await route.continue();
-  });
+  const release = await holdRequests(page, layout, 'PUT');
   await page.getByRole('button', { name: 'Edit bed North' }).click();
   const originX = page.locator('input[name="originX"]');
   await originX.fill('1');
   await expect(page.getByText('Saving…')).toBeVisible();
+  release();
   await saveLayout(page);
   await page.unroute(layout);
 

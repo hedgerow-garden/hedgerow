@@ -8,7 +8,6 @@ import {
 import { NotificationRepository } from '@hedgerow/care-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { ReminderDelivery, todayFor } from '@hedgerow/reminder-delivery';
-import { localDay } from '../common/local-day';
 import { DATABASE } from '../database/database.tokens';
 import { todaySources } from '../gardens/today-sources';
 import { notificationConfig } from './notification-config';
@@ -17,10 +16,10 @@ import { smtpEmailSender, webPushSender } from './senders';
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 
 /**
- * Sends the day's reminders once the configured hour has passed, in the
- * server's time zone (TZ). Checks every ten minutes; each member gets at most
- * one push and one email a day, so restarts and several API instances do not
- * send twice.
+ * Sends each member the day's reminders once the configured hour has passed
+ * in their own time zone, or the server's (TZ) when they have none (ADR 0061).
+ * Checks every ten minutes; each member gets at most one push and one email a
+ * day, so restarts and several API instances do not send twice.
  */
 @Injectable()
 export class ReminderScheduler implements OnApplicationBootstrap, OnModuleDestroy {
@@ -42,7 +41,7 @@ export class ReminderScheduler implements OnApplicationBootstrap, OnModuleDestro
             new NotificationRepository(bundle.db),
             (userId, day) => todayFor(sources, userId, day),
             { push, email },
-            config.appUrl,
+            { appUrl: config.appUrl, reminderHour: config.reminderHour },
           )
         : null;
   }
@@ -60,14 +59,14 @@ export class ReminderScheduler implements OnApplicationBootstrap, OnModuleDestro
   }
 
   async tick(now = new Date()) {
-    if (!this.delivery || this.running || now.getHours() < this.hour) return;
+    if (!this.delivery || this.running) return;
     this.running = true;
-    // ponytail: every tick after the hour rebuilds Today for each recipient,
+    // ponytail: every tick rebuilds Today for each recipient past their hour,
     // even ones already sent (the claim only stops a second send). Fine for a
     // household; for many members, skip users with today's slots taken in
     // recipients().
     try {
-      const sent = await this.delivery.run(localDay(now));
+      const sent = await this.delivery.run(now);
       if (sent.push || sent.email) {
         this.logger.log(`reminders.sent push=${sent.push} email=${sent.email}`);
       }

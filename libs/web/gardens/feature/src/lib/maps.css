@@ -1,0 +1,44 @@
+/* Leaflet's own styles. Unscoped (the component has no view encapsulation)
+   because Leaflet builds the map's DOM itself, outside Angular's templates. */
+@import 'leaflet/dist/leaflet.css';
+
+.garden-map {
+  height: 220px;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.place-pin-frame {
+  position: relative;
+}
+
+.place-pin-map {
+  height: 280px;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+/* The cross marks the map's centre: the point "Use this spot" pins. */
+.place-pin-cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  pointer-events: none;
+  z-index: 1000;
+  background:
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  color: var(--soil);
+  filter: drop-shadow(0 0 1px var(--paper)) drop-shadow(0 0 1px var(--paper));
+}
+
+.place-pin-point {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}

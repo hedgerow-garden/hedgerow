@@ -11,17 +11,18 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 import type { AuthUser } from '@hedgerow/auth';
-import { domainError } from '@hedgerow/garden-layout';
 import type { LayoutService } from '@hedgerow/garden-layout/server';
 import type { AppDatabase } from '@hedgerow/database';
 import { openLayoutService } from './layout-service.factory';
-import { layoutPutSchema } from '@hedgerow/shared-types';
+import { gardenLayoutSchema, layoutPutSchema, type LayoutPutParsed } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
 import { season } from './season-query';
 import { idOf } from '../common/ids';
+import { Returns } from '../common/returns';
 
 @Controller()
 @UseGuards(SessionGuard, GardenMembershipGuard)
@@ -34,6 +35,7 @@ export class GardenLayoutController {
   }
 
   @Get('gardens/:id/layout')
+  @Returns(gardenLayoutSchema)
   async get(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -46,25 +48,20 @@ export class GardenLayoutController {
   }
 
   @Put('gardens/:id/layout')
+  @Returns(gardenLayoutSchema)
   put(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body({ schema: layoutPutSchema }) body: LayoutPutParsed,
     @Query('season') seasonRaw?: string,
   ) {
-    const parsed = layoutPutSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError(
-        'VALIDATION_ERROR',
-        parsed.error.issues[0]?.message ?? 'Bed size and position are required',
-      );
-    }
-    return this.layouts.put(user.id, id, parsed.data, season(seasonRaw));
+    return this.layouts.put(user.id, id, body, season(seasonRaw));
   }
 
   /** A walkway: a path, patio, or shed on the plan; typed areas are under `areas/`. */
   @Delete('gardens/:id/walkways/:walkwayId')
   @HttpCode(204)
+  @ApiNoContentResponse()
   deleteWalkway(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,

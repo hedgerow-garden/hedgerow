@@ -10,16 +10,27 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiNoContentResponse, ApiResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
-import { domainError } from '@hedgerow/seasonal-plantings';
 import type { AppDatabase } from '@hedgerow/database';
-import { bedCreateSchema, bedPatchSchema } from '@hedgerow/shared-types';
+import {
+  bedCreateSchema,
+  bedPatchSchema,
+  namedBedSchema,
+  soilTestCreateSchema,
+  soilTestRemovedSchema,
+  soilTestSchema,
+  type BedCreateParsed,
+  type BedPatchParsed,
+  type SoilTestCreateDto,
+} from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
-import { openBedService, openSoilTestService, parseSoilTest } from './planting-service.factory';
+import { openBedService, openSoilTestService } from './planting-service.factory';
 import { idOf } from '../common/ids';
+import { Returns } from '../common/returns';
 
 @Controller('gardens/:id/beds')
 @UseGuards(SessionGuard, GardenMembershipGuard)
@@ -32,38 +43,35 @@ export class GardenBedsController {
     this.soilTests = openSoilTestService(bundle.db);
   }
 
+  /** A retried create with the same id answers 200 with the bed it made. */
   @Post()
+  @Returns(namedBedSchema, { status: 201 })
+  @ApiResponse({ status: 200, standardSchema: namedBedSchema })
   async create(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body({ schema: bedCreateSchema }) body: BedCreateParsed,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const parsed = bedCreateSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', bedProblem(parsed.error.issues[0]));
-    }
-    const result = await this.beds.createBed(user.id, id, parsed.data);
+    const result = await this.beds.createBed(user.id, id, body);
     res.status(result.created ? 201 : 200);
     return result.bed;
   }
 
   @Patch(':bedId')
+  @Returns(namedBedSchema)
   rename(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Param('bedId', idOf('Bed')) bedId: string,
-    @Body() body: unknown,
+    @Body({ schema: bedPatchSchema }) body: BedPatchParsed,
   ) {
-    const parsed = bedPatchSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', bedProblem(parsed.error.issues[0]));
-    }
-    return this.beds.renameBed(user.id, id, bedId, parsed.data);
+    return this.beds.renameBed(user.id, id, bedId, body);
   }
 
   @Delete(':bedId')
   @HttpCode(204)
+  @ApiNoContentResponse()
   remove(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -73,17 +81,19 @@ export class GardenBedsController {
   }
 
   @Post(':bedId/soil-tests')
+  @Returns(soilTestSchema, { status: 201 })
   recordSoilTest(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Param('bedId', idOf('Bed')) bedId: string,
-    @Body() body: unknown,
+    @Body({ schema: soilTestCreateSchema }) body: SoilTestCreateDto,
   ) {
-    return this.soilTests.record(user.id, id, { bedId }, parseSoilTest(body));
+    return this.soilTests.record(user.id, id, { bedId }, body);
   }
 
   /** Answers with the bed's latest test once this one is gone. */
   @Delete(':bedId/soil-tests/:testId')
+  @Returns(soilTestRemovedSchema)
   removeSoilTest(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -92,11 +102,4 @@ export class GardenBedsController {
   ) {
     return this.soilTests.remove(user.id, id, { bedId }, testId);
   }
-}
-
-/** What is wrong with a bed sent to create or rename: its name, or the field named. */
-export function bedProblem(issue: { path: PropertyKey[]; message: string } | undefined): string {
-  const field = issue?.path[0];
-  if (!issue || field === undefined || field === 'name') return 'Bed name is required';
-  return `Check the bed's ${String(field)}: ${issue.message}`;
 }

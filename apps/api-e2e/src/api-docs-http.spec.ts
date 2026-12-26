@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { API_ORIGIN, liveEnabled } from './live-http';
 
-/** The API's own description, served outside production (ADR 0059). */
+/** The API's own description, served with `API_DOCS=true`, as the e2e stack sets (ADR 0059). */
 describe.skipIf(!liveEnabled)('API docs', () => {
   test('the bundled API serves its OpenAPI spec, request bodies included', async () => {
     const res = await fetch(`${API_ORIGIN}/api/openapi.json`);

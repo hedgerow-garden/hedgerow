@@ -35,52 +35,67 @@ const ann: Recipient = {
   userId: 'ann',
   email: 'ann@example.com',
   emailDigest: true,
+  timeZone: 'UTC',
   push: [device('phone'), device('laptop')],
 };
+
+/** Midday UTC on a day: past the reminder hour for a member in UTC. */
+const noon = (day: string) => new Date(`${day}T12:00:00Z`);
+const options = { reminderHour: 7 };
 
 describe('ReminderDelivery', () => {
   it('sends one push and one email a day, and drops a device the browser has dropped', async () => {
     const { store, removed } = memoryStore([ann]);
     const pushed: string[] = [];
     const mailed: string[] = [];
-    const delivery = new ReminderDelivery(store, async () => due, {
-      push: {
-        send: async (sub) => {
-          pushed.push(sub.endpoint);
-          return sub.endpoint === 'laptop' ? 'gone' : 'sent';
+    const delivery = new ReminderDelivery(
+      store,
+      async () => due,
+      {
+        push: {
+          send: async (sub) => {
+            pushed.push(sub.endpoint);
+            return sub.endpoint === 'laptop' ? 'gone' : 'sent';
+          },
         },
+        email: { send: async (to, subject) => void mailed.push(`${to}: ${subject}`) },
       },
-      email: { send: async (to, subject) => void mailed.push(`${to}: ${subject}`) },
-    });
-    expect(await delivery.run('2026-06-01')).toEqual({ push: 1, email: 1 });
+      options,
+    );
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 1, email: 1 });
     expect(pushed).toEqual(['phone', 'laptop']);
     expect(removed).toEqual(['laptop']);
     expect(mailed).toEqual(['ann@example.com: Hedgerow: 1 task today']);
     // A second run the same day sends nothing; the next day sends again.
-    expect(await delivery.run('2026-06-01')).toEqual({ push: 0, email: 0 });
-    expect(await delivery.run('2026-06-02')).toEqual({ push: 1, email: 1 });
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 0, email: 0 });
+    expect(await delivery.run(noon('2026-06-02'))).toEqual({ push: 1, email: 1 });
   });
 
   it('gives the day back after a failed send, so a later run retries', async () => {
     const { store, claimed } = memoryStore([ann]);
     let fail = true;
-    const delivery = new ReminderDelivery(store, async () => due, {
-      push: {
-        send: async () => {
-          if (fail) throw new Error('offline');
-          return 'sent';
+    const delivery = new ReminderDelivery(
+      store,
+      async () => due,
+      {
+        push: {
+          send: async () => {
+            if (fail) throw new Error('offline');
+            return 'sent';
+          },
+        },
+        email: {
+          send: async () => {
+            if (fail) throw new Error('smtp down');
+          },
         },
       },
-      email: {
-        send: async () => {
-          if (fail) throw new Error('smtp down');
-        },
-      },
-    });
-    expect(await delivery.run('2026-06-01')).toEqual({ push: 0, email: 0 });
+      options,
+    );
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 0, email: 0 });
     expect(claimed.size).toBe(0);
     fail = false;
-    expect(await delivery.run('2026-06-01')).toEqual({ push: 1, email: 1 });
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 1, email: 1 });
   });
 
   it('skips channels without a sender, members without a channel, and days with nothing due', async () => {
@@ -88,6 +103,7 @@ describe('ReminderDelivery', () => {
       userId: 'bo',
       email: 'bo@example.com',
       emailDigest: false,
+      timeZone: 'UTC',
       push: [],
     };
     const { store, claimed } = memoryStore([ann, quiet]);
@@ -100,9 +116,9 @@ describe('ReminderDelivery', () => {
         return { tasks: [], gardens: [] };
       },
       { email: { send: async () => undefined } },
-      'https://garden.example',
+      { ...options, appUrl: 'https://garden.example' },
     );
-    expect(await emailOnly.run('2026-06-01')).toEqual({ push: 0, email: 0 });
+    expect(await emailOnly.run(noon('2026-06-01'))).toEqual({ push: 0, email: 0 });
     expect(asked).toBe(1);
     expect(claimed.size).toBe(0);
   });
@@ -117,8 +133,9 @@ describe('ReminderDelivery', () => {
         return due;
       },
       { email: { send: async () => undefined } },
+      options,
     );
-    expect(await delivery.run('2026-06-01')).toEqual({ push: 0, email: 1 });
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 0, email: 1 });
   });
 
   it('sends a frost warning on a day with no care due, in the member\u2019s units', async () => {
@@ -138,10 +155,43 @@ describe('ReminderDelivery', () => {
         },
       ],
     };
-    const delivery = new ReminderDelivery(store, async () => frostOnly, {
-      push: { send: async (_sub, payload) => (pushed.push(payload), 'sent') },
-    });
-    expect(await delivery.run('2026-11-17')).toEqual({ push: 1, email: 0 });
+    const delivery = new ReminderDelivery(
+      store,
+      async () => frostOnly,
+      {
+        push: { send: async (_sub, payload) => (pushed.push(payload), 'sent') },
+      },
+      options,
+    );
+    expect(await delivery.run(noon('2026-11-17'))).toEqual({ push: 1, email: 0 });
     expect(JSON.parse(pushed[0]!).notification.title).toBe('Frost likely Wed, Nov 18 (low -2 °C)');
+  });
+
+  it('sends each member at the reminder hour of their own day, for that day', async () => {
+    const auckland: Recipient = { ...ann, userId: 'kiri', timeZone: 'Pacific/Auckland' };
+    const losAngeles: Recipient = { ...ann, userId: 'lou', timeZone: 'America/Los_Angeles' };
+    const { store, claimed } = memoryStore([auckland, losAngeles]);
+    const delivery = new ReminderDelivery(
+      store,
+      async () => due,
+      { email: { send: async () => undefined } },
+      options,
+    );
+    // 19:00 UTC on 1 June is 07:00 on 2 June in Auckland, and 12:00 on 1 June in Los Angeles.
+    expect(await delivery.run(new Date('2026-06-01T19:00:00Z'))).toEqual({ push: 0, email: 2 });
+    expect([...claimed].sort()).toEqual(['kiri:email:2026-06-02', 'lou:email:2026-06-01']);
+  });
+
+  it('leaves a member before their reminder hour for a later run', async () => {
+    const { store } = memoryStore([{ ...ann, timeZone: 'America/Los_Angeles' }]);
+    const delivery = new ReminderDelivery(
+      store,
+      async () => due,
+      { email: { send: async () => undefined } },
+      options,
+    );
+    // 13:59 UTC is 06:59 in Los Angeles (summer time): not yet; 14:00 is 07:00.
+    expect(await delivery.run(new Date('2026-06-01T13:59:00Z'))).toEqual({ push: 0, email: 0 });
+    expect(await delivery.run(new Date('2026-06-01T14:00:00Z'))).toEqual({ push: 0, email: 1 });
   });
 });

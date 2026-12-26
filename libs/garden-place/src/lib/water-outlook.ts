@@ -1,5 +1,5 @@
 import { isWashingtonPoint } from './fixtures';
-import { shiftIsoDate } from './dates';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 import {
   OpenMeteoForecast,
   WATER_FORECAST_DAYS,
@@ -55,7 +55,7 @@ export class FixtureWaterOutlook implements WaterOutlook {
     const rainyToday = isWashingtonPoint(latitude, longitude);
     const days: Record<string, DayWater> = {};
     for (let i = -WATER_PAST_DAYS; i < WATER_FORECAST_DAYS; i++) {
-      days[shiftIsoDate(asOf, i)] = { et0Mm: 4, rainMm: rainyToday && i === 0 ? 5 : 0 };
+      days[addIsoDateDays(asOf, i)] = { et0Mm: 4, rainMm: rainyToday && i === 0 ? 5 : 0 };
     }
     return days;
   }

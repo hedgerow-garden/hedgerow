@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { planOutlineFrame, snapHalfFoot } from '@hedgerow/garden-layout';
 import {
@@ -10,7 +9,6 @@ import {
   lengthStep,
   lengthUnit,
 } from '@hedgerow/units';
-import { embedMapReachable, embedMapUrl } from '@hedgerow/garden-place/embed-map';
 import type {
   GardenSummaryDto,
   PlaceCandidateDto,
@@ -22,11 +20,13 @@ import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-da
 import { EmptyState, NoticeService } from '@hedgerow/web-shared-ui';
 import { nextTaskByGarden } from '@hedgerow/web-today-util';
 import { localIso } from '@hedgerow/web-shared-util';
+import { PlaceMap, type PlaceMapStatus } from './place-map';
+import { PlacePin } from './place-pin';
 import { RestoreBackup } from './restore-backup';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyState, RestoreBackup],
+  imports: [FormsModule, RouterLink, EmptyState, PlaceMap, PlacePin, RestoreBackup],
   template: `
     <h2>Properties</h2>
     @if (error()) {
@@ -83,14 +83,33 @@ import { RestoreBackup } from './restore-backup';
             {{ candidate.formattedAddress }}
           </button>
         }
-        @if (mapSrc(); as src) {
-          <iframe
-            class="garden-map"
-            style="width: 100%; height: 220px; border: 0"
-            [src]="src"
-            title="Garden map"
-            (error)="onMapError()"
-          ></iframe>
+        @if (pinning()) {
+          <og-place-pin (picked)="pinned($event)" (cancelled)="pinning.set(false)" />
+        } @else if (noPlace()) {
+          <p>
+            Without a location, the zone, frost dates, and weather cannot be looked up. Enter the
+            zone and frost dates on the property's page, or add a location there later.
+          </p>
+          <p>
+            <button type="button" class="btn btn-secondary" (click)="noPlace.set(false)">
+              Add a location after all
+            </button>
+          </p>
+        } @else if (!selected()) {
+          <p class="muted">Can't find your address?</p>
+          <p>
+            <button type="button" class="btn btn-secondary" (click)="startPin()">
+              Pin it on a map
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="skipPlace()">
+              Create it without a location
+            </button>
+          </p>
+        }
+        @if (selected(); as place) {
+          @if (!truncated()) {
+            <og-place-map [place]="place" (status)="onMapStatus($event)" />
+          }
         }
         @if (mapUnavailable()) {
           <p>The map is unavailable.</p>
@@ -108,7 +127,7 @@ import { RestoreBackup } from './restore-backup';
     @if (setUpId(); as id) {
       <section class="card stack" aria-labelledby="setup-heading">
         <h3 id="setup-heading">Next: set up your new property</h3>
-        <p>Check the climate its address gave it, pick a few easy crops, and add a first bed.</p>
+        <p>Check its climate, pick a few easy crops, and add a first bed.</p>
         <p>
           <button type="button" class="btn btn-primary" (click)="startSetup(id)">
             Start setup
@@ -187,9 +206,8 @@ import { RestoreBackup } from './restore-backup';
     }
   `,
 })
-export class GardenListPage implements OnInit, OnDestroy {
+export class GardenListPage implements OnInit {
   private readonly api = inject(GardensApiService);
-  private readonly sanitizer = inject(DomSanitizer);
   readonly notices = inject(NoticeService);
   private readonly router = inject(Router);
   /** The household's first property, just created: offer its guided setup. */
@@ -217,11 +235,14 @@ export class GardenListPage implements OnInit, OnDestroy {
   readonly candidates = signal<PlaceCandidateDto[]>([]);
   readonly truncated = signal(false);
   readonly selected = signal<PlaceCandidateDto | null>(null);
-  readonly mapSrc = signal<SafeResourceUrl | null>(null);
   readonly mapReady = signal(false);
   readonly mapFailed = signal(false);
   readonly lookingUp = signal(false);
   readonly lookupError = signal('');
+  /** The pin map is open, for an address the lookup cannot find. */
+  readonly pinning = signal(false);
+  /** The household chose to create the property without a location. */
+  readonly noPlace = signal(false);
   items = signal<GardenSummaryDto[]>([]);
   /** Each property's most urgent task from Today, for its card. */
   nextTasks = signal(new Map<string, TodayTaskDto>());
@@ -229,19 +250,34 @@ export class GardenListPage implements OnInit, OnDestroy {
   loading = signal(true);
   error = signal('');
   private loadGen = 0;
-  private mapGen = 0;
-  private mapWatch: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit() {
     void this.load();
   }
 
-  ngOnDestroy() {
-    this.clearMapWatch();
+  canCreate(): boolean {
+    if (this.noPlace()) return true;
+    return this.selected() != null && this.mapReady() && !this.mapFailed() && !this.truncated();
   }
 
-  canCreate(): boolean {
-    return this.selected() != null && this.mapReady() && !this.mapFailed() && !this.truncated();
+  startPin() {
+    this.lookupError.set('');
+    this.pinning.set(true);
+  }
+
+  /** A property with no location (#506): the household types its zone and frost dates. */
+  skipPlace() {
+    this.lookupError.set('');
+    this.candidates.set([]);
+    this.noPlace.set(true);
+  }
+
+  /** A pinned spot is confirmed the same way as a found address: on the map. */
+  pinned(place: PlaceCandidateDto) {
+    this.pinning.set(false);
+    this.candidates.set([]);
+    this.truncated.set(false);
+    this.choose(place);
   }
 
   mapUnavailable(): boolean {
@@ -250,6 +286,8 @@ export class GardenListPage implements OnInit, OnDestroy {
 
   async lookup() {
     this.lookupError.set('');
+    this.noPlace.set(false);
+    this.pinning.set(false);
     this.candidates.set([]);
     this.selected.set(null);
     this.truncated.set(false);
@@ -275,51 +313,17 @@ export class GardenListPage implements OnInit, OnDestroy {
   choose(candidate: PlaceCandidateDto) {
     this.selected.set(candidate);
     this.clearMap();
-    if (this.truncated()) return;
-    const url = embedMapUrl(candidate.latitude, candidate.longitude);
-    // Safe: embedMapUrl builds a fixed-origin URL from two numbers.
-    // eslint-disable-next-line sonarjs/no-angular-bypass-sanitization
-    this.mapSrc.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
-    this.watchMap(url);
   }
 
-  onMapError() {
-    this.clearMapWatch();
-    this.mapFailed.set(true);
-    this.mapReady.set(false);
+  /** The place map showed, or could not: a place is created only once its map has been seen. */
+  onMapStatus(status: PlaceMapStatus) {
+    this.mapReady.set(status === 'ready');
+    this.mapFailed.set(status === 'unavailable');
   }
 
   private clearMap() {
-    this.clearMapWatch();
-    this.mapSrc.set(null);
     this.mapReady.set(false);
     this.mapFailed.set(false);
-  }
-
-  /** ponytail: iframe load also fires when the embed is aborted, and the parent cannot read that document. A no-cors fetch is the failure signal. Upgrade path is a load event that only fires for a finished document. */
-  private watchMap(url: string) {
-    this.clearMapWatch();
-    const gen = this.mapGen;
-    this.mapWatch = setTimeout(() => {
-      if (gen === this.mapGen) this.onMapError();
-    }, 3000);
-    void embedMapReachable(url).then((ok) => {
-      if (gen !== this.mapGen) return;
-      if (!ok) {
-        this.onMapError();
-        return;
-      }
-      this.clearMapWatch();
-      this.mapFailed.set(false);
-      this.mapReady.set(true);
-    });
-  }
-
-  private clearMapWatch() {
-    this.mapGen++;
-    if (this.mapWatch == null) return;
-    clearTimeout(this.mapWatch);
-    this.mapWatch = null;
   }
 
   startSetup(id: string) {
@@ -371,8 +375,8 @@ export class GardenListPage implements OnInit, OnDestroy {
   }
 
   async create() {
-    const place = this.selected();
-    if (!place || !this.canCreate()) return;
+    const place = this.noPlace() ? null : this.selected();
+    if (!this.canCreate()) return;
     this.error.set('');
     const first = this.items().length === 0;
     await this.notices.run('create-garden', async () => {
@@ -382,7 +386,7 @@ export class GardenListPage implements OnInit, OnDestroy {
           notes: this.notes.trim() ? this.notes : null,
           lengthInches: gardenInches(this.lengthValue, this.sizeUnits),
           widthInches: gardenInches(this.widthValue, this.sizeUnits),
-          place,
+          ...(place ? { place } : {}),
         });
         this.name = '';
         this.notes = '';
@@ -390,6 +394,8 @@ export class GardenListPage implements OnInit, OnDestroy {
         this.candidates.set([]);
         this.selected.set(null);
         this.truncated.set(false);
+        this.noPlace.set(false);
+        this.pinning.set(false);
         this.clearMap();
         this.sizeUnits = this.units();
         this.lengthValue = lengthInput(240, this.sizeUnits);

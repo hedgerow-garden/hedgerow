@@ -1,4 +1,4 @@
-import { shiftIsoDate } from './dates';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 
 /** Days back the water balance reads, so a deficit can build since the last watering. */
 export const WATER_PAST_DAYS = 30;
@@ -62,8 +62,8 @@ export class OpenMeteoForecast {
       'et0_fao_evapotranspiration,rain_sum,temperature_2m_min,temperature_2m_max',
     );
     url.searchParams.set('timezone', 'auto');
-    url.searchParams.set('start_date', shiftIsoDate(asOf, -WATER_PAST_DAYS));
-    url.searchParams.set('end_date', shiftIsoDate(asOf, WATER_FORECAST_DAYS - 1));
+    url.searchParams.set('start_date', addIsoDateDays(asOf, -WATER_PAST_DAYS));
+    url.searchParams.set('end_date', addIsoDateDays(asOf, WATER_FORECAST_DAYS - 1));
     try {
       const response = await this.fetchFn(url, { signal: AbortSignal.timeout(3000) });
       if (!response.ok) return null;

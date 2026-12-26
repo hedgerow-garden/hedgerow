@@ -54,11 +54,13 @@ documented from the same schema.
    catch. A list is parsed item by item, so `@Returns` takes the item's
    schema with `isArray`. A route that answers nothing has
    `@ApiNoContentResponse()`.
-4. **The spec** is built by `@nestjs/swagger` from the routes. Outside
-   production the API serves it at `/api/openapi.json` and `/api/openapi.yaml`,
-   with Swagger UI at `/api/docs`. It is OpenAPI 3.0, which `@nestjs/swagger`
-   writes; every client and viewer reads it. A production API does not serve
-   it.
+4. **The spec** is built by `@nestjs/swagger` from the routes. It is
+   OpenAPI 3.0, which `@nestjs/swagger` writes; every client and viewer reads
+   it. With `API_DOCS=true`, which `nx serve api` and the e2e stack set, the
+   API serves it at `/api/openapi.json` and `/api/openapi.yaml`, with Swagger
+   UI at `/api/docs`. Without it the API serves none of them. It is off by
+   default, rather than off only when `NODE_ENV=production`, so an API
+   started some other way does not advertise its routes (#515).
 5. **A test keeps it complete.** `api-docs.spec.ts` builds the document from
    the app and fails when a route has no answer schema, or a body or query is
    read without one, outside a list of controllers not yet converted. The list

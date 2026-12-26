@@ -14,7 +14,7 @@ import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { starterCrops } from '@hedgerow/web-gardens-util';
 
 /**
- * A new property's first run: the climate its address gave it, a few easy
+ * A new property's first run: the climate its place gave it, a few easy
  * crops for its calendar, and a first bed. Every step can be skipped.
  */
 @Component({
@@ -46,6 +46,14 @@ import { starterCrops } from '@hedgerow/web-gardens-util';
 
       <section class="welcome-step" aria-labelledby="climate-step">
         <h3 id="climate-step">1. Your climate</h3>
+        @if (!g.place) {
+          <p>
+            This property has no location, so its climate could not be looked up.
+            <a [routerLink]="['/gardens', g.id, 'configure']" fragment="climate"
+              >Enter its zone and frost dates</a
+            >, or pin it on a map there.
+          </p>
+        }
         @if (g.hardinessZone != null) {
           <p>Hardiness zone {{ g.hardinessZone }}.</p>
         }
@@ -56,14 +64,16 @@ import { starterCrops } from '@hedgerow/web-gardens-util';
           </p>
         } @else if (g.frostFree) {
           <p>It rarely frosts here, so sowing times follow the monthly temperatures.</p>
-        } @else {
+        } @else if (g.place) {
           <p>No frost dates were found for this address.</p>
         }
-        <p class="muted">
-          From 30 years of weather at the address.
-          <a [routerLink]="['/gardens', g.id, 'configure']" fragment="climate">Change them</a> if
-          your garden differs.
-        </p>
+        @if (g.place) {
+          <p class="muted">
+            From 30 years of weather at the address.
+            <a [routerLink]="['/gardens', g.id, 'configure']" fragment="climate">Change them</a> if
+            your garden differs.
+          </p>
+        }
       </section>
 
       <section class="welcome-step" aria-labelledby="crops-step">

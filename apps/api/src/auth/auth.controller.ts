@@ -10,12 +10,19 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 import { AuthService, FailureLimiter, type AuthUser } from '@hedgerow/auth';
 import {
   authLoginSchema,
   authRegisterSchema,
+  passwordResetOptionsSchema,
   passwordResetRequestSchema,
   passwordResetSchema,
+  sessionSchema,
+  type AuthLogin,
+  type AuthRegister,
+  type PasswordReset,
+  type PasswordResetRequest,
 } from '@hedgerow/shared-types';
 import type { EmailSender } from '@hedgerow/reminder-delivery';
 import { domainError } from '@hedgerow/gardens';
@@ -25,6 +32,7 @@ import { resetEmail, resetLink } from './password-reset';
 import { CurrentUser, SessionGuard } from './session.guard';
 import { accountRef, securityEvent } from '../common/security-log';
 import { sessionCookieOptions } from './session-cookie';
+import { Returns } from '../common/returns';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -50,15 +58,12 @@ export class AuthController {
   }
 
   @Post('register')
-  async register(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
-    const parsed = authRegisterSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError(
-        'VALIDATION_ERROR',
-        parsed.error.issues[0]?.message ?? 'Invalid credentials',
-      );
-    }
-    const { email, password, displayName } = parsed.data;
+  @Returns(sessionSchema, { status: 201 })
+  async register(
+    @Body({ schema: authRegisterSchema }) body: AuthRegister,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { email, password, displayName } = body;
     const ip = `ip:${clientIp(res)}`;
     throwIfLimited(this.byIp.retryAfterMs(ip), 'sign_up', { ip: clientIp(res) });
     let user: AuthUser;
@@ -77,23 +82,20 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(200)
-  async login(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
-    const parsed = authLoginSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError(
-        'VALIDATION_ERROR',
-        parsed.error.issues[0]?.message ?? 'Invalid credentials',
-      );
-    }
-    const email = `email:${parsed.data.email.trim().toLowerCase()}`;
+  @Returns(sessionSchema)
+  async login(
+    @Body({ schema: authLoginSchema }) body: AuthLogin,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const email = `email:${body.email.trim().toLowerCase()}`;
     const ip = `ip:${clientIp(res)}`;
-    const who = { account: accountRef(parsed.data.email), ip: clientIp(res) };
+    const who = { account: accountRef(body.email), ip: clientIp(res) };
     throwIfLimited(
       Math.max(this.byEmail.retryAfterMs(email), this.byIp.retryAfterMs(ip)),
       'sign_in',
       who,
     );
-    const result = await this.auth.login(parsed.data.email, parsed.data.password);
+    const result = await this.auth.login(body.email, body.password);
     if (!result) {
       securityEvent('sign_in_failed', who, 'warn');
       this.byEmail.fail(email);
@@ -110,6 +112,7 @@ export class AuthController {
 
   /** Whether "Forgot password?" can email a link on this server. */
   @Get('password-reset')
+  @Returns(passwordResetOptionsSchema)
   resetOptions() {
     return { byEmail: this.resetMail !== null };
   }
@@ -120,16 +123,19 @@ export class AuthController {
    */
   @Post('password-reset')
   @HttpCode(204)
-  async requestReset(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
-    const parsed = passwordResetRequestSchema.safeParse(body);
-    if (!parsed.success) throw domainError('VALIDATION_ERROR', 'Enter your email address');
+  @ApiNoContentResponse()
+  async requestReset(
+    @Body({ schema: passwordResetRequestSchema })
+    body: PasswordResetRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const mail = this.resetMail;
     if (!mail) {
       throw domainError('NOT_FOUND', 'Password reset by email is not set up on this server');
     }
-    const email = `email:${parsed.data.email.trim().toLowerCase()}`;
+    const email = `email:${body.email.trim().toLowerCase()}`;
     const ip = `ip:${clientIp(res)}`;
-    const who = { account: accountRef(parsed.data.email), ip: clientIp(res) };
+    const who = { account: accountRef(body.email), ip: clientIp(res) };
     throwIfLimited(
       Math.max(this.resetsByEmail.retryAfterMs(email), this.byIp.retryAfterMs(ip)),
       'password_reset_request',
@@ -139,7 +145,7 @@ export class AuthController {
     securityEvent('password_reset_requested', who);
     this.resetsByEmail.fail(email);
     this.byIp.fail(ip);
-    const reset = await this.auth.createPasswordReset(parsed.data.email);
+    const reset = await this.auth.createPasswordReset(body.email);
     if (!reset) return;
     const { subject, text } = resetEmail(resetLink(this.appUrl, reset.token));
     void mail.send(reset.email, subject, text).catch((err: unknown) => {
@@ -152,14 +158,14 @@ export class AuthController {
   /** Set a new password from a reset link; every session of the account ends. */
   @Post('password-reset/confirm')
   @HttpCode(204)
-  async confirmReset(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
-    const parsed = passwordResetSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid request');
-    }
+  @ApiNoContentResponse()
+  async confirmReset(
+    @Body({ schema: passwordResetSchema }) body: PasswordReset,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const ip = `ip:${clientIp(res)}`;
     throwIfLimited(this.byIp.retryAfterMs(ip), 'password_reset', { ip: clientIp(res) });
-    if (!(await this.auth.resetPassword(parsed.data.token, parsed.data.password))) {
+    if (!(await this.auth.resetPassword(body.token, body.password))) {
       securityEvent('password_reset_failed', { ip: clientIp(res) }, 'warn');
       this.byIp.fail(ip);
       throw domainError(
@@ -173,6 +179,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(204)
+  @ApiNoContentResponse()
   @UseGuards(SessionGuard)
   async logout(@Res({ passthrough: true }) res: Response, @CurrentUser() _user: AuthUser) {
     const token = (res.req as { cookies?: { og_session?: string } }).cookies?.og_session;

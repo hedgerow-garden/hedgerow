@@ -113,4 +113,14 @@ describe('GardenWelcomePage', () => {
     await settled(fixture);
     expect(text()).toContain('Bed 1 is on the plan.');
   });
+
+  it('says a property with no location has its climate typed in (#506)', async () => {
+    const view = await render(
+      garden({ place: null, hardinessZone: null, lastFrost: null, firstFrost: null }),
+    );
+    const text = view.el.textContent.replace(/\s+/g, ' ');
+    expect(text).toContain('This property has no location, so its climate could not be looked up.');
+    expect(text).not.toContain('No frost dates were found for this address.');
+    expect(text).not.toContain('From 30 years of weather at the address.');
+  });
 });

@@ -9,36 +9,10 @@ import { AppModule } from './app.module';
 import { apiDocument } from './api-docs';
 
 /**
- * Controllers whose answers have no schema yet. Each later pull request of
- * #408 converts a few areas and takes their controllers off this list; the
- * test fails while a listed controller is already fully described, so the
- * list only shrinks.
+ * Bodies a service parses itself, documented with `@ApiBody`. A restore
+ * answers with where a backup is damaged, which the validation pipe cannot.
  */
-const NOT_YET_DESCRIBED = new Set([
-  'AccountController',
-  'AuthController',
-  'CalendarFeedController',
-  'FavoritesController',
-  'GardenAreasController',
-  'GardenBedsController',
-  'GardenCalendarController',
-  'GardenCalendarFeedController',
-  'GardenExportController',
-  'GardenHarvestsController',
-  'GardenLayoutController',
-  'GardenMembersController',
-  'GardenPlantingsController',
-  'GardenRemindersController',
-  'GardenRestoreController',
-  'GardenSeasonController',
-  'GardenTransplantsController',
-  'GardensController',
-  'HealthController',
-  'NotificationsController',
-  'PipelineRunsController',
-  'PlacesController',
-  'PlantsController',
-]);
+const PARSED_BY_SERVICE = new Set(['GardenRestoreController.restore']);
 
 interface Operation {
   controller: string;
@@ -104,26 +78,16 @@ function isDescribed(op: Operation): boolean {
 }
 
 describe('the OpenAPI document', () => {
-  it('describes the answer of every route outside the controllers not yet converted', () => {
-    const undescribed = operations
-      .filter((op) => !NOT_YET_DESCRIBED.has(op.controller) && !isDescribed(op))
-      .map((op) => op.route);
+  it('describes the answer of every route', () => {
+    const undescribed = operations.filter((op) => !isDescribed(op)).map((op) => op.route);
     expect(undescribed).toEqual([]);
   });
 
-  it('parses every body and query with a schema outside the controllers not yet converted', () => {
+  it('parses every body and query with a schema', () => {
     const unparsed = unparsedInputs
-      .filter(({ controller }) => !NOT_YET_DESCRIBED.has(controller))
-      .map(({ controller, handler }) => `${controller}.${handler}`);
+      .map(({ controller, handler }) => `${controller}.${handler}`)
+      .filter((name) => !PARSED_BY_SERVICE.has(name));
     expect(unparsed).toEqual([]);
-  });
-
-  it('lists only controllers that still have a route to describe', () => {
-    const stillPending = new Set([
-      ...operations.filter((op) => !isDescribed(op)).map((op) => op.controller),
-      ...unparsedInputs.map(({ controller }) => controller),
-    ]);
-    expect([...NOT_YET_DESCRIBED].filter((name) => !stillPending.has(name))).toEqual([]);
   });
 
   it('documents a body from the schema that checks it, and a list answer as an array', () => {
@@ -132,5 +96,24 @@ describe('the OpenAPI document', () => {
     const list = document.paths['/api/gardens/{id}/pest-sightings']?.get?.responses['200'];
     expect(JSON.stringify(list)).toMatch(/"type":"array".*PestSighting/);
     expect(document.components?.schemas).toHaveProperty('PestSighting');
+  });
+
+  it('documents each field of a query schema as a parameter', () => {
+    const params = document.paths['/api/plants']?.get?.parameters as { name: string }[];
+    expect(params.map((param) => param.name)).toEqual(
+      expect.arrayContaining(['q', 'zone', 'sowNowFor', 'page', 'pageSize']),
+    );
+  });
+
+  it('documents an optional body as optional, with its schema', () => {
+    const body = document.paths['/api/favorites/{plantId}']?.put?.requestBody;
+    expect(body).toMatchObject({ required: false });
+    expect(JSON.stringify(body)).toContain('FavoriteMutation');
+  });
+
+  it('documents a body parsed by its service with a schema the document defines', () => {
+    const restore = document.paths['/api/gardens/restore']?.post;
+    expect(JSON.stringify(restore?.requestBody)).toContain('#/components/schemas/PropertyBackup');
+    expect(document.components?.schemas).toHaveProperty('PropertyBackup');
   });
 });

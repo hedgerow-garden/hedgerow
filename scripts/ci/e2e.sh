@@ -187,7 +187,8 @@ ensure_port_free 4200
 
 # Run the API from the same esbuild bundle the Docker image ships.
 node scripts/docker/build-api.mjs >/dev/null
-API_ENV=(PORT=3000)
+# API_DOCS: api-docs-http.spec.ts reads the docs; an API serves them only when asked.
+API_ENV=(PORT=3000 API_DOCS=true)
 API_NODE_ARGS=(--enable-source-maps)
 if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   # Record which API code the live HTTP and Playwright suites exercise.
@@ -227,17 +228,33 @@ PW_STATUS=0
 # shards by test order, and the later specs are the lighter ones.
 PW_ARGS=()
 if [[ -n "${E2E_SHARD:-}" ]]; then
-  PW_ARGS=(-- "--shard=${E2E_SHARD}")
+  PW_ARGS=("--shard=${E2E_SHARD}")
 fi
 if [[ -z "${E2E_SHARD:-}" || "${E2E_SHARD%/*}" == "${E2E_SHARD#*/}" ]]; then
   E2E_LIVE=1 npx nx test api-e2e --skip-nx-cache --output-style=static || LIVE_STATUS=$?
-  # These disturb the other live specs (one kills the API's database
-  # connections, one starts and stops a second API), so they run alone after them.
-  E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.mts --no-file-parallelism \
-    apps/api-e2e/src/db-reconnect-http.spec.ts apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
+  # These disturb the other live specs (they start and stop a second API and
+  # kill the API's database connections), so they run alone after them.
+  E2E_LIVE=1 E2E_ALONE=1 npx vitest run --config vitest.config.mts \
+    apps/api-e2e/src/api-process.spec.ts || LIVE_STATUS=$?
 fi
 # ${a[@]+...}: an empty array is "unbound" under set -u in macOS bash 3.2.
-npx nx e2e web-e2e --output-style=static ${PW_ARGS[@]+"${PW_ARGS[@]}"} || PW_STATUS=$?
+npx nx e2e web-e2e --output-style=static -- ${PW_ARGS[@]+"${PW_ARGS[@]}"} --project=chromium ||
+  PW_STATUS=$?
+# The timing specs, after the others and one at a time, so they time the page
+# rather than the browsers beside it (playwright.config.ts, project "load"). A
+# shard may hold none of them.
+PW_REPORT_DIR=playwright-report/load npx nx e2e web-e2e --output-style=static -- \
+  ${PW_ARGS[@]+"${PW_ARGS[@]}"} --project=load --pass-with-no-tests || PW_STATUS=$?
+# Burn-in: the browser specs a change adds or edits (E2E_BURN_IN, separated by
+# spaces; CI sets it on one shard of a pull request) run five more times, so a
+# test that passes only sometimes fails before it merges (AGENTS.md).
+BURN_STATUS=0
+if [[ -n "${E2E_BURN_IN:-}" ]]; then
+  read -r -a BURN_SPECS <<<"${E2E_BURN_IN}"
+  echo "Burn-in, 5 runs each: ${BURN_SPECS[*]}"
+  npx playwright test --config=apps/web-e2e/playwright.config.ts --repeat-each=5 \
+    "${BURN_SPECS[@]}" || BURN_STATUS=$?
+fi
 if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   # Stop the API cleanly so Node writes its coverage, then map it and the
   # browser's to the sources (the web server is still up to serve source maps).
@@ -247,8 +264,8 @@ if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
   node scripts/ci/coverage-e2e.mjs coverage/e2e/v8 coverage/e2e/coverage-final.json \
     "${E2E_WEB_COVERAGE_DIR}" || true
 fi
-if [[ "${LIVE_STATUS}" -ne 0 || "${PW_STATUS}" -ne 0 ]]; then
+if [[ "${LIVE_STATUS}" -ne 0 || "${PW_STATUS}" -ne 0 || "${BURN_STATUS}" -ne 0 ]]; then
   show_api_log
-  echo "e2e failed (live HTTP=${LIVE_STATUS} playwright=${PW_STATUS})"
+  echo "e2e failed (live HTTP=${LIVE_STATUS} playwright=${PW_STATUS} burn-in=${BURN_STATUS})"
   exit 1
 fi

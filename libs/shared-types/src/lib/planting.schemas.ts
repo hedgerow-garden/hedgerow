@@ -1,19 +1,26 @@
 import { z } from 'zod';
 import { isIsoDate } from './dates';
-import { AREA_KINDS } from './placement';
 
 /** A real calendar day as YYYY-MM-DD (2026-02-30 is refused). */
-export const isoDate = z.string().refine(isIsoDate, 'Date must be YYYY-MM-DD');
+export const isoDate = z
+  .string({ error: 'Date must be YYYY-MM-DD' })
+  .refine(isIsoDate, 'Date must be YYYY-MM-DD');
 
 const optionalIsoDate = isoDate.nullable().optional();
 
-const inch = z.number().int();
-
 export const startMethodSchema = z.enum(['direct_seed', 'transplant']);
 
+const listQueryProblem = 'Invalid list query';
+
+/** A page of a property's plantings. */
 export const plantingListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(500).default(200),
+  page: z.coerce.number(listQueryProblem).int(listQueryProblem).min(1, listQueryProblem).default(1),
+  pageSize: z.coerce
+    .number(listQueryProblem)
+    .int(listQueryProblem)
+    .min(1, listQueryProblem)
+    .max(500, listQueryProblem)
+    .default(200),
 });
 
 export const plantingCreateSchema = z
@@ -53,7 +60,8 @@ export const plantingCreateSchema = z
         path: ['indoorStartedOn'],
       });
     }
-  });
+  })
+  .meta({ id: 'PlantingCreate', description: 'A new planting.' });
 
 /**
  * Log a harvest: the day, and optionally its weight in grams and a count.
@@ -66,7 +74,8 @@ export const harvestLogSchema = z
     grams: z.number().int().min(0).max(10_000_000).nullable().optional(),
     count: z.number().int().min(0).max(100_000).nullable().optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'HarvestLog', description: 'A harvest to log.' });
 
 /** The most sowings one series adds (half a year, sowing weekly). */
 export const MAX_SUCCESSION_SOWINGS = 26;
@@ -81,7 +90,8 @@ export const plantingRepeatSchema = z
       .max(12, 'Repeat at most every 12 weeks'),
     until: isoDate,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'PlantingRepeat', description: 'Sow it again every few weeks until a date.' });
 
 const photoField = z
   .string()
@@ -92,100 +102,36 @@ const photoField = z
     error: 'Photo must be an image',
   });
 
-export const plantingPatchSchema = z.object({
-  plantId: z.uuid().optional(),
-  plannedOn: optionalIsoDate,
-  plantedOn: optionalIsoDate,
-  harvestedOn: optionalIsoDate,
-  bedId: z.uuid().nullable().optional(),
-  trayId: z.uuid().nullable().optional(),
-  clientMutationId: z.string().min(1).max(128).optional(),
-  life: z.enum(['annual', 'perennial', 'tree']).optional(),
-  note: z.string().trim().max(2000).nullable().optional(),
-  photo: photoField,
-  plantedYear: z.number().int().min(1900).max(2500).nullable().optional(),
-  rootstock: z.string().trim().max(120).nullable().optional(),
-  yearsToFruit: z.number().int().min(0).max(100).nullable().optional(),
-  spacingFeet: z.number().int().min(1).max(200).nullable().optional(),
-});
-
-export const bedCreateSchema = z.object({
-  id: z.uuid().optional(),
-  name: z.string(),
-  lengthInches: inch.min(1, 'Bed length and width must be at least 1 inch'),
-  widthInches: inch.min(1, 'Bed length and width must be at least 1 inch'),
-  originXInches: inch.optional(),
-  originYInches: inch.optional(),
-  site: z.enum(['raised', 'in_ground']).optional(),
-  station: z.enum(['tree', 'berry']).optional(),
-  mulch: z
-    .enum(['none', 'wood_chips', 'straw', 'leaves', 'compost', 'paper', 'plastic'])
-    .optional(),
-  areaId: z.uuid().optional(),
-});
-
-export const bedPatchSchema = z.object({
-  name: z.string(),
-  areaId: z.uuid().optional(),
-  sun: z.enum(['full', 'part', 'shade']).nullable().optional(),
-  site: z.enum(['raised', 'in_ground']).optional(),
-  mulch: z
-    .enum(['none', 'wood_chips', 'straw', 'leaves', 'compost', 'paper', 'plastic'])
-    .optional(),
-});
-
-const nutrientLevel = z.enum(['low', 'medium', 'high']).nullable().default(null);
-
-export const soilTestCreateSchema = z
+export const plantingPatchSchema = z
   .object({
-    testedOn: isoDate,
-    lab: z.string().trim().max(120).nullable().default(null),
-    ph: z.number().min(0).max(14).nullable().default(null),
-    organicMatterPct: z.number().min(0).max(100).nullable().default(null),
-    nitrogen: nutrientLevel,
-    phosphorus: nutrientLevel,
-    potassium: nutrientLevel,
-    recommendations: z.string().trim().max(4000).nullable().default(null),
+    plantId: z.uuid().optional(),
+    plannedOn: optionalIsoDate,
+    plantedOn: optionalIsoDate,
+    harvestedOn: optionalIsoDate,
+    bedId: z.uuid().nullable().optional(),
+    trayId: z.uuid().nullable().optional(),
+    clientMutationId: z.string().min(1).max(128).optional(),
+    life: z.enum(['annual', 'perennial', 'tree']).optional(),
+    note: z.string().trim().max(2000).nullable().optional(),
+    photo: photoField,
+    plantedYear: z.number().int().min(1900).max(2500).nullable().optional(),
+    rootstock: z.string().trim().max(120).nullable().optional(),
+    yearsToFruit: z.number().int().min(0).max(100).nullable().optional(),
+    spacingFeet: z.number().int().min(1).max(200).nullable().optional(),
   })
-  .refine(
-    (test) =>
-      test.ph !== null ||
-      test.organicMatterPct !== null ||
-      test.nitrogen !== null ||
-      test.phosphorus !== null ||
-      test.potassium !== null ||
-      Boolean(test.recommendations),
-    'Enter at least one result from the test',
-  );
+  .meta({ id: 'PlantingPatch', description: 'A change to a planting.' });
 
-export const areaCreateSchema = z.object({
-  kind: z.enum(AREA_KINDS),
-});
-
-export const areaPatchSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Area name is required')
-    .max(120, 'Area name must be at most 120 characters'),
-});
-
-export const trayCreateSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-});
-
-export const companionPairSchema = z.object({
-  plantId: z.uuid(),
-  otherPlantId: z.uuid(),
-  kind: z.enum(['helps', 'hinders', 'pollinates']),
-  reason: z.string().trim().min(1).max(280),
-});
+export const companionPairSchema = z
+  .object({
+    plantId: z.uuid(),
+    otherPlantId: z.uuid(),
+    kind: z.enum(['helps', 'hinders', 'pollinates']),
+    reason: z.string().trim().min(1).max(280),
+  })
+  .meta({ id: 'CompanionPairBody', description: 'A companion pair a household adds.' });
 
 export type CompanionPairParsed = z.infer<typeof companionPairSchema>;
 
 export type PlantingCreateParsed = z.infer<typeof plantingCreateSchema>;
 export type PlantingPatchParsed = z.infer<typeof plantingPatchSchema>;
-export type BedCreateParsed = z.infer<typeof bedCreateSchema>;
-export type SoilTestCreateParsed = z.infer<typeof soilTestCreateSchema>;
-export type BedPatchParsed = z.infer<typeof bedPatchSchema>;
 export type PlantingListQueryParsed = z.infer<typeof plantingListQuerySchema>;

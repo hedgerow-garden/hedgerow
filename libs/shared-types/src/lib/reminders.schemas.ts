@@ -1,41 +1,50 @@
 import { z } from 'zod';
 import { isoDate } from './planting.schemas';
 
-const uuid = z.uuid();
+/** What a care task asks for. */
+export const careKindSchema = z
+  .enum(['water', 'fertilize', 'harvest', 'sow', 'scout'], { error: 'Care kind is required' })
+  .meta({ id: 'CareKind' });
 
-export const careKindSchema = z.enum(['water', 'fertilize', 'harvest', 'sow', 'scout']);
-
-export const reminderMutationSchema = z.object({
-  plantingId: uuid,
-  kind: careKindSchema,
-  dueOn: isoDate,
-  /**
-   * The member's today, for a done Sow task: the planting was planted on it.
-   *
-   * @see ADR 0040
-   */
-  doneOn: isoDate.optional(),
-});
+/** A task to complete, undo, or dismiss. */
+export const reminderMutationSchema = z
+  .object({
+    plantingId: z.uuid({ error: 'A planting or bed is required' }),
+    kind: careKindSchema,
+    dueOn: isoDate,
+    /**
+     * The member's today, for a done Sow task: the planting was planted on it.
+     *
+     * @see ADR 0040
+     */
+    doneOn: isoDate.optional(),
+  })
+  .meta({ id: 'ReminderMutation', description: 'A task to complete, undo, or dismiss.' });
 
 /** A dataset pest id, such as `colorado-potato-beetle`. */
-export const pestMutationSchema = z.object({
-  pestId: z
-    .string()
-    .max(80)
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-});
+const pestIdRequired = 'A pest id is required';
 
-export const asOfQuerySchema = z.object({
-  asOf: isoDate,
-});
+/** A dataset pest id, such as `colorado-potato-beetle`. */
+export const pestMutationSchema = z
+  .object({
+    pestId: z
+      .string({ error: pestIdRequired })
+      .max(80, pestIdRequired)
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, pestIdRequired),
+  })
+  .meta({ id: 'PestMutation', description: 'A pest to mark not a problem, or a problem again.' });
+
+/** The member's today, `?asOf=YYYY-MM-DD`. */
+export const asOfQuerySchema = z.object({ asOf: isoDate });
 
 // A push service URL and the browser's keys (base64url). Bounded so a client
 // cannot store arbitrary amounts of data.
+const invalidSubscription = 'Invalid push subscription';
 const base64url = z
-  .string()
-  .min(1)
-  .max(256)
-  .regex(/^[A-Za-z0-9_-]+=*$/);
+  .string({ error: invalidSubscription })
+  .min(1, invalidSubscription)
+  .max(256, invalidSubscription)
+  .regex(/^[A-Za-z0-9_-]+=*$/, invalidSubscription);
 
 /**
  * The browsers' push services. The server sends to the endpoint a browser
@@ -68,13 +77,56 @@ export function isPushServiceUrl(value: string): boolean {
   }
 }
 
-export const pushSubscriptionSchema = z.object({
-  endpoint: z.string().max(2048).refine(isPushServiceUrl, 'Not a browser push service'),
-  keys: z.object({ p256dh: base64url, auth: base64url }),
-});
+/** A browser's push subscription. */
+export const pushSubscriptionSchema = z
+  .object({
+    endpoint: z
+      .string({ error: invalidSubscription })
+      .max(2048, invalidSubscription)
+      .refine(isPushServiceUrl, 'Not a browser push service'),
+    keys: z.object({ p256dh: base64url, auth: base64url }, { error: invalidSubscription }),
+  })
+  .meta({ id: 'PushSubscription', description: "A browser's push subscription." });
 
-export const pushUnsubscribeSchema = z.object({
-  endpoint: z.url().max(2048),
-});
+/** The push subscription to remove. */
+export const pushUnsubscribeSchema = z
+  .object({ endpoint: z.url({ error: invalidSubscription }).max(2048, invalidSubscription) })
+  .meta({ id: 'PushUnsubscribe', description: 'The push subscription to remove.' });
 
-export const emailDigestSchema = z.object({ enabled: z.boolean() });
+/** Email reminders on or off. */
+export const emailDigestSchema = z
+  .object({ enabled: z.boolean({ error: 'Choose on or off' }) })
+  .meta({ id: 'EmailDigest', description: 'Email reminders on or off.' });
+
+/**
+ * Whether this runtime knows a time zone by its IANA name, such as
+ * `Europe/London`. Browsers and Node share the same tz database (ICU).
+ */
+export function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const unknownTimeZone = 'Choose a time zone from the list';
+
+/** The member's time zone for reminders (ADR 0061). */
+export const timeZoneSchema = z
+  .object(
+    {
+      timeZone: z
+        .string({ error: unknownTimeZone })
+        .max(64, unknownTimeZone)
+        .refine(isTimeZone, unknownTimeZone),
+    },
+    { error: unknownTimeZone },
+  )
+  .meta({ id: 'TimeZoneBody', description: "The member's time zone, by its IANA name." });
+
+/** A task to complete, undo, or dismiss, as parsed. */
+export type ReminderMutation = z.infer<typeof reminderMutationSchema>;
+/** The member's today, as parsed. */
+export type AsOfQuery = z.infer<typeof asOfQuerySchema>;

@@ -11,7 +11,15 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService, FailureLimiter, type AuthUser } from '@hedgerow/auth';
-import { changePasswordSchema, deleteAccountSchema, unitsSchema } from '@hedgerow/shared-types';
+import { ApiNoContentResponse } from '@nestjs/swagger';
+import {
+  changePasswordSchema,
+  deleteAccountSchema,
+  unitsSchema,
+  type ChangePassword,
+  type DeleteAccount,
+  type Units,
+} from '@hedgerow/shared-types';
 import { domainError } from '@hedgerow/gardens';
 import { clearSessionCookie, throwIfLimited } from './auth.controller';
 import { securityEvent } from '../common/security-log';
@@ -30,23 +38,26 @@ export class AccountController {
 
   @Put('units')
   @HttpCode(204)
-  async setUnits(@CurrentUser() user: AuthUser, @Body() body: unknown) {
-    const parsed = unitsSchema.safeParse(body);
-    if (!parsed.success) throw domainError('VALIDATION_ERROR', 'Units must be imperial or metric');
-    await this.auth.setUnits(user.id, parsed.data.units);
+  @ApiNoContentResponse()
+  async setUnits(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: unitsSchema }) body: { units: Units },
+  ) {
+    await this.auth.setUnits(user.id, body.units);
   }
 
   /** Change the password; every other session is signed out. */
   @Put('password')
   @HttpCode(204)
-  async changePassword(@CurrentUser() user: AuthUser, @Body() body: unknown, @Req() req: Request) {
-    const parsed = changePasswordSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid password');
-    }
+  @ApiNoContentResponse()
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: changePasswordSchema }) body: ChangePassword,
+    @Req() req: Request,
+  ) {
     throwIfLimited(this.wrongPassword.retryAfterMs(user.id), 'password_change', { user: user.id });
     const token = (req as { cookies?: { og_session?: string } }).cookies?.og_session ?? '';
-    const { currentPassword, newPassword } = parsed.data;
+    const { currentPassword, newPassword } = body;
     if (!(await this.auth.changePassword(user.id, currentPassword, newPassword, token))) {
       this.wrongPassword.fail(user.id);
       securityEvent('password_change_failed', { user: user.id }, 'warn');
@@ -63,15 +74,14 @@ export class AccountController {
    */
   @Delete()
   @HttpCode(204)
+  @ApiNoContentResponse()
   async deleteAccount(
     @CurrentUser() user: AuthUser,
-    @Body() body: unknown,
+    @Body({ schema: deleteAccountSchema }) body: DeleteAccount,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const parsed = deleteAccountSchema.safeParse(body);
-    if (!parsed.success) throw domainError('VALIDATION_ERROR', 'Enter your password');
     throwIfLimited(this.wrongPassword.retryAfterMs(user.id), 'account_delete', { user: user.id });
-    const result = await this.auth.deleteAccount(user.id, parsed.data.password);
+    const result = await this.auth.deleteAccount(user.id, body.password);
     if (result.deleted) {
       this.wrongPassword.clear(user.id);
       securityEvent('account_deleted', { user: user.id });

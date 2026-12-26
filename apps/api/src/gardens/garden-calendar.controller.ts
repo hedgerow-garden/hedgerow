@@ -11,17 +11,25 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthUser } from '@hedgerow/auth';
-import { domainError, type CalendarService } from '@hedgerow/planting-calendar';
+import type { CalendarService } from '@hedgerow/planting-calendar';
 import { type AppDatabase } from '@hedgerow/database';
-import { calendarAddSchema, calendarListQuerySchema } from '@hedgerow/shared-types';
+import {
+  calendarAddSchema,
+  calendarListQuerySchema,
+  calendarSchema,
+  type CalendarAddParsed,
+  type CalendarListQueryParsed,
+} from '@hedgerow/shared-types';
 import { openCalendarService } from './calendar-service.factory';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
 import { season } from './season-query';
 import { idOf } from '../common/ids';
+import { Returns } from '../common/returns';
 
 @Controller('gardens/:id/calendar')
 @UseGuards(SessionGuard, GardenMembershipGuard)
@@ -33,50 +41,41 @@ export class GardenCalendarController {
   }
 
   @Get()
+  @Returns(calendarSchema)
   list(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Query('page') pageRaw?: string,
-    @Query('pageSize') pageSizeRaw?: string,
+    @Query({ schema: calendarListQuerySchema }) query: CalendarListQueryParsed,
     @Query('season') seasonRaw?: string,
   ) {
-    const parsed = calendarListQuerySchema.safeParse({ page: pageRaw, pageSize: pageSizeRaw });
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', 'Invalid list query');
-    }
     return this.calendar.list(
       user.id,
       id,
-      parsed.data.page,
-      parsed.data.pageSize,
+      query.page,
+      query.pageSize,
       new Date(),
       season(seasonRaw),
     );
   }
 
+  /** 201 when the crop is new to the calendar; 200 when it was already there. */
   @Post()
+  @Returns(calendarSchema, { status: 201 })
+  @ApiOkResponse({ standardSchema: calendarSchema })
   async add(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body() body: unknown,
+    @Body({ schema: calendarAddSchema }) body: CalendarAddParsed,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const parsed = calendarAddSchema.safeParse(body);
-    if (!parsed.success) {
-      throw domainError('VALIDATION_ERROR', 'Plant is required');
-    }
-    const result = await this.calendar.add(
-      user.id,
-      id,
-      parsed.data.plantId,
-      parsed.data.seasonYear,
-    );
+    const result = await this.calendar.add(user.id, id, body.plantId, body.seasonYear);
     res.status(result.created ? 201 : 200);
     return result.calendar;
   }
 
   @Delete(':plantId')
   @HttpCode(204)
+  @ApiNoContentResponse()
   remove(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,

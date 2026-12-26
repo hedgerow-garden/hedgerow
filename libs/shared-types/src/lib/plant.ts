@@ -1,23 +1,36 @@
-import type { PlantPestDto } from './pests';
+import { z } from 'zod';
 
 /**
  * Habit first: `cane`, `shrub`, `vine` (a woody perennial vine such as grape),
  * and `tree` are that whatever their use; an herb of any habit is an herb.
  */
-export type PlantType =
-  'vegetable' | 'herb' | 'flower' | 'fruit' | 'cane' | 'shrub' | 'vine' | 'tree';
+export const plantTypeSchema = z
+  .enum(['vegetable', 'herb', 'flower', 'fruit', 'cane', 'shrub', 'vine', 'tree'])
+  .meta({ id: 'PlantType' });
+/** A plant's type, habit first; see {@link plantTypeSchema}. */
+export type PlantType = z.infer<typeof plantTypeSchema>;
 
-export type PlantStatus = 'active' | 'deprecated';
+/** Whether the dataset still lists a plant, or has retired it. */
+export const plantStatusSchema = z.enum(['active', 'deprecated']).meta({ id: 'PlantStatus' });
+/** Whether the dataset still lists a plant, or has retired it. */
+export type PlantStatus = z.infer<typeof plantStatusSchema>;
 
 export const ROOTSTOCKS = ['dwarf', 'semiDwarf', 'standard'] as const;
-export type Rootstock = (typeof ROOTSTOCKS)[number];
+/** A rootstock size class. */
+export const rootstockSchema = z.enum(ROOTSTOCKS).meta({ id: 'Rootstock' });
+/** A rootstock size class. */
+export type Rootstock = z.infer<typeof rootstockSchema>;
 export const ROOTSTOCK_LABELS: Record<Rootstock, string> = {
   dwarf: 'Dwarf',
   semiDwarf: 'Semi-dwarf',
   standard: 'Standard',
 };
-/** A tree's spacing on each rootstock; null where the catalog has none. */
-export type RootstockSpacingDto = Record<Rootstock, number | null>;
+/** A tree's spacing on each rootstock, in inches; null where the catalog has none. */
+export const rootstockSpacingSchema = z
+  .record(rootstockSchema, z.number().nullable())
+  .meta({ id: 'RootstockSpacing' });
+/** A tree's spacing on each rootstock, in inches; null where the catalog has none. */
+export type RootstockSpacingDto = z.infer<typeof rootstockSpacingSchema>;
 
 /**
  * The three spacing columns as one value, in inches.
@@ -38,7 +51,38 @@ export function rootstockSpacing(row: {
 }
 
 /** Whether a tree on a rootstock needs a stake or trellis: not at all, while young, or for life. */
-export type RootstockSupport = 'none' | 'young' | 'always';
+export const rootstockSupportSchema = z
+  .enum(['none', 'young', 'always'])
+  .meta({ id: 'RootstockSupport' });
+/** Whether a tree on a rootstock needs a stake or trellis; see {@link rootstockSupportSchema}. */
+export type RootstockSupport = z.infer<typeof rootstockSupportSchema>;
+
+/** Schema for a min to max range of numbers. */
+export const numberRangeSchema = z
+  .object({ min: z.number(), max: z.number() })
+  .meta({ id: 'NumberRange' });
+
+/** Schema for {@link NamedRootstockDto}. */
+export const namedRootstockSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    sizeClass: rootstockSchema,
+    /** Tree size as a percent of a tree on standard (seedling) rootstock; null if unknown. */
+    sizePercent: numberRangeSchema.nullable(),
+    /** Its own spacing, where it differs from the class's; null to use the class's. */
+    spacingInches: z.number().nullable(),
+    /** Null where the dataset doesn't say. */
+    support: rootstockSupportSchema.nullable(),
+    /** Hardiness, disease, and soil notes in the dataset's words; null if none. */
+    notes: z.string().nullable(),
+    /**
+     * The coldest USDA hardiness zone a tree on it survives; null or absent
+     * where the dataset gives none.
+     */
+    minZone: z.number().nullable().optional(),
+  })
+  .meta({ id: 'NamedRootstock', description: 'A rootstock sold under a name, from the dataset.' });
 
 /**
  * A rootstock sold under a name (M.9, Bud 9, Gisela 5), from the dataset.
@@ -48,24 +92,7 @@ export type RootstockSupport = 'none' | 'young' | 'always';
  *
  * @see ADR 0021
  */
-export interface NamedRootstockDto {
-  id: string;
-  name: string;
-  sizeClass: Rootstock;
-  /** Tree size as a percent of a tree on standard (seedling) rootstock; null if unknown. */
-  sizePercent: { min: number; max: number } | null;
-  /** Its own spacing, where it differs from the class's; null to use the class's. */
-  spacingInches: number | null;
-  /** Null where the dataset doesn't say. */
-  support: RootstockSupport | null;
-  /** Hardiness, disease, and soil notes in the dataset's words; null if none. */
-  notes: string | null;
-  /**
-   * The coldest USDA hardiness zone a tree on it survives; null or absent
-   * where the dataset gives none.
-   */
-  minZone?: number | null;
-}
+export interface NamedRootstockDto extends z.infer<typeof namedRootstockSchema> {}
 
 /**
  * A tree's rootstock: a size class, and the named rootstock within it when
@@ -104,25 +131,62 @@ export function rootstockChoice(
 /** How much frost a crop survives: none, a light frost, or a hard frost. */
 export type FrostTolerance = 'tender' | 'half-hardy' | 'hardy';
 
+const kcSchema = z.object({ initial: z.number(), mid: z.number(), end: z.number() });
+
+/** Schema for {@link CropCoefficientsDto}. */
+export const cropCoefficientsSchema = kcSchema
+  .extend({
+    /** Typical days in each growth stage, where the dataset has them. */
+    stageDays: z
+      .object({
+        initial: z.number(),
+        development: z.number(),
+        mid: z.number(),
+        late: z.number(),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'CropCoefficients', description: 'Crop coefficients (Kc), after FAO-56.' });
+
+/**
+ * Crop coefficients (Kc) from the dataset, after FAO-56: the crop uses
+ * reference evapotranspiration times Kc, which rises from `initial` to `mid`
+ * at full cover and falls to `end` at harvest.
+ */
+export interface CropCoefficientsDto extends z.infer<typeof cropCoefficientsSchema> {}
+
+/** Schema for {@link RootstockCropCoefficientsDto}. */
+export const rootstockCropCoefficientsSchema = z
+  .partialRecord(rootstockSchema, kcSchema)
+  .meta({ id: 'RootstockCropCoefficients' });
+
 /**
  * A tree's crop coefficients on each rootstock class, where the dataset has
  * them: a dwarf tree in a dense planting draws more water per area than a
  * standard one (#390). A class missing here uses the crop's own.
  */
-export type RootstockCropCoefficientsDto = Partial<
-  Record<Rootstock, Omit<CropCoefficientsDto, 'stageDays'>>
->;
+export type RootstockCropCoefficientsDto = z.infer<typeof rootstockCropCoefficientsSchema>;
+
+/** Schema for {@link RootstockClassGrowthDto}. */
+export const rootstockClassGrowthSchema = z
+  .object({
+    /** Mature height in metres; null where the dataset gives none. */
+    heightM: numberRangeSchema.nullable(),
+    /** Years from planting to the first crop; null where the dataset gives none. */
+    yearsToFruit: numberRangeSchema.nullable(),
+  })
+  .meta({ id: 'RootstockClassGrowth' });
 
 /** How tall a tree grows on one rootstock class, and how soon it fruits (#397). */
-export interface RootstockClassGrowthDto {
-  /** Mature height in metres; null where the dataset gives none. */
-  heightM: { min: number; max: number } | null;
-  /** Years from planting to the first crop; null where the dataset gives none. */
-  yearsToFruit: { min: number; max: number } | null;
-}
+export interface RootstockClassGrowthDto extends z.infer<typeof rootstockClassGrowthSchema> {}
 
 /** A tree's height and years to fruit by rootstock class, where the dataset has them. */
-export type RootstockGrowthDto = Partial<Record<Rootstock, RootstockClassGrowthDto>>;
+export const rootstockGrowthSchema = z
+  .partialRecord(rootstockSchema, rootstockClassGrowthSchema)
+  .meta({ id: 'RootstockGrowth' });
+
+/** A tree's height and years to fruit by rootstock class, where the dataset has them. */
+export type RootstockGrowthDto = z.infer<typeof rootstockGrowthSchema>;
 
 /**
  * A planting's crop coefficients: its rootstock class's where the catalog
@@ -145,29 +209,61 @@ export function rootstockCropCoefficients(
   return { ...byClass, stageDays: plant.cropCoefficients?.stageDays ?? null };
 }
 
-export interface PlantSummaryDto {
-  id: string;
-  commonName: string;
-  species: string;
-  cultivar: string | null;
-  plantType: PlantType;
-  zoneMin: number;
-  zoneMax: number;
-  /** Present on list items; catalog admission requires a known value. */
-  spacingInches: number;
-  /** Null: clients show the crop's icon (by `cropId`) instead. */
-  illustrationUrl: string | null;
-  /** Trees only: spacing by rootstock, which sizes a tree's bed. */
-  rootstockSpacingInches?: RootstockSpacingDto | null;
-  /** Trees only: the rootstocks sold under a name, by size class. */
-  namedRootstocks?: NamedRootstockDto[] | null;
-  /** Trees only: height and years to fruit by rootstock class. */
-  rootstockGrowth?: RootstockGrowthDto | null;
-  /** Botanical family by its common name, for rotation advice. */
-  family?: string | null;
-  /** The dataset crop this entry belongs to; names its icon. Null outside the dataset. */
-  cropId?: string | null;
-}
+/** Schema for {@link PlantSummaryDto}. */
+export const plantSummarySchema = z
+  .object({
+    id: z.guid(),
+    commonName: z.string(),
+    species: z.string(),
+    cultivar: z.string().nullable(),
+    plantType: plantTypeSchema,
+    zoneMin: z.number(),
+    zoneMax: z.number(),
+    /** Present on list items; catalog admission requires a known value. */
+    spacingInches: z.number(),
+    /** Null: clients show the crop's icon (by `cropId`) instead. */
+    illustrationUrl: z.string().nullable(),
+    /** Trees only: spacing by rootstock, which sizes a tree's bed. */
+    rootstockSpacingInches: rootstockSpacingSchema.nullable().optional(),
+    /** Trees only: the rootstocks sold under a name, by size class. */
+    namedRootstocks: z.array(namedRootstockSchema).nullable().optional(),
+    /** Trees only: height and years to fruit by rootstock class. */
+    rootstockGrowth: rootstockGrowthSchema.nullable().optional(),
+    /** Botanical family by its common name, for rotation advice. */
+    family: z.string().nullable().optional(),
+    /** The dataset crop this entry belongs to; names its icon. Null outside the dataset. */
+    cropId: z.string().nullable().optional(),
+  })
+  .meta({ id: 'PlantSummary', description: 'A catalog plant, as a list shows it.' });
+
+/** A catalog plant, as a list shows it. */
+export interface PlantSummaryDto extends z.infer<typeof plantSummarySchema> {}
+
+/** Schema for a page of catalog plants. */
+export const plantPageSchema = z
+  .object({
+    items: z.array(plantSummarySchema),
+    page: z.number(),
+    pageSize: z.number(),
+    totalCount: z.number(),
+  })
+  .meta({ id: 'PlantPage', description: 'A page of catalog plants.' });
+
+/** A botanical family the catalog names, by its common name. */
+export const plantFamilySchema = z
+  .string()
+  .meta({ id: 'PlantFamily', description: 'A botanical family, by its common name.' });
+
+/** Schema for {@link SowingTemperatureDto}. */
+export const sowingTemperatureSchema = z
+  .object({
+    /** Air temperature range for growth, °C; null where the dataset gives none. */
+    minC: z.number().nullable(),
+    maxC: z.number().nullable(),
+    /** Soil temperature needed to sow, °C. */
+    minSoilC: z.number().nullable(),
+  })
+  .meta({ id: 'SowingTemperature', description: 'Temperatures a crop grows and is sown in.' });
 
 /**
  * Temperatures a crop grows and is sown in, from the dataset. Where there is
@@ -175,116 +271,85 @@ export interface PlantSummaryDto {
  *
  * @see ADR 0025
  */
-export interface SowingTemperatureDto {
-  /** Air temperature range for growth, °C; null where the dataset gives none. */
-  minC: number | null;
-  maxC: number | null;
-  /** Soil temperature needed to sow, °C. */
-  minSoilC: number | null;
-}
+export interface SowingTemperatureDto extends z.infer<typeof sowingTemperatureSchema> {}
 
 /** The soil pH a crop grows best in, from the dataset. */
-export interface SoilPhDto {
-  min: number;
-  max: number;
-}
+export const soilPhSchema = z
+  .object({ min: z.number(), max: z.number() })
+  .meta({ id: 'SoilPh', description: 'The soil pH range a crop grows best in.' });
 
-/**
- * Crop coefficients (Kc) from the dataset, after FAO-56: the crop uses
- * reference evapotranspiration times Kc, which rises from `initial` to `mid`
- * at full cover and falls to `end` at harvest.
- */
-export interface CropCoefficientsDto {
-  initial: number;
-  mid: number;
-  end: number;
-  /** Typical days in each growth stage, where the dataset has them. */
-  stageDays: { initial: number; development: number; mid: number; late: number } | null;
-}
+/** The soil pH a crop grows best in, from the dataset. */
+export interface SoilPhDto extends z.infer<typeof soilPhSchema> {}
 
-export type CompanionBenefit =
-  | 'deters-pests'
-  | 'trap-crop'
-  | 'attracts-beneficials'
-  | 'attracts-pollinators'
-  | 'fixes-nitrogen'
-  | 'support'
-  | 'shade'
-  | 'ground-cover'
-  | 'competes'
-  | 'suppresses-growth'
-  | 'shares-pests';
+export const companionBenefitSchema = z
+  .enum([
+    'deters-pests',
+    'trap-crop',
+    'attracts-beneficials',
+    'attracts-pollinators',
+    'fixes-nitrogen',
+    'support',
+    'shade',
+    'ground-cover',
+    'competes',
+    'suppresses-growth',
+    'shares-pests',
+  ])
+  .meta({ id: 'CompanionBenefit' });
+export type CompanionBenefit = z.infer<typeof companionBenefitSchema>;
 
-export type CompanionEvidence = 'research' | 'extension' | 'traditional';
+export const companionEvidenceSchema = z
+  .enum(['research', 'extension', 'traditional'])
+  .meta({ id: 'CompanionEvidence' });
+export type CompanionEvidence = z.infer<typeof companionEvidenceSchema>;
+
+/** Schema for {@link CompanionPlaceDto}. */
+export const companionPlaceSchema = z
+  .object({ where: z.string(), zones: numberRangeSchema.nullable() })
+  .meta({ id: 'CompanionPlace', description: "Where a companion pair's evidence comes from." });
 
 /** Where a companion pair's evidence comes from; a greenhouse has no zones. */
-export interface CompanionPlaceDto {
-  where: string;
-  zones: { min: number; max: number } | null;
-}
+export interface CompanionPlaceDto extends z.infer<typeof companionPlaceSchema> {}
+
+/** Schema for {@link CatalogCompanionDto}. */
+export const catalogCompanionSchema = z
+  .object({
+    /** The other crop's dataset id and name. */
+    cropId: z.string(),
+    name: z.string(),
+    kind: z.enum(['helps', 'hinders']),
+    benefits: z.array(companionBenefitSchema),
+    evidence: companionEvidenceSchema,
+    reason: z.string(),
+    reference: z.string().nullable(),
+    shownIn: z.array(companionPlaceSchema),
+  })
+  .meta({ id: 'CatalogCompanion', description: 'A companion pair, seen from one crop.' });
 
 /** A companion pair from the dataset, seen from one crop. Advice only. */
-export interface CatalogCompanionDto {
-  /** The other crop's dataset id and name. */
-  cropId: string;
-  name: string;
-  kind: 'helps' | 'hinders';
-  benefits: CompanionBenefit[];
-  evidence: CompanionEvidence;
-  reason: string;
-  reference: string | null;
-  shownIn: CompanionPlaceDto[];
-}
+export interface CatalogCompanionDto extends z.infer<typeof catalogCompanionSchema> {}
 
-export interface PlantDetailDto extends Omit<PlantSummaryDto, 'spacingInches'> {
-  sunRequirements: string | null;
-  waterNeeds: string | null;
-  daysToMaturity: number | null;
-  spacingInches: number | null;
-  waterIntervalDays: number | null;
-  fertilizeIntervalDays: number | null;
-  status: PlantStatus;
-  /** Why the dataset retired it, in its words; null if it is not retired there. */
-  retiredReason: string | null;
-  /** What the dataset offers instead of a retired plant; null if nothing, or if that is retired too. */
-  replacement: PlantReplacementDto | null;
-  isFavorite: boolean;
-  growingGuidance: import('./calendar').GrowingGuidanceDto;
-  sowingTemperature: SowingTemperatureDto | null;
-  soilPh: SoilPhDto | null;
-  cropCoefficients: CropCoefficientsDto | null;
-  /** Trees only: crop coefficients by rootstock class, where the dataset has them. */
-  rootstockCropCoefficients: RootstockCropCoefficientsDto | null;
-  /** Trees only: height and years to fruit by rootstock class, where the dataset has them. */
-  rootstockGrowth: RootstockGrowthDto | null;
-  /**
-   * Companion pairs for this plant's crop, those shown nearest the member's
-   * properties first (by USDA hardiness zone).
-   */
-  companions: CatalogCompanionDto[];
-  /** The zones of the member's properties the order was ranked for. */
-  companionZones: number[];
-  /** Pests and diseases of this crop, by name, with guidance for the member's properties. */
-  pests: PlantPestDto[];
-  /** The other catalog entries of the same crop (the crop itself and its varieties), A to Z. */
-  varieties: PlantVarietyDto[];
-}
+/** Schema for {@link PlantReplacementDto}. */
+export const plantReplacementSchema = z
+  .object({ id: z.guid(), commonName: z.string(), cultivar: z.string().nullable() })
+  .meta({ id: 'PlantReplacement', description: 'The plant to grow instead of a retired one.' });
 
 /** The plant to grow instead of a retired one, so a planting can move to it. */
-export interface PlantReplacementDto {
-  id: string;
-  commonName: string;
-  cultivar: string | null;
-}
+export interface PlantReplacementDto extends z.infer<typeof plantReplacementSchema> {}
+
+/** Schema for {@link PlantVarietyDto}. */
+export const plantVarietySchema = z
+  .object({
+    id: z.guid(),
+    commonName: z.string(),
+    cultivar: z.string().nullable(),
+    daysToMaturity: z.number().nullable(),
+    spacingInches: z.number().nullable(),
+  })
+  .meta({ id: 'PlantVariety', description: 'Another catalog entry of the same crop.' });
 
 /** A catalog entry of the same crop, with what tells it apart. */
-export interface PlantVarietyDto {
-  id: string;
-  commonName: string;
-  cultivar: string | null;
-  daysToMaturity: number | null;
-  spacingInches: number | null;
-}
+export interface PlantVarietyDto extends z.infer<typeof plantVarietySchema> {}
 
 export interface PageDto<T> {
   items: T[];
@@ -309,25 +374,44 @@ export interface PlantListQueryDto {
   pageSize?: number;
 }
 
-export interface FavoriteListItemDto {
-  favoriteId: string;
-  plant: Omit<PlantSummaryDto, 'spacingInches'> & {
-    spacingInches: number | null;
-    status: PlantStatus;
-  };
-  createdAt: string;
-  unavailable: boolean;
-}
+/** Schema for {@link FavoriteListItemDto}. */
+export const favoriteListItemSchema = z
+  .object({
+    favoriteId: z.guid(),
+    plant: plantSummarySchema.extend({
+      spacingInches: z.number().nullable(),
+      status: plantStatusSchema,
+    }),
+    createdAt: z.string(),
+    /** The catalog no longer offers the plant. */
+    unavailable: z.boolean(),
+  })
+  .meta({ id: 'FavoriteListItem', description: 'A favorite plant.' });
+
+/** A favorite plant, and whether the catalog still offers it. */
+export interface FavoriteListItemDto extends z.infer<typeof favoriteListItemSchema> {}
+
+/** Schema for a page of favorites. */
+export const favoritePageSchema = z
+  .object({
+    items: z.array(favoriteListItemSchema),
+    page: z.number(),
+    pageSize: z.number(),
+    totalCount: z.number(),
+  })
+  .meta({ id: 'FavoritePage', description: "A page of the member's favorites." });
 
 export interface FavoriteMutationDto {
   clientMutationId?: string;
 }
 
-export interface FavoriteDto {
-  favoriteId: string;
-  plantId: string;
-  createdAt: string;
-}
+/** Schema for {@link FavoriteDto}. */
+export const favoriteSchema = z
+  .object({ favoriteId: z.guid(), plantId: z.guid(), createdAt: z.string() })
+  .meta({ id: 'Favorite', description: 'A plant marked as a favorite.' });
+
+/** A plant marked as a favorite. */
+export interface FavoriteDto extends z.infer<typeof favoriteSchema> {}
 
 export interface ApiErrorDto {
   error: {
@@ -336,16 +420,8 @@ export interface ApiErrorDto {
   };
 }
 
-export const PLANT_TYPES: readonly PlantType[] = [
-  'vegetable',
-  'herb',
-  'flower',
-  'fruit',
-  'cane',
-  'shrub',
-  'vine',
-  'tree',
-] as const;
+/** Every plant type, in the catalog's order. */
+export const PLANT_TYPES: readonly PlantType[] = plantTypeSchema.options;
 
 /**
  * How a plant is named to people: a dataset crop and its varieties share a
