@@ -79,14 +79,23 @@
             </button>
           }
         }
-        @if (mapSrc(); as src) {
-          <iframe
-            class="garden-map"
-            style="width: 100%; height: 220px; border: 0"
-            [src]="src"
-            title="Garden map"
-            (error)="onMapError()"
-          ></iframe>
+        @if (canEdit()) {
+          @if (pinning()) {
+            <og-place-pin
+              [start]="pending() ?? g.place"
+              (picked)="pinned($event)"
+              (cancelled)="pinning.set(false)"
+            />
+          } @else {
+            <p>
+              <button type="button" class="btn btn-secondary" (click)="startPin()">
+                Can't find the address? Pin it on a map
+              </button>
+            </p>
+          }
+        }
+        @if (mapPlace(); as place) {
+          <og-place-map [place]="place" (status)="onMapStatus($event)" />
         }
         @if (mapUnavailable()) {
           <p>The map is unavailable.</p>

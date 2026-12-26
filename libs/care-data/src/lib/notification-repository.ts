@@ -11,16 +11,27 @@ export interface PushSubscriptionInput {
 export class NotificationRepository {
   constructor(private readonly db: AppDatabase) {}
 
-  async settings(userId: string): Promise<{ emailDigest: boolean; pushDevices: number }> {
+  async settings(
+    userId: string,
+  ): Promise<{ emailDigest: boolean; pushDevices: number; timeZone: string | null }> {
     const [user] = await this.db
-      .select({ emailDigest: users.emailDigest })
+      .select({ emailDigest: users.emailDigest, timeZone: users.timeZone })
       .from(users)
       .where(eq(users.id, userId));
     const [devices] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(pushSubscriptions)
       .where(eq(pushSubscriptions.userId, userId));
-    return { emailDigest: user?.emailDigest ?? false, pushDevices: devices?.n ?? 0 };
+    return {
+      emailDigest: user?.emailDigest ?? false,
+      pushDevices: devices?.n ?? 0,
+      timeZone: user?.timeZone ?? null,
+    };
+  }
+
+  /** The member's IANA time zone for reminders (ADR 0061); checked by the caller. */
+  async setTimeZone(userId: string, timeZone: string): Promise<void> {
+    await this.db.update(users).set({ timeZone }).where(eq(users.id, userId));
   }
 
   async setEmailDigest(userId: string, enabled: boolean): Promise<void> {
@@ -57,6 +68,7 @@ export class NotificationRepository {
         email: users.email,
         emailDigest: users.emailDigest,
         units: users.units,
+        timeZone: users.timeZone,
       })
       .from(users)
       .where(or(eq(users.emailDigest, true), inArray(users.id, withPush)));

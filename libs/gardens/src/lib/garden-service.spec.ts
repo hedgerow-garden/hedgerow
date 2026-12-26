@@ -147,11 +147,26 @@ describe('GardenService', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it('requires a confirmed place, stores it, and still loads a garden with no address', async () => {
+  it('creates a property with no place, keeping the zone and frost dates typed in', async () => {
     const mem = createGardenMemory();
-    await expect(
-      mem.service.create(mem.ownerId, { name: 'Plot', place: undefined }),
-    ).rejects.toThrow('A garden address is required');
+    const created = await mem.service.create(mem.ownerId, {
+      name: 'Off the map',
+      place: undefined,
+      hardinessZone: 6,
+      lastFrost: { month: 5, day: 1 },
+      firstFrost: { month: 10, day: 1 },
+    });
+    expect(created).toMatchObject({
+      place: null,
+      hardinessZone: 6,
+      lastFrost: { month: 5, day: 1 },
+      firstFrost: { month: 10, day: 1 },
+      seasonNotice: null,
+    });
+  });
+
+  it('checks a confirmed place, stores it, and still loads a garden with no address', async () => {
+    const mem = createGardenMemory();
     await expect(
       mem.service.create(mem.ownerId, {
         name: 'Long',

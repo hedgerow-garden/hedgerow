@@ -59,9 +59,10 @@ variables in your host's Docker UI (common on a NAS). Never commit a real `.env`
 | `COOKIE_SECURE` | `false` | Set `true` when people reach the app over HTTPS, so the session cookie is only sent over TLS. |
 | `PLANT_CATALOG_FILE` | unset | Not needed: the image bundles the [hedgerow-data](https://github.com/hedgerow-garden/hedgerow-data/releases) release it was tested with and imports it when the API starts. To use a newer release before the app ships it, mount `open-garden-catalog-<version>.json` and its `open-garden-catalog-<version>.json.sigstore.json` (both from the release) into the API container and set this to the JSON file's path. A file whose provenance attestation does not verify, or that does not match the schema, fails that import and nothing changes. |
 | `CLIMATE_SOURCE` | `open-meteo` | Where a property's zone, frost dates, and monthly temperatures come from. `open-meteo` uses Open-Meteo's historical weather and falls back to NASA POWER when it is unreachable; `nasa-power` uses NASA POWER only (public domain, no usage limits), for installs whose use does not fit Open-Meteo's non-commercial terms. Watering still uses Open-Meteo's forecast for rain and evapotranspiration. |
-| `REMINDER_HOUR` | `7` | Hour of the day (0–23) the daily reminders go out, in the API container's time zone. |
+| `API_DOCS` | unset (off) | `true` makes the API describe its routes at `/api/docs` and `/api/openapi.json` ([ADR 0059](adr/0059-openapi-from-zod-schemas.md)). For development; every route still needs a session, but an install need not advertise them. |
+| `REMINDER_HOUR` | `7` | Hour of the day (0–23) the daily reminders go out, in each member's own time zone. |
 | `LOG_LEVEL` | `log` | How much the API logs: `error`, `warn`, `log`, `debug` (adds per-request timings and health checks), or `verbose`. |
-| `TZ` | `UTC` | The API container's time zone, for example `Europe/Berlin`. Reminders and "today" on the server follow it. |
+| `TZ` | `UTC` | The API container's time zone, for example `Europe/Berlin`. "Today" on the server follows it, and so do reminders for a member with no time zone of their own. |
 | `APP_URL` | unset | The address people open the app at, for example `https://garden.example.com`. Used for the links in reminder and password reset emails. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | unset (push off) | Turn on push reminders. Generate a pair once with `docker run --rm node:24-alpine npx -y web-push generate-vapid-keys` and keep it: a new pair makes every device turn push on again. Set both or neither. People reach the app over HTTPS for push to work in browsers. |
 | `VAPID_SUBJECT` | `APP_URL` | A `mailto:` or `https:` contact that push services can use to reach the admin. |
@@ -76,17 +77,19 @@ matters for the development setup in [CONTRIBUTING.md](../CONTRIBUTING.md).
 ### Reminders
 
 With push or email set up, the API sends each member one reminder a day at
-`REMINDER_HOUR`: the watering, feeding, and harvest tasks due or overdue, as
+`REMINDER_HOUR` in their own time zone: the watering, feeding, and harvest tasks due or overdue, as
 on the Today page. Each member turns push on per device, and the daily email
-on or off, at the bottom of the Today page. Nothing is sent to members who
+on or off, at the bottom of the Today page. The app fills in a member's
+time zone from their browser, and they can change it there. Nothing is sent to members who
 have not turned it on. Push messages go through the browser maker's push
 service (Google, Mozilla, Apple, or Microsoft); they are encrypted, and list
-task names only. See [ADR 0022](adr/0022-reminder-delivery.md).
+task names only. See [ADR 0022](adr/0022-reminder-delivery.md) and
+[ADR 0061](adr/0061-reminder-time-zone-per-member.md).
 
 ### Outside services
 
 By default (`PLACE_PROVIDER=live`), the API sends the addresses people look up to OpenStreetMap Nominatim and the garden's coordinates to Open-Meteo
-(forecast and historical weather) and, when Open-Meteo is unreachable or `CLIMATE_SOURCE=nasa-power`, to NASA POWER, and browsers load the OpenStreetMap embed. These are
+(forecast and historical weather) and, when Open-Meteo is unreachable or `CLIMATE_SOURCE=nasa-power`, to NASA POWER, and browsers load OpenStreetMap's map tiles for the property maps. A pinned point is sent to Nominatim to name what is near it. These are
 free services with usage policies (Nominatim allows about one request per
 second; Open-Meteo's free tier is for non-commercial use). A household
 install stays far inside them. If you host for many people, check their terms.

@@ -38,13 +38,12 @@ async function signInByForm(page: Page, email: string) {
 async function expectNothingOfOffline(page: Page, name: string, address: string) {
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/gardens', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: 'Properties' })).toBeVisible();
-  // A count of none holds at once, before the page has read its saved copy.
-  await page.waitForLoadState('networkidle');
+  // A count of none holds at once, before the page has read its saved copy,
+  // so wait for what each page shows once it has finished loading with nothing.
+  await expect(page.getByText('No properties yet')).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveCount(0);
   await page.goto(address, { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('main')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await expect(page.getByText('Garden unavailable or not found.')).toBeVisible();
   await expect(page.getByText(name)).toHaveCount(0);
 }
 

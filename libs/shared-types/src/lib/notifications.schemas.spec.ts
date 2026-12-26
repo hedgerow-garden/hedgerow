@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { emailDigestSchema, isPushServiceUrl, pushSubscriptionSchema } from './reminders.schemas';
+import {
+  emailDigestSchema,
+  isPushServiceUrl,
+  pushSubscriptionSchema,
+  timeZoneSchema,
+} from './reminders.schemas';
 
 describe('push subscriptions', () => {
   it('accepts only the browsers’ push services over https', () => {
@@ -29,5 +34,20 @@ describe('push subscriptions', () => {
         .success,
     ).toBe(false);
     expect(emailDigestSchema.safeParse({ enabled: 'yes' }).success).toBe(false);
+  });
+});
+
+describe('time zones', () => {
+  it('takes an IANA time zone and refuses anything else', () => {
+    expect(timeZoneSchema.safeParse({ timeZone: 'Pacific/Auckland' }).success).toBe(true);
+    expect(timeZoneSchema.safeParse({ timeZone: 'UTC' }).success).toBe(true);
+    for (const timeZone of ['Mars/Olympus_Mons', '', 'Europe/'.padEnd(80, 'x'), 7]) {
+      const result = timeZoneSchema.safeParse({ timeZone });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.message).toBe('Choose a time zone from the list');
+    }
+    expect(timeZoneSchema.safeParse(null).error?.issues[0]?.message).toBe(
+      'Choose a time zone from the list',
+    );
   });
 });

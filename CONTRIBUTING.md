@@ -45,10 +45,12 @@ With `SEED_DEMO_USERS=true` (the `.env.example` default) you can sign in as
 `gardener@example.com` / `password123`, or `admin@example.com` / `password123`
 for the admin pages.
 
-The API describes its routes at http://localhost:3000/api/docs (Swagger UI),
-with the spec at `/api/openapi.json` for an IDE or REST client. Sign in with
-`POST /api/auth/login` there first; the session cookie covers the rest. A
-route's body and answer come from zod schemas in `shared-types`
+Under `npm run api:serve` the API describes its routes at
+http://localhost:3000/api/docs (Swagger UI), with the spec at
+`/api/openapi.json` for an IDE or REST client. Anywhere else it serves them
+only with `API_DOCS=true`. Sign in with `POST /api/auth/login` there first;
+the session cookie covers the rest. A route's body and answer come from zod
+schemas in `shared-types`
 ([ADR 0059](docs/adr/0059-openapi-from-zod-schemas.md)).
 
 Migrations run automatically through `npm run api:sync-plants` and on every API
@@ -198,7 +200,7 @@ through the ruleset's code-scanning rule, the rest as required checks.
 | `workflows` | actionlint and zizmor on the GitHub Actions workflows |
 | `Analyze (javascript-typescript)`, `Analyze (actions)` | CodeQL (default and security-extended queries) on the code and on the workflows (`codeql.yml`, a workflow rather than the organization's default setup, which never ran for pull requests from forks). The main ruleset blocks a merge on a high or critical security alert, or an error |
 | `images (api)`, `images (web)` | hadolint, image build, and Trivy image scan (fixable HIGH/CRITICAL fail, except time-limited entries in `.trivyignore`, ADR 0041); skipped for documentation-only changes |
-| `e2e` | Live HTTP, then Playwright (4 workers, no retries) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
+| `e2e` | Live HTTP, then Playwright (4 workers, no retries; the 2 s load specs run after the rest, one at a time) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
 
 The `e2e` job passes without running browsers when a pull request only changes
 documentation, editor or formatter config, the lockfile, development

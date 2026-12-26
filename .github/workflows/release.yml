@@ -173,6 +173,10 @@ jobs:
           subject-name: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
+          # The storage record only lists the image in the org's linked
+          # artifacts, which nothing here reads; making one needs
+          # artifact-metadata: write, which the job does not otherwise need.
+          create-storage-record: false
       - name: Scan the published image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

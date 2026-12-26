@@ -15,8 +15,19 @@ import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access'
         <h3 id="reminder-settings-heading">Reminders</h3>
         <p class="muted">
           Due watering, feeding, and harvest tasks, and frost or heat ahead, are sent once a day,
-          from {{ hourLabel(s) }}.
+          from {{ hourLabel(s) }} in your time zone.
         </p>
+        <label>
+          Time zone
+          <select name="timeZone" [disabled]="busy()" (change)="setTimeZone($event)">
+            @if (!s.timeZone) {
+              <option value="" disabled selected>Choose a time zone</option>
+            }
+            @for (zone of zones(s); track zone) {
+              <option [value]="zone" [selected]="zone === s.timeZone">{{ zone }}</option>
+            }
+          </select>
+        </label>
         @if (error()) {
           <p class="error">{{ error() }}</p>
         }
@@ -66,6 +77,7 @@ export class ReminderSettings implements OnInit {
   readonly onThisDevice = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
+  private readonly knownZones = Intl.supportedValuesOf('timeZone');
 
   ngOnInit() {
     void this.load();
@@ -73,13 +85,40 @@ export class ReminderSettings implements OnInit {
 
   private async load() {
     try {
-      this.settings.set(await this.api.settings());
+      const settings = await this.api.settings();
+      this.settings.set(settings);
+      if (!settings.timeZone) void this.fillTimeZone();
       if (this.push.isEnabled) {
         this.onThisDevice.set((await firstValueFrom(this.push.subscription)) !== null);
       }
     } catch {
       /* the card stays hidden; Today still works without it */
     }
+  }
+
+  /** A member with no time zone yet gets this browser's, without being asked (ADR 0061). */
+  private async fillTimeZone() {
+    const timeZone = browserTimeZone();
+    try {
+      await this.api.setTimeZone(timeZone);
+      this.settings.update((s) => (s ? { ...s, timeZone } : s));
+    } catch {
+      // Offline or refused: the server's zone stays in use, and the next visit tries again.
+    }
+  }
+
+  /** Every zone this browser knows, with the member's own kept if it is not among them. */
+  zones(s: NotificationSettingsDto): string[] {
+    const known = this.knownZones;
+    return s.timeZone && !known.includes(s.timeZone) ? [s.timeZone, ...known] : known;
+  }
+
+  async setTimeZone(event: Event) {
+    const timeZone = (event.target as HTMLSelectElement).value;
+    await this.run(async () => {
+      await this.api.setTimeZone(timeZone);
+      this.settings.update((s) => (s ? { ...s, timeZone } : s));
+    });
   }
 
   hourLabel(s: NotificationSettingsDto) {
@@ -132,6 +171,10 @@ export class ReminderSettings implements OnInit {
       this.busy.set(false);
     }
   }
+}
+
+function browserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 function messageFrom(err: unknown): string {

@@ -1,5 +1,5 @@
 import { isWashingtonPoint } from './fixtures';
-import { shiftIsoDate } from './dates';
+import { addIsoDateDays } from '@hedgerow/shared-types';
 import { OpenMeteoForecast, liveForecast, type ForecastBody } from './open-meteo-forecast';
 import type { DayTemperatures, TemperatureOutlook } from './ports';
 
@@ -37,7 +37,7 @@ export class OpenMeteoTemperatureOutlook implements TemperatureOutlook {
     const body = await this.forecast.daily(latitude, longitude, asOf);
     const all = body && parseDayTemperatures(body);
     if (!all) return null;
-    const last = shiftIsoDate(asOf, ALERT_FORECAST_DAYS - 1);
+    const last = addIsoDateDays(asOf, ALERT_FORECAST_DAYS - 1);
     return Object.fromEntries(Object.entries(all).filter(([day]) => day >= asOf && day <= last));
   }
 }
@@ -51,7 +51,7 @@ export class FixtureTemperatureOutlook implements TemperatureOutlook {
     const frost = isWashingtonPoint(latitude, longitude);
     const days: Record<string, DayTemperatures> = {};
     for (let i = 0; i < ALERT_FORECAST_DAYS; i++) {
-      days[shiftIsoDate(asOf, i)] =
+      days[addIsoDateDays(asOf, i)] =
         frost && i === 1 ? { minC: -2, maxC: 8 } : { minC: 10, maxC: 20 };
     }
     return days;

@@ -11,6 +11,8 @@ export const users = pgTable('users', {
   emailDigest: boolean('email_digest').notNull().default(false),
   /** imperial or metric: how this member sees lengths (stored in inches either way). */
   units: text('units').notNull().default('imperial'),
+  /** The member's IANA time zone, for when reminders go out; null for the server's (ADR 0061). */
+  timeZone: text('time_zone'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

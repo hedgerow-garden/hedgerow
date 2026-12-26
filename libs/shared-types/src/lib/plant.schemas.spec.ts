@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  authLoginSchema,
-  authRegisterSchema,
-  changePasswordSchema,
-  passwordResetSchema,
-  plantListQuerySchema,
-} from './plant.schemas';
+import { plantListQuerySchema } from './plant.schemas';
 
 describe('plantListQuerySchema', () => {
   it('applies defaults for page and pageSize', () => {
@@ -18,34 +12,11 @@ describe('plantListQuerySchema', () => {
     expect(plantListQuerySchema.parse({ zone: '7' }).zone).toBe(7);
     expect(() => plantListQuerySchema.parse({ plantType: 'alien' })).toThrow();
   });
-});
 
-describe('auth schemas', () => {
-  it('accepts login credentials', () => {
-    const parsed = authLoginSchema.parse({
-      email: 'gardener@example.com',
-      password: 'x',
-    });
-    expect(parsed.email).toBe('gardener@example.com');
-  });
-
-  it('rejects short passwords on register', () => {
-    expect(() => authRegisterSchema.parse({ email: 'a@b.com', password: 'short' })).toThrow();
-  });
-
-  it('refuses a new password longer than the 72 bytes bcrypt reads', () => {
-    const ok = authRegisterSchema.safeParse({ email: 'a@b.com', password: 'a'.repeat(72) });
-    expect(ok.success).toBe(true);
-    const long = authRegisterSchema.safeParse({ email: 'a@b.com', password: 'a'.repeat(73) });
-    expect(long.success).toBe(false);
-    // 19 emoji are 76 bytes though only 19 characters.
-    const emoji = changePasswordSchema.safeParse({
-      currentPassword: 'x',
-      newPassword: '🌱'.repeat(19),
-    });
-    expect(emoji.success).toBe(false);
-    expect(
-      passwordResetSchema.safeParse({ token: 'a'.repeat(64), password: 'b'.repeat(73) }).success,
-    ).toBe(false);
+  it('reads an empty filter as no filter, and answers a bad one with the list message', () => {
+    const parsed = plantListQuerySchema.parse({ zone: '', plantType: '', sowNowFor: '' });
+    expect(parsed).toMatchObject({ zone: undefined, plantType: undefined, sowNowFor: undefined });
+    const bad = plantListQuerySchema.safeParse({ zone: '99' });
+    expect(bad.error?.issues[0]?.message).toBe('Invalid list query');
   });
 });

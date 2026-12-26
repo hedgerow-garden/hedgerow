@@ -1,4 +1,5 @@
 import type { TodayDto, Units } from '@hedgerow/shared-types';
+import { localTime } from './local-time';
 import { digestEmail, pushMessage } from './messages';
 
 export interface PushSubscriptionRecord {
@@ -13,6 +14,8 @@ export interface Recipient {
   emailDigest: boolean;
   /** How the member reads temperatures, for weather alerts. */
   units?: Units;
+  /** The member's IANA time zone; null for the server's (ADR 0061). */
+  timeZone?: string | null;
   push: PushSubscriptionRecord[];
 }
 
@@ -39,19 +42,40 @@ export interface EmailSender {
 
 /**
  * Sends each member at most one push and one email a day, listing what is
- * due. A channel with no sender configured is skipped.
+ * due, once their own clock reaches the reminder hour. A channel with no
+ * sender configured is skipped.
+ *
+ * @see ADR 0022, ADR 0061
  */
 export class ReminderDelivery {
+  private readonly appUrl: string;
+  private readonly reminderHour: number;
+
+  /**
+   * @param options - `appUrl` for the email's link; `reminderHour`, 0 to 23,
+   *   the hour of each member's own day from which their reminders go out.
+   */
   constructor(
     private readonly store: DeliveryStore,
     private readonly today: (userId: string, day: string) => Promise<TodayDto>,
     private readonly senders: { push?: PushSender; email?: EmailSender },
-    private readonly appUrl = '',
-  ) {}
+    options: { appUrl?: string; reminderHour: number },
+  ) {
+    this.appUrl = options.appUrl ?? '';
+    this.reminderHour = options.reminderHour;
+  }
 
-  async run(day: string): Promise<{ push: number; email: number }> {
+  /**
+   * Sends to every member whose day has reached the reminder hour, for that
+   * day; members still before it are left for a later run.
+   *
+   * @returns How many members were sent a push, and an email.
+   */
+  async run(now: Date): Promise<{ push: number; email: number }> {
     const sent = { push: 0, email: 0 };
     for (const recipient of await this.store.recipients()) {
+      const { day, hour } = localTime(now, recipient.timeZone ?? null);
+      if (hour < this.reminderHour) continue;
       const done = await this.deliver(recipient, day);
       if (done.push) sent.push += 1;
       if (done.email) sent.email += 1;

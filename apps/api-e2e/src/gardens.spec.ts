@@ -7,9 +7,13 @@ import { gardenCreateSchema, gardenPatchSchema } from '@hedgerow/shared-types';
  * HTTP+Postgres garden integration lives in apps/api-e2e/src/garden-http.spec.ts (E2E_LIVE=1).
  * Invite/member-patch schemas are covered in gardens-membership.spec.ts.
  */
-test('garden create contract requires a name and address', () => {
+test('garden create contract requires a name, and an address only if one is given (#506)', () => {
   expect(gardenCreateSchema.safeParse({}).success).toBe(false);
-  expect(gardenCreateSchema.safeParse({ name: 'Backyard' }).success).toBe(false);
+  expect(gardenCreateSchema.safeParse({ name: 'Backyard' }).success).toBe(true);
+  expect(
+    gardenCreateSchema.safeParse({ name: 'Backyard', place: { ...WASHINGTON_PLACE, placeId: '' } })
+      .success,
+  ).toBe(false);
   expect(gardenCreateSchema.safeParse({ name: 'Backyard', place: WASHINGTON_PLACE }).success).toBe(
     true,
   );
