@@ -17,14 +17,22 @@ describe('NotificationRepository', () => {
     const ann = await insertUser(t.db);
     const bo = await insertUser(t.db);
     const cy = await insertUser(t.db); // wants nothing
-    expect(await repo.settings(ann.id)).toEqual({ emailDigest: false, pushDevices: 0 });
+    expect(await repo.settings(ann.id)).toEqual({
+      emailDigest: false,
+      pushDevices: 0,
+      timeZone: null,
+    });
 
     await repo.setEmailDigest(ann.id, true);
     await repo.addPush(bo.id, device('https://push.example/bo-phone'));
     await repo.addPush(bo.id, device('https://push.example/bo-laptop'));
     // The same endpoint again only updates it.
     await repo.addPush(bo.id, { ...device('https://push.example/bo-phone'), auth: 'new' });
-    expect(await repo.settings(bo.id)).toEqual({ emailDigest: false, pushDevices: 2 });
+    expect(await repo.settings(bo.id)).toEqual({
+      emailDigest: false,
+      pushDevices: 2,
+      timeZone: null,
+    });
 
     const recipients = await repo.recipients();
     const byUser = new Map(recipients.map((r) => [r.userId, r]));
@@ -47,6 +55,15 @@ describe('NotificationRepository', () => {
     await repo.removePushForUser(bo.id, 'https://push.example/bo-phone');
     await repo.removePush('https://push.example/bo-laptop');
     expect((await repo.settings(bo.id)).pushDevices).toBe(0);
+  });
+
+  it('keeps a member’s time zone and gives it to the delivery', async () => {
+    const ann = await insertUser(t.db);
+    await repo.setEmailDigest(ann.id, true);
+    await repo.setTimeZone(ann.id, 'Pacific/Auckland');
+    expect((await repo.settings(ann.id)).timeZone).toBe('Pacific/Auckland');
+    const recipient = (await repo.recipients()).find((r) => r.userId === ann.id);
+    expect(recipient?.timeZone).toBe('Pacific/Auckland');
   });
 
   it('moves a browser to whoever signs in on it next', async () => {

@@ -52,7 +52,8 @@ outside services required.
   stubs and the real senders against a fake SMTP server and the library's
   own request builder.
 - One time for everyone: a member in another time zone than the server gets
-  reminders at the server's hour. Per-property time zones would fix this.
+  reminders at the server's hour. [ADR 0061](0061-reminder-time-zone-per-member.md)
+  gives each member a time zone of their own.
 - A push service outside the allowlist (a self-hosted one) is refused until
   it is added to `PUSH_SERVICE_HOSTS`.
 - Each tick after the hour rebuilds Today for every recipient, sent or not.

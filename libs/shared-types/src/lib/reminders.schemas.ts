@@ -98,6 +98,34 @@ export const emailDigestSchema = z
   .object({ enabled: z.boolean({ error: 'Choose on or off' }) })
   .meta({ id: 'EmailDigest', description: 'Email reminders on or off.' });
 
+/**
+ * Whether this runtime knows a time zone by its IANA name, such as
+ * `Europe/London`. Browsers and Node share the same tz database (ICU).
+ */
+export function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const unknownTimeZone = 'Choose a time zone from the list';
+
+/** The member's time zone for reminders (ADR 0061). */
+export const timeZoneSchema = z
+  .object(
+    {
+      timeZone: z
+        .string({ error: unknownTimeZone })
+        .max(64, unknownTimeZone)
+        .refine(isTimeZone, unknownTimeZone),
+    },
+    { error: unknownTimeZone },
+  )
+  .meta({ id: 'TimeZoneBody', description: "The member's time zone, by its IANA name." });
+
 /** A task to complete, undo, or dismiss, as parsed. */
 export type ReminderMutation = z.infer<typeof reminderMutationSchema>;
 /** The member's today, as parsed. */
