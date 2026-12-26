@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type {
   GardenPestDto,
@@ -69,6 +71,8 @@ async function render(pestId: string | null = null) {
   );
   TestBed.configureTestingModule({
     providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
       {
         provide: PestSightingsApiService,
         useValue: { lookup: async () => LOOKUP, record, guidance, addPest },
@@ -117,7 +121,10 @@ const radio = (el: HTMLElement, text: string) =>
     .find((l) => l.textContent?.trim() === text)!
     .querySelector<HTMLInputElement>('input[type="radio"]')!;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  sessionStorage.removeItem('og_conventional');
+});
 
 describe('PestSightingForm', () => {
   it("offers the bed's crops' pests in their own group, and a search narrows by name or other name", async () => {
@@ -153,6 +160,26 @@ describe('PestSightingForm', () => {
     expect(guidance).toHaveBeenCalledWith('g1', 'flea-beetles');
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Recorded Flea beetles');
     expect(el.textContent).toContain('Cover seedlings with row cover');
+  });
+
+  it('remembers "Show conventional options" on the member’s account (#344)', async () => {
+    const { el, choose, type, click, fixture } = await render();
+    await choose('pest', 'Flea beetles');
+    await type('seenOn', '2026-06-01');
+    await click('Save sighting');
+    const box = [...el.querySelectorAll('label')]
+      .find((l) => l.textContent?.includes('Show conventional options'))!
+      .querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(box.checked).toBe(false);
+    box.click();
+    const http = TestBed.inject(HttpTestingController);
+    const put = http.expectOne('/api/account/conventional-options');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ show: true });
+    put.flush(null);
+    await settled(fixture);
+    expect(box.checked).toBe(true);
+    http.verify();
   });
 
   it("starts with a Scout task's pest chosen", async () => {

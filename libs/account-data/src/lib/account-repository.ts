@@ -14,6 +14,7 @@ const ACCOUNT = {
   displayName: users.displayName,
   role: users.role,
   units: users.units,
+  showConventional: users.showConventional,
 };
 
 /** Accounts: the `users` table. Callers pass emails already trimmed and lower-cased. */
@@ -74,6 +75,10 @@ export class AccountRepository {
 
   async setUnits(id: string, units: string): Promise<void> {
     await this.db.update(users).set({ units }).where(eq(users.id, id));
+  }
+
+  async setShowConventional(id: string, show: boolean): Promise<void> {
+    await this.db.update(users).set({ showConventional: show }).where(eq(users.id, id));
   }
 
   /** Names of properties the account owns that someone else also belongs to, by name. */

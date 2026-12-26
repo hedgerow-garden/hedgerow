@@ -84,6 +84,8 @@ export const sessionUserSchema = z
     /** `admin` may run the catalog pipeline; everyone else is `user`. */
     role: z.string(),
     units: z.enum(UNITS),
+    /** Pest advice lists conventional products beside organic ones (ADR 0044). */
+    showConventional: z.boolean(),
   })
   .meta({ id: 'SessionUser', description: 'The signed-in member.' });
 

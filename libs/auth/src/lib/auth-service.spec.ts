@@ -26,7 +26,7 @@ function memory() {
   const accountStore: AccountStore = {
     async create(input) {
       if ([...accounts.values()].some((a) => a.email === input.email)) return null;
-      const account = { id: `u${++seq}`, units: 'imperial', ...input };
+      const account = { id: `u${++seq}`, units: 'imperial', showConventional: false, ...input };
       accounts.set(account.id, account);
       return record(account);
     },
@@ -52,6 +52,10 @@ function memory() {
     async setUnits(id, units) {
       const account = accounts.get(id);
       if (account) account.units = units;
+    },
+    async setShowConventional(id, show) {
+      const account = accounts.get(id);
+      if (account) account.showConventional = show;
     },
     async sharedPropertyNames(ownerId) {
       return shared.get(ownerId) ?? [];
@@ -116,6 +120,7 @@ describe('AuthService', () => {
       displayName: 'A',
       role: 'user',
       units: 'imperial',
+      showConventional: false,
     });
   });
 
@@ -185,6 +190,14 @@ describe('AuthService', () => {
     await service.setUnits(user.id, 'metric');
     const { token } = (await service.login('a@example.com', 'password123'))!;
     expect((await service.resolveSession(token))?.units).toBe('metric');
+  });
+
+  it('remembers whether a member shows conventional options (#344)', async () => {
+    const { service } = memory();
+    const user = await service.register('a@example.com', 'password123');
+    await service.setShowConventional(user.id, true);
+    const { token } = (await service.login('a@example.com', 'password123'))!;
+    expect((await service.resolveSession(token))?.showConventional).toBe(true);
   });
 
   it('promotes an existing account to admin by email, and creates none for an unknown one', async () => {

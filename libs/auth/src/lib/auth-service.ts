@@ -33,6 +33,8 @@ export interface AuthUser {
   displayName: string | null;
   role: string;
   units: Units;
+  /** Pest advice lists conventional products too (ADR 0044). */
+  showConventional: boolean;
 }
 
 /**
@@ -183,6 +185,11 @@ export class AuthService {
     await this.accounts.setUnits(userId, units);
   }
 
+  /** Whether pest advice lists conventional products beside organic ones (ADR 0044). */
+  async setShowConventional(userId: string, show: boolean): Promise<void> {
+    await this.accounts.setShowConventional(userId, show);
+  }
+
   async ensureAdmin(email: string, password: string): Promise<AuthUser> {
     const existing = await this.login(email, password);
     const user = existing ? existing.user : await this.register(email, password, 'Admin');
@@ -220,5 +227,6 @@ function mapUser(user: AccountRecord): AuthUser {
     displayName: user.displayName,
     role: user.role,
     units: user.units === 'metric' ? 'metric' : 'imperial',
+    showConventional: user.showConventional,
   };
 }

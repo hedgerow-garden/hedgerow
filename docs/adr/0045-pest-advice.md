@@ -3,7 +3,9 @@
 ## Status
 
 Accepted. First part of roadmap step 13; scouting reminders are decided
-later (step 13c).
+later (step 13c). Amended for #343 and #344: older properties get their
+country from their pin, and "Show conventional options" is remembered per
+member (decisions 3 and 5).
 
 ## Context
 
@@ -35,8 +37,11 @@ address, point, and zone were stored.
    shared `organic` and `conventional` lists, whatever a release holds;
    products are only regional.
 3. **Properties keep their country** (`gardens.country_code`), upper-cased
-   from the address lookup and kept only when it is two letters. Existing
-   properties have none until their address is saved again.
+   from the address lookup and kept only when it is two letters. Properties
+   saved before it was kept get it from their pin: once the API starts with
+   the live place provider, it asks the provider about each pinned property
+   with no country, one at a time, and saves what it names (#343). One with
+   no address has no country until one is added.
 4. **Which guidance a member sees** (`pestsForPlaces`, `libs/plant-catalog`),
    from the countries and zones of every property they belong to:
    - A pest known only in other countries is left out. A pest with no
@@ -53,7 +58,8 @@ address, point, and zone were stored.
    stages to look at, the steps that need no product, then the region's
    timing, threshold, and organic products, with where it is from and its
    reference. Conventional products show only when the member ticks "Show
-   conventional options", for that page view; when guidance names no organic
+   conventional options", which is remembered on the member's account for
+   every device and property (#344); when guidance names no organic
    product, the page says so instead of falling back to a conventional one.
    It says the label is the law and to choose products labelled for organic
    use. Details cached offline before pests existed get an empty list.
@@ -63,7 +69,8 @@ address, point, and zone were stored.
 - A member with properties in two countries sees guidance from one of them
   per pest (nearest by zone). A per-property choice belongs with the scouting
   task, which knows its property.
-- The conventional toggle is not remembered. A household setting can come
-  when a household asks for it (ADR 0044 allows one).
+- The conventional choice belongs to the member, not the property: there is
+  no household record, and the plant page spans properties. Two members of a
+  household each choose for themselves.
 - Step 13c (a weekly "scout this bed" task) decides reminder load, crop stage
   from FAO stage lengths, sightings, and "not a problem here", in its own ADR.

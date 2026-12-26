@@ -89,7 +89,7 @@ task names only. See [ADR 0022](adr/0022-reminder-delivery.md) and
 ### Outside services
 
 By default (`PLACE_PROVIDER=live`), the API sends the addresses people look up to OpenStreetMap Nominatim and the garden's coordinates to Open-Meteo
-(forecast and historical weather) and, when Open-Meteo is unreachable or `CLIMATE_SOURCE=nasa-power`, to NASA POWER, and browsers load OpenStreetMap's map tiles for the property maps. A pinned point is sent to Nominatim to name what is near it. These are
+(forecast and historical weather) and, when Open-Meteo is unreachable or `CLIMATE_SOURCE=nasa-power`, to NASA POWER, and browsers load OpenStreetMap's map tiles for the property maps. A pinned point is sent to Nominatim to name what is near it, and once after an upgrade the API sends the pin of each property saved before its country was kept, to learn that country for pest advice ([ADR 0045](adr/0045-pest-advice.md)). These are
 free services with usage policies (Nominatim allows about one request per
 second; Open-Meteo's free tier is for non-commercial use). A household
 install stays far inside them. If you host for many people, check their terms.

@@ -8,7 +8,7 @@ import type {
 } from '@hedgerow/shared-types';
 import { PestGuidance } from '@hedgerow/web-catalog-ui';
 import { localIso } from '@hedgerow/web-shared-util';
-import { errorMessage } from '@hedgerow/web-shared-data-access';
+import { AuthApiService, errorMessage } from '@hedgerow/web-shared-data-access';
 import { PestSightingsApiService } from '@hedgerow/web-care-data-access';
 
 /** How bad a sighting was, in the words the form offers (ADR 0051). */
@@ -49,7 +49,7 @@ const key = (p: { source: string; id: string }) => `${p.source}:${p.id}`;
           <input
             type="checkbox"
             [checked]="showConventional()"
-            (change)="showConventional.set(!showConventional())"
+            (change)="auth.setShowConventional(!showConventional())"
           />
           Show conventional options
         </label>
@@ -188,6 +188,7 @@ const key = (p: { source: string; id: string }) => `${p.source}:${p.id}`;
 })
 export class PestSightingForm implements OnInit {
   private readonly api = inject(PestSightingsApiService);
+  readonly auth = inject(AuthApiService);
 
   gardenId = input.required<string>();
   bedId = input.required<string>();
@@ -213,7 +214,8 @@ export class PestSightingForm implements OnInit {
   adding = signal(false);
   saved = signal<PestSightingDto | null>(null);
   guidance = signal<PlantPestDto | null>(null);
-  showConventional = signal(false);
+  /** Remembered for the member (ADR 0044, #344). */
+  readonly showConventional = this.auth.showConventional;
   severity: PestSeverity = 'few';
   seenOn = localIso();
   plantingId: string | null = null;

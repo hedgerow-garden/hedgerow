@@ -24,6 +24,8 @@ export class AuthApiService {
   replacedOtherMember = false;
   /** How the signed-in member sees lengths; saved on their account. */
   readonly units = signal<Units>(storedUnits());
+  /** Whether pest advice lists conventional products too; saved on their account (ADR 0044). */
+  readonly showConventional = signal(storedShowConventional());
 
   get currentUser() {
     return this.user;
@@ -87,7 +89,9 @@ export class AuthApiService {
     sessionStorage.removeItem('og_role');
     sessionStorage.removeItem('og_authed');
     sessionStorage.removeItem('og_units');
+    sessionStorage.removeItem('og_conventional');
     this.units.set('imperial');
+    this.showConventional.set(false);
   }
 
   async setUnits(units: Units) {
@@ -96,6 +100,23 @@ export class AuthApiService {
     );
     this.units.set(units);
     sessionStorage.setItem('og_units', units);
+  }
+
+  /**
+   * Shows or hides conventional products in pest advice at once, and saves the
+   * choice on the member's account for every device.
+   */
+  async setShowConventional(show: boolean) {
+    this.showConventional.set(show);
+    sessionStorage.setItem('og_conventional', show ? '1' : '');
+    try {
+      await firstValueFrom(
+        this.http.put(`${API}/account/conventional-options`, { show }, { withCredentials: true }),
+      );
+    } catch {
+      // Offline or signed out: the page still follows the box; the account
+      // keeps its earlier choice until the next save reaches it.
+    }
   }
 
   /** Change the password; the server signs out every other session. */
@@ -162,6 +183,8 @@ export class AuthApiService {
     sessionStorage.setItem('og_authed', '1');
     sessionStorage.setItem('og_units', user.units);
     this.units.set(user.units);
+    sessionStorage.setItem('og_conventional', user.showConventional ? '1' : '');
+    this.showConventional.set(user.showConventional);
   }
 }
 
@@ -170,5 +193,13 @@ function storedUnits(): Units {
     return sessionStorage.getItem('og_units') === 'metric' ? 'metric' : 'imperial';
   } catch {
     return 'imperial';
+  }
+}
+
+function storedShowConventional(): boolean {
+  try {
+    return sessionStorage.getItem('og_conventional') === '1';
+  } catch {
+    return false;
   }
 }

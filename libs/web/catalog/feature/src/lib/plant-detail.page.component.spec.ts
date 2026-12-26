@@ -79,7 +79,27 @@ const hornworm = (over: Partial<PlantPestDto> = {}): PlantPestDto => ({
   ...over,
 });
 
-async function render(plant: PlantDetailDto | null) {
+/** The member's remembered choice, and every save of it. */
+let auth: {
+  units: unknown;
+  showConventional: ReturnType<typeof signal<boolean>>;
+  saved: boolean[];
+};
+
+async function render(plant: PlantDetailDto | null, showConventional = false) {
+  const remembered = signal(showConventional);
+  auth = {
+    units: signal('imperial'),
+    showConventional: remembered,
+    saved: [],
+  };
+  const stub = {
+    ...auth,
+    setShowConventional: async (show: boolean) => {
+      auth.saved.push(show);
+      remembered.set(show);
+    },
+  };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -89,7 +109,7 @@ async function render(plant: PlantDetailDto | null) {
       },
       { provide: PlantsApiService, useValue: { detail: async () => plant } },
       { provide: FavoritesApiService, useValue: {} },
-      { provide: AuthApiService, useValue: { units: signal('imperial') } },
+      { provide: AuthApiService, useValue: stub },
     ],
   });
   const fixture = TestBed.createComponent(PlantDetailPage);
@@ -290,6 +310,15 @@ describe('PlantDetailPage', () => {
     // The page redraws itself on the signal change (no zone.js).
     await new Promise((resolve) => setTimeout(resolve));
     expect(text()[0]).toContain('Conventional productsCarbaryl.');
+    expect(auth.saved).toEqual([true]);
     expect(text()[1]).toContain('This guidance names no conventional product.');
+  });
+
+  it('shows conventional products at once for a member who chose them before (#344)', async () => {
+    const el = await render(tomato({ pests: [hornworm()] }), true);
+    const box = el.querySelector<HTMLInputElement>('section.pests input[type=checkbox]')!;
+    expect(box.checked).toBe(true);
+    expect(el.querySelector('section.pests')!.textContent).toContain('Carbaryl.');
+    expect(auth.saved).toEqual([]);
   });
 });
