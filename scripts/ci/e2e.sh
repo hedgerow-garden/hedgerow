@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI `e2e` job: Postgres + seed + API + production web + live api-e2e HTTP + Playwright Chromium.
-# GitHub Actions supplies Postgres as a service; locally this script starts
-# docker compose `postgres` when port 5432 is not already accepting connections.
+# GitHub Actions supplies Postgres and the S3 photo store (SeaweedFS) as
+# services; locally this script starts docker compose `postgres` and
+# `photos-s3` when ports 5432 and 8333 are not already accepting connections.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -125,6 +126,21 @@ ensure_postgres() {
   exit 1
 }
 
+# The S3 server api-process.spec.ts starts a second API against (ADR 0063);
+# the main API keeps photos in Postgres, the default.
+ensure_photo_store() {
+  if port_open 8333; then
+    echo "S3 photo store already listening on :8333"
+    return 0
+  fi
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    echo "The S3 photo store is not reachable on :8333 in GitHub Actions"
+    exit 1
+  fi
+  echo "Starting the S3 photo store via docker compose"
+  docker compose up -d --wait photos-s3
+}
+
 # A server left from an earlier run would answer the readiness check, so the
 # tests would run against an old build; nx serve then exits as well (#214).
 ensure_port_free() {
@@ -160,10 +176,11 @@ wait_for_services() {
   exit 1
 }
 
-if ! port_open 5432; then
+if ! port_open 5432 || ! port_open 8333; then
   ensure_docker
 fi
 ensure_postgres
+ensure_photo_store
 
 if [[ -n "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ]]; then
   # A Chromium already on this machine (playwright.config.ts launches it).

@@ -19,6 +19,7 @@ const GATED_LIBS = [
   'garden-layout',
   'care-reminders',
   'pest-sightings',
+  'journal',
   'reminder-delivery',
   'catalog-pipeline',
   'garden-place',
@@ -140,6 +141,12 @@ export default defineConfig({
       ),
       '@hedgerow/care-reminders': path.resolve(root, 'libs/care-reminders/src/index.ts'),
       '@hedgerow/pest-sightings': path.resolve(root, 'libs/pest-sightings/src/index.ts'),
+      '@hedgerow/journal': path.resolve(root, 'libs/journal/src/index.ts'),
+      '@hedgerow/journal-data': path.resolve(root, 'libs/journal-data/src/index.ts'),
+      '@hedgerow/web-journal-data-access': path.resolve(
+        root,
+        'libs/web/journal/data-access/src/index.ts',
+      ),
       '@hedgerow/reminder-delivery': path.resolve(root, 'libs/reminder-delivery/src/index.ts'),
       '@hedgerow/care-reminders/derive': path.resolve(
         root,

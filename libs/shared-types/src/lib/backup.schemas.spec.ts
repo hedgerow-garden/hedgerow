@@ -80,6 +80,21 @@ describe('propertyBackupSchema', () => {
     });
   });
 
+  it('takes journal notes with base64 photos, and a file without a journal', () => {
+    const note = { bedId: null, plantingId: null, writtenOn: '2026-05-01', note: 'Mulched.' };
+    expect(
+      propertyBackupSchema.safeParse({
+        ...withPhoto(null),
+        journal: [{ ...note, photos: ['/9j/'] }],
+      }).success,
+    ).toBe(true);
+    const parsed = propertyBackupSchema.safeParse({
+      ...withPhoto(null),
+      journal: [{ ...note, photos: ['data:image/png;base64,AA'] }],
+    });
+    expect(parsed.error?.issues[0]).toMatchObject({ message: 'Photo must be base64' });
+  });
+
   it('refuses another format or version', () => {
     expect(propertyBackupSchema.safeParse({ ...withPhoto(null), version: 2 }).success).toBe(false);
   });

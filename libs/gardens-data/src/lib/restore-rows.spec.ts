@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleBackup } from './backup-fixture';
+import { JPEG, sampleBackup } from './backup-fixture';
 import { restoreRows } from './restore-rows';
 
 /** Ids n1, n2, … in the order they are asked for. */
@@ -112,6 +112,40 @@ describe('restoreRows', () => {
     const backup = sampleBackup();
     backup.soilTests[0]!.bedId = 'b1';
     expect(() => restoreRows(backup, target())).toThrow(/soil test/);
+  });
+
+  it('restores journal notes in order, each photo known by its bytes', () => {
+    const { rows } = restoreRows(sampleBackup(), target());
+    const [property, kale] = rows.journalEntries;
+    expect(property).toMatchObject({ bedId: null, plantingId: null, authorId: null });
+    expect(kale).toMatchObject({
+      bedId: rows.beds[0]!.id,
+      plantingId: rows.plantings[0]!.id,
+      note: 'Kale up.',
+    });
+    expect(kale!.createdAt!.getTime()).toBeGreaterThan(property!.createdAt!.getTime());
+    const photo = rows.journalPhotos[0]!;
+    expect(photo).toMatchObject({ entryId: kale!.id, contentType: 'image/jpeg', byteSize: 6 });
+    expect(rows.photoFiles).toEqual([
+      { photoId: photo.id, bytes: Buffer.from(JPEG, 'base64'), contentType: 'image/jpeg' },
+    ]);
+  });
+
+  it('keeps a note about a planting left out, about no planting', () => {
+    const { rows } = restoreRows(sampleBackup(), target(new Map([['dataset:okra', 'o']])));
+    expect(rows.journalEntries[1]).toMatchObject({ plantingId: null, bedId: rows.beds[0]!.id });
+  });
+
+  it('restores a file made before the journal', () => {
+    const backup = sampleBackup();
+    delete backup.journal;
+    expect(restoreRows(backup, target()).rows.journalEntries).toEqual([]);
+  });
+
+  it('refuses a journal photo that is not an image', () => {
+    const backup = sampleBackup();
+    backup.journal![1]!.photos = [Buffer.from('<svg/>').toString('base64')];
+    expect(() => restoreRows(backup, target())).toThrow(/journal photo/);
   });
 
   it('refuses a sighting that names no pest', () => {

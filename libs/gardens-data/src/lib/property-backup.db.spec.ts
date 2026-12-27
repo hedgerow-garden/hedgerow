@@ -5,9 +5,13 @@ import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isIntegrityViolation } from '@hedgerow/database';
 import { GardenRepository } from './garden-repository';
-import { PropertyBackupRepository, type PropertyRestoreRows } from './property-backup-repository';
+import {
+  PropertyBackupRepository,
+  type BackupPhotos,
+  type PropertyRestoreRows,
+} from './property-backup-repository';
 import type { PropertyBackupDto } from '@hedgerow/shared-types';
-import { sampleBackup } from './backup-fixture';
+import { JPEG, sampleBackup } from './backup-fixture';
 import * as schema from '@hedgerow/database';
 import {
   createTestDb,
@@ -20,9 +24,22 @@ import {
 let t: TestDb;
 let repo: PropertyBackupRepository;
 
+/** A photo store in memory, as the API's Postgres or S3 store would keep bytes. */
+function memoryPhotos(): BackupPhotos & { files: Map<string, Uint8Array> } {
+  const files = new Map<string, Uint8Array>();
+  return {
+    files,
+    put: (gardenId, photoId, bytes) => {
+      files.set(`${gardenId}/${photoId}`, bytes);
+      return Promise.resolve();
+    },
+    get: (gardenId, photoId) => Promise.resolve(files.get(`${gardenId}/${photoId}`) ?? null),
+  };
+}
+
 beforeAll(async () => {
   t = await createTestDb();
-  repo = new PropertyBackupRepository(t.db);
+  repo = new PropertyBackupRepository(t.db, memoryPhotos());
 });
 afterAll(() => t.close());
 afterEach(() => {
@@ -104,6 +121,13 @@ async function fullProperty() {
     kind: 'helps',
     reason: 'Beans feed the soil.',
   });
+  const [entry] = await t.db
+    .insert(schema.gardenJournalEntries)
+    .values({ gardenId: garden.id, bedId: bed!.id, writtenOn: '2026-05-11', note: 'Netted.' })
+    .returning();
+  await t.db
+    .insert(schema.gardenJournalPhotos)
+    .values({ entryId: entry!.id, gardenId: garden.id, contentType: 'image/jpeg', byteSize: 6 });
   return { owner, gardenId: garden.id, kale, bean };
 }
 
@@ -126,6 +150,8 @@ describe('reading a property for a backup', () => {
       read.pests,
       read.pestSightings,
       read.pairs,
+      read.journalEntries,
+      read.journalPhotos,
     ]) {
       expect(part).toHaveLength(1);
     }
@@ -193,6 +219,9 @@ function restoreRows(ownerId: string, plantId: string, harvests = 1): PropertyRe
     pests: [],
     pestSightings: [],
     companionPairs: [],
+    journalEntries: [],
+    journalPhotos: [],
+    photoFiles: [],
   };
 }
 
@@ -261,7 +290,7 @@ describe('restoring a backup and backing it up again', () => {
   it('backs up a restored property as the same file, with new ids', async () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
-    const archive = new PropertyBackupRepository(t.db, orderedId);
+    const archive = new PropertyBackupRepository(t.db, memoryPhotos(), orderedId);
     const restored = await archive.restore({ ownerId: owner.id, name: 'Back garden', backup });
     expect(restored.leftOut).toEqual([]);
 
@@ -299,7 +328,7 @@ describe('restoring a backup and backing it up again', () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
     const down = new Error('connection lost');
-    const archive = new PropertyBackupRepository(t.db);
+    const archive = new PropertyBackupRepository(t.db, memoryPhotos());
     vi.spyOn(archive, 'write').mockRejectedValue(down);
     await expect(archive.restore({ ownerId: owner.id, name: 'Back garden', backup })).rejects.toBe(
       down,
@@ -308,5 +337,54 @@ describe('restoring a backup and backing it up again', () => {
 
   it('is null for a property that does not exist', async () => {
     expect(await repo.backupOf(randomUUID())).toBeNull();
+  });
+
+  it('puts each journal photo in the photo store under the new property', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    const photos = memoryPhotos();
+    const restored = await new PropertyBackupRepository(t.db, photos).restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+    });
+    const [photo] = await t.db
+      .select()
+      .from(schema.gardenJournalPhotos)
+      .where(eq(schema.gardenJournalPhotos.gardenId, restored.gardenId));
+    expect(photos.files.get(`${restored.gardenId}/${photo!.id}`)).toEqual(
+      Buffer.from(JPEG, 'base64'),
+    );
+  });
+
+  it('leaves out of a backup a photo the store has lost', async () => {
+    const p = await fullProperty();
+    const backup = (await repo.backupOf(p.gardenId))!;
+    expect(backup.journal).toEqual([expect.objectContaining({ note: 'Netted.', photos: [] })]);
+  });
+
+  it('keeps nothing when the photo store fails, and queues what it kept for deletion', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    const tried: string[] = [];
+    const failing: BackupPhotos = {
+      put: (_gardenId, photoId) => {
+        tried.push(photoId);
+        return Promise.reject(new Error('bucket hedgerow-photos unreachable'));
+      },
+      get: () => Promise.resolve(null),
+    };
+    const name = `Photos down ${randomUUID()}`;
+    await expect(
+      new PropertyBackupRepository(t.db, failing).restore({ ownerId: owner.id, name, backup }),
+    ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    expect(await t.db.query.gardens.findFirst({ where: eq(schema.gardens.name, name) })).toBe(
+      undefined,
+    );
+    const queued = await t.db
+      .select()
+      .from(schema.journalPhotoDeletions)
+      .where(eq(schema.journalPhotoDeletions.photoId, tried[0]!));
+    expect(queued).toHaveLength(1);
   });
 });

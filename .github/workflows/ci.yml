@@ -396,6 +396,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      photos-s3:
+        # The S3 photo store api-process.spec.ts tests (ADR 0063), as in
+        # docker-compose.yml, through Google's mirror (#473). Its default
+        # command, `weed mini`, makes the bucket.
+        image: mirror.gcr.io/chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+        env:
+          AWS_ACCESS_KEY_ID: hedgerow
+          AWS_SECRET_ACCESS_KEY: hedgerow-secret
+          S3_BUCKET: hedgerow-photos
+        ports:
+          - 8333:8333
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8333/healthz"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     env:
       DATABASE_URL: postgresql://open_garden:open_garden@localhost:5432/open_garden
       CORS_ORIGIN: http://localhost:4200

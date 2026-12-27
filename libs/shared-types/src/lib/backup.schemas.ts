@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AREA_KINDS } from './placement';
 import { isoDate } from './planting.schemas';
 import { PEST_SEVERITIES, type PestSeverity } from './pest-sightings';
+import { JOURNAL_PHOTO_MAX_BYTES, JOURNAL_PHOTOS_PER_ENTRY } from './journal';
 
 /** An id inside a backup: it only links one part of the file to another. */
 const ref = z.string().min(1).max(64);
@@ -200,6 +201,30 @@ export const propertyBackupSchema = z
         }),
       )
       .max(5000),
+    /**
+     * Journal notes, oldest first, each photo as base64 (ADR 0063). Not in
+     * files made before the journal; who wrote a note is not kept, as members
+     * are not.
+     */
+    journal: z
+      .array(
+        z.object({
+          bedId: ref.nullable(),
+          plantingId: ref.nullable(),
+          writtenOn: isoDate,
+          note: z.string().trim().min(1).max(4000),
+          photos: z
+            .array(
+              z
+                .string()
+                .max(Math.ceil(JOURNAL_PHOTO_MAX_BYTES / 3) * 4)
+                .regex(/^[A-Za-z0-9+/]*={0,2}$/, 'Photo must be base64'),
+            )
+            .max(JOURNAL_PHOTOS_PER_ENTRY),
+        }),
+      )
+      .max(20_000)
+      .optional(),
   })
   .meta({ id: 'PropertyBackup', description: "A property's backup file, version 1." });
 

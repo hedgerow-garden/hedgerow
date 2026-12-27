@@ -30,6 +30,8 @@
       "@hedgerow/plantings-data": ["libs/plantings-data/src/index.ts"],
       "@hedgerow/gardens-data": ["libs/gardens-data/src/index.ts"],
       "@hedgerow/care-data": ["libs/care-data/src/index.ts"],
+      "@hedgerow/journal": ["libs/journal/src/index.ts"],
+      "@hedgerow/journal-data": ["libs/journal-data/src/index.ts"],
       "@hedgerow/database": ["libs/database/src/index.ts"],
       "@hedgerow/database/testing": ["libs/database/src/testing.ts"],
       "@hedgerow/auth": ["libs/auth/src/index.ts"],
@@ -74,6 +76,8 @@
       "@hedgerow/web-planner-data-access": ["libs/web/planner/data-access/src/index.ts"],
       "@hedgerow/web-calendar-data-access": ["libs/web/calendar/data-access/src/index.ts"],
       "@hedgerow/web-care-data-access": ["libs/web/care/data-access/src/index.ts"],
+      "@hedgerow/web-journal-data-access": ["libs/web/journal/data-access/src/index.ts"],
+      "@hedgerow/web-journal-feature": ["libs/web/journal/feature/src/index.ts"],
       "@hedgerow/web-catalog-data-access": ["libs/web/catalog/data-access/src/index.ts"],
       "@hedgerow/web-catalog-feature": ["libs/web/catalog/feature/src/index.ts"],
       "@hedgerow/web-catalog-feature-plant-picker": [

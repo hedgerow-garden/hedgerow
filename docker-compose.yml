@@ -17,6 +17,27 @@ services:
       timeout: 5s
       retries: 10
 
+  # An S3-compatible server for journal photos (ADR 0063), for development and
+  # the e2e suite; the app keeps photos in Postgres unless PHOTO_STORE=s3.
+  # `weed mini` (the image's default command) makes the bucket on first start.
+  photos-s3:
+    profiles: ['s3']
+    image: chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8333:8333'
+    environment:
+      AWS_ACCESS_KEY_ID: ${PHOTO_S3_ACCESS_KEY_ID:-hedgerow}
+      AWS_SECRET_ACCESS_KEY: ${PHOTO_S3_SECRET_ACCESS_KEY:-hedgerow-secret}
+      S3_BUCKET: ${PHOTO_S3_BUCKET:-hedgerow-photos}
+    volumes:
+      - photos:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/healthz']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   api:
     profiles: ['app']
     restart: unless-stopped
@@ -71,3 +92,4 @@ services:
 
 volumes:
   pgdata:
+  photos:

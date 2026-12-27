@@ -60,7 +60,7 @@ describe('RestoreBackup (ADR 0056)', () => {
   it('refuses a file larger than the server takes, without reading it', async () => {
     const view = render(async () => ({}));
     const big = json({});
-    Object.defineProperty(big, 'size', { value: 60_000_000 });
+    Object.defineProperty(big, 'size', { value: 210_000_000 });
     await view.choose(big);
     expect(view.api.restore).not.toHaveBeenCalled();
     expect(view.notices.current()?.message).toBe('This backup is larger than Hedgerow takes');

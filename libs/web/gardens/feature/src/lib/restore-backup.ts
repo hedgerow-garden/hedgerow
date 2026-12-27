@@ -5,7 +5,7 @@ import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access'
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
 /** The largest backup the server takes (apps/api main.ts). */
-const MAX_BYTES = 50_000_000;
+const MAX_BYTES = 200_000_000;
 
 /**
  * Properties: restore a backup file as a new property of the member's own,

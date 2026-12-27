@@ -1,3 +1,5 @@
+import { photoStoreProblem } from './journal/photo-config';
+
 const REQUIRED = ['DATABASE_URL'] as const;
 
 /**
@@ -32,6 +34,8 @@ export function assertBootEnv(env: NodeJS.ProcessEnv = process.env): void {
   if (logLevel && !['error', 'warn', 'log', 'debug', 'verbose'].includes(logLevel)) {
     throw new Error(`LOG_LEVEL must be error, warn, log, debug, or verbose: ${logLevel}`);
   }
+  const photos = photoStoreProblem(env);
+  if (photos) throw new Error(photos);
   const adminEmail = env['ADMIN_EMAIL']?.trim();
   if (adminEmail && !/^[^\s@]+@[^\s@]+$/.test(adminEmail)) {
     throw new Error(`ADMIN_EMAIL is not an email address: ${adminEmail}`);

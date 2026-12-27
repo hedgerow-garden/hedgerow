@@ -97,6 +97,9 @@ import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
                   <a [routerLink]="['/gardens', id, 'reminders']" routerLinkActive="active"
                     >Tasks</a
                   >
+                  <a [routerLink]="['/gardens', id, 'journal']" routerLinkActive="active"
+                    >Journal</a
+                  >
                   <a [routerLink]="['/gardens', id, 'configure']" routerLinkActive="active"
                     >Settings</a
                   >
@@ -158,6 +161,7 @@ import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
                 >Calendar</a
               >
               <a [routerLink]="['/gardens', id, 'reminders']" routerLinkActive="active">Tasks</a>
+              <a [routerLink]="['/gardens', id, 'journal']" routerLinkActive="active">Journal</a>
               <a [routerLink]="['/gardens', id, 'configure']" routerLinkActive="active">Settings</a>
             </nav>
           }
