@@ -62,6 +62,32 @@ async function render(
   return { el, text: () => el.textContent.replace(/\s+/g, ' '), gardens, click };
 }
 
+describe('TodayPage tasks', () => {
+  it('labels a task with the member who looks after its bed (#306)', async () => {
+    const task = {
+      gardenId: 'g1',
+      gardenName: 'Home',
+      kind: 'dueToday' as const,
+      title: 'Water Kale',
+      bedName: 'North',
+    };
+    const view = await render({
+      tasks: [
+        { ...task, assignee: { userId: '00000000-0000-4000-8000-000000000002', name: 'Ann' } },
+        { ...task, title: 'Water Basil' },
+      ],
+      gardens: [{ id: 'g1', overdue: 0, thisWeek: 0 }],
+    });
+    const rows = [...view.el.querySelectorAll('li.row')].map((r) =>
+      r.textContent.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toEqual([
+      'Water Kale North · Due today · Looked after by Ann',
+      'Water Basil North · Due today',
+    ]);
+  });
+});
+
 describe('TodayPage weather', () => {
   it('shows frost and heat ahead, soonest first, in the member’s units', async () => {
     const view = await render({

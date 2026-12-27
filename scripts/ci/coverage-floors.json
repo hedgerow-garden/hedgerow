@@ -27,8 +27,8 @@
   "libs/web/admin/feature": 96,
   "libs/web/calendar/data-access": 10,
   "libs/web/calendar/feature": 88,
-  "libs/web/care/data-access": 65,
-  "libs/web/care/feature": 59,
+  "libs/web/care/data-access": 66,
+  "libs/web/care/feature": 65,
   "libs/web/care/feature-pest-sightings": 91,
   "libs/web/care/util": 100,
   "libs/web/catalog/data-access": 48,
@@ -48,6 +48,6 @@
   "libs/web/shared/ui": 93,
   "libs/web/shared/util": 100,
   "libs/web/today/data-access": 57,
-  "libs/web/today/feature": 70,
+  "libs/web/today/feature": 71,
   "libs/web/today/util": 100
 }

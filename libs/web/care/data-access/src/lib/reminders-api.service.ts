@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { ReminderListDto, ReminderMutationDto } from '@hedgerow/shared-types';
+import type { DoneTaskListDto, ReminderListDto, ReminderMutationDto } from '@hedgerow/shared-types';
 import { apiMessage, AuthApiService, UserFacingError } from '@hedgerow/web-shared-data-access';
 import { localIso } from '@hedgerow/web-shared-util';
 import { GardenRemindersCacheService } from './garden-reminders-cache.service';
@@ -111,6 +111,35 @@ export class RemindersApiService {
       this.http.post(
         `${API}/gardens/${gardenId}/reminders/${action}`,
         { pestId },
+        { withCredentials: true, responseType: 'text' },
+      ),
+    );
+    return this.list(gardenId);
+  }
+
+  /** Tasks done in the last 30 days, and by whom (ADR 0062). Needs a connection. */
+  async recentlyDone(gardenId: string): Promise<DoneTaskListDto> {
+    return firstValueFrom(
+      this.http.get<DoneTaskListDto>(`${API}/gardens/${gardenId}/reminders/done`, {
+        params: { asOf: this.localTodayAsOf() },
+        withCredentials: true,
+      }),
+    );
+  }
+
+  /**
+   * Chooses who looks after a bed, or `null` for the whole household, then
+   * reloads the list (ADR 0062). Needs a connection.
+   */
+  async assignBed(
+    gardenId: string,
+    bedId: string,
+    userId: string | null,
+  ): Promise<ClientReminderList | null> {
+    await firstValueFrom(
+      this.http.put(
+        `${API}/gardens/${gardenId}/beds/${bedId}/assignee`,
+        { userId },
         { withCredentials: true, responseType: 'text' },
       ),
     );

@@ -135,6 +135,17 @@ describe('todayFor', () => {
     });
   });
 
+  it('carries the member who looks after a task’s bed (#306)', async () => {
+    const ann = { userId: '00000000-0000-4000-8000-000000000002', name: 'Ann' };
+    const reminders = async () => [reminder({ assignee: ann }), reminder({ plantingId: 'p2' })];
+    const today = await todayFor(
+      sources({ reminders, calendar: async () => [] }),
+      'u',
+      '2026-06-01',
+    );
+    expect(today.tasks.map((t) => t.assignee)).toEqual([ann, undefined, ann, undefined]);
+  });
+
   it('skips a property whose reminders or calendar cannot be read', async () => {
     const fail = async () => {
       throw new Error('gone');

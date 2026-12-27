@@ -1,11 +1,18 @@
 // Migration 0021: orchards and bramble patches become fruit gardens.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MIGRATIONS_FOLDER } from './migrate';
 import * as schema from './schema';
 import { createTestDb, insertGarden, insertUser, type TestDb } from './test-db';
+
+/** The bed columns this migration knows; later ones are not there yet. */
+const bedColumns = {
+  name: schema.gardenBeds.name,
+  areaId: schema.gardenBeds.areaId,
+  station: schema.gardenBeds.station,
+};
 
 const MIGRATION = readFileSync(
   resolve(process.cwd(), MIGRATIONS_FOLDER, '0021_fruit_gardens.sql'),
@@ -38,13 +45,10 @@ describe('migration 0021: fruit gardens', { timeout: 30_000 }, () => {
         area('Greenhouse', 'greenhouse'),
       ])
       .returning();
-    await t.db.insert(schema.gardenBeds).values({
-      gardenId: garden.id,
-      name: 'Apple',
-      nameNormalized: 'apple',
-      areaId: orchard!.id,
-      station: 'tree',
-    });
+    // Plain SQL with the columns of that time: the schema has grown since.
+    await t.db.execute(sql`
+      insert into garden_beds (garden_id, name, name_normalized, area_id, station)
+      values (${garden.id}, 'Apple', 'apple', ${orchard!.id}, 'tree')`);
 
     await t.exec(MIGRATION);
 
@@ -58,7 +62,7 @@ describe('migration 0021: fruit gardens', { timeout: 30_000 }, () => {
       Veg: 'vegetable',
       Greenhouse: 'greenhouse',
     });
-    const [bed] = await t.db.select().from(schema.gardenBeds);
+    const [bed] = await t.db.select(bedColumns).from(schema.gardenBeds);
     expect(bed).toMatchObject({ areaId: orchard!.id, station: 'tree' });
   });
 });

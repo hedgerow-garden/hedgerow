@@ -2,6 +2,8 @@
 // done or dismissed per planting, scouting per bed, and pests a property
 // marks as not a problem.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { and, eq } from 'drizzle-orm';
+import { gardenCareEvents, gardenScoutEvents } from '@hedgerow/database';
 import { CareEventRepository } from './care-event-repository';
 import {
   createTestDb,
@@ -58,6 +60,46 @@ describe('CareEventRepository', () => {
     expect(await care.listScoutsForGarden(garden.id)).toEqual([
       { bedId: bed.id, occurrenceOn: '2026-06-01' },
     ]);
+  });
+
+  it('lists the tasks done since a day, newest first, with who did each (#306)', async () => {
+    const owner = await insertUser(t.db);
+    const garden = await insertProperty(t.db, owner.id);
+    const bed = await insertBed(t.db, garden.id, { name: 'Done bed' });
+    const plant = await insertPlant(t.db, 'Done tomato');
+    const planting = await insertPlanting(t.db, {
+      gardenId: garden.id,
+      plantId: plant.id,
+      bedId: bed.id,
+    });
+    const care = new CareEventRepository(t.db);
+    await care.upsertEvent(planting.id, 'water', '2026-05-01', 'completed', owner.id);
+    await care.upsertEvent(planting.id, 'fertilize', '2026-05-01', 'dismissed', owner.id);
+    await care.upsertScout(bed.id, '2026-05-01', 'completed', owner.id);
+    await care.upsertEvent(planting.id, 'harvest', '2026-05-01', 'completed');
+    // Fixed times, so the order and the days do not depend on the clock.
+    const at = (kind: 'water' | 'harvest', iso: string) =>
+      t.db
+        .update(gardenCareEvents)
+        .set({ updatedAt: new Date(iso) })
+        .where(and(eq(gardenCareEvents.plantingId, planting.id), eq(gardenCareEvents.kind, kind)));
+    await at('water', '2026-05-03T09:00:00Z');
+    await at('harvest', '2026-05-01T09:00:00Z');
+    await t.db
+      .update(gardenScoutEvents)
+      .set({ updatedAt: new Date('2026-05-02T09:00:00Z') })
+      .where(eq(gardenScoutEvents.bedId, bed.id));
+    const name = owner.email.split('@')[0];
+    const done = await care.listDone(garden.id, '2026-05-02');
+    expect(done.map((d) => [d.kind, d.commonName, d.bedName, d.doneBy, d.doneOn])).toEqual([
+      ['water', plant.commonName, 'Done bed', name, '2026-05-03'],
+      ['scout', null, 'Done bed', name, '2026-05-02'],
+    ]);
+    // Done before #306, nobody is recorded.
+    expect((await care.listDone(garden.id, '2026-05-01')).at(-1)).toMatchObject({
+      kind: 'harvest',
+      doneBy: null,
+    });
   });
 
   it('keeps a property’s not-a-problem pests, each once (ADR 0047)', async () => {

@@ -11,4 +11,6 @@ export const CARE_ERRORS = {
   viewerReminders: () => domainError('FORBIDDEN', 'Viewers cannot update reminders'),
   bedNotFound: () => domainError('NOT_FOUND', 'Bed not found'),
   viewerCovers: () => domainError('FORBIDDEN', 'Viewers cannot mark a bed covered'),
+  viewerAssigns: () => domainError('FORBIDDEN', 'Viewers cannot choose who looks after a bed'),
+  assigneeNotMember: () => domainError('VALIDATION_ERROR', 'Choose a member of this property'),
 } as const;

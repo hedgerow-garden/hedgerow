@@ -11,11 +11,14 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '@hedgerow/auth';
 import { ApiNoContentResponse } from '@nestjs/swagger';
-import { CareReminderService } from '@hedgerow/care-reminders';
+import { CareReminderService, DoneTaskService } from '@hedgerow/care-reminders';
+import { CareEventRepository } from '@hedgerow/care-data';
+import { GardenMembershipRepository } from '@hedgerow/gardens-data';
 import { PlantingService } from '@hedgerow/seasonal-plantings';
 import type { AppDatabase } from '@hedgerow/database';
 import {
   asOfQuerySchema,
+  doneTaskListSchema,
   pestMutationSchema,
   reminderListSchema,
   reminderMutationSchema,
@@ -35,10 +38,15 @@ import { openPlantingService } from './planting-service.factory';
 export class GardenRemindersController {
   private readonly reminders: CareReminderService;
   private readonly plantings: PlantingService;
+  private readonly done: DoneTaskService;
 
   constructor(@Inject(DATABASE) bundle: { db: AppDatabase }) {
     this.plantings = openPlantingService(bundle.db);
     this.reminders = openCareReminderService(bundle.db);
+    const events = new CareEventRepository(bundle.db);
+    this.done = new DoneTaskService(new GardenMembershipRepository(bundle.db), {
+      listDone: (gardenId, since) => events.listDone(gardenId, since),
+    });
   }
 
   /** Watering follows the property's weather; rain covers a wet due day (ADR 0035). */
@@ -50,6 +58,17 @@ export class GardenRemindersController {
     @Query({ schema: asOfQuerySchema }) query: AsOfQuery,
   ) {
     return this.reminders.list(id, user.id, query.asOf);
+  }
+
+  /** Tasks done in the last 30 days, and by whom (ADR 0062). */
+  @Get('done')
+  @Returns(doneTaskListSchema)
+  recentlyDone(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query({ schema: asOfQuerySchema }) query: AsOfQuery,
+  ) {
+    return this.done.recent(id, user.id, query.asOf);
   }
 
   @Post('complete')

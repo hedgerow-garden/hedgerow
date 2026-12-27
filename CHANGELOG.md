@@ -28,6 +28,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### New features
 
 - A frost alert on Today can mark a bed covered (row cover, a cold frame) for that night, so the alert and the day's push and email leave it out; Undo brings it back (#315).
+- A household can choose who looks after each bed on the Tasks page: everyone still sees its tasks, labelled with that member's name, but only they get them by push and email. The Tasks page also lists what was done in the last 30 days, and by whom (#306).
 
 ### Improvements
 

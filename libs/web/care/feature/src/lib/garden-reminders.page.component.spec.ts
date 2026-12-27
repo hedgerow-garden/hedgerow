@@ -8,6 +8,8 @@ import { GardenRemindersPage } from './garden-reminders.page';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { RemindersApiService } from '@hedgerow/web-care-data-access';
 import type { ClientReminderList } from '@hedgerow/web-care-data-access';
+import { GardensApiService } from '@hedgerow/web-gardens-data-access';
+import type { DoneTaskDto } from '@hedgerow/shared-types';
 
 const scout = {
   plantingId: 'b1',
@@ -40,8 +42,25 @@ const list = (over: Partial<ClientReminderList> = {}): ClientReminderList => ({
   ...over,
 });
 
-async function render(first: ClientReminderList, after: ClientReminderList) {
+const members = [
+  { userId: 'u1', email: 'owner@example.com', displayName: 'Olive', role: 'owner' as const },
+  { userId: 'u2', email: 'ann@example.com', displayName: null, role: 'collaborator' as const },
+];
+const watered = {
+  kind: 'water' as const,
+  commonName: 'Tomato',
+  bedName: 'North',
+  doneOn: '2026-05-30',
+  doneBy: 'Ann',
+};
+
+async function render(
+  first: ClientReminderList,
+  after: ClientReminderList,
+  done: DoneTaskDto[] = [],
+) {
   const ignorePest = vi.fn(async () => after);
+  const assignBed = vi.fn(async () => after);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -49,7 +68,16 @@ async function render(first: ClientReminderList, after: ClientReminderList) {
         provide: ActivatedRoute,
         useValue: { snapshot: { paramMap: convertToParamMap({ id: 'g1' }) } },
       },
-      { provide: RemindersApiService, useValue: { list: async () => first, ignorePest } },
+      {
+        provide: RemindersApiService,
+        useValue: {
+          list: async () => first,
+          ignorePest,
+          assignBed,
+          recentlyDone: async () => ({ items: done }),
+        },
+      },
+      { provide: GardensApiService, useValue: { members: async () => members } },
       { provide: PlantingsApiService, useValue: { list: async () => ({ plantings: [{}] }) } },
       { provide: AuthApiService, useValue: { units: signal('imperial') } },
     ],
@@ -57,7 +85,7 @@ async function render(first: ClientReminderList, after: ClientReminderList) {
   const fixture = TestBed.createComponent(GardenRemindersPage);
   fixture.autoDetectChanges();
   await settled(fixture);
-  return { fixture, el: fixture.nativeElement as HTMLElement, ignorePest };
+  return { fixture, el: fixture.nativeElement as HTMLElement, ignorePest, assignBed };
 }
 
 describe('GardenRemindersPage pests', () => {
@@ -99,5 +127,50 @@ describe('GardenRemindersPage pests', () => {
     el.querySelector<HTMLButtonElement>('[aria-label="Not a problem here: Aphids"]')!.click();
     await settled(fixture);
     expect(el.querySelector('.error')?.textContent).toContain('try when online');
+  });
+});
+
+describe('GardenRemindersPage household (#306)', () => {
+  it('chooses who looks after a bed, and back to everyone', async () => {
+    const ann = { userId: 'u2', name: 'ann@example.com' };
+    const after = list({ items: [{ ...scout, assignee: ann }] });
+    const { fixture, el, assignBed } = await render(list(), after);
+    const select = el.querySelector<HTMLSelectElement>('label.assignee select')!;
+    expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+      'Everyone',
+      'Olive',
+      'ann@example.com',
+    ]);
+    select.value = 'u2';
+    select.dispatchEvent(new Event('change'));
+    await settled(fixture);
+    expect(assignBed).toHaveBeenCalledWith('g1', 'b1', 'u2');
+    expect(el.querySelector<HTMLSelectElement>('label.assignee select')!.value).toBe('u2');
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await settled(fixture);
+    expect(assignBed).toHaveBeenLastCalledWith('g1', 'b1', null);
+  });
+
+  it('shows a viewer who looks after a bed, without the choice', async () => {
+    const viewer = list({
+      myRole: 'viewer',
+      items: [{ ...scout, assignee: { userId: 'u2', name: 'Ann' } }],
+    });
+    const { el } = await render(viewer, viewer);
+    expect(el.querySelector('label.assignee')).toBeNull();
+    expect(el.textContent).toContain('Looked after by Ann');
+  });
+
+  it('lists what was done lately, and by whom', async () => {
+    const scouted = { ...watered, kind: 'scout' as const, commonName: null, doneBy: null };
+    const { el } = await render(list(), list(), [watered, scouted]);
+    const rows = [...el.querySelectorAll('.done-tasks tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent?.trim()),
+    );
+    expect(rows.map(([task, bed, , by]) => [task, bed, by])).toEqual([
+      ['Watered Tomato', 'North', 'Ann'],
+      ['Scouted for pests', 'North', ''],
+    ]);
   });
 });

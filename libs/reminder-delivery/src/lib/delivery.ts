@@ -103,7 +103,7 @@ export class ReminderDelivery {
   }
 
   private async sendPush(push: PushSender, recipient: Recipient, today: TodayDto, day: string) {
-    const payload = pushMessage(today.tasks, alertsToSend(today), recipient.units);
+    const payload = pushMessage(tasksFor(recipient, today), alertsToSend(today), recipient.units);
     if (!payload || !(await this.store.claim(recipient.userId, 'push', day))) return false;
     let delivered = false;
     for (const subscription of recipient.push) {
@@ -120,7 +120,12 @@ export class ReminderDelivery {
   }
 
   private async sendEmail(email: EmailSender, recipient: Recipient, today: TodayDto, day: string) {
-    const message = digestEmail(today.tasks, this.appUrl, alertsToSend(today), recipient.units);
+    const message = digestEmail(
+      tasksFor(recipient, today),
+      this.appUrl,
+      alertsToSend(today),
+      recipient.units,
+    );
     if (!message || !(await this.store.claim(recipient.userId, 'email', day))) return false;
     try {
       await email.send(recipient.email, message.subject, message.text);
@@ -130,6 +135,11 @@ export class ReminderDelivery {
       return false;
     }
   }
+}
+
+/** The tasks that are this member's: their own beds' and the household's, not another member's (ADR 0062). */
+function tasksFor(recipient: Recipient, today: TodayDto): TodayDto['tasks'] {
+  return today.tasks.filter((task) => !task.assignee || task.assignee.userId === recipient.userId);
 }
 
 /** Alerts with plants still at risk: one whose every bed is covered says nothing new (ADR 0032). */

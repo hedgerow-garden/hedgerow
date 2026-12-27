@@ -33,6 +33,18 @@ export const frostCoverSchema = z
 /** A bed and frost night to cover or uncover; see {@link frostCoverSchema}. */
 export interface FrostCoverDto extends z.infer<typeof frostCoverSchema> {}
 
+/** The member who looks after a bed, so its tasks go to them (#306). */
+export const taskAssigneeSchema = z
+  .object({ userId: z.guid(), name: z.string() })
+  .meta({ id: 'TaskAssignee', description: 'The member who looks after a bed.' });
+
+/** Who is to look after a bed; `null` gives it back to the whole household. */
+export const bedAssigneeSchema = z
+  .object({
+    userId: z.uuid({ error: 'Choose a member of this property' }).nullable(),
+  })
+  .meta({ id: 'BedAssignee', description: 'Who is to look after a bed.' });
+
 /** A dataset pest id, such as `colorado-potato-beetle`. */
 const pestIdRequired = 'A pest id is required';
 
@@ -138,6 +150,8 @@ export const timeZoneSchema = z
   )
   .meta({ id: 'TimeZoneBody', description: "The member's time zone, by its IANA name." });
 
+/** Who is to look after a bed, as parsed. */
+export type BedAssignee = z.infer<typeof bedAssigneeSchema>;
 /** A task to complete, undo, or dismiss, as parsed. */
 export type ReminderMutation = z.infer<typeof reminderMutationSchema>;
 /** The member's today, as parsed. */

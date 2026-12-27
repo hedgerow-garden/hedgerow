@@ -1,5 +1,5 @@
-import { and, eq } from 'drizzle-orm';
-import type { CareAction, CareKind } from '@hedgerow/shared-types';
+import { and, eq, gte, sql } from 'drizzle-orm';
+import type { CareAction, CareKind, DoneTaskDto } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
   gardenBeds,
@@ -7,6 +7,8 @@ import {
   gardenIgnoredPests,
   gardenPlantings,
   gardenScoutEvents,
+  plants,
+  users,
 } from '@hedgerow/database';
 
 /**
@@ -41,22 +43,20 @@ export class CareEventRepository {
     }));
   }
 
-  async upsertEvent(plantingId: string, kind: CareKind, occurrenceOn: string, action: CareAction) {
+  /** @param doneBy - The member who did it; left out by callers that record no one. */
+  async upsertEvent(
+    plantingId: string,
+    kind: CareKind,
+    occurrenceOn: string,
+    action: CareAction,
+    doneBy: string | null = null,
+  ) {
     await this.db
       .insert(gardenCareEvents)
-      .values({
-        plantingId,
-        kind,
-        occurrenceOn,
-        action,
-        updatedAt: new Date(),
-      })
+      .values({ plantingId, kind, occurrenceOn, action, doneBy, updatedAt: new Date() })
       .onConflictDoUpdate({
         target: [gardenCareEvents.plantingId, gardenCareEvents.kind, gardenCareEvents.occurrenceOn],
-        set: {
-          action,
-          updatedAt: new Date(),
-        },
+        set: { action, doneBy, updatedAt: new Date() },
       });
   }
 
@@ -87,14 +87,74 @@ export class CareEventRepository {
       .where(eq(gardenBeds.gardenId, gardenId));
   }
 
-  async upsertScout(bedId: string, occurrenceOn: string, action: CareAction) {
+  async upsertScout(
+    bedId: string,
+    occurrenceOn: string,
+    action: CareAction,
+    doneBy: string | null = null,
+  ) {
     await this.db
       .insert(gardenScoutEvents)
-      .values({ bedId, occurrenceOn, action, updatedAt: new Date() })
+      .values({ bedId, occurrenceOn, action, doneBy, updatedAt: new Date() })
       .onConflictDoUpdate({
         target: [gardenScoutEvents.bedId, gardenScoutEvents.occurrenceOn],
-        set: { action, updatedAt: new Date() },
+        set: { action, doneBy, updatedAt: new Date() },
       });
+  }
+
+  /**
+   * A property's tasks completed on `since` (UTC) or later, newest first, with
+   * the member who did each by name (#306). Dismissed tasks are left out.
+   */
+  async listDone(gardenId: string, since: string): Promise<DoneTaskDto[]> {
+    const from = new Date(`${since}T00:00:00Z`);
+    const doer = sql<string | null>`coalesce(${users.displayName}, ${users.email})`;
+    const [care, scouts] = await Promise.all([
+      this.db
+        .select({
+          kind: gardenCareEvents.kind,
+          commonName: plants.commonName,
+          bedName: gardenBeds.name,
+          at: gardenCareEvents.updatedAt,
+          doneBy: doer,
+        })
+        .from(gardenCareEvents)
+        .innerJoin(gardenPlantings, eq(gardenCareEvents.plantingId, gardenPlantings.id))
+        .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+        .leftJoin(gardenBeds, eq(gardenPlantings.bedId, gardenBeds.id))
+        .leftJoin(users, eq(gardenCareEvents.doneBy, users.id))
+        .where(
+          and(
+            eq(gardenPlantings.gardenId, gardenId),
+            eq(gardenCareEvents.action, 'completed'),
+            gte(gardenCareEvents.updatedAt, from),
+          ),
+        ),
+      this.db
+        .select({
+          bedName: gardenBeds.name,
+          at: gardenScoutEvents.updatedAt,
+          doneBy: doer,
+        })
+        .from(gardenScoutEvents)
+        .innerJoin(gardenBeds, eq(gardenScoutEvents.bedId, gardenBeds.id))
+        .leftJoin(users, eq(gardenScoutEvents.doneBy, users.id))
+        .where(
+          and(
+            eq(gardenBeds.gardenId, gardenId),
+            eq(gardenScoutEvents.action, 'completed'),
+            gte(gardenScoutEvents.updatedAt, from),
+          ),
+        ),
+    ]);
+    // ponytail: two queries merged here, and no limit; a busy household does a
+    // few hundred tasks in 30 days. Page it if a list ever grows past that.
+    return [
+      ...care.map((row) => ({ ...row, kind: row.kind as CareKind })),
+      ...scouts.map((row) => ({ ...row, kind: 'scout' as const, commonName: null })),
+    ]
+      .sort((a, b) => b.at.getTime() - a.at.getTime())
+      .map(({ at, ...row }) => ({ ...row, doneOn: at.toISOString().slice(0, 10) }));
   }
 
   async deleteScout(bedId: string, occurrenceOn: string) {

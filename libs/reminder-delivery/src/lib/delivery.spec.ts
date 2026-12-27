@@ -193,6 +193,28 @@ describe('ReminderDelivery', () => {
     expect(await delivery.run(noon('2026-11-17'))).toEqual({ push: 0, email: 0 });
   });
 
+  it('sends a task in an assigned bed only to the member who looks after it (#306)', async () => {
+    const bob: Recipient = { ...ann, userId: 'bob', email: 'bob@example.com', push: [] };
+    const { store } = memoryStore([ann, bob]);
+    const mailed: string[] = [];
+    const shared = due.tasks[0]!;
+    const assigned: TodayDto = {
+      gardens: [],
+      tasks: [{ ...shared, title: 'Water Kale', assignee: { userId: 'ann', name: 'Ann' } }, shared],
+    };
+    const delivery = new ReminderDelivery(
+      store,
+      async () => assigned,
+      { email: { send: async (to, _subject, text) => void mailed.push(`${to}: ${text}`) } },
+      options,
+    );
+    await delivery.run(noon('2026-06-01'));
+    expect(mailed[0]).toContain('Water Kale');
+    expect(mailed[1]).toMatch(/^bob@example.com: /);
+    expect(mailed[1]).not.toContain('Water Kale');
+    expect(mailed[1]).toContain('Water Basil');
+  });
+
   it('sends each member at the reminder hour of their own day, for that day', async () => {
     const auckland: Recipient = { ...ann, userId: 'kiri', timeZone: 'Pacific/Auckland' };
     const losAngeles: Recipient = { ...ann, userId: 'lou', timeZone: 'America/Los_Angeles' };
