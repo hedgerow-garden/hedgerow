@@ -219,6 +219,22 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     expect(await members.findUserByEmail('nobody@example.com')).toBeNull();
   });
 
+  it('gives a removed member’s beds back to the household, in that property only (#306)', async () => {
+    const owner = await insertUser(t.db);
+    const friend = await insertUser(t.db);
+    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const other = await gardens.createOwned(gardenInput(owner.id));
+    await members.insert(garden.id, friend.id, 'collaborator');
+    await members.insert(other.id, friend.id, 'collaborator');
+    const mine = await insertBed(t.db, garden.id, { assigneeId: friend.id });
+    const kept = await insertBed(t.db, other.id, { assigneeId: friend.id });
+    await members.delete(garden.id, friend.id);
+    const assignee = async (id: string) =>
+      (await t.db.select().from(gardenBeds).where(eq(gardenBeds.id, id)))[0]?.assigneeId;
+    expect(await assignee(mine.id)).toBeNull();
+    expect(await assignee(kept.id)).toBe(friend.id);
+  });
+
   it('lists the hardiness zones of a member’s properties', async () => {
     const owner = await insertUser(t.db);
     await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });

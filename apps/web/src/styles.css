@@ -1486,3 +1486,16 @@ legend {
   gap: 0.4rem;
   margin: 0;
 }
+
+/* The Tasks page's Recently done list (#306). */
+.done-tasks {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.done-tasks th,
+.done-tasks td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}

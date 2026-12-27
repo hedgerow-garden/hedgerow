@@ -36,6 +36,9 @@ export interface ReminderPlantingReader {
       fertilizeIntervalDays: number | null;
       bedId?: string | null;
       bedName?: string | null;
+      /** The member who looks after the bed, and their name (#306). */
+      assigneeId?: string | null;
+      assigneeName?: string | null;
       /** For watering by water balance (ADR 0035). */
       life?: string | null;
       bedSun?: string | null;
@@ -65,11 +68,13 @@ export interface CareEventWriter {
       recordedOn?: string;
     }>
   >;
+  /** @param doneBy - The member who did it or dismissed it. */
   upsert(
     plantingId: string,
     kind: CareKind,
     occurrenceOn: string,
     action: CareAction,
+    doneBy: string,
   ): Promise<void>;
   remove?(plantingId: string, kind: CareKind, occurrenceOn: string): Promise<void>;
 }
@@ -86,7 +91,8 @@ export interface ScoutingSources {
   country(gardenId: string): Promise<string | null>;
   bedInGarden(gardenId: string, bedId: string): Promise<boolean>;
   listForGarden(gardenId: string): Promise<Array<{ bedId: string; occurrenceOn: string }>>;
-  upsert(bedId: string, occurrenceOn: string, action: CareAction): Promise<void>;
+  /** @param doneBy - The member who did it or dismissed it. */
+  upsert(bedId: string, occurrenceOn: string, action: CareAction, doneBy: string): Promise<void>;
   remove(bedId: string, occurrenceOn: string): Promise<void>;
   /**
    * Pests marked not a problem at the property.
@@ -155,10 +161,13 @@ export class CareReminderService {
     const rain = weather
       ? Object.fromEntries(Object.entries(weather).map(([day, w]) => [day, w.rainMm]))
       : null;
-    const items = sortReminders([
-      ...applyRainCover(deriveReminders(plantings, eventRows, asOf, weather), rain),
-      ...(await this.scoutTasks(gardenId, rows, asOf)),
-    ]);
+    const items = withAssignees(
+      sortReminders([
+        ...applyRainCover(deriveReminders(plantings, eventRows, asOf, weather), rain),
+        ...(await this.scoutTasks(gardenId, rows, asOf)),
+      ]),
+      rows,
+    );
 
     const ignored = await this.scouting.ignored(gardenId);
     return {
@@ -232,7 +241,7 @@ export class CareReminderService {
       if (!(await this.scouting.bedInGarden(gardenId, plantingId))) {
         throw CARE_ERRORS.plantingNotFound();
       }
-      await this.scouting.upsert(plantingId, dueOn, action);
+      await this.scouting.upsert(plantingId, dueOn, action, userId);
       return;
     }
 
@@ -241,7 +250,7 @@ export class CareReminderService {
       throw CARE_ERRORS.plantingNotFound();
     }
 
-    await this.events.upsert(plantingId, kind, dueOn, action);
+    await this.events.upsert(plantingId, kind, dueOn, action, userId);
   }
 
   /**
@@ -292,6 +301,21 @@ export class CareReminderService {
 }
 
 type ReminderRow = Awaited<ReturnType<ReminderPlantingReader['listAllForReminders']>>[number];
+
+/** Labels each task in an assigned bed with the member who looks after it (#306). */
+function withAssignees(items: ReminderListDto['items'], rows: ReminderRow[]) {
+  const byBed = new Map(
+    rows.flatMap((row) =>
+      row.bedId && row.assigneeId
+        ? [[row.bedId, { userId: row.assigneeId, name: row.assigneeName ?? '' }] as const]
+        : [],
+    ),
+  );
+  return items.map((item) => {
+    const assignee = item.bedId ? byBed.get(item.bedId) : undefined;
+    return assignee ? { ...item, assignee } : item;
+  });
+}
 
 /**
  * A planting in a bed whose crop has coefficients waters by the water balance,

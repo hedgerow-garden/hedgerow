@@ -51,6 +51,27 @@ async function setup() {
 }
 
 describe('PlantingRepository', () => {
+  it('lists a bed’s assignee by name with its plantings for reminders (#306)', async () => {
+    const { garden, other, plant, bed } = await setup();
+    const ann = await insertUser(t.db);
+    const planting = await plantings.insert({
+      gardenId: garden.id,
+      plantId: plant.id,
+      bedId: bed.id,
+      plantedOn: null,
+      harvestedOn: null,
+    });
+    expect(await beds.setAssignee(other.id, bed.id, ann.id)).toBe(false);
+    expect(await beds.setAssignee(garden.id, bed.id, ann.id)).toBe(true);
+    const row = (await plantings.listAllForReminders(garden.id)).find((r) => r.id === planting.id);
+    expect(row).toMatchObject({ assigneeId: ann.id, assigneeName: ann.email.split('@')[0] });
+    await beds.setAssignee(garden.id, bed.id, null);
+    const shared = (await plantings.listAllForReminders(garden.id)).find(
+      (r) => r.id === planting.id,
+    );
+    expect(shared).toMatchObject({ assigneeId: null, assigneeName: null });
+  });
+
   it('inserts with defaults and records the harvest date', async () => {
     const { garden, plant, bed } = await setup();
     const p = await plantings.insert({

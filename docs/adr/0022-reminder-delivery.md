@@ -54,6 +54,8 @@ outside services required.
 - One time for everyone: a member in another time zone than the server gets
   reminders at the server's hour. [ADR 0061](0061-reminder-time-zone-per-member.md)
   gives each member a time zone of their own.
+- Every member gets every task. [ADR 0062](0062-household-tasks-per-bed.md)
+  sends a bed's tasks only to the member who looks after it.
 - A push service outside the allowlist (a self-hosted one) is refused until
   it is added to `PUSH_SERVICE_HOSTS`.
 - Each tick after the hour rebuilds Today for every recipient, sent or not.

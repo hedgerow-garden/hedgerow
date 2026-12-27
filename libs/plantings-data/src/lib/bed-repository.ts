@@ -27,6 +27,21 @@ export class BedRepository {
     return row ?? null;
   }
 
+  /**
+   * Chooses who looks after a bed (#306).
+   *
+   * @param userId - A member, or `null` for the whole household.
+   * @returns False when the property has no such bed.
+   */
+  async setAssignee(gardenId: string, bedId: string, userId: string | null): Promise<boolean> {
+    const rows = await this.db
+      .update(gardenBeds)
+      .set({ assigneeId: userId })
+      .where(and(eq(gardenBeds.gardenId, gardenId), eq(gardenBeds.id, bedId)))
+      .returning({ id: gardenBeds.id });
+    return rows.length > 0;
+  }
+
   async findByNormalizedName(gardenId: string, nameNormalized: string) {
     const [row] = await this.db
       .select()

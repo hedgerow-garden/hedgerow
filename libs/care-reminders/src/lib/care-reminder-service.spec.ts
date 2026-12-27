@@ -338,4 +338,37 @@ describe('CareReminderService scouting', () => {
     expect((await service.list('g', 'u', '2026-06-03')).items).toEqual([]);
     expect(asked).toEqual([]);
   });
+
+  it("labels the tasks of a member's bed with them, and records who did each (#306)", async () => {
+    const doneBy: string[] = [];
+    const assigned = { ...row, assigneeId: 'u2', assigneeName: 'Ann' };
+    const service = new CareReminderService(
+      { get: async () => ({ role: 'owner' }) },
+      { listAllForReminders: async () => [assigned], getInGarden: async () => ({ id: 'p1' }) },
+      {
+        listForGarden: async () => [],
+        upsert: async (_p, _k, _on, _action, by) => void doneBy.push(by),
+      },
+      async () => null,
+      {
+        ...noScouting,
+        pests: async () => [aphids],
+        bedInGarden: async () => true,
+        upsert: async (_bed, _on, _action, by) => void doneBy.push(by),
+      },
+    );
+    const listed = await service.list('g', 'u', '2026-06-03');
+    expect(listed.items).toEqual([
+      expect.objectContaining({ kind: 'scout', assignee: { userId: 'u2', name: 'Ann' } }),
+    ]);
+    await service.complete('g', 'u1', 'b1', 'scout', '2026-06-01');
+    await service.dismiss('g', 'u3', 'p1', 'water', '2026-06-01');
+    expect(doneBy).toEqual(['u1', 'u3']);
+  });
+
+  it('leaves a shared bed’s tasks unlabelled', async () => {
+    const { service } = setup();
+    const [item] = (await service.list('g', 'u', '2026-06-03')).items;
+    expect(item).not.toHaveProperty('assignee');
+  });
 });

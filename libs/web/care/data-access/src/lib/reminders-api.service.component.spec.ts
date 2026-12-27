@@ -124,6 +124,26 @@ describe('RemindersApiService', () => {
     await done;
   });
 
+  it('reads the last 30 days of done tasks for the device’s day (#306)', async () => {
+    const t = setup();
+    const done = t.api.recentlyDone('g1');
+    const req = t.backend.expectOne((r) => r.url === '/api/gardens/g1/reminders/done');
+    expect(req.request.params.get('asOf')).toBe(TODAY);
+    req.flush({ items: [] });
+    expect(await done).toEqual({ items: [] });
+  });
+
+  it('chooses who looks after a bed, then reloads the list (#306)', async () => {
+    const t = setup();
+    const assigned = t.api.assignBed('g1', 'b1', 'u2');
+    const req = t.backend.expectOne('/api/gardens/g1/beds/b1/assignee');
+    expect([req.request.method, req.request.body]).toEqual(['PUT', { userId: 'u2' }]);
+    req.flush('');
+    await settle();
+    t.backend.expectOne(listUrl).flush(list([item({ assignee: { userId: 'u2', name: 'Ann' } })]));
+    expect((await assigned)?.items[0]?.assignee?.name).toBe('Ann');
+  });
+
   it('does not queue a saved chore again when the list after it fails', async () => {
     const t = setup();
     const done = t.api.complete('g1', { plantingId: 'p1', kind: 'water', dueOn: '2026-06-09' }, 3);

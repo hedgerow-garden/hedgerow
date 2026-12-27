@@ -303,4 +303,108 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
       stranger.dispose();
     }
   });
+
+  test('a bed looked after by one member: labelled tasks, who did each, and back to everyone (#306)', async () => {
+    const stamp = Date.now();
+    const owner = new LiveClient();
+    const ann = new LiveClient();
+    const viewer = new LiveClient();
+    try {
+      await register(owner, `rem-assign-owner-${stamp}@example.com`);
+      const annUser = await register(ann, `rem-assign-ann-${stamp}@example.com`);
+      const viewerUser = await register(viewer, `rem-assign-viewer-${stamp}@example.com`);
+      const garden = (await (
+        await owner.post('/api/gardens', { data: { place: fixturePlace, name: 'Shared plot' } })
+      ).json()) as GardenDetail;
+      for (const [email, role] of [
+        [annUser.email, 'collaborator'],
+        [viewerUser.email, 'viewer'],
+      ]) {
+        const added = await owner.post(`/api/gardens/${garden.id}/members`, {
+          data: { email, role },
+        });
+        expect(added.status(), await added.text()).toBe(201);
+      }
+      const bedRes = await owner.post(`/api/gardens/${garden.id}/beds`, {
+        data: { id: crypto.randomUUID(), name: 'Ann bed', lengthInches: 96, widthInches: 48 },
+      });
+      expect(bedRes.status(), await bedRes.text()).toBe(201);
+      const bed = (await bedRes.json()) as { id: string };
+      const basil = await findPlant(owner, 'Basil');
+      const planted = await owner.post(`/api/gardens/${garden.id}/plantings`, {
+        data: {
+          id: crypto.randomUUID(),
+          plantId: basil.id,
+          bedId: bed.id,
+          plantedOn: '2026-01-01',
+        },
+      });
+      expect(planted.status(), await planted.text()).toBe(201);
+
+      const assignee = `/api/gardens/${garden.id}/beds/${bed.id}/assignee`;
+      const asViewer = await viewer.put(assignee, { data: { userId: annUser.id } });
+      expect(asViewer.status()).toBe(403);
+      const notMember = await owner.put(assignee, { data: { userId: crypto.randomUUID() } });
+      expect(notMember.status()).toBe(400);
+      expect(errorMessage(await json(notMember))).toBe('Choose a member of this property');
+      const noBed = await owner.put(
+        `/api/gardens/${garden.id}/beds/${crypto.randomUUID()}/assignee`,
+        {
+          data: { userId: null },
+        },
+      );
+      expect(noBed.status()).toBe(404);
+      const badId = await owner.put(`/api/gardens/${garden.id}/beds/not-a-bed/assignee`, {
+        data: { userId: null },
+      });
+      // A malformed id is a missing bed, never a database error.
+      expect(badId.status()).toBe(404);
+      expect(errorMessage(await json(badId))).toBe('Bed not found');
+      const assigned = await owner.put(assignee, { data: { userId: annUser.id } });
+      expect(assigned.status(), await assigned.text()).toBe(204);
+
+      const asOf = todayIso();
+      type Labelled = ReminderList['items'][number] & {
+        bedId?: string | null;
+        assignee?: { userId: string; name: string } | null;
+      };
+      const items = async () =>
+        (
+          (await (await owner.get(`/api/gardens/${garden.id}/reminders?asOf=${asOf}`)).json()) as {
+            items: Labelled[];
+          }
+        ).items.filter((i) => i.bedId === bed.id);
+      const listed = await items();
+      expect(listed.length).toBeGreaterThan(0);
+      expect(listed.every((i) => i.assignee?.userId === annUser.id)).toBe(true);
+      expect(listed[0]!.assignee!.name).toBeTruthy();
+
+      // Ann does one; anyone in the household sees it done, and by her.
+      const task = listed[0]!;
+      const done = await ann.post(`/api/gardens/${garden.id}/reminders/complete`, {
+        data: { plantingId: task.plantingId, kind: task.kind, dueOn: task.dueOn },
+      });
+      expect(done.status(), await done.text()).toBe(204);
+      const recent = await viewer.get(`/api/gardens/${garden.id}/reminders/done?asOf=${asOf}`);
+      expect(recent.status(), await recent.text()).toBe(200);
+      expect(((await recent.json()) as { items: unknown[] }).items).toEqual([
+        expect.objectContaining({
+          kind: task.kind,
+          bedName: 'Ann bed',
+          doneBy: listed[0]!.assignee!.name,
+        }),
+      ]);
+      const badDay = await owner.get(`/api/gardens/${garden.id}/reminders/done?asOf=bad`);
+      expect(badDay.status()).toBe(400);
+
+      // Ann leaves: the bed is the household's again.
+      const removed = await owner.delete(`/api/gardens/${garden.id}/members/${annUser.id}`);
+      expect(removed.status(), await removed.text()).toBeLessThan(300);
+      expect((await items()).every((i) => !i.assignee)).toBe(true);
+    } finally {
+      owner.dispose();
+      ann.dispose();
+      viewer.dispose();
+    }
+  });
 });

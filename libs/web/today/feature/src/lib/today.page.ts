@@ -111,6 +111,9 @@ type CoveredBed = NonNullable<Alert['covered']>[number];
                       <span [class.reminder-overdue]="task.kind === 'overdue'">{{
                         task.kind === 'overdue' ? 'Overdue' : 'Due today'
                       }}</span>
+                      @if (task.assignee) {
+                        · Looked after by {{ task.assignee.name }}
+                      }
                     </p>
                   </div>
                   @if (task.reminder && task.canEdit !== false) {

@@ -9,6 +9,7 @@ import {
   gardenTrays,
   plants,
   returnedRow,
+  users,
 } from '@hedgerow/database';
 
 /** Plantings of the open season, plus perennials and trees carried across seasons. */
@@ -488,6 +489,9 @@ export class PlantingRepository {
           fertilizeIntervalDays: plants.fertilizeIntervalDays,
           bedId: gardenPlantings.bedId,
           bedName: gardenBeds.name,
+          // Who looks after the bed (#306): their name, or their email.
+          assigneeId: gardenBeds.assigneeId,
+          assigneeName: sql<string | null>`coalesce(${users.displayName}, ${users.email})`,
           frostTolerance: plants.frostTolerance,
           growMaxC: plants.growMaxC,
           life: gardenPlantings.life,
@@ -507,6 +511,7 @@ export class PlantingRepository {
         .from(gardenPlantings)
         .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
         .leftJoin(gardenBeds, eq(gardenPlantings.bedId, gardenBeds.id))
+        .leftJoin(users, eq(gardenBeds.assigneeId, users.id))
         // The next season's planned sowings get their Sow tasks too.
         .where(visiblePlantings(gardenId, undefined, true))
         .orderBy(desc(gardenPlantings.createdAt), desc(gardenPlantings.id))

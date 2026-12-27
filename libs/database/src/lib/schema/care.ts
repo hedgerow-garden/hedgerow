@@ -83,6 +83,8 @@ export const gardenCareEvents = pgTable(
     kind: text('kind').notNull(),
     occurrenceOn: date('occurrence_on', { mode: 'string' }).notNull(),
     action: text('action').notNull(),
+    /** Who did or dismissed it; null before it was kept (#306) or once they deleted their account. */
+    doneBy: uuid('done_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -107,6 +109,8 @@ export const gardenScoutEvents = pgTable(
       .references(() => gardenBeds.id, { onDelete: 'cascade' }),
     occurrenceOn: date('occurrence_on', { mode: 'string' }).notNull(),
     action: text('action').notNull(),
+    /** Who did or dismissed it (#306). */
+    doneBy: uuid('done_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

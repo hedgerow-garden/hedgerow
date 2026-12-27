@@ -99,6 +99,7 @@ function careTasks(garden: Garden, items: ReminderItemDto[]): { tasks: Task[]; o
         intervalDays: item.intervalDays,
       },
       canEdit: garden.myRole !== 'viewer',
+      ...(item.assignee ? { assignee: item.assignee } : {}),
     });
   }
   return { tasks, overdue };

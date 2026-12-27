@@ -10,7 +10,7 @@ import {
 } from './garden.schemas';
 import { companionPairDtoSchema } from './layout';
 import { isoDate } from './planting.schemas';
-import { careKindSchema } from './reminders.schemas';
+import { careKindSchema, taskAssigneeSchema } from './reminders.schemas';
 
 /** What a member may do with a property. */
 export type GardenRole = z.infer<typeof gardenRoleSchema>;
@@ -107,6 +107,8 @@ export const todayTaskSchema = z
     reminder: todayTaskReminderSchema.optional(),
     /** Members who can only view see tasks but cannot complete them. */
     canEdit: z.boolean().optional(),
+    /** The member who looks after the task's bed, when one does (#306). */
+    assignee: taskAssigneeSchema.optional(),
   })
   .meta({ id: 'TodayTask', description: 'One task on Today.' });
 

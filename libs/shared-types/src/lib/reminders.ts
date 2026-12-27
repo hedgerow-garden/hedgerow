@@ -7,6 +7,7 @@ import {
   pestMutationSchema,
   pushSubscriptionSchema,
   reminderMutationSchema,
+  taskAssigneeSchema,
 } from './reminders.schemas';
 
 /**
@@ -74,6 +75,8 @@ export const reminderItemSchema = z
     deficitMm: z.number().nullable().optional(),
     /** A Scout task: the pests to look for in the bed this week. */
     pests: z.array(scoutPestSchema).optional(),
+    /** The member who looks after the task's bed; absent or null when the household shares it. */
+    assignee: taskAssigneeSchema.nullable().optional(),
   })
   .meta({ id: 'ReminderItem', description: 'One care task.' });
 
@@ -95,6 +98,34 @@ export const reminderListSchema = z
 
 /** A property's care tasks as of a day. */
 export interface ReminderListDto extends z.infer<typeof reminderListSchema> {}
+
+/** Who looks after a bed; see {@link taskAssigneeSchema}. */
+export interface TaskAssigneeDto extends z.infer<typeof taskAssigneeSchema> {}
+
+/** Schema for {@link DoneTaskDto}. */
+export const doneTaskSchema = z
+  .object({
+    kind: careKindSchema,
+    /** The planting's plant; null for a Scout task, which is a bed's. */
+    commonName: z.string().nullable(),
+    bedName: z.string().nullable(),
+    /** The day it was done, YYYY-MM-DD (UTC). */
+    doneOn: isoDate,
+    /** The member who did it, by name; null for tasks done before #306 or by a member who left. */
+    doneBy: z.string().nullable(),
+  })
+  .meta({ id: 'DoneTask', description: 'A care task a member did.' });
+
+/** A care task a member did, for the Tasks page's Recently done list. */
+export interface DoneTaskDto extends z.infer<typeof doneTaskSchema> {}
+
+/** Schema for {@link DoneTaskListDto}. */
+export const doneTaskListSchema = z
+  .object({ items: z.array(doneTaskSchema) })
+  .meta({ id: 'DoneTaskList', description: "A property's care tasks done lately, newest first." });
+
+/** A property's care tasks done in the last 30 days, newest first. */
+export interface DoneTaskListDto extends z.infer<typeof doneTaskListSchema> {}
 
 /** A pest to mark not a problem, or a problem again. */
 export interface PestMutationDto extends z.input<typeof pestMutationSchema> {}

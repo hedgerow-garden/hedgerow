@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { plants } from './catalog';
 import { gardens } from './gardens';
+import { users } from './accounts';
 
 export const gardenAreas = pgTable(
   'garden_areas',
@@ -78,6 +79,8 @@ export const gardenBeds = pgTable(
     site: text('site').notNull().default('in_ground'),
     station: text('station'),
     mulch: text('mulch').notNull().default('none'),
+    /** The member who looks after the bed: its tasks are theirs (#306). Cleared when they leave. */
+    assigneeId: uuid('assignee_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

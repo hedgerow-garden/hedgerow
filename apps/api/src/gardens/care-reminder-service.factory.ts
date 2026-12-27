@@ -23,8 +23,8 @@ export function openCareReminderService(db: AppDatabase): CareReminderService {
     new PlantingRepository(db),
     {
       listForGarden: (gardenId) => events.listForGarden(gardenId),
-      upsert: (plantingId, kind, occurrenceOn, action) =>
-        events.upsertEvent(plantingId, kind, occurrenceOn, action),
+      upsert: (plantingId, kind, occurrenceOn, action, doneBy) =>
+        events.upsertEvent(plantingId, kind, occurrenceOn, action, doneBy),
       remove: (plantingId, kind, occurrenceOn) =>
         events.deleteEvent(plantingId, kind, occurrenceOn),
     },
@@ -38,7 +38,8 @@ export function openCareReminderService(db: AppDatabase): CareReminderService {
       country: async (gardenId) => (await gardens.getById(gardenId))?.countryCode ?? null,
       bedInGarden: async (gardenId, bedId) => (await beds.getInGarden(gardenId, bedId)) !== null,
       listForGarden: (gardenId) => events.listScoutsForGarden(gardenId),
-      upsert: (bedId, occurrenceOn, action) => events.upsertScout(bedId, occurrenceOn, action),
+      upsert: (bedId, occurrenceOn, action, doneBy) =>
+        events.upsertScout(bedId, occurrenceOn, action, doneBy),
       remove: (bedId, occurrenceOn) => events.deleteScout(bedId, occurrenceOn),
       ignored: (gardenId) => events.listIgnoredPests(gardenId),
       ignore: (gardenId, pestId) => events.ignorePest(gardenId, pestId),

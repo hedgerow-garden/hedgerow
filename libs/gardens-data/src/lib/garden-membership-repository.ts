@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { GardenRole } from '@hedgerow/shared-types';
-import { type AppDatabase, gardenMemberships, users } from '@hedgerow/database';
+import { type AppDatabase, gardenBeds, gardenMemberships, users } from '@hedgerow/database';
 
 /** Who is a member of a property, and their role. */
 export class GardenMembershipRepository {
@@ -46,10 +46,17 @@ export class GardenMembershipRepository {
     return row ?? null;
   }
 
+  /** Removes a member, and gives their beds back to the household (#306). */
   async delete(gardenId: string, userId: string) {
-    await this.db
-      .delete(gardenMemberships)
-      .where(and(eq(gardenMemberships.gardenId, gardenId), eq(gardenMemberships.userId, userId)));
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(gardenBeds)
+        .set({ assigneeId: null })
+        .where(and(eq(gardenBeds.gardenId, gardenId), eq(gardenBeds.assigneeId, userId)));
+      await tx
+        .delete(gardenMemberships)
+        .where(and(eq(gardenMemberships.gardenId, gardenId), eq(gardenMemberships.userId, userId)));
+    });
   }
 
   async findUserByEmail(email: string) {
