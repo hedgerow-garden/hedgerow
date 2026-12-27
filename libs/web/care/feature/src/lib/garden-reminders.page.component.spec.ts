@@ -152,6 +152,18 @@ describe('GardenRemindersPage household (#306)', () => {
     expect(assignBed).toHaveBeenLastCalledWith('g1', 'b1', null);
   });
 
+  it('says so when who looks after a bed cannot be changed', async () => {
+    const { fixture, el, assignBed } = await render(list(), list());
+    assignBed.mockRejectedValueOnce(new Error('offline'));
+    const select = el.querySelector<HTMLSelectElement>('label.assignee select')!;
+    select.value = 'u2';
+    select.dispatchEvent(new Event('change'));
+    await settled(fixture);
+    expect(el.querySelector('.error')?.textContent).toContain(
+      'Could not change who looks after the bed',
+    );
+  });
+
   it('shows a viewer who looks after a bed, without the choice', async () => {
     const viewer = list({
       myRole: 'viewer',
