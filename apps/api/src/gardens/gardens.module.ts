@@ -17,8 +17,10 @@ import { GardenMembershipGuard } from './garden-membership.guard';
 import { CountryFill } from './country-fill';
 import { GardenFrostCoversController } from './garden-frost-covers.controller';
 import { GardenBedAssigneeController } from './garden-bed-assignee.controller';
+import { JournalModule } from '../journal/journal.module';
 
 @Module({
+  imports: [JournalModule],
   controllers: [
     GardensController,
     PlacesController,

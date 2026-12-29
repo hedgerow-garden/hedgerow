@@ -26,10 +26,12 @@ async function bootstrap() {
   // Names the framework to anyone probing for its known weaknesses; nothing needs it.
   app.disable('x-powered-by');
   app.use(requestLog());
-  // A restore's backup file, photos and all, may be large; any other body
-  // holds at most a planting's photo (400k characters). The first parser to
-  // read a body wins, so the restore's comes first.
-  app.use('/api/gardens/restore', json({ limit: '50mb' }));
+  // A restore's backup file, journal photos and all, may be large; any other
+  // body holds at most a planting's photo (400k characters). The first parser
+  // to read a body wins, so the restore's comes first.
+  // ponytail: the whole file is parsed in memory, so 200 MB (some 500 shrunk
+  // journal photos) is the ceiling; a streamed archive would lift it.
+  app.use('/api/gardens/restore', json({ limit: '200mb' }));
   app.use(json({ limit: '1mb' }));
   app.use(cookieParser());
   app.enableCors({

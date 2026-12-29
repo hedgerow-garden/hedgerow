@@ -29,6 +29,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 - A frost alert on Today can mark a bed covered (row cover, a cold frame) for that night, so the alert and the day's push and email leave it out; Undo brings it back (#315).
 - A household can choose who looks after each bed on the Tasks page: everyone still sees its tasks, labelled with that member's name, but only they get them by push and email. The Tasks page also lists what was done in the last 30 days, and by whom (#306).
+- A journal for each property: dated notes on the property, a bed, or a planting, with up to 10 photos each (shrunk on the device, location removed), and the pest sightings beside them. Property backups carry the journal, photos and all (#305).
 
 ### Improvements
 
@@ -43,6 +44,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Documentation
 
+- Journal photos stay in Postgres by default; `PHOTO_STORE=s3` and the `PHOTO_S3_*` settings keep them in an S3 bucket instead (AWS, SeaweedFS, Garage). A reverse proxy now needs to let 200 MB through for a restore and 6 MB for a journal photo (deploy guide, ADR 0063).
 
 ### Security
 

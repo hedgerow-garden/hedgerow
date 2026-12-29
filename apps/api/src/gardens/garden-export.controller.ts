@@ -17,6 +17,7 @@ import {
   GardenMembershipRepository,
   GardenRepository,
   PropertyBackupRepository,
+  type BackupPhotos,
 } from '@hedgerow/gardens-data';
 import { PlantingRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
@@ -30,6 +31,7 @@ import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
 import { Returns } from '../common/returns';
+import { PHOTO_STORE } from '../journal/photo-store.provider';
 
 const FILES = new Map<string, PlantingExportFile>([
   ['plantings.csv', 'plantings'],
@@ -46,11 +48,11 @@ function download(res: Response, type: string, filename: string): void {
   });
 }
 
-function backupService(db: AppDatabase): PropertyBackupService {
+function backupService(db: AppDatabase, photos: BackupPhotos): PropertyBackupService {
   return new PropertyBackupService(
     new GardenMembershipRepository(db),
     new GardenRepository(db),
-    new PropertyBackupRepository(db),
+    new PropertyBackupRepository(db, photos),
   );
 }
 
@@ -61,13 +63,16 @@ export class GardenExportController {
   private readonly exports: PlantingExportService;
   private readonly backups: PropertyBackupService;
 
-  constructor(@Inject(DATABASE) bundle: { db: AppDatabase }) {
+  constructor(
+    @Inject(DATABASE) bundle: { db: AppDatabase },
+    @Inject(PHOTO_STORE) photos: BackupPhotos,
+  ) {
     this.exports = new PlantingExportService(
       new GardenMembershipRepository(bundle.db),
       new PlantingRepository(bundle.db),
       new GardenRepository(bundle.db),
     );
-    this.backups = backupService(bundle.db);
+    this.backups = backupService(bundle.db, photos);
   }
 
   // Declared before `:file`, which would otherwise take this name.
@@ -111,8 +116,11 @@ export class GardenExportController {
 export class GardenRestoreController {
   private readonly backups: PropertyBackupService;
 
-  constructor(@Inject(DATABASE) bundle: { db: AppDatabase }) {
-    this.backups = backupService(bundle.db);
+  constructor(
+    @Inject(DATABASE) bundle: { db: AppDatabase },
+    @Inject(PHOTO_STORE) photos: BackupPhotos,
+  ) {
+    this.backups = backupService(bundle.db, photos);
   }
 
   @Post()

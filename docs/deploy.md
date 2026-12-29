@@ -69,6 +69,12 @@ variables in your host's Docker UI (common on a NAS). Never commit a real `.env`
 | `SMTP_HOST`, `SMTP_FROM` | unset (email off) | Turn on email: the daily summary, and password reset links when `APP_URL` is also set. Your mail server and the sender address; set both. |
 | `SMTP_PORT` | `587` | `465` uses TLS from the start; other ports upgrade with STARTTLS when the server offers it. |
 | `SMTP_USER`, `SMTP_PASSWORD` | unset | Mail server login, if it needs one. |
+| `PHOTO_STORE` | `postgres` | Where journal photos are kept: `postgres`, in the database with everything else, or `s3`, in an S3 bucket ([Journal photos](#journal-photos)). |
+| `PHOTO_S3_BUCKET` | unset | With `PHOTO_STORE=s3`, the bucket. It must exist. |
+| `PHOTO_S3_ENDPOINT` | unset (AWS) | A self-hosted S3-compatible server's URL, for example `http://seaweedfs:8333`. |
+| `PHOTO_S3_REGION` | `us-east-1` | The bucket's region; most self-hosted servers accept any. |
+| `PHOTO_S3_ACCESS_KEY_ID`, `PHOTO_S3_SECRET_ACCESS_KEY` | unset | The key the API uses; set both. Unset, the AWS SDK finds credentials itself (environment, profile, or instance role). Give it read, write, and delete on the bucket only. |
+| `PHOTO_S3_FORCE_PATH_STYLE` | `true` with an endpoint, else `false` | Name the bucket in the path (`host/bucket/key`) rather than the host name, as most self-hosted servers need. |
 
 The API's `DATABASE_URL`, `PORT`, and `NODE_ENV` are set by
 `docker-compose.yml`; you do not need them in `.env`. `CORS_ORIGIN` only
@@ -85,6 +91,16 @@ have not turned it on. Push messages go through the browser maker's push
 service (Google, Mozilla, Apple, or Microsoft); they are encrypted, and list
 task names only. See [ADR 0022](adr/0022-reminder-delivery.md) and
 [ADR 0061](adr/0061-reminder-time-zone-per-member.md).
+
+### Journal photos
+
+A household's journal holds photos, shrunk on the device to at most 1600 px
+(a few hundred KB each). By default they are kept in Postgres, so a `pg_dump`
+holds them. With `PHOTO_STORE=s3` the API keeps them in an S3 bucket
+instead: AWS, or a server you run, such as SeaweedFS or Garage. Back that
+bucket up as well, since `pg_dump` then holds only what each photo is.
+Changing `PHOTO_STORE` later does not move photos already kept; they stop
+showing until moved by hand. See [ADR 0063](adr/0063-journal-and-photo-store.md).
 
 ### Outside services
 
@@ -120,11 +136,12 @@ garden.example.com {
 Any proxy works (nginx, Traefik, your NAS's reverse proxy, a Cloudflare
 Tunnel). Keep `WEB_HOST=127.0.0.1` if the proxy runs on the same machine.
 
-Let request bodies of up to 50 MB through on `/api/gardens/restore`, where a
-household restores a property's backup, and 1 MB elsewhere (a planting's
-photo). Caddy has no limit by default. With nginx in front, set
-`client_max_body_size 50m;` for that path; its default of 1 MB refuses larger
-backups.
+Let request bodies of up to 200 MB through on `/api/gardens/restore`, where a
+household restores a property's backup with its journal photos, 6 MB on
+`/api/gardens/<id>/journal/<entry>/photos` (one journal photo), and 1 MB
+elsewhere (a planting's photo). Caddy has no limit by default. With nginx in
+front, set `client_max_body_size 200m;` for the restore path and `6m` for the
+photo path; its default of 1 MB refuses larger backups and photos.
 
 The `web` container takes each visitor's address from the `X-Forwarded-For`
 header your proxy adds, so sign-in limits apply per visitor rather than to
@@ -142,7 +159,8 @@ once HTTPS works.
 
 ## Backups
 
-Everything is in Postgres. Back up with `pg_dump`, which works while the app is
+Everything is in Postgres, journal photos included unless `PHOTO_STORE=s3`
+(then back up the bucket too). Back up with `pg_dump`, which works while the app is
 running:
 
 ```bash
@@ -164,7 +182,8 @@ Use your own user and database names if you changed `POSTGRES_USER` or
 A household can also back up one property from its Settings → Export, and
 restore that file from Properties as a new property, on this install or
 another ([ADR 0056](adr/0056-property-backup.md)). That is not a substitute
-for `pg_dump`: it leaves out accounts, members, and the plant catalog.
+for `pg_dump`: it leaves out accounts, members, and the plant catalog. It
+does hold the property's journal, photos and all.
 
 ## Upgrading
 

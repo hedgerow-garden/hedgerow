@@ -100,8 +100,9 @@ companion pair, which wins over the dataset's for the same two plants
    The API refuses a catalog id the catalog doesn't hold, as it does for "not
    a problem here", and a property pest from another property. A sighting
    whose catalog pest a later release drops stays in the history, shown by
-   its id, and gives no advice. Not in the journal: the journal doesn't exist
-   yet (#305), and when it comes it can list sightings beside notes.
+   its id, and gives no advice. Not copied into the journal: the journal
+   (#305, [ADR 0063](0063-journal-and-photo-store.md)) lists sightings
+   beside its notes, from this table.
 8. **Online only at first,** like "not a problem here": recording needs a
    connection, and offline the form says so. Completing a Scout task stays
    available offline as before.

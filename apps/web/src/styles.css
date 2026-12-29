@@ -1499,3 +1499,29 @@ legend {
   text-align: left;
   border-bottom: 1px solid var(--line);
 }
+
+/* The journal (#305): notes keep their line breaks; photos sit in a row of thumbnails. */
+.journal-note {
+  white-space: pre-wrap;
+}
+
+.journal-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.journal-photos figure {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.journal-photos img {
+  display: block;
+  width: 9rem;
+  height: 9rem;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}

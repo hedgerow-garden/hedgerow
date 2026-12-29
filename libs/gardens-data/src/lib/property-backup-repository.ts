@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { alias } from 'drizzle-orm/pg-core';
-import { eq, inArray, or } from 'drizzle-orm';
+import { asc, eq, inArray, or } from 'drizzle-orm';
 import {
   type AppDatabase,
   companionPairs,
@@ -19,6 +19,8 @@ import {
   gardenSeasons,
   gardenSoilTests,
   gardenTrays,
+  gardenJournalEntries,
+  gardenJournalPhotos,
   plants,
   isIntegrityViolation,
 } from '@hedgerow/database';
@@ -46,7 +48,24 @@ export interface PropertyRestoreRows {
   pests: (typeof gardenPests.$inferInsert)[];
   pestSightings: (typeof gardenPestSightings.$inferInsert)[];
   companionPairs: (typeof companionPairs.$inferInsert)[];
+  journalEntries: (typeof gardenJournalEntries.$inferInsert)[];
+  journalPhotos: (typeof gardenJournalPhotos.$inferInsert)[];
+  /** The journal photos' bytes, for the photo store once the rows are in. */
+  photoFiles: Array<{ photoId: string; bytes: Uint8Array; contentType: string }>;
 }
+
+/**
+ * Where journal photos' bytes are kept: the API passes its photo store,
+ * Postgres or an S3 bucket (ADR 0063).
+ */
+export interface BackupPhotos {
+  put(gardenId: string, photoId: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  /** @returns `null` when the store has no such photo. */
+  get(gardenId: string, photoId: string): Promise<Uint8Array | null>;
+}
+
+/** Photos read from the store at once while a backup is made. */
+const PHOTO_READS = 8;
 
 const otherPlant = alias(plants, 'other_plant');
 
@@ -60,13 +79,27 @@ export class PropertyBackupRepository {
   /** @param newId - Makes each restored row's id; tests pass a counter. */
   constructor(
     private readonly db: AppDatabase,
+    private readonly photos: BackupPhotos,
     private readonly newId: () => string = randomUUID,
   ) {}
 
-  /** A property as its backup file's content; `null` when there is no such property. */
+  /**
+   * A property as its backup file's content; `null` when there is no such
+   * property. A photo the store has lost is left out.
+   */
   async backupOf(gardenId: string): Promise<BackupContent | null> {
     const read = await this.read(gardenId);
-    return read ? toBackupContent(read) : null;
+    if (!read) return null;
+    const photoData = new Map<string, string>();
+    for (let i = 0; i < read.journalPhotos.length; i += PHOTO_READS) {
+      await Promise.all(
+        read.journalPhotos.slice(i, i + PHOTO_READS).map(async (photo) => {
+          const bytes = await this.photos.get(gardenId, photo.id);
+          if (bytes) photoData.set(photo.id, Buffer.from(bytes).toString('base64'));
+        }),
+      );
+    }
+    return toBackupContent(read, photoData);
   }
 
   /**
@@ -77,7 +110,7 @@ export class PropertyBackupRepository {
    * @returns The new property's id, and the names of the plants left out.
    * @throws `VALIDATION_ERROR` when the file links to something it does not
    *   have, or breaks a rule only the database holds (two beds by one name);
-   *   nothing is written then.
+   *   `SERVICE_UNAVAILABLE` when the photo store fails. Nothing is kept then.
    */
   async restore(input: {
     ownerId: string;
@@ -107,6 +140,7 @@ export class PropertyBackupRepository {
       }
       throw err;
     }
+    await this.putPhotos(rows);
     return { gardenId: rows.garden.id, leftOut };
   }
 
@@ -146,6 +180,8 @@ export class PropertyBackupRepository {
       pests,
       pestSightings,
       pairs,
+      journalEntries,
+      journalPhotos,
     ] = await Promise.all([
       this.db.select().from(gardenSeasons).where(eq(gardenSeasons.gardenId, gardenId)),
       this.db.select().from(gardenAreas).where(eq(gardenAreas.gardenId, gardenId)),
@@ -196,6 +232,16 @@ export class PropertyBackupRepository {
         .innerJoin(plants, eq(companionPairs.plantId, plants.id))
         .innerJoin(otherPlant, eq(companionPairs.otherPlantId, otherPlant.id))
         .where(eq(companionPairs.gardenId, gardenId)),
+      this.db
+        .select()
+        .from(gardenJournalEntries)
+        .where(eq(gardenJournalEntries.gardenId, gardenId))
+        .orderBy(asc(gardenJournalEntries.writtenOn), asc(gardenJournalEntries.createdAt)),
+      this.db
+        .select({ id: gardenJournalPhotos.id, entryId: gardenJournalPhotos.entryId })
+        .from(gardenJournalPhotos)
+        .where(eq(gardenJournalPhotos.gardenId, gardenId))
+        .orderBy(asc(gardenJournalPhotos.createdAt), asc(gardenJournalPhotos.id)),
     ]);
     return {
       garden,
@@ -213,7 +259,31 @@ export class PropertyBackupRepository {
       pests,
       pestSightings,
       pairs,
+      journalEntries,
+      journalPhotos,
     };
+  }
+
+  /**
+   * Puts the restored photos' bytes in the store, after their rows are in, so
+   * a photo is never listed without them. When the store fails the new
+   * property is deleted again; the outbox then deletes what the store kept.
+   */
+  private async putPhotos(rows: PropertyRestoreRows): Promise<void> {
+    const gardenId = rows.garden.id;
+    try {
+      for (const file of rows.photoFiles) {
+        await this.photos.put(gardenId, file.photoId, file.bytes, file.contentType);
+      }
+    } catch {
+      // The store's own error may name its bucket or host; a household is
+      // told only that the restore did not happen.
+      await this.db.delete(gardens).where(eq(gardens.id, gardenId));
+      throw domainError(
+        'SERVICE_UNAVAILABLE',
+        "The backup's photos could not be saved, so nothing was restored; try again",
+      );
+    }
   }
 
   /** The catalog's plant ids for these variety keys; a key it lacks is not in the map. */
@@ -258,6 +328,8 @@ export class PropertyBackupRepository {
       await insert(gardenPests, rows.pests);
       await insert(gardenPestSightings, rows.pestSightings);
       await insert(companionPairs, rows.companionPairs);
+      await insert(gardenJournalEntries, rows.journalEntries);
+      await insert(gardenJournalPhotos, rows.journalPhotos);
     });
   }
 }

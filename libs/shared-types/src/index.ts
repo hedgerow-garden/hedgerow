@@ -23,3 +23,5 @@ export type { Transaction } from './lib/transaction';
 export * from './lib/pest-sightings';
 export * from './lib/backup.schemas';
 export { exportFilename } from './lib/export-filename';
+export * from './lib/journal';
+export * from './lib/photo-type';

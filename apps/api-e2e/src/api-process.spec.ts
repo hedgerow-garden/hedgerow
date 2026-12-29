@@ -1,8 +1,17 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { GetObjectCommand, NoSuchKey, S3Client } from '@aws-sdk/client-s3';
 import { Client } from 'pg';
 import { afterEach, describe, expect, test } from 'vitest';
-import { liveEnabled, waitUntil } from './live-http';
+import type { JournalEntryDto } from '@hedgerow/shared-types';
+import { fixturePlace } from './fixture-place';
+import {
+  liveEnabled,
+  parseOgSessionCookie,
+  TEST_PASSWORD,
+  uniqueEmail,
+  waitUntil,
+} from './live-http';
 
 // The bundle the Docker image ships; scripts/ci/e2e.sh builds it.
 const MAIN = 'dist/api-runtime/main.js';
@@ -44,6 +53,66 @@ async function isHealthy(): Promise<boolean> {
 }
 
 const started: ChildProcess[] = [];
+
+/**
+ * The SeaweedFS server scripts/ci/e2e.sh starts (docker-compose.yml locally,
+ * a service in CI), as an operator would point the API at their own.
+ */
+const S3 = {
+  PHOTO_STORE: 's3',
+  PHOTO_S3_BUCKET: 'hedgerow-photos',
+  PHOTO_S3_ENDPOINT: 'http://localhost:8333',
+  PHOTO_S3_ACCESS_KEY_ID: 'hedgerow',
+  PHOTO_S3_SECRET_ACCESS_KEY: 'hedgerow-secret',
+};
+
+/** Whether the bucket holds this object; each request gives up after 5 s. */
+async function inBucket(key: string): Promise<boolean> {
+  const client = new S3Client({
+    region: 'us-east-1',
+    endpoint: S3.PHOTO_S3_ENDPOINT,
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: S3.PHOTO_S3_ACCESS_KEY_ID,
+      secretAccessKey: S3.PHOTO_S3_SECRET_ACCESS_KEY,
+    },
+  });
+  try {
+    await client.send(new GetObjectCommand({ Bucket: S3.PHOTO_S3_BUCKET, Key: key }), {
+      abortSignal: AbortSignal.timeout(5_000),
+    });
+    return true;
+  } catch (err) {
+    if (err instanceof NoSuchKey) return false;
+    throw err;
+  } finally {
+    client.destroy();
+  }
+}
+
+/** A member signed up on the second API, and requests as them. */
+async function signUp() {
+  const res = await fetch(`${ORIGIN}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      email: uniqueEmail('photos-s3'),
+      password: TEST_PASSWORD,
+      displayName: 'S3',
+    }),
+  });
+  if (!res.ok) throw new Error(`register failed: ${res.status} ${await res.text()}`);
+  const cookie = `og_session=${parseOgSessionCookie(res.headers.getSetCookie())}`;
+  return (path: string, init: RequestInit & { json?: unknown } = {}) => {
+    const { json, ...rest } = init;
+    return fetch(`${ORIGIN}${path}`, {
+      ...rest,
+      headers: { cookie, ...(json === undefined ? {} : { 'content-type': 'application/json' }) },
+      body: json === undefined ? rest.body : JSON.stringify(json),
+      signal: AbortSignal.timeout(10_000),
+    });
+  };
+}
 
 describe.skipIf(!runnable)('the API process', () => {
   afterEach(() => {
@@ -96,6 +165,34 @@ describe.skipIf(!runnable)('the API process', () => {
       throw new Error(`${error.message}; it printed:\n${output()}`);
     });
     expect(api.exitCode).toBeNull();
+  }, 90_000);
+
+  test('keeps journal photos in an S3 bucket, and deletes them with their entry', async () => {
+    const { output } = await startApi(S3);
+    const as = await signUp();
+    const garden = (await (
+      await as('/api/gardens', { method: 'POST', json: { place: fixturePlace, name: 'S3 plot' } })
+    ).json()) as { id: string };
+    const journal = `/api/gardens/${garden.id}/journal`;
+    const entry = (await (
+      await as(journal, { method: 'POST', json: { writtenOn: '2026-05-01', note: 'Mulched.' } })
+    ).json()) as JournalEntryDto;
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 1, 2, 3]);
+    const form = new FormData();
+    form.append('photo', new Blob([jpeg], { type: 'image/jpeg' }), 'mulch.jpg');
+    const added = await as(`${journal}/${entry.id}/photos`, { method: 'POST', body: form });
+    expect(added.status, output()).toBe(201);
+    const photo = ((await added.json()) as JournalEntryDto).photos[0]!;
+    const key = `gardens/${garden.id}/${photo.id}`;
+    expect(await inBucket(key)).toBe(true);
+
+    const served = await as(`${journal}/photos/${photo.id}`);
+    expect(served.headers.get('content-type')).toBe('image/jpeg');
+    expect(new Uint8Array(await served.arrayBuffer())).toEqual(jpeg);
+
+    expect((await as(`${journal}/${entry.id}`, { method: 'DELETE' })).status).toBe(204);
+    await waitUntil(async () => !(await inBucket(key)), 10_000, 'the photo stayed in the bucket');
+    expect(output()).not.toContain('photos.sweep_failed');
   }, 90_000);
 
   test('serves no API docs unless API_DOCS=true', async () => {

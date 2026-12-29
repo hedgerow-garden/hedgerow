@@ -115,7 +115,8 @@ updates:
           - version-update:semver-major
 
   # The postgres image, in docker-compose.yml and the compose file operators
-  # download (deploy/compose.yaml).
+  # download (deploy/compose.yaml), and the SeaweedFS photo store in
+  # docker-compose.yml; the e2e job in ci.yml pins the same digest by hand.
   - package-ecosystem: docker-compose
     directories:
       - /

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (#301).
+Accepted (#301). Amended by [ADR 0063](0063-journal-and-photo-store.md): the
+file carries the journal, and a restore may send 200 MB.
 
 ## Context
 
@@ -46,7 +47,8 @@ any export.
    a sun value outside its list) is refused with a message saying it is
    damaged, and nothing is written.
 6. **Body sizes.** Photos make a backup large: the schema bounds every list,
-   and a restore may send up to 50 MB. Every other request may send 1 MB,
+   and a restore may send up to 50 MB (200 MB since the journal's photos,
+   [ADR 0063](0063-journal-and-photo-store.md)). Every other request may send 1 MB,
    which a planting's photo (up to 400,000 characters) needs; the earlier
    100 kB default refused photos over about 75 KB. Nest's own parser takes
    one limit for every route, so the API turns it off and mounts Express's
@@ -60,5 +62,5 @@ any export.
 - A version 2 of the format will need the restore to read version 1 too.
 - A backup and its restore hold the whole property in memory: tens of MB at
   most with photos, within the bounds above.
-- An operator's reverse proxy has to allow 50 MB on the restore path; the
+- An operator's reverse proxy has to allow 200 MB on the restore path; the
   deploy guide says so.

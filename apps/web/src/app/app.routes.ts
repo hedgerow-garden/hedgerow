@@ -52,6 +52,11 @@ export const routes: Routes = [
     loadComponent: () => import('@hedgerow/web-care-feature').then((m) => m.GardenRemindersPage),
   },
   {
+    path: 'gardens/:id/journal',
+    canActivate: [authGuard],
+    loadComponent: () => import('@hedgerow/web-journal-feature').then((m) => m.GardenJournalPage),
+  },
+  {
     path: 'gardens/:id/calendar',
     canActivate: [authGuard],
     loadComponent: () => import('@hedgerow/web-calendar-feature').then((m) => m.GardenCalendarPage),

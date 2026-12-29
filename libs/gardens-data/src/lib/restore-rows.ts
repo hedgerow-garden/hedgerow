@@ -1,4 +1,9 @@
-import { domainError, type PropertyBackupDto } from '@hedgerow/shared-types';
+import {
+  domainError,
+  JOURNAL_PHOTO_MAX_BYTES,
+  photoType,
+  type PropertyBackupDto,
+} from '@hedgerow/shared-types';
 import type { PropertyRestoreRows } from './property-backup-repository';
 
 /** What a restore is given besides the file. */
@@ -33,6 +38,60 @@ function idMap(ids: string[], what: string, newId: () => string) {
 }
 
 const lower = (name: string) => name.trim().toLowerCase();
+
+/**
+ * The journal's rows and photo bytes. Entries get increasing creation times
+ * so notes of one day keep their order; a note about a planting left out
+ * stays, about no planting.
+ */
+function journalRows(
+  journal: NonNullable<PropertyBackupDto['journal']>,
+  links: {
+    gardenId: string;
+    newId: () => string;
+    bed: (id: string | null, from: string) => string | null;
+    planting: (id: string, from: string) => string | null;
+  },
+): Pick<PropertyRestoreRows, 'journalEntries' | 'journalPhotos' | 'photoFiles'> {
+  const { gardenId, newId } = links;
+  const rows: Pick<PropertyRestoreRows, 'journalEntries' | 'journalPhotos' | 'photoFiles'> = {
+    journalEntries: [],
+    journalPhotos: [],
+    photoFiles: [],
+  };
+  const start = Date.now() - journal.length;
+  journal.forEach((entry, i) => {
+    const entryId = newId();
+    rows.journalEntries.push({
+      id: entryId,
+      gardenId,
+      bedId: links.bed(entry.bedId, 'a journal entry'),
+      plantingId:
+        entry.plantingId === null ? null : links.planting(entry.plantingId, 'a journal entry'),
+      writtenOn: entry.writtenOn,
+      note: entry.note,
+      authorId: null,
+      createdAt: new Date(start + i),
+    });
+    for (const data of entry.photos) {
+      const bytes = Buffer.from(data, 'base64');
+      const contentType = photoType(bytes);
+      if (!contentType || bytes.byteLength > JOURNAL_PHOTO_MAX_BYTES) {
+        throw damaged('a journal photo is not a JPEG, PNG, or WebP image of at most 5 MB');
+      }
+      const photoId = newId();
+      rows.journalPhotos.push({
+        id: photoId,
+        entryId,
+        gardenId,
+        contentType,
+        byteSize: bytes.byteLength,
+      });
+      rows.photoFiles.push({ photoId, bytes, contentType });
+    }
+  });
+  return rows;
+}
 const date = (iso: string | null) => (iso ? new Date(iso) : undefined);
 
 /**
@@ -222,6 +281,12 @@ export function restoreRows(
       return plantId && otherPlantId
         ? [{ gardenId, plantId, otherPlantId, kind: pair.kind, reason: pair.reason }]
         : [];
+    }),
+    ...journalRows(backup.journal ?? [], {
+      gardenId,
+      newId,
+      bed: beds.maybe,
+      planting: keptPlanting,
     }),
   };
   return { rows, leftOut: [...leftOut].sort((a, b) => a.localeCompare(b)) };

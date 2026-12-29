@@ -1,8 +1,12 @@
 import type { PropertyBackupDto } from '@hedgerow/shared-types';
 
+/** A journal photo in a backup: the start of a JPEG, as base64. */
+export const JPEG = '/9j/4AAQ';
+
 /**
  * A backup with one of each part, linked by the ids a file carries, for tests:
- * kale in a bed with a harvest, a care event and a sighting; okra in a tray.
+ * kale in a bed with a harvest, a care event and a sighting; okra in a tray;
+ * a journal note on the property, and one on the kale with a photo.
  */
 export function sampleBackup(): PropertyBackupDto {
   const planting = {
@@ -119,6 +123,23 @@ export function sampleBackup(): PropertyBackupDto {
         otherPlant: { varietyKey: 'dataset:okra', name: 'Okra' },
         kind: 'helps',
         reason: 'Shade.',
+      },
+    ],
+    journal: [
+      {
+        bedId: null,
+        plantingId: null,
+        writtenOn: '2026-03-01',
+        note: 'Dug in compost.',
+        photos: [],
+      },
+      {
+        bedId: 'b1',
+        plantingId: 'p1',
+        writtenOn: '2026-05-02',
+        note: 'Kale up.',
+        // The first bytes of a JPEG: enough for a restore to know it as one.
+        photos: [JPEG],
       },
     ],
   };

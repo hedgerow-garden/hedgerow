@@ -80,6 +80,7 @@ test('the main pages have no serious accessibility problems', async ({ browser }
   await scan('calendar', `/gardens/${gardenId}/calendar`, heading('Planting calendar'));
   await scan('transplants', `/gardens/${gardenId}/transplants`, heading(/Transplants/));
   await scan('tasks', `/gardens/${gardenId}/reminders`, heading(/Tasks|Reminders/));
+  await scan('journal', `/gardens/${gardenId}/journal`, heading('Journal'));
   // Placing a plant with the keyboard alone: choose it, then Enter on the plan.
   await page.goto(`/gardens/${gardenId}/layout/beds/${layout.beds[0]!.id}`);
   await page.getByLabel('Search plants').fill('Radish');

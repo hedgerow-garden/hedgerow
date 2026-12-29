@@ -14,10 +14,18 @@ const iso = (at: Date | null) => at?.toISOString() ?? null;
  * A property's rows as the content of its backup file: everything but the
  * file's header (format, version, and when it was made).
  *
+ * @param photoData - Each journal photo's bytes as base64, by its id; a photo
+ *   not in it is left out.
  * @see ADR 0056
  */
-export function toBackupContent(r: Read): BackupContent {
+export function toBackupContent(r: Read, photoData: ReadonlyMap<string, string>): BackupContent {
   const g = r.garden;
+  const photosByEntry = new Map<string, string[]>();
+  for (const photo of r.journalPhotos) {
+    const data = photoData.get(photo.id);
+    if (data === undefined) continue;
+    photosByEntry.set(photo.entryId, [...(photosByEntry.get(photo.entryId) ?? []), data]);
+  }
   return {
     property: {
       name: g.name,
@@ -137,6 +145,13 @@ export function toBackupContent(r: Read): BackupContent {
       otherPlant: { varietyKey: x.otherKey, name: x.otherName },
       kind: x.pair.kind,
       reason: x.pair.reason,
+    })),
+    journal: r.journalEntries.map((e) => ({
+      bedId: e.bedId,
+      plantingId: e.plantingId,
+      writtenOn: e.writtenOn,
+      note: e.note,
+      photos: photosByEntry.get(e.id) ?? [],
     })),
   };
 }

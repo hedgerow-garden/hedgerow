@@ -75,13 +75,23 @@ ip_for() {
 [[ "$(ip_for '198.51.100.1, 203.0.113.9')" == "203.0.113.9" ]] ||
   fail "a forged X-Forwarded-For entry was believed"
 
-# Body sizes: 1 MB anywhere, and a restored backup larger.
+# Body sizes: 1 MB anywhere, a journal photo up to 6 MB, and a restored backup larger.
 big="$(mktemp)"
 head -c 2000000 /dev/zero | tr '\0' 'x' >"${big}"
 posted() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "@${big}" "${BASE}$1"; }
 [[ "$(posted /api/gardens/g1/plantings)" == "413" ]] || fail "a 2 MB body passed nginx outside a restore"
 [[ "$(posted /api/gardens/restore)" == "200" ]] || fail "a 2 MB backup did not reach the API"
+[[ "$(posted /api/gardens/g1/journal/e1/photos)" == "200" ]] ||
+  fail "a 2 MB journal photo did not reach the API"
+head -c 7000000 /dev/zero | tr '\0' 'x' >"${big}"
+[[ "$(posted /api/gardens/g1/journal/e1/photos)" == "413" ]] ||
+  fail "a 7 MB journal photo passed nginx"
 rm -f "${big}"
+# A photo keeps the API's own caching, and the security headers.
+[[ "$(header Cache-Control "${BASE}/api/gardens/g1/journal/photos/p1")" != *no-store* ]] ||
+  fail "nginx stopped the browser keeping a journal photo"
+[[ "$(header X-Content-Type-Options "${BASE}/api/gardens/g1/journal/photos/p1")" == "nosniff" ]] ||
+  fail "a journal photo lost the security headers"
 
 # Links carry tokens in their query; the access log keeps only the path.
 curl -s -o /dev/null "${BASE}/reset-password?token=smoke-reset-secret"

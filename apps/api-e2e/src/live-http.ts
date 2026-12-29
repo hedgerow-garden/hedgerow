@@ -107,11 +107,18 @@ export class LiveClient {
     return this.request('PUT', path, init?.data);
   }
 
+  /** A `multipart/form-data` POST, as a browser sends a file. */
+  postForm(path: string, form: FormData): Promise<LiveResponse> {
+    return this.request('POST', path, form);
+  }
+
   private async request(method: string, path: string, data?: unknown): Promise<LiveResponse> {
     const headers: Record<string, string> = {};
     if (this.cookie) headers['cookie'] = `og_session=${this.cookie}`;
-    let body: string | undefined;
-    if (data !== undefined) {
+    let body: string | FormData | undefined;
+    if (data instanceof FormData) {
+      body = data;
+    } else if (data !== undefined) {
       headers['content-type'] = 'application/json';
       body = JSON.stringify(data);
     }
