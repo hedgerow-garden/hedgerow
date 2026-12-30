@@ -27,6 +27,31 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+
+### Improvements
+
+
+### Bug fixes
+
+
+### Documentation
+
+
+### Security
+
+
+### Known issues
+
+
+### Deprecated features
+
+## v0.8.0 (2026-12-30)
+
+### Summary
+
+
+### New features
+
 - A frost alert on Today can mark a bed covered (row cover, a cold frame) for that night, so the alert and the day's push and email leave it out; Undo brings it back (#315).
 - A household can choose who looks after each bed on the Tasks page: everyone still sees its tasks, labelled with that member's name, but only they get them by push and email. The Tasks page also lists what was done in the last 30 days, and by whom (#306).
 - A journal for each property: dated notes on the property, a bed, or a planting, with up to 10 photos each (shrunk on the device, location removed), and the pest sightings beside them. Property backups carry the journal, photos and all (#305).
