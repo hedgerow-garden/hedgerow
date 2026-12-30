@@ -49,6 +49,17 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Summary
 
+Hedgerow 0.8.0 adds a journal for each property: dated notes on the
+property, a bed, or a planting, with photos and the pest sightings beside
+them, all carried in its backup. A household can choose who looks after each
+bed, a frost alert can mark a bed covered for the night, and reminders follow
+each member's own time zone. Plant catalog v0.8.0 adds two pests of almond
+and stone fruit and six companion pairs.
+
+The API applies new database migrations when it starts: back up before you
+upgrade. A reverse proxy in front of Hedgerow now needs to let 200 MB through
+for a restore and 6 MB for a journal photo.
+
 
 ### New features
 
