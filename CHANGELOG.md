@@ -33,6 +33,8 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- **Plant catalog v0.8.0:** two pests of almond and stone fruit, peach twig borer and navel orangeworm, with signs to look for and organic-first controls. Six new companion pairs from an Iowa State trial (thyme and basil with cabbage; onion, nasturtium, and thyme with lettuce; thyme with tomato), and the squash pairs now say only what their trials showed. See the [hedgerow-data v0.8.0 release notes](https://github.com/hedgerow-garden/hedgerow-data/releases/tag/v0.8.0) (#548).
+
 - "Show conventional options" in pest advice is remembered for each member, on every device (#344).
 - Older asparagus, rhubarb, and strawberry plantings, and canes, bushes, and vines, become perennial, so closing a season no longer removes them (#341).
 - Properties saved before their country was kept get it from their pin, so pest advice uses their country instead of the nearest region (#343).
