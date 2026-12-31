@@ -156,7 +156,8 @@ export type AreaOutline = PlanBox & { id: string; name: string };
  * the next begins. Worked out from the beds, so nothing more is stored. Only
  * drawn when two or more areas have beds: one area's outline tells nothing.
  * ponytail: a bounding box, so areas whose beds interleave draw overlapping
- * boxes; an area with its own drawn shape is the upgrade if households need it.
+ * boxes; an area with its own drawn shape is the upgrade if households need it
+ * (#568).
  */
 export function areaOutlines(
   beds: LayoutBedDto[],

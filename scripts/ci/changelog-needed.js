@@ -81,7 +81,8 @@ function filesNeedingLine(files, basePackageJson, headPackageJson) {
     // ponytail: a lockfile change with the same production dependencies is
     // taken as a development-only bump; a hand-edited lockfile that moves a
     // production dependency's transitive version would pass. Dependabot, which
-    // makes nearly all lockfile changes, is exempt anyway.
+    // makes nearly all lockfile changes, is exempt anyway. If one ever slips
+    // through, compare the resolved production trees (`npm ls --omit=dev`).
     if (file === 'package-lock.json') {
       return dependencies(basePackageJson) !== dependencies(headPackageJson);
     }

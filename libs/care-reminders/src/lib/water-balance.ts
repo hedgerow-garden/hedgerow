@@ -13,7 +13,8 @@ export interface DayWater {
  * FAO-56 calls this readily available water (RAW = p × TAW): about 140 mm per
  * metre of loam, roots 0.3–0.5 m deep, and p ≈ 0.4 for vegetables give 20–30 mm.
  * ponytail: one figure for every crop and soil; per-crop root depth and the
- * bed's soil texture (from a soil test or soil by location) are the upgrade.
+ * bed's soil texture (from a soil test or soil by location) are the upgrade
+ * (#570, hedgerow-data#190).
  */
 export const WATER_DUE_MM = 25;
 
@@ -52,7 +53,8 @@ export function bedWaterFactor(sun: string | null | undefined, mulch: string | n
  * development, `mid` through mid-season, then falling to `end` across the
  * late stage. A crop without stage lengths, or a perennial, stands at `mid`.
  * ponytail: perennials get no dormant season; reminders follow the weather,
- * and a dormant tree uses little ET₀ in winter anyway.
+ * and a dormant tree uses little ET₀ in winter anyway. A start of season
+ * for perennials would give them one (#567).
  *
  * @param day - Days after planting.
  * @param annual - `false` for a perennial.

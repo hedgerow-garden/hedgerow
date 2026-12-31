@@ -133,7 +133,7 @@ function startTasks(garden: Garden, entries: CalendarEntryDto[], today: Date): T
     entries
       // A crop already in the ground is not one to start.
       // ponytail: that includes a spring crop whose fall sowing is due; a
-      // second planting in one season would need the planting's dates here.
+      // second planting in one season would need the planting's dates here (#566).
       .filter((entry) => !entry.planted)
       .filter(({ windows: { outdoorSow, transplant, fallSow } }) =>
         overlapsThisWeek([outdoorSow, transplant, fallSow], today),

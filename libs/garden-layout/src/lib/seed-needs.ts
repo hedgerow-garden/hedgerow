@@ -23,7 +23,8 @@ export interface SeedNeed {
  */
 export function seedsToSow(plants: number, germinationPercent: number | null): number {
   // ponytail: one seed per plant that comes up. Sowing two or three to a spot
-  // and thinning is not counted; a per-crop seeds-per-spot would add it.
+  // and thinning is not counted; a per-crop seeds-per-spot would add it
+  // (hedgerow-data#189).
   return Math.ceil((plants * 100) / (germinationPercent ?? 100));
 }
 

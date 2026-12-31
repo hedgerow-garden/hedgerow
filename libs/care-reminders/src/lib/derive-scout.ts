@@ -29,7 +29,7 @@ export interface ScoutPlantingInput {
  *
  * ponytail: without stage lengths, or for a perennial (its stages follow the
  * season, not the planting date), every stage counts, so each of its crop's
- * pests is named; the upgrade is a start-of-season date for perennials.
+ * pests is named; the upgrade is a start-of-season date for perennials (#567).
  *
  * @param asOf - The day, `YYYY-MM-DD`.
  * @see ADR 0046
