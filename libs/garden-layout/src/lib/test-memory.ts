@@ -144,6 +144,10 @@ export function createLayoutMemory() {
   };
   type PlantingRow = {
     id: string;
+    /** Set on a planting of the next season only; others are this season's. */
+    nextSeason?: boolean;
+    /** On both seasons' plans, as a perennial or tree is. */
+    bothSeasons?: boolean;
     gardenId: string;
     plantId: string;
     bedId: string | null;
@@ -216,11 +220,15 @@ export function createLayoutMemory() {
   };
 
   const plantingRepo = {
-    async listAllForLayout(gId: string) {
+    async listAllForLayout(gId: string, seasonYear?: number) {
       // Newest first, ties by id, as PlantingRepository orders them: plantings
       // added in the same millisecond must not come back in a different order.
       return [...plantingRows.values()]
-        .filter((r) => r.gardenId === gId)
+        .filter(
+          (r) =>
+            r.gardenId === gId &&
+            (Boolean(r.bothSeasons) || Boolean(r.nextSeason) === (seasonYear !== undefined)),
+        )
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id))
         .map(withPlant);
     },

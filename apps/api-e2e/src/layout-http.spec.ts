@@ -403,6 +403,18 @@ describe.skipIf(!liveEnabled)('layout http', () => {
       await owner.get(`/api/gardens/${garden.id}/layout`)
     ).json()) as LayoutDto;
     expect(nowPlan.plantings.map((p) => [p.id, p.placement?.xInches])).toEqual([[now.id, 48]]);
+    // The bed is both seasons': shrinking it under next season's tomato is
+    // refused while planning this one.
+    const shrunk = await owner.put(`/api/gardens/${garden.id}/layout`, {
+      data: {
+        beds: [{ ...sized, lengthInches: 40 }],
+        placements: [{ plantingId: now.id, bedId: bed.id, xInches: 20, yInches: 24 }],
+      },
+    });
+    expect(shrunk.status()).toBe(422);
+    expect(((await shrunk.json()) as { error: { message: string } }).error.message).toBe(
+      `That leaves plants of the ${year + 1} season outside their bed`,
+    );
     // Not planning the year after next, nor last year.
     const tooFar = await owner.get(`/api/gardens/${garden.id}/layout?season=${year + 2}`);
     expect(tooFar.status()).toBe(400);

@@ -13,6 +13,12 @@ export const LAYOUT_ERRORS = {
     domainError('VALIDATION_ERROR', 'Bed rotation must be 0, 90, 180, or 270 degrees'),
   placementRequired: () => domainError('VALIDATION_ERROR', 'Placement position is required'),
   spacingProblems: () => domainError('VALIDATION_ERROR', 'Layout has spacing or fit problems', 422),
+  otherSeasonOutside: (year: number) =>
+    domainError(
+      'VALIDATION_ERROR',
+      `That leaves plants of the ${year} season outside their bed`,
+      422,
+    ),
   viewerLayout: () => domainError('FORBIDDEN', 'Viewers cannot update layout'),
   walkwayNotFound: () => domainError('NOT_FOUND', 'Walkway not found'),
   walkwayNameRequired: () => domainError('VALIDATION_ERROR', 'Walkway name is required'),

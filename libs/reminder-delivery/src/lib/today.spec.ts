@@ -213,4 +213,32 @@ describe('todayFor', () => {
     expect(today.gardens.map((g) => g.id)).toEqual(['a', 'b']);
     expect(today.tasks.map((t) => t.gardenName)).toEqual(['Home', 'Home', 'Home', 'Allotment']);
   });
+
+  it('works on a few properties at a time, so one member cannot take the whole pool, in order', async () => {
+    let open = 0;
+    let most = 0;
+    const gardens = Array.from({ length: 10 }, (_, i) => ({
+      id: `g${i}`,
+      name: `Plot ${i}`,
+      myRole: 'owner' as const,
+    }));
+    const result = await todayFor(
+      sources({
+        gardens: async () => gardens,
+        reminders: async (gardenId) => {
+          open += 1;
+          most = Math.max(most, open);
+          // Later properties answer sooner, so order must come from the list.
+          for (let tick = Number(gardenId.slice(1)); tick < 10; tick++) await Promise.resolve();
+          open -= 1;
+          return [reminder({ plantingId: gardenId })];
+        },
+        calendar: async () => [],
+      }),
+      'u1',
+      '2026-06-01',
+    );
+    expect(most).toBe(3);
+    expect(result.gardens.map((g) => g.id)).toEqual(gardens.map((g) => g.id));
+  });
 });

@@ -295,6 +295,13 @@
       "when": 1798740499207,
       "tag": "0041_seed_packets",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798744184724,
+      "tag": "0042_country_missed_pin",
+      "breakpoints": true
     }
   ]
 }

@@ -39,6 +39,14 @@ describe('PlantRepository', () => {
     expect((await plantsRepo.getById(first!.id))?.daysToMaturity).toBe(70);
   });
 
+  it('reads several plants by id in one call, leaving out unknown ids', async () => {
+    const a = await plantsRepo.upsertByVarietyKey(variety('ids-a'));
+    const b = await plantsRepo.upsertByVarietyKey(variety('ids-b'));
+    const rows = await plantsRepo.getByIds([a!.id, b!.id, crypto.randomUUID()]);
+    expect(rows.map((r) => r.id).sort()).toEqual([a!.id, b!.id].sort());
+    expect(await plantsRepo.getByIds([])).toEqual([]);
+  });
+
   it('stores valid growing windows and drops nonsensical ones', async () => {
     const ok = await plantsRepo.upsertByVarietyKey(
       variety('cat-guidance', {

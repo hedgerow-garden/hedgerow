@@ -138,6 +138,28 @@ describe('ReminderDelivery', () => {
     expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 0, email: 1 });
   });
 
+  it('builds no Today for a member already sent everything today', async () => {
+    const sentToday: Recipient = { ...ann, lastSent: { push: '2026-06-01', email: '2026-06-01' } };
+    const emailOwed: Recipient = { ...ann, userId: 'cy', lastSent: { push: '2026-06-01' } };
+    const { store } = memoryStore([sentToday, emailOwed]);
+    const built: string[] = [];
+    const mailed: string[] = [];
+    const delivery = new ReminderDelivery(
+      store,
+      async (userId) => {
+        built.push(userId);
+        return due;
+      },
+      {
+        push: { send: async () => 'sent' },
+        email: { send: async (to) => void mailed.push(to) },
+      },
+      options,
+    );
+    expect(await delivery.run(noon('2026-06-01'))).toEqual({ push: 0, email: 1 });
+    expect(built).toEqual(['cy']);
+  });
+
   it('sends a frost warning on a day with no care due, in the member\u2019s units', async () => {
     const { store } = memoryStore([{ ...ann, units: 'metric', push: [device('phone')] }]);
     const pushed: string[] = [];

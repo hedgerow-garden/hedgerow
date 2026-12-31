@@ -231,6 +231,15 @@ export class PlantRepository {
     return row ?? null;
   }
 
+  /** The plants with these ids, in no order; an unknown id is left out. */
+  async getByIds(ids: readonly string[]) {
+    if (ids.length === 0) return [];
+    return this.db
+      .select()
+      .from(plants)
+      .where(inArray(plants.id, [...ids]));
+  }
+
   /**
    * The plant offered in place of a retired one.
    *
