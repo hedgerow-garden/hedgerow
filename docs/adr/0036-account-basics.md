@@ -50,8 +50,8 @@ property they own, shared or not.
 
 - Without SMTP, forgotten passwords go through whoever runs the server, which
   matches who can already read the database.
-- Rate limits are in memory per API process; a restart clears them. Fine for
-  one container; several would need a shared store.
+- Rate limits were in memory per API process, so a restart cleared them.
+  They are kept in Postgres since [ADR 0066](0066-sign-in-limits-in-postgres.md).
 - The reset email is plain text, English only, like the reminder email.
 - Changing the password or using a link signs out devices; a member who
   suspects someone else has their session can end it that way.

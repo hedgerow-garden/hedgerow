@@ -11,7 +11,8 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiNoContentResponse } from '@nestjs/swagger';
-import { AuthService, FailureLimiter, type AuthUser } from '@hedgerow/auth';
+import { AuthService, type AuthUser } from '@hedgerow/auth';
+import { AuthLimits } from './auth-limits';
 import {
   authLoginSchema,
   authRegisterSchema,
@@ -34,23 +35,18 @@ import { accountRef, securityEvent } from '../common/security-log';
 import { sessionCookieOptions } from './session-cookie';
 import { Returns } from '../common/returns';
 
-const FIFTEEN_MINUTES = 15 * 60 * 1000;
-
 @Controller('auth')
 export class AuthController {
-  /** Failed sign-ins per email address. */
-  private readonly byEmail = new FailureLimiter(5, FIFTEEN_MINUTES);
-  /** Failed sign-ins and sign-ups for a taken address, per client IP. */
-  private readonly byIp = new FailureLimiter(30, FIFTEEN_MINUTES);
-  /** Reset emails per address, sent or not, so nobody floods an inbox. */
-  private readonly resetsByEmail = new FailureLimiter(3, FIFTEEN_MINUTES);
   private readonly auth: AuthService;
   private readonly appUrl: string;
   /** Reset links go by email only with SMTP and APP_URL (the link's address) set. */
   private readonly resetMail: EmailSender | null;
   private readonly logger = new Logger(AuthController.name);
 
-  constructor(@Inject(AuthService) auth: AuthService) {
+  constructor(
+    @Inject(AuthService) auth: AuthService,
+    @Inject(AuthLimits) private readonly limits: AuthLimits,
+  ) {
     this.auth = auth;
     const config = notificationConfig();
     this.appUrl = config.appUrl;
@@ -65,12 +61,12 @@ export class AuthController {
   ) {
     const { email, password, displayName } = body;
     const ip = `ip:${clientIp(res)}`;
-    throwIfLimited(this.byIp.retryAfterMs(ip), 'sign_up', { ip: clientIp(res) });
+    throwIfLimited(await this.limits.byIp.retryAfterMs(ip), 'sign_up', { ip: clientIp(res) });
     let user: AuthUser;
     try {
       user = await this.auth.register(email, password, displayName);
     } catch (err) {
-      if ((err as { code?: string }).code === 'CONFLICT') this.byIp.fail(ip);
+      if ((err as { code?: string }).code === 'CONFLICT') await this.limits.byIp.fail(ip);
       throw err;
     }
     securityEvent('signed_up', { user: user.id, ip: clientIp(res) });
@@ -91,20 +87,23 @@ export class AuthController {
     const ip = `ip:${clientIp(res)}`;
     const who = { account: accountRef(body.email), ip: clientIp(res) };
     throwIfLimited(
-      Math.max(this.byEmail.retryAfterMs(email), this.byIp.retryAfterMs(ip)),
+      Math.max(
+        await this.limits.signInByEmail.retryAfterMs(email),
+        await this.limits.byIp.retryAfterMs(ip),
+      ),
       'sign_in',
       who,
     );
     const result = await this.auth.login(body.email, body.password);
     if (!result) {
       securityEvent('sign_in_failed', who, 'warn');
-      this.byEmail.fail(email);
-      this.byIp.fail(ip);
+      await this.limits.signInByEmail.fail(email);
+      await this.limits.byIp.fail(ip);
       const err = new Error('Invalid credentials') as Error & { code: string };
       err.code = 'UNAUTHORIZED';
       throw err;
     }
-    this.byEmail.clear(email);
+    await this.limits.signInByEmail.clear(email);
     securityEvent('signed_in', { user: result.user.id, ip: clientIp(res) });
     setSessionCookie(res, result.token);
     return { user: result.user };
@@ -137,14 +136,17 @@ export class AuthController {
     const ip = `ip:${clientIp(res)}`;
     const who = { account: accountRef(body.email), ip: clientIp(res) };
     throwIfLimited(
-      Math.max(this.resetsByEmail.retryAfterMs(email), this.byIp.retryAfterMs(ip)),
+      Math.max(
+        await this.limits.resetsByEmail.retryAfterMs(email),
+        await this.limits.byIp.retryAfterMs(ip),
+      ),
       'password_reset_request',
       who,
     );
     // Logged whether or not an account has the address, as the answer is.
     securityEvent('password_reset_requested', who);
-    this.resetsByEmail.fail(email);
-    this.byIp.fail(ip);
+    await this.limits.resetsByEmail.fail(email);
+    await this.limits.byIp.fail(ip);
     const reset = await this.auth.createPasswordReset(body.email);
     if (!reset) return;
     const { subject, text } = resetEmail(resetLink(this.appUrl, reset.token));
@@ -164,10 +166,12 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const ip = `ip:${clientIp(res)}`;
-    throwIfLimited(this.byIp.retryAfterMs(ip), 'password_reset', { ip: clientIp(res) });
+    throwIfLimited(await this.limits.byIp.retryAfterMs(ip), 'password_reset', {
+      ip: clientIp(res),
+    });
     if (!(await this.auth.resetPassword(body.token, body.password))) {
       securityEvent('password_reset_failed', { ip: clientIp(res) }, 'warn');
-      this.byIp.fail(ip);
+      await this.limits.byIp.fail(ip);
       throw domainError(
         'VALIDATION_ERROR',
         'This reset link has expired or was already used. Ask for a new one.',

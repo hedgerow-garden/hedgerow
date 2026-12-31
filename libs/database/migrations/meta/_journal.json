@@ -302,6 +302,13 @@
       "when": 1798744184724,
       "tag": "0042_country_missed_pin",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798745123138,
+      "tag": "0043_auth_failures",
+      "breakpoints": true
     }
   ]
 }

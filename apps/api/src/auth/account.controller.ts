@@ -10,7 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AuthService, FailureLimiter, type AuthUser } from '@hedgerow/auth';
+import { AuthService, type AuthUser } from '@hedgerow/auth';
+import { AuthLimits } from './auth-limits';
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import {
   changePasswordSchema,
@@ -26,16 +27,14 @@ import { clearSessionCookie, throwIfLimited } from './auth.controller';
 import { securityEvent } from '../common/security-log';
 import { CurrentUser, SessionGuard } from './session.guard';
 
-const FIFTEEN_MINUTES = 15 * 60 * 1000;
-
 /** The signed-in member's own settings. */
 @Controller('account')
 @UseGuards(SessionGuard)
 export class AccountController {
-  /** Wrong passwords per member, so a left-open session cannot guess it. */
-  private readonly wrongPassword = new FailureLimiter(5, FIFTEEN_MINUTES);
-
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  constructor(
+    @Inject(AuthService) private readonly auth: AuthService,
+    @Inject(AuthLimits) private readonly limits: AuthLimits,
+  ) {}
 
   @Put('units')
   @HttpCode(204)
@@ -67,16 +66,18 @@ export class AccountController {
     @Body({ schema: changePasswordSchema }) body: ChangePassword,
     @Req() req: Request,
   ) {
-    throwIfLimited(this.wrongPassword.retryAfterMs(user.id), 'password_change', { user: user.id });
+    throwIfLimited(await this.limits.reauthByUser.retryAfterMs(user.id), 'password_change', {
+      user: user.id,
+    });
     const token = (req as { cookies?: { og_session?: string } }).cookies?.og_session ?? '';
     const { currentPassword, newPassword } = body;
     if (!(await this.auth.changePassword(user.id, currentPassword, newPassword, token))) {
-      this.wrongPassword.fail(user.id);
+      await this.limits.reauthByUser.fail(user.id);
       securityEvent('password_change_failed', { user: user.id }, 'warn');
       // Not 401: that would read as a lapsed session and send the member to sign-in.
       throw domainError('VALIDATION_ERROR', 'The current password is not right.');
     }
-    this.wrongPassword.clear(user.id);
+    await this.limits.reauthByUser.clear(user.id);
     securityEvent('password_changed', { user: user.id });
   }
 
@@ -92,16 +93,18 @@ export class AccountController {
     @Body({ schema: deleteAccountSchema }) body: DeleteAccount,
     @Res({ passthrough: true }) res: Response,
   ) {
-    throwIfLimited(this.wrongPassword.retryAfterMs(user.id), 'account_delete', { user: user.id });
+    throwIfLimited(await this.limits.reauthByUser.retryAfterMs(user.id), 'account_delete', {
+      user: user.id,
+    });
     const result = await this.auth.deleteAccount(user.id, body.password);
     if (result.deleted) {
-      this.wrongPassword.clear(user.id);
+      await this.limits.reauthByUser.clear(user.id);
       securityEvent('account_deleted', { user: user.id });
       clearSessionCookie(res);
       return;
     }
     if (result.reason === 'wrong-password') {
-      this.wrongPassword.fail(user.id);
+      await this.limits.reauthByUser.fail(user.id);
       securityEvent('account_delete_failed', { user: user.id }, 'warn');
       throw domainError('VALIDATION_ERROR', 'The password is not right.');
     }
