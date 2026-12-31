@@ -26,7 +26,8 @@ fail() {
 }
 
 docker network create "${NAME}" >/dev/null
-docker run -d --name "${NAME}-api" --network "${NAME}" --network-alias api "${NODE_IMAGE}" \
+docker run -d --name "${NAME}-api" --network "${NAME}" --network-alias api \
+  --network-alias hedgerow-api "${NODE_IMAGE}" \
   node -e "require('http').createServer((q, s) => q.resume().on('end', () => s.end(JSON.stringify({ realIp: q.headers['x-real-ip'] })))).listen(3000)" \
   >/dev/null
 docker run -d --name "${NAME}-web" --network "${NAME}" -p "127.0.0.1:${PORT}:8080" "${IMAGE}" >/dev/null
@@ -100,5 +101,16 @@ curl -s -o /dev/null -H 'Referer: http://x/?token=smoke-referer-secret' \
 logs="$(docker logs "${NAME}-web" 2>&1)"
 [[ "${logs}" == *'"GET /api/calendar.ics HTTP/1.1"'* ]] || fail "the access log lost the path"
 [[ "${logs}" != *secret* ]] || fail "a token reached the access log"
+
+# API_ADDRESS names the API under another name, as on Unraid (ADR 0064).
+docker run -d --name "${NAME}-web2" --network "${NAME}" -e API_ADDRESS=hedgerow-api:3000 \
+  -p "127.0.0.1:$((PORT + 1)):8080" "${IMAGE}" >/dev/null
+trap 'docker rm -f "${NAME}-web2" >/dev/null 2>&1 || true; cleanup' EXIT
+for _ in $(seq 1 30); do
+  curl -fs -o /dev/null "http://127.0.0.1:$((PORT + 1))/api/echo" && break
+  sleep 1
+done
+curl -fs -o /dev/null "http://127.0.0.1:$((PORT + 1))/api/echo" ||
+  fail "API_ADDRESS=hedgerow-api:3000 did not reach the API"
 
 echo "web image smoke test passed (${IMAGE})"

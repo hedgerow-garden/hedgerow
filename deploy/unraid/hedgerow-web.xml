@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- The web app alone (ADR 0064), in front of hedgerow-api.xml. -->
+<Container version="2">
+  <Name>hedgerow-web</Name>
+  <Repository>ghcr.io/hedgerow-garden/hedgerow-web:latest</Repository>
+  <Registry>https://github.com/hedgerow-garden/hedgerow/pkgs/container/hedgerow-web</Registry>
+  <Network>hedgerow</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/hedgerow-garden/hedgerow/issues</Support>
+  <Project>https://github.com/hedgerow-garden/hedgerow</Project>
+  <Overview>Hedgerow helps a household plan a garden, see it, and keep it up across the years. This is the web app alone, for running it with hedgerow-api on the same custom Docker network. It serves Hedgerow and passes /api to the API. Use hedgerow-app, one container, unless you need the API and web apart: it is one app to add and update, and its API listens only inside the container. Use hedgerow-api with hedgerow-web to update or restart them on their own, run the API on another machine, or have your own reverse proxy route to each; even then, do not publish the API's port. Scripts reach the API at /api through the web port either way. Postgres is not included: point Database URL at the one you run. Guide: https://github.com/hedgerow-garden/hedgerow/blob/main/docs/deploy.md#unraid</Overview>
+  <Category>HomeAutomation: Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/hedgerow-garden/hedgerow/main/deploy/unraid/hedgerow-web.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/hedgerow-garden/hedgerow/main/apps/web/src/assets/icon-512.png</Icon>
+  <ExtraParams>--init --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+  <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="The port Hedgerow is opened at. Put a reverse proxy with HTTPS in front to reach it from outside your network." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="API address" Target="API_ADDRESS" Default="hedgerow-api:3000" Mode="" Description="host:port of the hedgerow-api container on this network." Type="Variable" Display="always" Required="true" Mask="false">hedgerow-api:3000</Config>
+</Container>

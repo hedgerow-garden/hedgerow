@@ -46,8 +46,11 @@ async function bootstrap() {
   // advertise its routes (#515). `nx serve api` and the e2e stack ask.
   if (process.env['API_DOCS'] === 'true') mountApiDocs(app);
   const port = Number(process.env['PORT'] ?? 3000);
-  await app.listen(port);
-  new Logger('Bootstrap').log(`API listening on http://localhost:${port}/api`);
+  // Every interface unless set: the hedgerow-app image sets 127.0.0.1, so only
+  // its own nginx can reach the API (docs/deploy.md, ADR 0064).
+  const host = process.env['API_LISTEN_HOST'] || undefined;
+  await (host ? app.listen(port, host) : app.listen(port));
+  new Logger('Bootstrap').log(`API listening on http://${host ?? 'localhost'}:${port}/api`);
 }
 
 void bootstrap();
