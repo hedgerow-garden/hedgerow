@@ -35,6 +35,7 @@ const journal = (over: Partial<JournalDto> = {}): JournalDto => ({
   myRole: 'owner',
   entries: [entry()],
   sightings: [],
+  olderBefore: null,
   ...over,
 });
 
@@ -124,6 +125,40 @@ describe('GardenJournalPage (#305)', () => {
     expect(lines[1]).toContain('Pest seen: Aphids, spreading');
     expect(lines[1]).toContain('Under the leaves');
     expect(lines[2]).toContain('Ordered seed.');
+  });
+
+  it('shows older entries below on asking, and offers no more once it reaches the first', async () => {
+    const pages: Record<string, JournalDto> = {
+      first: journal({ olderBefore: '2026-06-01' }),
+      older: journal({
+        entries: [entry({ id: 'e0', writtenOn: '2026-05-01', note: 'Ordered seed.' })],
+      }),
+    };
+    const { fixture, el, api } = render(async () => pages['first']!);
+    api.list.mockImplementation(async (...args: unknown[]) =>
+      (args[1] as { before?: string } | undefined)?.before ? pages['older']! : pages['first']!,
+    );
+    await settled(fixture);
+    button(el, 'Show older entries').click();
+    await settled(fixture);
+    expect(api.list).toHaveBeenLastCalledWith('g1', { before: '2026-06-01' });
+    const lines = [...el.querySelectorAll('.journal-line')].map(text);
+    expect(lines.at(-1)).toContain('Ordered seed.');
+    expect(lines).toHaveLength(2);
+    expect(button(el, 'Show older entries')).toBeUndefined();
+  });
+
+  it('says so when older entries cannot be loaded, and keeps the ones shown', async () => {
+    const { fixture, el, api } = render(async () => journal({ olderBefore: '2026-06-01' }));
+    await settled(fixture);
+    api.list.mockRejectedValueOnce(new HttpErrorResponse({ status: 500 }));
+    button(el, 'Show older entries').click();
+    await settled(fixture);
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not load older entries',
+    );
+    expect(el.querySelectorAll('.journal-line')).toHaveLength(1);
+    expect(button(el, 'Show older entries').disabled).toBe(false);
   });
 
   it('shows photos with their day in the text alternative', async () => {

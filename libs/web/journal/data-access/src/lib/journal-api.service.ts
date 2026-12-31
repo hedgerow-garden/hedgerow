@@ -18,7 +18,8 @@ const API = '/api';
 export class JournalApiService {
   private readonly http = inject(HttpClient);
 
-  list(gardenId: string, filter: { bedId?: string; plantingId?: string } = {}) {
+  /** A page of the journal; `before` (from `olderBefore`) asks for the next, older one. */
+  list(gardenId: string, filter: { bedId?: string; plantingId?: string; before?: string } = {}) {
     return firstValueFrom(
       this.http.get<JournalDto>(`${API}/gardens/${gardenId}/journal`, {
         params: { ...filter },

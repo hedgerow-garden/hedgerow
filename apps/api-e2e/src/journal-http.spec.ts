@@ -102,6 +102,21 @@ describe.skipIf(!liveEnabled)('journal http (#305)', () => {
     expect(future.status()).toBe(400);
     expect(await future.text()).toContain('The day cannot be in the future');
     expect((await p.owner.get(`${journal}?bedId=not-a-bed`)).status()).toBe(400);
+    expect((await p.owner.get(`${journal}?before=last-week`)).status()).toBe(400);
+  });
+
+  test('lists only what was written before a day, and says when nothing is older', async () => {
+    const p = await property();
+    const journal = `${p.base}/journal`;
+    for (const writtenOn of ['2026-03-01', '2026-03-02']) {
+      await p.owner.post(journal, { data: { writtenOn, note: `On ${writtenOn}` } });
+    }
+    const page = (await (await p.owner.get(`${journal}?before=2026-03-02`)).json()) as {
+      entries: JournalEntryDto[];
+      olderBefore: string | null;
+    };
+    expect(page.entries.map((e) => e.writtenOn)).toEqual(['2026-03-01']);
+    expect(page.olderBefore).toBeNull();
   });
 
   test('changes and deletes an entry', async () => {

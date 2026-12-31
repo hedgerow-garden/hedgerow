@@ -1,6 +1,7 @@
 import {
   domainError,
   gardenAccess,
+  JOURNAL_PAGE_ENTRIES,
   JOURNAL_PHOTO_MAX_BYTES,
   JOURNAL_PHOTOS_PER_ENTRY,
   photoType,
@@ -32,8 +33,17 @@ export const JOURNAL_ERRORS = {
 
 /** Where journal entries and what their photos are kept; the repository implements it. */
 export interface JournalStore {
-  /** The property's entries with their photos, newest day first. */
-  listEntries(gardenId: string, filter: JournalFilter): Promise<JournalEntryDto[]>;
+  /**
+   * A page of the property's entries with their photos, newest day first: at
+   * least `pageEntries` before `filter.before`, to the end of the last one's day.
+   *
+   * @returns `olderBefore`: the day the next page starts before; `null` at the first entry.
+   */
+  listEntries(
+    gardenId: string,
+    filter: JournalFilter,
+    pageEntries: number,
+  ): Promise<{ entries: JournalEntryDto[]; olderBefore: string | null }>;
   getEntry(gardenId: string, id: string): Promise<JournalEntryDto | null>;
   insertEntry(input: {
     gardenId: string;
@@ -92,6 +102,8 @@ export interface SightingReader {
 export interface JournalFilter {
   bedId?: string;
   plantingId?: string;
+  /** Only what was written before this day (`YYYY-MM-DD`): an older page. */
+  before?: string;
 }
 
 /** A photo's bytes and their type, to serve. */
@@ -124,19 +136,27 @@ export class JournalService {
     private readonly photos: PhotoStore,
   ) {}
 
-  /** The journal, newest first; with a bed or planting, only what is about it. */
+  /**
+   * A page of the journal, newest first; with a bed or planting, only what is
+   * about it. Sightings come for the same days as the page's notes.
+   */
   async list(gardenId: string, userId: string, filter: JournalFilter = {}): Promise<JournalDto> {
     const role = await this.access(gardenId, userId, 'view');
-    const [entries, sightings] = await Promise.all([
-      this.store.listEntries(gardenId, filter),
+    const [page, sightings] = await Promise.all([
+      this.store.listEntries(gardenId, filter, JOURNAL_PAGE_ENTRIES),
       this.sightings.listSightings(gardenId, filter.bedId),
     ]);
+    const { before } = filter;
+    const { olderBefore } = page;
+    const onPage = (s: PestSightingDto) =>
+      (!filter.plantingId || s.plantingId === filter.plantingId) &&
+      (!before || s.seenOn < before) &&
+      (!olderBefore || s.seenOn >= olderBefore);
     return {
       myRole: role as JournalDto['myRole'],
-      entries,
-      sightings: filter.plantingId
-        ? sightings.filter((s) => s.plantingId === filter.plantingId)
-        : sightings,
+      entries: page.entries,
+      sightings: sightings.filter(onPage),
+      olderBefore,
     };
   }
 

@@ -35,6 +35,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Improvements
 
 - **Server load:** Today works on three properties at a time instead of all at once, so one member with many properties no longer holds up everyone else's requests. The daily reminder run skips members already sent theirs. Weather forecasts and climate lookups are shared between nearby properties and kept within a fixed size. A pin out at sea is asked about its country only once.
+- **Journal:** a property's journal opens on its 200 most recent entries, by whole days, with **Show older entries** below to load more. A property with years of notes no longer loads them all at once.
 
 ### Bug fixes
 
