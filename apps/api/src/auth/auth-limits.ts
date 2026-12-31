@@ -11,12 +11,12 @@ export class AuthLimits {
   /** Reset emails per address, sent or not, so nobody floods an inbox. */
   readonly resetsByEmail: FailureLimiter;
   /** Wrong passwords per member, so a left-open session cannot guess it. */
-  readonly wrongPassword: FailureLimiter;
+  readonly reauthByUser: FailureLimiter;
 
   constructor(store: FailureStore) {
     this.signInByEmail = new FailureLimiter(store, 'sign_in_email', 5, FIFTEEN_MINUTES);
     this.byIp = new FailureLimiter(store, 'client_ip', 30, FIFTEEN_MINUTES);
     this.resetsByEmail = new FailureLimiter(store, 'reset_email', 3, FIFTEEN_MINUTES);
-    this.wrongPassword = new FailureLimiter(store, 'wrong_password', 5, FIFTEEN_MINUTES);
+    this.reauthByUser = new FailureLimiter(store, 'reauth_user', 5, FIFTEEN_MINUTES);
   }
 }

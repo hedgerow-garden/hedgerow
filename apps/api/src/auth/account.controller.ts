@@ -66,18 +66,18 @@ export class AccountController {
     @Body({ schema: changePasswordSchema }) body: ChangePassword,
     @Req() req: Request,
   ) {
-    throwIfLimited(await this.limits.wrongPassword.retryAfterMs(user.id), 'password_change', {
+    throwIfLimited(await this.limits.reauthByUser.retryAfterMs(user.id), 'password_change', {
       user: user.id,
     });
     const token = (req as { cookies?: { og_session?: string } }).cookies?.og_session ?? '';
     const { currentPassword, newPassword } = body;
     if (!(await this.auth.changePassword(user.id, currentPassword, newPassword, token))) {
-      await this.limits.wrongPassword.fail(user.id);
+      await this.limits.reauthByUser.fail(user.id);
       securityEvent('password_change_failed', { user: user.id }, 'warn');
       // Not 401: that would read as a lapsed session and send the member to sign-in.
       throw domainError('VALIDATION_ERROR', 'The current password is not right.');
     }
-    await this.limits.wrongPassword.clear(user.id);
+    await this.limits.reauthByUser.clear(user.id);
     securityEvent('password_changed', { user: user.id });
   }
 
@@ -93,18 +93,18 @@ export class AccountController {
     @Body({ schema: deleteAccountSchema }) body: DeleteAccount,
     @Res({ passthrough: true }) res: Response,
   ) {
-    throwIfLimited(await this.limits.wrongPassword.retryAfterMs(user.id), 'account_delete', {
+    throwIfLimited(await this.limits.reauthByUser.retryAfterMs(user.id), 'account_delete', {
       user: user.id,
     });
     const result = await this.auth.deleteAccount(user.id, body.password);
     if (result.deleted) {
-      await this.limits.wrongPassword.clear(user.id);
+      await this.limits.reauthByUser.clear(user.id);
       securityEvent('account_deleted', { user: user.id });
       clearSessionCookie(res);
       return;
     }
     if (result.reason === 'wrong-password') {
-      await this.limits.wrongPassword.fail(user.id);
+      await this.limits.reauthByUser.fail(user.id);
       securityEvent('account_delete_failed', { user: user.id }, 'warn');
       throw domainError('VALIDATION_ERROR', 'The password is not right.');
     }
