@@ -27,6 +27,8 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Unraid:** templates in `deploy/unraid/` add Hedgerow as an Unraid app, pointed at a Postgres you already run. `hedgerow-app` is a new image with all of Hedgerow in one container, on one port, with its API reachable only from inside. `hedgerow-api` and `hedgerow-web` can still run apart; the web image's new `API_ADDRESS` setting names the API container ([deploy guide](docs/deploy.md#unraid), [ADR 0064](docs/adr/0064-one-container-image-and-unraid.md), #551).
+
 
 ### Improvements
 

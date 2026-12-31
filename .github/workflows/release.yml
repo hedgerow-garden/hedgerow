@@ -4,7 +4,8 @@ name: Release
 # (CONTRIBUTING.md, "Releasing"). It checks that CHANGELOG.md has that
 # version's entry and that every published security advisory fixed in it is
 # named there, then creates a draft GitHub Release with the notes, builds the
-# api and web images for amd64 and arm64, pushes them to ghcr.io with an SBOM
+# api, web, and one-container app images (ADR 0064) for amd64 and arm64,
+# pushes them to ghcr.io with an SBOM
 # and build provenance, scans them, attaches the install compose.yaml, and
 # publishes the release.
 on:
@@ -108,7 +109,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, web]
+        image: [api, web, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

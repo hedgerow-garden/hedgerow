@@ -10,8 +10,8 @@
 # With "released", writes image-released-$IMAGE.md in the same form from a
 # Trivy JSON scan of the released image (#429).
 #
-#   scripts/ci/image-watch.sh api|web YYYY-MM-DD
-#   scripts/ci/image-watch.sh released api|web trivy.json
+#   scripts/ci/image-watch.sh api|web|app YYYY-MM-DD
+#   scripts/ci/image-watch.sh released api|web|app trivy.json
 set -euo pipefail
 
 count() { jq '[.Results[]?.Vulnerabilities[]?] | length'; }

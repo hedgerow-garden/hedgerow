@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- Hedgerow in one container (ADR 0064). Keep its settings the same as hedgerow-api.xml; scripts/ci/unraid-check.js checks. -->
+<Container version="2">
+  <Name>hedgerow-app</Name>
+  <Repository>ghcr.io/hedgerow-garden/hedgerow-app:latest</Repository>
+  <Registry>https://github.com/hedgerow-garden/hedgerow/pkgs/container/hedgerow-app</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/hedgerow-garden/hedgerow/issues</Support>
+  <Project>https://github.com/hedgerow-garden/hedgerow</Project>
+  <Overview>Hedgerow helps a household plan a garden, see it, and keep it up across the years. This is all of Hedgerow in one container: the web app and its API. Use hedgerow-app, one container, unless you need the API and web apart: it is one app to add and update, and its API listens only inside the container. Use hedgerow-api with hedgerow-web to update or restart them on their own, run the API on another machine, or have your own reverse proxy route to each; even then, do not publish the API's port. Scripts reach the API at /api through the web port either way. Postgres is not included: point Database URL at the one you run. Guide: https://github.com/hedgerow-garden/hedgerow/blob/main/docs/deploy.md#unraid</Overview>
+  <Category>HomeAutomation: Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/hedgerow-garden/hedgerow/main/deploy/unraid/hedgerow-app.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/hedgerow-garden/hedgerow/main/apps/web/src/assets/icon-512.png</Icon>
+  <ExtraParams>--init --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+  <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="The port Hedgerow is opened at. Put a reverse proxy with HTTPS in front to reach it from outside your network." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Database URL" Target="DATABASE_URL" Default="" Mode="" Description="Your Postgres 16, for example postgresql://hedgerow:PASSWORD@192.168.1.10:5432/hedgerow. Create the user and database first. Hedgerow applies its own migrations when it starts." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="App URL" Target="APP_URL" Default="" Mode="" Description="The address people open Hedgerow at, for example https://garden.example.com. Used for the links in reminder and password reset emails." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Secure cookie" Target="COOKIE_SECURE" Default="false" Mode="" Description="true when people reach Hedgerow over HTTPS (behind a reverse proxy), so the session cookie is only sent over TLS." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Time zone" Target="TZ" Default="UTC" Mode="" Description="The server time zone, for example Europe/Berlin. Reminders use each member's own time zone when they have one." Type="Variable" Display="always" Required="false" Mask="false">UTC</Config>
+  <Config Name="Admin email" Target="ADMIN_EMAIL" Default="" Mode="" Description="Gives the account with this email the admin role when Hedgerow starts. Sign up first, then set it." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Place provider" Target="PLACE_PROVIDER" Default="live" Mode="" Description="live uses OpenStreetMap Nominatim and Open-Meteo for addresses, climate, and weather. fixture uses sample data and makes no outside calls." Type="Variable" Display="advanced" Required="false" Mask="false">live</Config>
+  <Config Name="Climate source" Target="CLIMATE_SOURCE" Default="open-meteo" Mode="" Description="open-meteo (falls back to NASA POWER), or nasa-power only, for uses outside Open-Meteo's non-commercial terms." Type="Variable" Display="advanced" Required="false" Mask="false">open-meteo</Config>
+  <Config Name="Reminder hour" Target="REMINDER_HOUR" Default="7" Mode="" Description="Hour of the day (0-23) daily reminders go out, in each member's time zone." Type="Variable" Display="advanced" Required="false" Mask="false">7</Config>
+  <Config Name="Push public key" Target="VAPID_PUBLIC_KEY" Default="" Mode="" Description="Turns on push reminders with the private key. Generate a pair once: docker run --rm node:24-alpine npx -y web-push generate-vapid-keys" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Push private key" Target="VAPID_PRIVATE_KEY" Default="" Mode="" Description="The private key of the pair above. Keep it: a new pair makes every device turn push on again." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Push contact" Target="VAPID_SUBJECT" Default="" Mode="" Description="A mailto: or https: contact push services can reach the admin at. Defaults to the App URL." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Mail server" Target="SMTP_HOST" Default="" Mode="" Description="Turns on email (daily summary, password resets) with the sender address." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Mail sender" Target="SMTP_FROM" Default="" Mode="" Description="The From address for Hedgerow's email." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Mail port" Target="SMTP_PORT" Default="587" Mode="" Description="465 uses TLS from the start; other ports upgrade with STARTTLS." Type="Variable" Display="advanced" Required="false" Mask="false">587</Config>
+  <Config Name="Mail user" Target="SMTP_USER" Default="" Mode="" Description="Mail server login, if it needs one." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Mail password" Target="SMTP_PASSWORD" Default="" Mode="" Description="Mail server password, if it needs one." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Photo store" Target="PHOTO_STORE" Default="postgres" Mode="" Description="postgres keeps journal photos in the database; s3 keeps them in an S3 bucket (set the PHOTO_S3 settings)." Type="Variable" Display="advanced" Required="false" Mask="false">postgres</Config>
+  <Config Name="S3 bucket" Target="PHOTO_S3_BUCKET" Default="" Mode="" Description="With Photo store s3: the bucket. It must exist." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="S3 endpoint" Target="PHOTO_S3_ENDPOINT" Default="" Mode="" Description="A self-hosted S3-compatible server, for example http://192.168.1.10:8333. Empty for AWS." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="S3 region" Target="PHOTO_S3_REGION" Default="us-east-1" Mode="" Description="The bucket's region; most self-hosted servers accept any." Type="Variable" Display="advanced" Required="false" Mask="false">us-east-1</Config>
+  <Config Name="S3 access key" Target="PHOTO_S3_ACCESS_KEY_ID" Default="" Mode="" Description="The key Hedgerow uses, with read, write, and delete on the bucket only." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="S3 secret key" Target="PHOTO_S3_SECRET_ACCESS_KEY" Default="" Mode="" Description="The secret of that key." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="S3 path style" Target="PHOTO_S3_FORCE_PATH_STYLE" Default="" Mode="" Description="true names the bucket in the path, as most self-hosted servers need. Empty: true with an endpoint, else false." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Plant catalog file" Target="PLANT_CATALOG_FILE" Default="" Mode="" Description="Not needed: the image bundles its plant catalog. To try a newer hedgerow-data release, add a path mapping for its JSON and .sigstore.json files and set this to the JSON file's path in the container." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="API docs" Target="API_DOCS" Default="" Mode="" Description="true describes the API's routes at /api/docs. For development." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Demo users" Target="SEED_DEMO_USERS" Default="" Mode="" Description="true creates two demo accounts with a known password. For trying Hedgerow only." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Log level" Target="LOG_LEVEL" Default="log" Mode="" Description="error, warn, log, debug, or verbose." Type="Variable" Display="advanced" Required="false" Mask="false">log</Config>
+</Container>

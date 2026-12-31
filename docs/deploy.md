@@ -13,6 +13,10 @@ Docker host — a laptop, a home server or NAS, or a cloud VM.
 | `api` | `ghcr.io/hedgerow-garden/hedgerow-api` (Node, runs as uid 1000) | REST API. On start it waits for the database, applies pending migrations, and loads the plant catalog on first boot. Not published. |
 | `postgres` | `postgres:16-alpine` | Data, in the `open-garden_pgdata` volume. Not published. |
 
+A fourth image, `ghcr.io/hedgerow-garden/hedgerow-app`, is the API and the web
+app in one container, for hosts that add apps one container at a time
+([Unraid](#unraid)). It is not in `compose.yaml`.
+
 All three start with `docker compose up -d` and restart automatically unless
 you stopped them. Each release's `compose.yaml` pins the image version; set
 `OPEN_GARDEN_VERSION` in `.env` to run a different one.
@@ -109,6 +113,57 @@ By default (`PLACE_PROVIDER=live`), the API sends the addresses people look up t
 free services with usage policies (Nominatim allows about one request per
 second; Open-Meteo's free tier is for non-commercial use). A household
 install stays far inside them. If you host for many people, check their terms.
+
+## Unraid
+
+Templates in [`deploy/unraid/`](../deploy/unraid) add Hedgerow as an Unraid
+app. Postgres is not included: use a Postgres 16 you already run, with a user
+and database for Hedgerow. Hedgerow creates its tables when it starts.
+
+1. Save the templates into Unraid's user templates folder, from the Unraid
+   terminal:
+
+   ```bash
+   cd /boot/config/plugins/dockerMan/templates-user
+   for t in app api web; do
+     wget -qO "my-hedgerow-$t.xml" \
+       "https://raw.githubusercontent.com/hedgerow-garden/hedgerow/main/deploy/unraid/hedgerow-$t.xml"
+   done
+   ```
+
+2. On the **Docker** page, **Add Container**, and pick a template:
+   - **`hedgerow-app`**: Hedgerow in one container. Set **Database URL**, for
+     example `postgresql://hedgerow:PASSWORD@192.168.1.10:5432/hedgerow`.
+   - **`hedgerow-api`** and **`hedgerow-web`**: the two halves, apart. First
+     make a Docker network for them (`docker network create hedgerow` in the
+     Unraid terminal), and add both to it. Keep the API container named
+     `hedgerow-api`, or set **API address** in `hedgerow-web` to its
+     `name:3000`.
+3. Open the web port (8080 by default). Settings under **Show more settings**
+   are the same as in [Configuration](#configuration).
+
+Every template sets `--init`, which the one-container image needs to stop
+cleanly, and drops the containers' Linux capabilities, as `compose.yaml` does.
+
+**Which to use.** Use `hedgerow-app` unless you need the two apart. It is one
+app to add and update, and its API listens only inside the container, so
+nothing on your network reaches the API except through nginx. Use
+`hedgerow-api` with `hedgerow-web` to update or restart them on their own, to
+run the API on another machine, or to have your own reverse proxy route to
+each. Even then, do not publish the API's port. The API trusts the visitor
+address nginx gives it, and limits sign-in attempts by that address. If the
+API's port were reachable directly, anyone could send a different address on
+each attempt. Scripts and other tools reach the API at `/api` through the web
+port with either setup ([ADR 0064](adr/0064-one-container-image-and-unraid.md)).
+
+The same images run on any Docker host this way. For example, `hedgerow-app`:
+
+```bash
+docker run -d --name hedgerow --init --restart unless-stopped \
+  --cap-drop ALL --security-opt no-new-privileges:true -p 8080:8080 \
+  -e DATABASE_URL=postgresql://hedgerow:PASSWORD@db-host:5432/hedgerow \
+  ghcr.io/hedgerow-garden/hedgerow-app:latest
+```
 
 ## Reaching it from other devices
 

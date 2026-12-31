@@ -3,7 +3,7 @@ name: Image scan
 # New vulnerabilities are published against images that have not changed, so
 # every day (ADR 0041):
 # - scan the latest released images on ghcr.io;
-# - build both images from main and scan them; when one has a fixable HIGH or
+# - build each image from main and scan it; when one has a fixable HIGH or
 #   CRITICAL finding, rebuild it on each allowed base-image tag
 #   (.github/base-images.json) to find a base that is clean;
 # - keep one issue, labelled security, up to date with what was found and
@@ -25,13 +25,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, web]
+        image: [api, web, app]
     steps:
       # For .trivyignore: time-limited exceptions apply here too.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # hedgerow-app is new in 0.9.0 (ADR 0064): until a release has it there
+      # is no latest image to scan, which is not a finding.
+      - name: Is it released?
+        id: released
+        env:
+          REF: ghcr.io/${{ github.repository_owner }}/hedgerow-${{ matrix.image }}:latest
+          IMAGE: ${{ matrix.image }}
+        run: |
+          if docker manifest inspect "${REF}" >/dev/null 2>&1; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            printf '<!-- findings: 0 -->\n### %s\n\nNot released yet: there is no latest image to scan.\n' \
+              "${IMAGE}" > "image-released-${IMAGE}.md"
+          fi
       - name: Scan ghcr.io/${{ github.repository_owner }}/hedgerow-${{ matrix.image }}:latest
+        if: steps.released.outputs.yes == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
@@ -45,6 +60,7 @@ jobs:
           format: json
           output: trivy-released.json
       - name: Write the report
+        if: steps.released.outputs.yes == 'true'
         env:
           IMAGE: ${{ matrix.image }}
         run: scripts/ci/image-watch.sh released "${IMAGE}" trivy-released.json
@@ -61,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, web]
+        image: [api, web, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,6 +136,8 @@ jobs:
           gh label create security --repo "$REPO" --color b60205 \
             --description "Security findings" 2>/dev/null || true
           failed=0
+          # As many as the scan jobs' matrices list.
+          images=3
 
           # One issue per kind of image: report <artifact prefix> <title> <intro> <fix>
           report() {
@@ -133,7 +151,7 @@ jobs:
               echo "${intro}"
               echo
               for f in "${reports[@]}"; do tail -n +2 "$f"; echo; done
-              if (( ${#reports[@]} < 2 )); then echo "An image did not build or scan; see the run."; fi
+              if (( ${#reports[@]} < images )); then echo "An image did not build or scan; see the run."; fi
               if [[ -n "${fix}" ]]; then echo; echo "${fix}"; fi
             } > body.md
             existing=$(gh issue list --repo "$REPO" --state open --label security \
@@ -147,12 +165,12 @@ jobs:
               failed=1
               return
             fi
-            # Close only when both images were scanned clean.
-            if (( ${#reports[@]} < 2 )); then
+            # Close only when every image was scanned clean.
+            if (( ${#reports[@]} < images )); then
               failed=1
             elif [[ -n "$existing" ]]; then
               gh issue close "$existing" --repo "$REPO" \
-                --comment "Both images scan clean ([run](${RUN_URL}))."
+                --comment "Every image scans clean ([run](${RUN_URL}))."
             fi
           }
 

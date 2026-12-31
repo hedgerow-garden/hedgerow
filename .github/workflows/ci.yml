@@ -90,6 +90,10 @@ jobs:
         run: |
           node scripts/ci/trivyignore-check.js selfcheck
           node scripts/ci/trivyignore-check.js check
+      - name: Unraid templates keep up with the settings (ADR 0064)
+        run: |
+          node scripts/ci/unraid-check.js selfcheck
+          node scripts/ci/unraid-check.js check
       - name: actionlint
         run: |
           docker run --rm -v "${GITHUB_WORKSPACE}:/repo" -w /repo \
@@ -239,7 +243,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, web]
+        image: [api, web, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -317,6 +321,9 @@ jobs:
       - name: Smoke-test the web image (compression, caching, visitor address)
         if: steps.gate.outputs.run == 'run' && matrix.image == 'web'
         run: bash scripts/ci/web-image-smoke.sh hedgerow-web:ci
+      - name: Smoke-test the one-container image (one port, API inside only, stop and restart)
+        if: steps.gate.outputs.run == 'run' && matrix.image == 'app'
+        run: bash scripts/ci/app-image-smoke.sh hedgerow-app:ci
 
   e2e-plan:
     # Whether the diff can change the running app; when it can't, every shard is
