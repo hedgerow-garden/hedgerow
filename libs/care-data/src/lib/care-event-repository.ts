@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import type { CareAction, CareKind, DoneTaskDto } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
@@ -105,8 +105,10 @@ export class CareEventRepository {
   /**
    * A property's tasks completed on `since` (UTC) or later, newest first, with
    * the member who did each by name (#306). Dismissed tasks are left out.
+   *
+   * @param limit - The most tasks to return, the newest.
    */
-  async listDone(gardenId: string, since: string): Promise<DoneTaskDto[]> {
+  async listDone(gardenId: string, since: string, limit: number): Promise<DoneTaskDto[]> {
     const from = new Date(`${since}T00:00:00Z`);
     const doer = sql<string | null>`coalesce(${users.displayName}, ${users.email})`;
     const [care, scouts] = await Promise.all([
@@ -129,7 +131,9 @@ export class CareEventRepository {
             eq(gardenCareEvents.action, 'completed'),
             gte(gardenCareEvents.updatedAt, from),
           ),
-        ),
+        )
+        .orderBy(desc(gardenCareEvents.updatedAt))
+        .limit(limit),
       this.db
         .select({
           bedName: gardenBeds.name,
@@ -145,15 +149,17 @@ export class CareEventRepository {
             eq(gardenScoutEvents.action, 'completed'),
             gte(gardenScoutEvents.updatedAt, from),
           ),
-        ),
+        )
+        .orderBy(desc(gardenScoutEvents.updatedAt))
+        .limit(limit),
     ]);
-    // ponytail: two queries merged here, and no limit; a busy household does a
-    // few hundred tasks in 30 days. Page it if a list ever grows past that.
+    // Each query brings its newest `limit`, so the newest `limit` of both are here.
     return [
       ...care.map((row) => ({ ...row, kind: row.kind as CareKind })),
       ...scouts.map((row) => ({ ...row, kind: 'scout' as const, commonName: null })),
     ]
       .sort((a, b) => b.at.getTime() - a.at.getTime())
+      .slice(0, limit)
       .map(({ at, ...row }) => ({ ...row, doneOn: at.toISOString().slice(0, 10) }));
   }
 

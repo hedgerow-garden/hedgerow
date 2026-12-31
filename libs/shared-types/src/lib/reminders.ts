@@ -121,10 +121,14 @@ export interface DoneTaskDto extends z.infer<typeof doneTaskSchema> {}
 
 /** Schema for {@link DoneTaskListDto}. */
 export const doneTaskListSchema = z
-  .object({ items: z.array(doneTaskSchema) })
+  .object({
+    items: z.array(doneTaskSchema),
+    /** True when more tasks were done in the 30 days than `items` holds. */
+    hasMore: z.boolean(),
+  })
   .meta({ id: 'DoneTaskList', description: "A property's care tasks done lately, newest first." });
 
-/** A property's care tasks done in the last 30 days, newest first. */
+/** A property's newest care tasks done in the last 30 days, newest first. */
 export interface DoneTaskListDto extends z.infer<typeof doneTaskListSchema> {}
 
 /** A pest to mark not a problem, or a problem again. */

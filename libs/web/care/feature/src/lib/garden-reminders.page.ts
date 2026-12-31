@@ -197,6 +197,9 @@ const DONE_VERBS: Record<DoneTaskDto['kind'], string> = {
               }
             </tbody>
           </table>
+          @if (doneHasMore()) {
+            <p class="muted">More were done in the last 30 days; only the newest are shown.</p>
+          }
         </section>
       }
       @if (data.ignoredPests?.length) {
@@ -249,6 +252,8 @@ export class GardenRemindersPage implements OnInit {
   readonly members = signal<MemberDto[]>([]);
   /** Tasks done in the last 30 days (ADR 0062). */
   readonly done = signal<DoneTaskDto[]>([]);
+  /** Whether more tasks were done in those 30 days than {@link done} holds. */
+  readonly doneHasMore = signal(false);
 
   ngOnInit() {
     this.gardenId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -366,7 +371,9 @@ export class GardenRemindersPage implements OnInit {
   // without them, so a failure to load them is not an error.
   private async loadDone() {
     const done = await this.api.recentlyDone(this.gardenId).catch(() => null);
-    if (done) this.done.set(done.items);
+    if (!done) return;
+    this.done.set(done.items);
+    this.doneHasMore.set(done.hasMore);
   }
 
   private async loadMembers() {

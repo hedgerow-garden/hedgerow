@@ -45,7 +45,7 @@ export class GardenRemindersController {
     this.reminders = openCareReminderService(bundle.db);
     const events = new CareEventRepository(bundle.db);
     this.done = new DoneTaskService(new GardenMembershipRepository(bundle.db), {
-      listDone: (gardenId, since) => events.listDone(gardenId, since),
+      listDone: (gardenId, since, limit) => events.listDone(gardenId, since, limit),
     });
   }
 

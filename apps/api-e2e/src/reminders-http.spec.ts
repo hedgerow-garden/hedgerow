@@ -387,13 +387,16 @@ describe.skipIf(!liveEnabled)('reminders http', () => {
       expect(done.status(), await done.text()).toBe(204);
       const recent = await viewer.get(`/api/gardens/${garden.id}/reminders/done?asOf=${asOf}`);
       expect(recent.status(), await recent.text()).toBe(200);
-      expect(((await recent.json()) as { items: unknown[] }).items).toEqual([
-        expect.objectContaining({
-          kind: task.kind,
-          bedName: 'Ann bed',
-          doneBy: listed[0]!.assignee!.name,
-        }),
-      ]);
+      expect(await recent.json()).toEqual({
+        items: [
+          expect.objectContaining({
+            kind: task.kind,
+            bedName: 'Ann bed',
+            doneBy: listed[0]!.assignee!.name,
+          }),
+        ],
+        hasMore: false,
+      });
       const badDay = await owner.get(`/api/gardens/${garden.id}/reminders/done?asOf=bad`);
       expect(badDay.status()).toBe(400);
 

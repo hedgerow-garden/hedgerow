@@ -58,6 +58,7 @@ async function render(
   first: ClientReminderList,
   after: ClientReminderList,
   done: DoneTaskDto[] = [],
+  doneHasMore = false,
 ) {
   const ignorePest = vi.fn(async () => after);
   const assignBed = vi.fn(async () => after);
@@ -74,7 +75,7 @@ async function render(
           list: async () => first,
           ignorePest,
           assignBed,
-          recentlyDone: async () => ({ items: done }),
+          recentlyDone: async () => ({ items: done, hasMore: doneHasMore }),
         },
       },
       { provide: GardensApiService, useValue: { members: async () => members } },
@@ -184,5 +185,11 @@ describe('GardenRemindersPage household (#306)', () => {
       ['Watered Tomato', 'North', 'Ann'],
       ['Scouted for pests', 'North', ''],
     ]);
+    expect(el.textContent).not.toContain('only the newest are shown');
+  });
+
+  it('says when the done list holds only the newest tasks', async () => {
+    const { el } = await render(list(), list(), [watered], true);
+    expect(el.querySelector('.done-tasks + p')?.textContent).toContain('only the newest are shown');
   });
 });
