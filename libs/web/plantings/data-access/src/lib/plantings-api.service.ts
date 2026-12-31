@@ -39,47 +39,59 @@ export class PlantingsApiService {
    * on top; or with `season`, the next season's (ADR 0040), which needs a
    * connection and is not kept.
    */
-  // ponytail: cognitive complexity 22 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async list(gardenId: string, season?: number | null): Promise<ClientPlantingList | null> {
-    if (season) {
-      try {
-        return await this.fetchAllPages(gardenId, season);
-      } catch (err) {
-        if (isNotFound(err)) return null;
-        throw err;
-      }
-    }
+    if (season) return this.listSeason(gardenId, season);
     const userId = this.userId();
-    if (typeof navigator === 'undefined' || navigator.onLine) {
-      try {
-        await this.drain(gardenId);
-      } catch {
-        /* drain errors surface as failed queue items */
-      }
-    }
+    await this.drainQuietly(gardenId);
     try {
       const list = await this.fetchAllPages(gardenId);
       if (userId) await this.cache.save(userId, list);
       const pending = userId ? await this.queue.listForGarden(gardenId) : [];
       return this.queue.overlay(list, pending);
     } catch (err) {
-      if (isNotFound(err)) {
-        if (userId) {
-          await this.cache.delete(userId, gardenId);
-          await this.queue.dropGarden(gardenId);
-        }
-        return null;
-      }
-      if (userId) {
-        const cached = await this.cache.get(userId, gardenId);
-        if (cached) {
-          const pending = await this.queue.listForGarden(gardenId);
-          return this.queue.overlay(cached, pending);
-        }
-      }
+      return this.listAfterFailure(userId, gardenId, err);
+    }
+  }
+
+  /** Another season's plantings, straight from the server; `null` when the property is gone. */
+  private async listSeason(gardenId: string, season: number): Promise<ClientPlantingList | null> {
+    try {
+      return await this.fetchAllPages(gardenId, season);
+    } catch (err) {
+      if (isNotFound(err)) return null;
       throw err;
     }
+  }
+
+  /** Sends queued changes first when online; a failure shows on its queued item instead. */
+  private async drainQuietly(gardenId: string) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    try {
+      await this.drain(gardenId);
+    } catch {
+      /* drain errors surface as failed queue items */
+    }
+  }
+
+  /**
+   * After a failed fetch: a property that is gone is forgotten on this device
+   * (`null`); otherwise the kept list with queued edits, or the error again.
+   */
+  private async listAfterFailure(
+    userId: string | null,
+    gardenId: string,
+    err: unknown,
+  ): Promise<ClientPlantingList | null> {
+    if (isNotFound(err)) {
+      if (userId) {
+        await this.cache.delete(userId, gardenId);
+        await this.queue.dropGarden(gardenId);
+      }
+      return null;
+    }
+    const cached = userId ? await this.cache.get(userId, gardenId) : null;
+    if (!cached) throw err;
+    return this.queue.overlay(cached, await this.queue.listForGarden(gardenId));
   }
 
   async create(
@@ -255,8 +267,6 @@ export class PlantingsApiService {
     return (await this.queue.listForGarden(gardenId)).filter((item) => Boolean(item.failedMessage));
   }
 
-  // ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async drain(gardenId: string) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const pending = await this.queue.listForGarden(gardenId);
@@ -266,24 +276,29 @@ export class PlantingsApiService {
         await this.play(item);
         await this.queue.delete(item.key);
       } catch (err) {
-        if (isNotFound(err)) {
-          const message = apiMessage(err) ?? 'Planting not found';
-          if (item.op !== 'create') {
-            await this.queue.markFailed(item.key, message);
-            continue;
-          }
-        }
-        if (isGardenGone(err)) {
-          const userId = this.userId();
-          if (userId) await this.cache.delete(userId, gardenId);
-          await this.queue.dropGarden(gardenId);
-          return;
-        }
-        if (isClientError(err)) {
-          await this.queue.markFailed(item.key, apiMessage(err) ?? 'Sync failed');
-        }
+        if (await this.settleFailedSend(gardenId, item, err)) return;
       }
     }
+  }
+
+  /**
+   * What a refused send does to the queue: a missing planting or bed marks the
+   * change failed; a property that is gone drops its whole queue (`true`,
+   * stop); another refusal marks it failed. A network error leaves it queued.
+   */
+  private async settleFailedSend(gardenId: string, item: QueueItem, err: unknown) {
+    if (isNotFound(err) && item.op !== 'create') {
+      await this.queue.markFailed(item.key, apiMessage(err) ?? 'Planting not found');
+      return false;
+    }
+    if (isGardenGone(err)) {
+      const userId = this.userId();
+      if (userId) await this.cache.delete(userId, gardenId);
+      await this.queue.dropGarden(gardenId);
+      return true;
+    }
+    if (isClientError(err)) await this.queue.markFailed(item.key, apiMessage(err) ?? 'Sync failed');
+    return false;
   }
 
   private async play(item: QueueItem) {

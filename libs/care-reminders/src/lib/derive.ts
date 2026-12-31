@@ -122,8 +122,6 @@ function plantingItem(
  * follows the water balance where the weather and the crop's coefficients allow
  * (ADR 0035), else fixed intervals.
  */
-// ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export function deriveReminders(
   plantings: DerivePlantingInput[],
   events: DeriveEventInput[],
@@ -137,81 +135,94 @@ export function deriveReminders(
     list.push(event);
     eventsByPlanting.set(event.plantingId, list);
   }
-
-  const items: ReminderItemDto[] = [];
-
-  for (const planting of plantings) {
+  return plantings.flatMap((planting) => {
     const plantingEvents = eventsByPlanting.get(planting.plantingId) ?? [];
-    const harvestEvents = plantingEvents.filter((e) => e.kind === 'harvest');
-    const waterEvents = plantingEvents.filter((e) => e.kind === 'water');
-    const fertilizeEvents = plantingEvents.filter((e) => e.kind === 'fertilize');
+    return [
+      ...sowItems(planting, plantingEvents, asOf),
+      ...harvestItems(planting, plantingEvents, asOf),
+      ...waterItems(planting, plantingEvents, asOf, weather),
+      ...fertilizeItems(planting, plantingEvents, asOf),
+    ];
+  });
+}
 
-    // A planned planting's one task (ADR 0040): sow it. Marking the task done
-    // marks it planted; dismissing it hides this date until the plan moves.
-    const plannedOn = planting.plannedOn;
-    if (
-      plannedOn &&
-      !planting.plantedOn &&
-      !planting.harvestedOn &&
-      !plantingEvents.some((e) => e.kind === 'sow' && e.occurrenceOn === plannedOn)
-    ) {
-      items.push(plantingItem(planting, 'sow', plannedOn, asOf, null));
-    }
+/**
+ * A planned planting's one task (ADR 0040): sow it. Marking the task done
+ * marks it planted; dismissing it hides this date until the plan moves.
+ */
+function sowItems(
+  planting: DerivePlantingInput,
+  events: DeriveEventInput[],
+  asOf: string,
+): ReminderItemDto[] {
+  const plannedOn = planting.plannedOn;
+  if (!plannedOn || planting.plantedOn || planting.harvestedOn) return [];
+  if (events.some((e) => e.kind === 'sow' && e.occurrenceOn === plannedOn)) return [];
+  return [plantingItem(planting, 'sow', plannedOn, asOf, null)];
+}
 
-    if (
-      !planting.harvestedOn &&
-      harvestEvents.length === 0 &&
-      planting.plantedOn &&
-      planting.daysToMaturity != null &&
-      planting.daysToMaturity > 0
-    ) {
-      const dueOn = addIsoDateDays(planting.plantedOn, planting.daysToMaturity);
-      items.push(plantingItem(planting, 'harvest', dueOn, asOf, null));
-    }
+/** Harvest at maturity, until one is recorded. */
+function harvestItems(
+  planting: DerivePlantingInput,
+  events: DeriveEventInput[],
+  asOf: string,
+): ReminderItemDto[] {
+  const days = planting.daysToMaturity;
+  if (planting.harvestedOn || !planting.plantedOn || days == null || days <= 0) return [];
+  if (events.some((e) => e.kind === 'harvest')) return [];
+  return [plantingItem(planting, 'harvest', addIsoDateDays(planting.plantedOn, days), asOf, null)];
+}
 
-    if (planting.plantedOn) {
-      const balance =
-        planting.water && weather && !planting.harvestedOn
-          ? waterDue(
-              {
-                plantedOn: planting.plantedOn,
-                lastWateredOn: lastWateredOn(waterEvents),
-                ...planting.water,
-              },
-              weather,
-              asOf,
-            )
-          : null;
-      const waterInterval = planting.waterIntervalDays;
-      if (balance === 'not-due') {
-        // The soil holds enough water through the forecast.
-      } else if (balance) {
-        items.push({
-          ...plantingItem(planting, 'water', balance.dueOn, asOf, null),
-          deficitMm: balance.deficitMm,
-        });
-      } else if (waterInterval != null && waterInterval > 0) {
-        const dueOn = openRepeatingDueOn(
-          planting.plantedOn,
-          waterInterval,
+/** Watering: by the water balance where it can be worked out, else a fixed interval. */
+function waterItems(
+  planting: DerivePlantingInput,
+  events: DeriveEventInput[],
+  asOf: string,
+  weather: Record<string, DayWater> | null,
+): ReminderItemDto[] {
+  const plantedOn = planting.plantedOn;
+  if (!plantedOn) return [];
+  const waterEvents = events.filter((e) => e.kind === 'water');
+  const balance =
+    planting.water && weather && !planting.harvestedOn
+      ? waterDue(
+          { plantedOn, lastWateredOn: lastWateredOn(waterEvents), ...planting.water },
+          weather,
           asOf,
-          greatestCursor(waterEvents),
-        );
-        items.push(plantingItem(planting, 'water', dueOn, asOf, waterInterval));
-      }
-
-      const fertilizeInterval = planting.fertilizeIntervalDays;
-      if (fertilizeInterval != null && fertilizeInterval > 0) {
-        const dueOn = openRepeatingDueOn(
-          planting.plantedOn,
-          fertilizeInterval,
-          asOf,
-          greatestCursor(fertilizeEvents),
-        );
-        items.push(plantingItem(planting, 'fertilize', dueOn, asOf, fertilizeInterval));
-      }
-    }
+        )
+      : null;
+  // The soil holds enough water through the forecast.
+  if (balance === 'not-due') return [];
+  if (balance) {
+    return [
+      {
+        ...plantingItem(planting, 'water', balance.dueOn, asOf, null),
+        deficitMm: balance.deficitMm,
+      },
+    ];
   }
+  return repeatingItems(planting, 'water', planting.waterIntervalDays, waterEvents, asOf);
+}
 
-  return items;
+/** Feeding at the crop's interval. */
+function fertilizeItems(
+  planting: DerivePlantingInput,
+  events: DeriveEventInput[],
+  asOf: string,
+): ReminderItemDto[] {
+  const fed = events.filter((e) => e.kind === 'fertilize');
+  return repeatingItems(planting, 'fertilize', planting.fertilizeIntervalDays, fed, asOf);
+}
+
+/** A task that repeats every `interval` days from planting; none without an interval. */
+function repeatingItems(
+  planting: DerivePlantingInput,
+  kind: 'water' | 'fertilize',
+  interval: number | null | undefined,
+  events: DeriveEventInput[],
+  asOf: string,
+): ReminderItemDto[] {
+  if (!planting.plantedOn || interval == null || interval <= 0) return [];
+  const dueOn = openRepeatingDueOn(planting.plantedOn, interval, asOf, greatestCursor(events));
+  return [plantingItem(planting, kind, dueOn, asOf, interval)];
 }
