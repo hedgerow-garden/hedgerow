@@ -99,8 +99,11 @@ updates:
   # Base images (node, nginx) in Dockerfile.api / Dockerfile.web. Daily: a
   # rebuilt base is often the fix for a vulnerability the image scan found,
   # and a digest-only bump merges on its own (ADR 0041).
+  # Also the gitleaks image CI's secret scan runs (.github/gitleaks).
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /.github/gitleaks
     schedule:
       interval: daily
     open-pull-requests-limit: 5

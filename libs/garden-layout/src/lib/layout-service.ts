@@ -95,9 +95,6 @@ export class LayoutService {
 
     // Only this season's plantings are placed, checked for spacing, or
     // taken off the plan when missing; the other season's are left alone.
-    // ponytail: bed geometry is shared, so resizing a bed in one season does
-    // not re-check the other season's plants; checking both would need a
-    // second evaluation.
     const [bedRows, plantingRows, walkwayRows] = await Promise.all([
       this.beds.listByGarden(gardenId),
       this.plantings.listAllForLayout(gardenId, seasons.query),
@@ -107,6 +104,10 @@ export class LayoutService {
     assertWalkways(dto.areas ?? [], walkwayRows);
     const flags = layoutFlagsAfterPut(dto, bedRows, plantingRows);
     if (flags.some((f) => f.blocking)) throw LAYOUT_ERRORS.spacingProblems();
+    if (dto.beds.length > 0) {
+      const shown = new Set(plantingRows.map((row) => row.id));
+      await this.assertOtherSeasonFits(gardenId, { seasons, dto, bedRows, shown });
+    }
 
     await this.transaction(async ({ beds, plantings, walkways }) => {
       await Promise.all(
@@ -152,6 +153,44 @@ export class LayoutService {
     });
 
     return this.snapshot(gardenId, membership.role as GardenRole, seasons);
+  }
+
+  /**
+   * Beds are shared by both seasons, so a bed resized while planning one must
+   * still hold the other season's plants where they are. A planting on both
+   * plans (a perennial or tree) is in `shown`, already checked where it is put.
+   */
+  private async assertOtherSeasonFits(
+    gardenId: string,
+    put: {
+      seasons: { year: number; current: number };
+      dto: LayoutPutDto;
+      bedRows: LayoutBedRow[];
+      shown: Set<string>;
+    },
+  ) {
+    const { seasons, dto, bedRows, shown } = put;
+    const other = seasons.year === seasons.current ? seasons.current + 1 : seasons.current;
+    const rows = (
+      await this.plantings.listAllForLayout(gardenId, other === seasons.current ? undefined : other)
+    ).filter((row) => !shown.has(row.id));
+    const asSaved = {
+      ...dto,
+      placements: rows.flatMap((row) =>
+        row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
+          ? [
+              {
+                plantingId: row.id,
+                bedId: row.bedId,
+                xInches: row.layoutXInches,
+                yInches: row.layoutYInches,
+              },
+            ]
+          : [],
+      ),
+    };
+    const flags = layoutFlagsAfterPut(asSaved, bedRows, rows);
+    if (flags.some((f) => f.blocking)) throw LAYOUT_ERRORS.otherSeasonOutside(other);
   }
 
   /**

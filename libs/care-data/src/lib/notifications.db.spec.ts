@@ -83,4 +83,14 @@ describe('NotificationRepository', () => {
     await repo.release(ann.id, 'email', '2026-06-01');
     expect(await repo.claim(ann.id, 'email', '2026-06-01')).toBe(true);
   });
+
+  it('tells the delivery the last day each channel went to a member', async () => {
+    const ann = await insertUser(t.db);
+    await repo.setEmailDigest(ann.id, true);
+    await repo.claim(ann.id, 'email', '2026-05-31');
+    await repo.claim(ann.id, 'email', '2026-06-01');
+    await repo.claim(ann.id, 'push', '2026-05-30');
+    const recipient = (await repo.recipients()).find((r) => r.userId === ann.id);
+    expect(recipient?.lastSent).toEqual({ email: '2026-06-01', push: '2026-05-30' });
+  });
 });

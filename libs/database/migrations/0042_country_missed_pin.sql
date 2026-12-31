@@ -1,0 +1,1 @@
+ALTER TABLE "gardens" ADD COLUMN "country_missed_pin" text;

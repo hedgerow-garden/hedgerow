@@ -218,11 +218,10 @@ function monthlyMeans(time: readonly string[], means: readonly (number | null)[]
 
 /**
  * Zone and frost dates anywhere, from 30 years of Open-Meteo's historical
- * daily minimums (ERA5 reanalysis, about 10 km cells; no key).
- * ponytail: a valley or frost pocket colder than its cell gets dates that are
- * too mild; the household can correct them on the property. Each lookup
- * downloads about 11 000 values; cache by rounded coordinates if lookups
- * become frequent.
+ * daily minimums (ERA5 reanalysis, about 10 km cells; no key). A valley or
+ * frost pocket colder than its cell gets dates that are too mild; the
+ * household can correct them on the property. Each lookup downloads about
+ * 11 000 values, so {@link climateLookupFor} shares answers by cell.
  */
 export class LiveClimateLookup implements ClimateLookup {
   constructor(
@@ -316,15 +315,62 @@ export class FallbackClimateLookup implements ClimateLookup {
   }
 }
 
+/** Climate answers kept: a week, and at most this many cells. */
+const CLIMATE_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
+const CLIMATE_CACHE_ENTRIES = 200;
+
+/**
+ * Shares a lookup's answers between places in one 0.1° cell (about the
+ * reanalysis cell), for a week. An answer that knows nothing is not kept, so
+ * a source that was down is asked again.
+ */
+export class CachedClimateLookup implements ClimateLookup {
+  // A Map keeps insertion order, so its first key is the oldest answer.
+  private readonly cache = new Map<string, { at: number; facts: ClimateFacts }>();
+
+  /** @param inner - The source asked on a miss. */
+  constructor(
+    readonly inner: ClimateLookup,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  async lookup(place: PlaceCandidateDto): Promise<ClimateFacts> {
+    const key = `${place.latitude.toFixed(1)},${place.longitude.toFixed(1)}`;
+    const hit = this.cache.get(key);
+    if (hit && this.now() - hit.at < CLIMATE_CACHE_MS) return hit.facts;
+    const facts = await this.inner.lookup(place);
+    if (facts.hardinessZone == null && facts.monthlyMeanC == null) return facts;
+    this.cache.delete(key);
+    this.cache.set(key, { at: this.now(), facts });
+    for (const oldest of this.cache.keys()) {
+      if (this.cache.size <= CLIMATE_CACHE_ENTRIES) break;
+      this.cache.delete(oldest);
+    }
+    return facts;
+  }
+}
+
+/** One live lookup per source setting, so every request shares its cache. */
+const sharedLookups = new Map<string, ClimateLookup>();
+
 /**
  * The climate lookup for `PLACE_PROVIDER` and `CLIMATE_SOURCE`: fixtures for
  * tests; NASA POWER alone with `CLIMATE_SOURCE=nasa-power`; otherwise
- * Open-Meteo, falling back to NASA POWER.
+ * Open-Meteo, falling back to NASA POWER. Live lookups share answers by cell.
  */
 export function climateLookupFor(env: NodeJS.ProcessEnv = process.env): ClimateLookup {
   if (env['PLACE_PROVIDER'] !== 'live') return new FixtureClimateLookup();
-  if (env['CLIMATE_SOURCE'] === 'nasa-power') return new NasaPowerClimateLookup();
-  return new FallbackClimateLookup(new LiveClimateLookup(), new NasaPowerClimateLookup());
+  const source = env['CLIMATE_SOURCE'] === 'nasa-power' ? 'nasa-power' : 'open-meteo';
+  let lookup = sharedLookups.get(source);
+  if (!lookup) {
+    lookup = new CachedClimateLookup(
+      source === 'nasa-power'
+        ? new NasaPowerClimateLookup()
+        : new FallbackClimateLookup(new LiveClimateLookup(), new NasaPowerClimateLookup()),
+    );
+    sharedLookups.set(source, lookup);
+  }
+  return lookup;
 }
 
 async function fetchJson<T>(fetchFn: typeof fetch, url: URL): Promise<T | null> {

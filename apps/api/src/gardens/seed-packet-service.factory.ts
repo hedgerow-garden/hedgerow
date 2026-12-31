@@ -17,10 +17,8 @@ export function openSeedPacketService(db: AppDatabase): SeedPacketService {
       const sowable = await calendar.sowableNow(userId, gardenId, localDateOf(asOf), {
         fromSeed: true,
       });
-      // ponytail: one catalog read per plant packed; a household keeps tens of
-      // packets. Read them in one query if that grows to hundreds.
-      const rows = await Promise.all(plantIds.map((id) => plants.getById(id)));
-      return new Set(rows.flatMap((row) => (row && sowable(row) ? [row.id] : [])));
+      const rows = await plants.getByIds(plantIds);
+      return new Set(rows.flatMap((row) => (sowable(row) ? [row.id] : [])));
     },
   );
 }

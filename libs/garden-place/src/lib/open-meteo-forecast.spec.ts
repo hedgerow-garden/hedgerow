@@ -52,6 +52,20 @@ describe('Open-Meteo forecast', () => {
     expect(urls).toHaveLength(2);
   });
 
+  it('keeps at most 500 forecasts, dropping the oldest first', async () => {
+    let requests = 0;
+    const forecast = new OpenMeteoForecast(async () => {
+      requests += 1;
+      return reply(body);
+    });
+    for (let i = 0; i < 501; i++) await forecast.daily(i / 100, 0, '2026-06-30');
+    expect(requests).toBe(501);
+    await forecast.daily(5, 0, '2026-06-30');
+    expect(requests).toBe(501);
+    await forecast.daily(0, 0, '2026-06-30');
+    expect(requests).toBe(502);
+  });
+
   it('answers null, and caches nothing, when the weather cannot be read', async () => {
     let calls = 0;
     const failing = new OpenMeteoForecast(async () => {

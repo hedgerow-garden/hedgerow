@@ -34,9 +34,11 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Improvements
 
+- **Server load:** Today works on three properties at a time instead of all at once, so one member with many properties no longer holds up everyone else's requests. The daily reminder run skips members already sent theirs. Weather forecasts and climate lookups are shared between nearby properties and kept within a fixed size. A pin out at sea is asked about its country only once.
 
 ### Bug fixes
 
+- **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.
 
 ### Documentation
 

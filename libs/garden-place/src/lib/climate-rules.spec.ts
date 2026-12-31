@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CachedClimateLookup,
   FixtureClimateLookup,
   FallbackClimateLookup,
   LiveClimateLookup,
@@ -317,12 +318,43 @@ describe('NASA POWER and the fallback', () => {
     ).toBe(8);
   });
 
-  it('picks the source from the environment', () => {
+  it('picks the source from the environment, one shared live lookup per source', () => {
     expect(climateLookupFor({})).toBeInstanceOf(FixtureClimateLookup);
-    expect(climateLookupFor({ PLACE_PROVIDER: 'live' })).toBeInstanceOf(FallbackClimateLookup);
-    expect(
-      climateLookupFor({ PLACE_PROVIDER: 'live', CLIMATE_SOURCE: 'nasa-power' }),
-    ).toBeInstanceOf(NasaPowerClimateLookup);
+    const live = climateLookupFor({ PLACE_PROVIDER: 'live' });
+    const nasa = climateLookupFor({ PLACE_PROVIDER: 'live', CLIMATE_SOURCE: 'nasa-power' });
+    expect(live).toBeInstanceOf(CachedClimateLookup);
+    expect((live as CachedClimateLookup).inner).toBeInstanceOf(FallbackClimateLookup);
+    expect((nasa as CachedClimateLookup).inner).toBeInstanceOf(NasaPowerClimateLookup);
+    expect(climateLookupFor({ PLACE_PROVIDER: 'live' })).toBe(live);
+  });
+
+  it('shares an answer between places in one cell for a week, and keeps no empty answer', async () => {
+    let asked = 0;
+    let known = false;
+    let now = 0;
+    const cached = new CachedClimateLookup(
+      {
+        lookup: async () => {
+          asked += 1;
+          return known
+            ? { hardinessZone: 7, lastFrost: null, firstFrost: null, monthlyMeanC: null }
+            : { hardinessZone: null, lastFrost: null, firstFrost: null, monthlyMeanC: null };
+        },
+      },
+      () => now,
+    );
+    const near = { ...WASHINGTON_PLACE, latitude: 38.91, longitude: -77.01 };
+    const neighbour = { ...WASHINGTON_PLACE, latitude: 38.93, longitude: -77.04 };
+    await cached.lookup(near);
+    await cached.lookup(near);
+    expect(asked).toBe(2);
+    known = true;
+    expect((await cached.lookup(near)).hardinessZone).toBe(7);
+    expect((await cached.lookup(neighbour)).hardinessZone).toBe(7);
+    expect(asked).toBe(3);
+    now = 8 * 24 * 60 * 60 * 1000;
+    await cached.lookup(near);
+    expect(asked).toBe(4);
   });
 });
 

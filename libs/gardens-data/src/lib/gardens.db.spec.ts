@@ -200,6 +200,20 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     expect((await gardens.pinnedWithoutCountry()).some((p) => p.id === old.id)).toBe(false);
   });
 
+  it('does not ask again about a pin that names no country, until the pin moves', async () => {
+    const owner = await insertUser(t.db);
+    const place = { latitude: -30, longitude: -120, formattedAddress: 'Pacific', placeId: 'osm:2' };
+    const sea = await gardens.createOwned({
+      ...gardenInput(owner.id),
+      ...place,
+      countryCode: null,
+    });
+    await gardens.markNoCountry(sea.id);
+    expect((await gardens.pinnedWithoutCountry()).some((p) => p.id === sea.id)).toBe(false);
+    await gardens.update(sea.id, { latitude: place.latitude + 1 });
+    expect((await gardens.pinnedWithoutCountry()).some((p) => p.id === sea.id)).toBe(true);
+  });
+
   it('manages members: list, change role, remove, and look up users by email', async () => {
     const owner = await insertUser(t.db, 'owner-members@example.com');
     const friend = await insertUser(t.db, 'friend-members@example.com');

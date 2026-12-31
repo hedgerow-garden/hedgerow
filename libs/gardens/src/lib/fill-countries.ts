@@ -13,6 +13,8 @@ export interface PinnedProperty {
 export interface CountryStore {
   pinnedWithoutCountry(): Promise<PinnedProperty[]>;
   setCountry(gardenId: string, countryCode: string): Promise<void>;
+  /** Remembers that the property's pin names no country, until the pin moves. */
+  markNoCountry(gardenId: string): Promise<void>;
 }
 
 /** What a place provider says about a pin, in this library's words. */
@@ -24,9 +26,8 @@ export interface PinCountries {
 /**
  * Looks up the country of each pinned property that has none, one at a time,
  * and saves the ones found. A failed lookup is passed to `onError` and the
- * rest go on; that property is tried again the next time this runs.
- * ponytail: a pin with no country (out at sea) is asked about on every run;
- * remember the miss if installs with many such pins appear.
+ * rest go on; that property is tried again the next time this runs. A pin
+ * that names no country (out at sea) is remembered and not asked about again.
  *
  * @returns How many properties got a country.
  * @see ADR 0045
@@ -42,7 +43,10 @@ export async function fillMissingCountries(
       const country = storedCountryCode(
         await places.countryAt(property.latitude, property.longitude),
       );
-      if (!country) continue;
+      if (!country) {
+        await store.markNoCountry(property.id);
+        continue;
+      }
       await store.setCountry(property.id, country);
       filled += 1;
     } catch (err) {

@@ -43,6 +43,11 @@ export const gardens = pgTable(
     placeId: text('place_id'),
     /** ISO 3166-1 alpha-2 from the confirmed address; null for properties saved before it was kept. */
     countryCode: text('country_code'),
+    /**
+     * The pin (`latitude,longitude`) whose country lookup found none, so it is
+     * not asked again; a moved pin is asked about afresh (#343).
+     */
+    countryMissedPin: text('country_missed_pin'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
