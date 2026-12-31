@@ -14,6 +14,7 @@ export {
   type LayoutChanges,
 } from './lib/layout-changes';
 export { overviewPlantingLabels } from './lib/overview-labels';
+export { bedSeedNeeds, seedsToSow, type SeedNeed } from './lib/seed-needs';
 export { originFromCenter, originFromGrabOffset } from './lib/origin';
 export { catalogDropOutcome } from './lib/catalog-drop';
 export { assertCompleteGeometry, isOrientation } from './lib/geometry';

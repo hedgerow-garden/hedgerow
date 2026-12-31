@@ -10,6 +10,7 @@ import {
   plantVarietySchema,
   rootstockCropCoefficientsSchema,
   rootstockGrowthSchema,
+  seedingSchema,
   soilPhSchema,
   sowingTemperatureSchema,
 } from './plant';
@@ -35,6 +36,8 @@ export const plantDetailSchema = plantSummarySchema
     growingGuidance: growingGuidanceSchema,
     sowingTemperature: sowingTemperatureSchema.nullable(),
     soilPh: soilPhSchema.nullable(),
+    /** Seed facts; null when the dataset has none for the crop. */
+    seeding: seedingSchema.nullable(),
     cropCoefficients: cropCoefficientsSchema.nullable(),
     /** Trees only: crop coefficients by rootstock class, where the dataset has them. */
     rootstockCropCoefficients: rootstockCropCoefficientsSchema.nullable(),

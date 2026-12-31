@@ -22,6 +22,7 @@ import type {
   RootstockCropCoefficientsDto,
   RootstockGrowthDto,
   RootstockSpacingDto,
+  SeedingDto,
   SoilPhDto,
   SowingTemperatureDto,
 } from '@hedgerow/shared-types';
@@ -50,6 +51,7 @@ export interface PlantUpsertInput {
   rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
+  seeding?: SeedingDto | null;
   cropCoefficients?: CropCoefficientsDto | null;
   family?: string | null;
   cropId?: string | null;
@@ -185,6 +187,10 @@ export class PlantRepository {
           sowSoilMinC: sql`excluded.sow_soil_min_c`,
           soilPhMin: sql`excluded.soil_ph_min`,
           soilPhMax: sql`excluded.soil_ph_max`,
+          seedsPerGramMin: sql`excluded.seeds_per_gram_min`,
+          seedsPerGramMax: sql`excluded.seeds_per_gram_max`,
+          minGerminationPercent: sql`excluded.min_germination_percent`,
+          seedViabilityYears: sql`excluded.seed_viability_years`,
           kcInitial: sql`excluded.kc_initial`,
           kcMid: sql`excluded.kc_mid`,
           kcEnd: sql`excluded.kc_end`,
@@ -392,6 +398,7 @@ function catalogColumns(input: {
   rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
+  seeding?: SeedingDto | null;
   cropCoefficients?: CropCoefficientsDto | null;
   family?: string | null;
   cropId?: string | null;
@@ -408,6 +415,10 @@ function catalogColumns(input: {
     sowSoilMinC: t?.minSoilC ?? null,
     soilPhMin: input.soilPh?.min ?? null,
     soilPhMax: input.soilPh?.max ?? null,
+    seedsPerGramMin: input.seeding?.seedsPerGram?.min ?? null,
+    seedsPerGramMax: input.seeding?.seedsPerGram?.max ?? null,
+    minGerminationPercent: input.seeding?.minGerminationPercent ?? null,
+    seedViabilityYears: input.seeding?.viabilityYears ?? null,
     kcInitial: kc?.initial ?? null,
     kcMid: kc?.mid ?? null,
     kcEnd: kc?.end ?? null,

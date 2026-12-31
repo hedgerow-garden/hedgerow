@@ -134,6 +134,27 @@ describe('PlantRepository', () => {
     expect(await plantsRepo.getById(row!.id)).toMatchObject({ soilPhMin: 4.5, soilPhMax: 5.5 });
   });
 
+  it('stores seed facts, and clears them when the catalog drops them', async () => {
+    const seeding = {
+      seedsPerGram: { min: 0.97, max: 3.2 },
+      minGerminationPercent: 70,
+      viabilityYears: 3,
+    };
+    const [row] = await plantsRepo.upsertManyByVarietyKey([variety('cat-seed', { seeding })]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      seedsPerGramMin: 0.97,
+      seedsPerGramMax: 3.2,
+      minGerminationPercent: 70,
+      seedViabilityYears: 3,
+    });
+    await plantsRepo.upsertManyByVarietyKey([variety('cat-seed', { seeding: null })]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      seedsPerGramMin: null,
+      minGerminationPercent: null,
+      seedViabilityYears: null,
+    });
+  });
+
   it('stores a retired plant as deprecated with its reason, and offers it again once restored', async () => {
     const retirement = { reason: 'Not sold.', replacedByKey: 'cat-napoli' };
     const [row] = await plantsRepo.upsertManyByVarietyKey([variety('cat-merida', { retirement })]);

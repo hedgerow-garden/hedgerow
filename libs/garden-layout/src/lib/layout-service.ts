@@ -19,6 +19,7 @@ import {
   type StartMethod,
   type Transaction,
   gardenAccess,
+  seedingFromColumns,
 } from '@hedgerow/shared-types';
 import type { MembershipReader } from '@hedgerow/auth';
 import { LAYOUT_ERRORS } from './domain-error';
@@ -276,6 +277,7 @@ export class LayoutService {
         family: row.family,
         cropId: row.cropId,
         soilPh: soilPhOf(row),
+        seeding: seedingFromColumns(row),
         ...treeRootstocks(row),
         life: row.life as 'annual' | 'perennial' | 'tree',
         startMethod: row.startMethod as StartMethod,

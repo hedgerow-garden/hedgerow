@@ -37,6 +37,10 @@ export interface PlantRecord {
   sowSoilMinC: number | null;
   soilPhMin: number | null;
   soilPhMax: number | null;
+  seedsPerGramMin: number | null;
+  seedsPerGramMax: number | null;
+  minGerminationPercent: number | null;
+  seedViabilityYears: number | null;
   kcInitial: number | null;
   kcMid: number | null;
   kcEnd: number | null;

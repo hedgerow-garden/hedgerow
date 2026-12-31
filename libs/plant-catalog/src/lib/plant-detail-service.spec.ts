@@ -111,6 +111,33 @@ describe('PlantDetailService', () => {
     expect(detail?.sowingTemperature).toEqual({ minC: null, maxC: null, minSoilC: 16 });
   });
 
+  it('gives seed facts, a part range as no seeds per gram, and none without any', async () => {
+    const detail = (row: object) =>
+      new PlantDetailService(
+        {
+          getById: vi.fn().mockResolvedValue({ ...tomatoRow, ...row }),
+          listByCrop: vi.fn().mockResolvedValue([]),
+        } as never,
+        { isFavorite: vi.fn().mockResolvedValue(false) },
+        noCompanions,
+        noPests,
+      ).getById('p1', 'user-1');
+    expect(
+      (await detail({ seedsPerGramMin: 350, seedsPerGramMax: 400, minGerminationPercent: 75 }))
+        ?.seeding,
+    ).toEqual({
+      seedsPerGram: { min: 350, max: 400 },
+      minGerminationPercent: 75,
+      viabilityYears: null,
+    });
+    expect((await detail({ seedsPerGramMin: 350, seedViabilityYears: 3 }))?.seeding).toEqual({
+      seedsPerGram: null,
+      minGerminationPercent: null,
+      viabilityYears: 3,
+    });
+    expect((await detail({}))?.seeding).toBeNull();
+  });
+
   it('gives crop coefficients without stages, and none without coefficients', async () => {
     const row = {
       id: 'm',

@@ -393,6 +393,22 @@ describe('LayoutService soil', () => {
     );
   });
 
+  it('gives each planting its crop’s seed facts, or none', async () => {
+    const mem = createLayoutMemory();
+    mem.addPlanting(mem.tomato.id);
+    mem.addPlanting('plant-basil');
+    const layout = await mem.service.get(mem.ownerId, mem.gardenId);
+    expect(layout.plantings.map((p) => [p.commonName, p.seeding])).toEqual(
+      expect.arrayContaining([
+        [
+          'Cherry Tomato',
+          { seedsPerGram: { min: 350, max: 400 }, minGerminationPercent: 75, viabilityYears: 3 },
+        ],
+        ['Sweet Basil', null],
+      ]),
+    );
+  });
+
   it('gives a tree its rootstock and the crop’s rootstocks to choose from, and other plantings none', async () => {
     const mem = createLayoutMemory();
     const tree = mem.addPlanting('plant-maple', null, { life: 'tree', rootstock: 'Small' });

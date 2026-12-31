@@ -8,6 +8,7 @@ import {
   type RootstockCropCoefficientsDto,
   type RootstockGrowthDto,
   type RootstockSpacingDto,
+  type SeedingDto,
 } from '@hedgerow/shared-types';
 import { z } from 'zod';
 import { verifyCatalogAttestation } from './catalog-attestation';
@@ -246,6 +247,10 @@ const cropSchema = z.object({
   temperatureC: z.object({ min: z.number(), max: z.number() }).optional(),
   minSoilTemperatureC: z.number().optional(),
   soilPh: z.object({ min: z.number(), max: z.number() }).optional(),
+  // Seed facts since dataset v0.9.0 (hedgerow-data #53, #98).
+  seedsPerGram: z.object({ min: z.number().positive(), max: z.number().positive() }).optional(),
+  minGerminationPercent: z.number().int().min(1).max(100).optional(),
+  seedViabilityYears: z.number().int().positive().optional(),
   cropCoefficients: z
     .object({
       initial: z.number(),
@@ -446,6 +451,7 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
           }
         : null,
     soilPh: crop.soilPh ? { min: crop.soilPh.min, max: crop.soilPh.max } : null,
+    seeding: seedingOf(crop),
     cropCoefficients: crop.cropCoefficients
       ? {
           initial: crop.cropCoefficients.initial,
@@ -479,6 +485,19 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
       retirement: retiredAs(v) ?? base.retirement,
     })),
   ];
+}
+
+/** The crop's seed facts; null when the dataset gives none. */
+function seedingOf(crop: Crop): SeedingDto | null {
+  const { seedsPerGram, minGerminationPercent, seedViabilityYears } = crop;
+  if (!seedsPerGram && minGerminationPercent === undefined && seedViabilityYears === undefined) {
+    return null;
+  }
+  return {
+    seedsPerGram: seedsPerGram ? { min: seedsPerGram.min, max: seedsPerGram.max } : null,
+    minGerminationPercent: minGerminationPercent ?? null,
+    viabilityYears: seedViabilityYears ?? null,
+  };
 }
 
 /** A retired record's reason and replacement, by variety key; null if it is offered. */

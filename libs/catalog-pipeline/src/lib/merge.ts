@@ -9,6 +9,7 @@ import type {
   RootstockCropCoefficientsDto,
   RootstockGrowthDto,
   RootstockSpacingDto,
+  SeedingDto,
   SoilPhDto,
   SowingTemperatureDto,
 } from '@hedgerow/shared-types';
@@ -33,6 +34,7 @@ const MERGE_FIELDS = [
   'rootstockGrowth',
   'sowingTemperature',
   'soilPh',
+  'seeding',
   'cropCoefficients',
   'family',
   'cropId',
@@ -64,6 +66,7 @@ export interface MergedPlant {
   rootstockGrowth: RootstockGrowthDto | null;
   sowingTemperature: SowingTemperatureDto | null;
   soilPh: SoilPhDto | null;
+  seeding: SeedingDto | null;
   cropCoefficients: CropCoefficientsDto | null;
   family: string | null;
   cropId: string | null;
@@ -184,6 +187,7 @@ export function mergeCatalogRecords(
       rootstockGrowth: row.values.rootstockGrowth ?? null,
       sowingTemperature: row.values.sowingTemperature ?? null,
       soilPh: row.values.soilPh ?? null,
+      seeding: row.values.seeding ?? null,
       cropCoefficients: row.values.cropCoefficients ?? null,
       family: row.values.family ?? null,
       cropId: row.values.cropId ?? null,
@@ -222,6 +226,7 @@ function applyFields(row: Acc, plant: ProviderPlant, sourceId: string) {
     rootstockGrowth: plant.rootstockGrowth ?? null,
     sowingTemperature: plant.sowingTemperature ?? null,
     soilPh: plant.soilPh ?? null,
+    seeding: plant.seeding ?? null,
     cropCoefficients: plant.cropCoefficients ?? null,
     family: plant.family ?? null,
     cropId: plant.cropId ?? null,
