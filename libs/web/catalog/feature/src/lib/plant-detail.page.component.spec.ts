@@ -47,6 +47,7 @@ const tomato = (over: Partial<PlantDetailDto> = {}): PlantDetailDto => ({
   growingGuidance: { indoorStart: null, outdoorSow: null, transplant: null, fallSow: null },
   sowingTemperature: null,
   soilPh: { min: 6, max: 7 },
+  seeding: null,
   cropCoefficients: null,
   rootstockCropCoefficients: null,
   rootstockGrowth: null,
@@ -124,6 +125,27 @@ describe('PlantDetailPage', () => {
     expect(el.querySelector('h2')!.textContent.trim()).toBe('Tomato');
     expect(el.textContent).toContain('6.0–7.0');
     expect(el.querySelector('section.companions')).toBeNull();
+    expect(el.textContent).not.toContain('Seeds per gram');
+  });
+
+  it('shows seeds per gram, the germination minimum, and how long seed keeps', async () => {
+    const el = await render(
+      tomato({
+        seeding: {
+          seedsPerGram: { min: 350, max: 400 },
+          minGerminationPercent: 75,
+          viabilityYears: 1,
+        },
+      }),
+    );
+    const fact = (term: string) =>
+      [...el.querySelectorAll('dl.plant-facts dt')]
+        .find((dt) => dt.textContent.trim() === term)
+        ?.nextElementSibling?.textContent.replace(/\s+/g, ' ')
+        .trim();
+    expect(fact('Seeds per gram')).toBe('350–400');
+    expect(fact('Germination')).toBe('At least 75% (the US legal minimum for seed sold)');
+    expect(fact('Seed keeps')).toBe('1 year stored cool and dry');
   });
 
   it('says a retired plant is no longer offered, why, and what to grow instead', async () => {

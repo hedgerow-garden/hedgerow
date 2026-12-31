@@ -44,6 +44,7 @@ export type PublishedPlant = Pick<
       | 'rootstockGrowth'
       | 'sowingTemperature'
       | 'soilPh'
+      | 'seeding'
       | 'cropCoefficients'
       | 'family'
       | 'cropId'
@@ -346,6 +347,7 @@ function toUpsert(plant: MergedPlant): PublishedPlant {
     rootstockGrowth: plant.rootstockGrowth,
     sowingTemperature: plant.sowingTemperature,
     soilPh: plant.soilPh,
+    seeding: plant.seeding,
     cropCoefficients: plant.cropCoefficients,
     family: plant.family,
     cropId: plant.cropId,

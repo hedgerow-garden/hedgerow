@@ -10,6 +10,7 @@ import type {
   RootstockCropCoefficientsDto,
   RootstockGrowthDto,
   RootstockSpacingDto,
+  SeedingDto,
   SoilPhDto,
   SowingTemperatureDto,
 } from '@hedgerow/shared-types';
@@ -43,6 +44,8 @@ export interface ProviderPlant {
   rootstockGrowth?: RootstockGrowthDto | null;
   sowingTemperature?: SowingTemperatureDto | null;
   soilPh?: SoilPhDto | null;
+  /** Seeds per gram, germination minimum, and viability, where the dataset has them. */
+  seeding?: SeedingDto | null;
   cropCoefficients?: CropCoefficientsDto | null;
   /** Botanical family, by its common name ("Cabbage family"). */
   family?: string | null;

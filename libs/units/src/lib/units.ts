@@ -207,3 +207,25 @@ export function formatWeight(grams: number, units: Units): string {
   const pounds = grams / GRAMS_PER_POUND;
   return pounds >= 1 ? `${Math.round(pounds * 10) / 10} lb` : `${Math.round(pounds * 16)} oz`;
 }
+
+/**
+ * A weight of seed, in grams whatever the member's units, as seed packets
+ * give it: "0.3 g" to the tenth below 10 g, then whole grams.
+ *
+ * @param grams - At least 0; anything under 0.05 g reads "0.1 g", the
+ *   smallest amount worth weighing out.
+ */
+export function formatSeedGrams(grams: number): string {
+  if (grams >= 10) return `${Math.round(grams)} g`;
+  return `${Math.max(0.1, Math.round(grams * 10) / 10).toFixed(1)} g`;
+}
+
+/**
+ * A count of seeds per gram, or a range of them: "2,500" or "710–1,100".
+ *
+ * @param range - Seeds per gram, as the catalog gives them.
+ */
+export function formatSeedsPerGram(range: { min: number; max: number }): string {
+  const count = (n: number) => n.toLocaleString('en-US');
+  return range.min === range.max ? count(range.min) : `${count(range.min)}–${count(range.max)}`;
+}

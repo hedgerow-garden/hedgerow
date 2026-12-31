@@ -15,6 +15,10 @@ const PLANTING_DEFAULTS = {
   cropId: null,
   soilPhMin: null,
   soilPhMax: null,
+  seedsPerGramMin: null,
+  seedsPerGramMax: null,
+  minGerminationPercent: null,
+  seedViabilityYears: null,
   dwarfSpacingInches: null,
   semiDwarfSpacingInches: null,
   standardSpacingInches: null,
@@ -33,6 +37,10 @@ const tomato = {
   spacingInches: 24,
   soilPhMin: 6.2,
   soilPhMax: 6.8,
+  seedsPerGramMin: 350,
+  seedsPerGramMax: 400,
+  minGerminationPercent: 75,
+  seedViabilityYears: 3,
 };
 
 const basil = {
@@ -97,6 +105,10 @@ export function createLayoutMemory() {
       spacingInches: number | null;
       soilPhMin?: number;
       soilPhMax?: number;
+      seedsPerGramMin?: number;
+      seedsPerGramMax?: number;
+      minGerminationPercent?: number;
+      seedViabilityYears?: number;
       dwarfSpacingInches?: number;
       zoneMin?: number;
       rootstockGrowth?: typeof maple.rootstockGrowth;

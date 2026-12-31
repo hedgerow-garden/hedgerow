@@ -281,6 +281,42 @@ export const soilPhSchema = z
 /** The soil pH a crop grows best in, from the dataset. */
 export interface SoilPhDto extends z.infer<typeof soilPhSchema> {}
 
+/** Schema for {@link SeedingDto}. */
+export const seedingSchema = z
+  .object({
+    /** Seeds in a gram; varieties and seed lots differ, so a range. */
+    seedsPerGram: z.object({ min: z.number(), max: z.number() }).nullable(),
+    /** The US Federal Seed Act minimum germination, in percent (7 CFR 201.31). */
+    minGerminationPercent: z.number().int().nullable(),
+    /** Years seed stays viable stored cool and dry. */
+    viabilityYears: z.number().int().nullable(),
+  })
+  .meta({ id: 'Seeding', description: "A crop's seed facts from the dataset." });
+
+/** A crop's seed facts from the dataset, for working out how much seed to sow. */
+export interface SeedingDto extends z.infer<typeof seedingSchema> {}
+
+/**
+ * A plant row's seed facts, from its stored columns.
+ *
+ * @returns `null` when the row has none of them.
+ */
+export function seedingFromColumns(row: {
+  seedsPerGramMin?: number | null;
+  seedsPerGramMax?: number | null;
+  minGerminationPercent?: number | null;
+  seedViabilityYears?: number | null;
+}): SeedingDto | null {
+  const min = row.seedsPerGramMin ?? null;
+  const max = row.seedsPerGramMax ?? null;
+  const seeding: SeedingDto = {
+    seedsPerGram: min !== null && max !== null ? { min, max } : null,
+    minGerminationPercent: row.minGerminationPercent ?? null,
+    viabilityYears: row.seedViabilityYears ?? null,
+  };
+  return Object.values(seeding).some((v) => v !== null) ? seeding : null;
+}
+
 export const companionBenefitSchema = z
   .enum([
     'deters-pests',

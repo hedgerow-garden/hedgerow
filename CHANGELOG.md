@@ -28,6 +28,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### New features
 
 - **Unraid:** templates in `deploy/unraid/` add Hedgerow as an Unraid app, pointed at a Postgres you already run. `hedgerow-app` is a new image with all of Hedgerow in one container, on one port, with its API reachable only from inside. `hedgerow-api` and `hedgerow-web` can still run apart; the web image's new `API_ADDRESS` setting names the API container ([deploy guide](docs/deploy.md#unraid), [ADR 0064](docs/adr/0064-one-container-image-and-unraid.md), #551).
+- **Seed to sow:** a plant's page gives its seeds per gram, the US minimum germination, and how many years its seed keeps. Bed View lists how much seed the bed's direct seedings still need, by crop: seeds, allowing for germination, and grams. The facts come from hedgerow-data 0.9.0; until the app bundles that release, plants show none (#307).
 
 
 ### Improvements

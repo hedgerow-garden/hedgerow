@@ -1,7 +1,12 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { formatSpacing, formatTemperature, formatTemperatureRange } from '@hedgerow/units';
+import {
+  formatSeedsPerGram,
+  formatSpacing,
+  formatTemperature,
+  formatTemperatureRange,
+} from '@hedgerow/units';
 import type { CatalogCompanionDto, PlantDetailDto, PlantVarietyDto } from '@hedgerow/shared-types';
 import { plantName, ROOTSTOCK_LABELS, ROOTSTOCKS } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
@@ -113,6 +118,23 @@ const BENEFIT_LABELS: Record<CatalogCompanionDto['benefits'][number], string> = 
         @if (p.soilPh; as ph) {
           <dt>Soil pH</dt>
           <dd>{{ ph.min.toFixed(1) }}–{{ ph.max.toFixed(1) }}</dd>
+        }
+        @if (p.seeding; as seed) {
+          @if (seed.seedsPerGram; as perGram) {
+            <dt>Seeds per gram</dt>
+            <dd>{{ formatSeedsPerGram(perGram) }}</dd>
+          }
+          @if (seed.minGerminationPercent != null) {
+            <dt>Germination</dt>
+            <dd>At least {{ seed.minGerminationPercent }}% (the US legal minimum for seed sold)</dd>
+          }
+          @if (seed.viabilityYears != null) {
+            <dt>Seed keeps</dt>
+            <dd>
+              {{ seed.viabilityYears }} {{ seed.viabilityYears === 1 ? 'year' : 'years' }} stored
+              cool and dry
+            </dd>
+          }
         }
         @if (p.cropCoefficients; as kc) {
           <dt>Crop coefficient</dt>
@@ -236,6 +258,7 @@ export class PlantDetailPage implements OnInit {
   readonly notices = inject(NoticeService);
   readonly auth = inject(AuthApiService);
   readonly units = this.auth.units;
+  readonly formatSeedsPerGram = formatSeedsPerGram;
   readonly formatSpacing = formatSpacing;
   readonly plantName = plantName;
   readonly formatTemperature = formatTemperature;

@@ -36,6 +36,10 @@ export interface LayoutPlantingRow {
   cropId: string | null;
   soilPhMin: number | null;
   soilPhMax: number | null;
+  seedsPerGramMin: number | null;
+  seedsPerGramMax: number | null;
+  minGerminationPercent: number | null;
+  seedViabilityYears: number | null;
   rootstock: string | null;
   dwarfSpacingInches: number | null;
   semiDwarfSpacingInches: number | null;
