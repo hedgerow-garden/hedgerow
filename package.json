@@ -60,8 +60,8 @@
   },
   "devDependencies": {
     "@angular-devkit/core": "~22.3.1",
-    "@angular/build": "~22.3.1",
-    "@angular/cli": "~22.3.1",
+    "@angular/build": "~22.3.2",
+    "@angular/cli": "~22.3.2",
     "@angular/compiler-cli": "~22.3.3",
     "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "0.6.3",
