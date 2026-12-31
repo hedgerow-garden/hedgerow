@@ -225,6 +225,19 @@ export const propertyBackupSchema = z
       )
       .max(20_000)
       .optional(),
+    /** Seed packets (#307). Not in files made before them. */
+    seedPackets: z
+      .array(
+        z.object({
+          plant: plantRef,
+          packedForYear: year.nullable(),
+          grams: z.number().min(0).max(100_000).nullable(),
+          seeds: z.number().int().min(0).max(10_000_000).nullable(),
+          note: text(500),
+        }),
+      )
+      .max(5000)
+      .optional(),
   })
   .meta({ id: 'PropertyBackup', description: "A property's backup file, version 1." });
 

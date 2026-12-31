@@ -21,6 +21,7 @@ import {
   gardenTrays,
   gardenJournalEntries,
   gardenJournalPhotos,
+  gardenSeedPackets,
   plants,
   isIntegrityViolation,
 } from '@hedgerow/database';
@@ -50,6 +51,7 @@ export interface PropertyRestoreRows {
   companionPairs: (typeof companionPairs.$inferInsert)[];
   journalEntries: (typeof gardenJournalEntries.$inferInsert)[];
   journalPhotos: (typeof gardenJournalPhotos.$inferInsert)[];
+  seedPackets: (typeof gardenSeedPackets.$inferInsert)[];
   /** The journal photos' bytes, for the photo store once the rows are in. */
   photoFiles: Array<{ photoId: string; bytes: Uint8Array; contentType: string }>;
 }
@@ -104,8 +106,8 @@ export class PropertyBackupRepository {
 
   /**
    * Write a backup as a new property owned by `ownerId`, under `name`, with
-   * every id new. Plantings and pairs of plants this install's catalog lacks
-   * are left out, with what hangs on them.
+   * every id new. Plantings, pairs, and seed packets of plants this install's
+   * catalog lacks are left out, with what hangs on them.
    *
    * @returns The new property's id, and the names of the plants left out.
    * @throws `VALIDATION_ERROR` when the file links to something it does not
@@ -121,6 +123,7 @@ export class PropertyBackupRepository {
     const keys = [
       ...backup.plantings.map((x) => x.plant.varietyKey),
       ...backup.companionPairs.flatMap((x) => [x.plant.varietyKey, x.otherPlant.varietyKey]),
+      ...(backup.seedPackets ?? []).map((x) => x.plant.varietyKey),
     ];
     const plantIds = await this.plantIdsByVarietyKey([...new Set(keys)]);
     const { rows, leftOut } = restoreRows(backup, {
@@ -182,6 +185,7 @@ export class PropertyBackupRepository {
       pairs,
       journalEntries,
       journalPhotos,
+      seedPackets,
     ] = await Promise.all([
       this.db.select().from(gardenSeasons).where(eq(gardenSeasons.gardenId, gardenId)),
       this.db.select().from(gardenAreas).where(eq(gardenAreas.gardenId, gardenId)),
@@ -242,6 +246,16 @@ export class PropertyBackupRepository {
         .from(gardenJournalPhotos)
         .where(eq(gardenJournalPhotos.gardenId, gardenId))
         .orderBy(asc(gardenJournalPhotos.createdAt), asc(gardenJournalPhotos.id)),
+      this.db
+        .select({
+          packet: gardenSeedPackets,
+          varietyKey: plants.varietyKey,
+          name: plants.commonName,
+        })
+        .from(gardenSeedPackets)
+        .innerJoin(plants, eq(gardenSeedPackets.plantId, plants.id))
+        .where(eq(gardenSeedPackets.gardenId, gardenId))
+        .orderBy(asc(gardenSeedPackets.createdAt), asc(gardenSeedPackets.id)),
     ]);
     return {
       garden,
@@ -261,6 +275,7 @@ export class PropertyBackupRepository {
       pairs,
       journalEntries,
       journalPhotos,
+      seedPackets,
     };
   }
 
@@ -330,6 +345,7 @@ export class PropertyBackupRepository {
       await insert(companionPairs, rows.companionPairs);
       await insert(gardenJournalEntries, rows.journalEntries);
       await insert(gardenJournalPhotos, rows.journalPhotos);
+      await insert(gardenSeedPackets, rows.seedPackets);
     });
   }
 }

@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { isNetworkError } from './network-error';
 import { formatDay, NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
 import { plantName, plantingName } from '@hedgerow/shared-types';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
@@ -300,10 +300,4 @@ export class GardenTransplantsPage implements OnInit {
   private fail(err: unknown) {
     this.notices.error(errorMessage(err, 'Something went wrong'));
   }
-}
-
-/** No response at all: offline, or the server could not be reached. */
-function isNetworkError(err: unknown): boolean {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
-  return err instanceof HttpErrorResponse && err.status === 0;
 }

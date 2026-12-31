@@ -153,5 +153,12 @@ export function toBackupContent(r: Read, photoData: ReadonlyMap<string, string>)
       note: e.note,
       photos: photosByEntry.get(e.id) ?? [],
     })),
+    seedPackets: r.seedPackets.map((x) => ({
+      plant: { varietyKey: x.varietyKey, name: x.name },
+      packedForYear: x.packet.packedForYear,
+      grams: x.packet.grams,
+      seeds: x.packet.seeds,
+      note: x.packet.note,
+    })),
   };
 }

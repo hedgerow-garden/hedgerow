@@ -1,0 +1,23 @@
+{
+  "name": "seed-packets",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/seed-packets/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:plantings", "layer:domain"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run libs/seed-packets --passWithNoTests --config vitest.config.mts",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/seed-packets/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

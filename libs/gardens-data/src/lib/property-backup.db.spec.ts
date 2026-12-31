@@ -128,6 +128,9 @@ async function fullProperty() {
   await t.db
     .insert(schema.gardenJournalPhotos)
     .values({ entryId: entry!.id, gardenId: garden.id, contentType: 'image/jpeg', byteSize: 6 });
+  await t.db
+    .insert(schema.gardenSeedPackets)
+    .values({ gardenId: garden.id, plantId: bean.id, seeds: 80 });
   return { owner, gardenId: garden.id, kale, bean };
 }
 
@@ -152,6 +155,7 @@ describe('reading a property for a backup', () => {
       read.pairs,
       read.journalEntries,
       read.journalPhotos,
+      read.seedPackets,
     ]) {
       expect(part).toHaveLength(1);
     }
@@ -221,6 +225,7 @@ function restoreRows(ownerId: string, plantId: string, harvests = 1): PropertyRe
     companionPairs: [],
     journalEntries: [],
     journalPhotos: [],
+    seedPackets: [],
     photoFiles: [],
   };
 }
@@ -307,6 +312,23 @@ describe('restoring a backup and backing it up again', () => {
     const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
     expect(restored.leftOut).toEqual(['Yacon']);
     expect((await repo.backupOf(restored.gardenId))!.plantings).toHaveLength(1);
+  });
+
+  it('leaves out a seed packet of a plant the catalog lacks', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    backup.seedPackets![0]!.plant = { varietyKey: 'dataset:no-such-plant', name: 'Yacon' };
+    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    expect(restored.leftOut).toEqual(['Yacon']);
+    expect((await repo.backupOf(restored.gardenId))!.seedPackets).toEqual([]);
+  });
+
+  it('restores a file made before seed packets', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    delete backup.seedPackets;
+    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    expect((await repo.backupOf(restored.gardenId))!.seedPackets).toEqual([]);
   });
 
   it('refuses a backup that breaks a rule only the database holds, writing nothing', async () => {
