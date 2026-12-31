@@ -1,10 +1,11 @@
-import {
-  domainError,
-  JOURNAL_PHOTO_MAX_BYTES,
-  photoType,
-  type PropertyBackupDto,
-} from '@hedgerow/shared-types';
+import { domainError, type PropertyBackupDto } from '@hedgerow/shared-types';
 import type { PropertyRestoreRows } from './property-backup-repository';
+
+/**
+ * Where a photo file of the archive goes: a planting's photo (`null` for a
+ * planting left out with its plant), or a journal entry's.
+ */
+export type PhotoTarget = { plantingId: string | null } | { entryId: string };
 
 /** What a restore is given besides the file. */
 export interface RestoreTarget {
@@ -39,10 +40,18 @@ function idMap(ids: string[], what: string, newId: () => string) {
 
 const lower = (name: string) => name.trim().toLowerCase();
 
+/** Each photo file's target; a file named twice is damage. */
+class PhotoTargets extends Map<string, PhotoTarget> {
+  add(file: string, target: PhotoTarget): void {
+    if (this.has(file)) throw damaged('two photos share a file');
+    this.set(file, target);
+  }
+}
+
 /**
- * The journal's rows and photo bytes. Entries get increasing creation times
- * so notes of one day keep their order; a note about a planting left out
- * stays, about no planting.
+ * The journal's rows, and where its photos go. Entries get increasing
+ * creation times so notes of one day keep their order; a note about a
+ * planting left out stays, about no planting.
  */
 function journalRows(
   journal: NonNullable<PropertyBackupDto['journal']>,
@@ -51,18 +60,15 @@ function journalRows(
     newId: () => string;
     bed: (id: string | null, from: string) => string | null;
     planting: (id: string, from: string) => string | null;
+    photos: PhotoTargets;
   },
-): Pick<PropertyRestoreRows, 'journalEntries' | 'journalPhotos' | 'photoFiles'> {
+): PropertyRestoreRows['journalEntries'] {
   const { gardenId, newId } = links;
-  const rows: Pick<PropertyRestoreRows, 'journalEntries' | 'journalPhotos' | 'photoFiles'> = {
-    journalEntries: [],
-    journalPhotos: [],
-    photoFiles: [],
-  };
   const start = Date.now() - journal.length;
-  journal.forEach((entry, i) => {
+  return journal.map((entry, i) => {
     const entryId = newId();
-    rows.journalEntries.push({
+    for (const file of entry.photos) links.photos.add(file, { entryId });
+    return {
       id: entryId,
       gardenId,
       bedId: links.bed(entry.bedId, 'a journal entry'),
@@ -72,25 +78,8 @@ function journalRows(
       note: entry.note,
       authorId: null,
       createdAt: new Date(start + i),
-    });
-    for (const data of entry.photos) {
-      const bytes = Buffer.from(data, 'base64');
-      const contentType = photoType(bytes);
-      if (!contentType || bytes.byteLength > JOURNAL_PHOTO_MAX_BYTES) {
-        throw damaged('a journal photo is not a JPEG, PNG, or WebP image of at most 5 MB');
-      }
-      const photoId = newId();
-      rows.journalPhotos.push({
-        id: photoId,
-        entryId,
-        gardenId,
-        contentType,
-        byteSize: bytes.byteLength,
-      });
-      rows.photoFiles.push({ photoId, bytes, contentType });
-    }
+    };
   });
-  return rows;
 }
 const date = (iso: string | null) => (iso ? new Date(iso) : undefined);
 
@@ -99,15 +88,17 @@ const date = (iso: string | null) => (iso ? new Date(iso) : undefined);
  * the file followed, and plantings, pairs, and seed packets of plants this
  * install's catalog lacks left out with what hangs on them.
  *
- * @returns The rows, and the names of the plants left out, each once.
+ * @returns The rows, the names of the plants left out, each once, and where
+ *   each photo file goes once the rows are in.
  * @throws `VALIDATION_ERROR` when the file links to something it does not have.
  * @see ADR 0056
  */
 export function restoreRows(
   backup: PropertyBackupDto,
   target: RestoreTarget,
-): { rows: PropertyRestoreRows; leftOut: string[] } {
+): { rows: PropertyRestoreRows; leftOut: string[]; photos: Map<string, PhotoTarget> } {
   const { newId } = target;
+  const photos = new PhotoTargets();
   const gardenId = newId();
   const p = backup.property;
   const areas = idMap(
@@ -147,8 +138,12 @@ export function restoreRows(
   const plantingRows: PropertyRestoreRows['plantings'] = [];
   for (const x of backup.plantings) {
     const plantId = plantOf(x.plant);
-    if (!plantId) continue;
+    if (!plantId) {
+      if (x.photo) photos.add(x.photo, { plantingId: null });
+      continue;
+    }
     kept.add(x.id);
+    if (x.photo) photos.add(x.photo, { plantingId: plantings.get(x.id, 'a planting') });
     plantingRows.push({
       id: plantings.get(x.id, 'a planting'),
       gardenId,
@@ -165,7 +160,8 @@ export function restoreRows(
       seasonYear: x.seasonYear,
       life: x.life,
       note: x.note,
-      photo: x.photo,
+      // Its photo is written as its file arrives, after the rows.
+      photo: null,
       plantedYear: x.plantedYear,
       rootstock: x.rootstock,
       yearsToFruit: x.yearsToFruit,
@@ -282,11 +278,12 @@ export function restoreRows(
         ? [{ gardenId, plantId, otherPlantId, kind: pair.kind, reason: pair.reason }]
         : [];
     }),
-    ...journalRows(backup.journal ?? [], {
+    journalEntries: journalRows(backup.journal ?? [], {
       gardenId,
       newId,
       bed: beds.maybe,
       planting: keptPlanting,
+      photos,
     }),
     seedPackets: (backup.seedPackets ?? []).flatMap((packet) => {
       const plantId = plantOf(packet.plant);
@@ -295,5 +292,5 @@ export function restoreRows(
       return [{ gardenId, plantId, ...fields }];
     }),
   };
-  return { rows, leftOut: [...leftOut].sort((a, b) => a.localeCompare(b)) };
+  return { rows, leftOut: [...leftOut].sort((a, b) => a.localeCompare(b)), photos };
 }

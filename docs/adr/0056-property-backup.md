@@ -3,7 +3,9 @@
 ## Status
 
 Accepted (#301). Amended by [ADR 0063](0063-journal-and-photo-store.md): the
-file carries the journal, and a restore may send 200 MB.
+file carries the journal, and a restore may send 200 MB. Amended by
+[ADR 0067](0067-backup-archive.md): a backup is now a streamed tar archive
+(version 2), and a version 1 JSON file still restores.
 
 ## Context
 

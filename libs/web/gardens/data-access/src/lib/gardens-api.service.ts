@@ -345,11 +345,20 @@ export class GardensApiService {
     );
   }
 
-  /** A backup file restored as a new property of the member's own (ADR 0056). */
+  /**
+   * A backup restored as a new property of the member's own (ADR 0056).
+   *
+   * @param file - A backup archive as the file chosen, sent as it is; or a
+   *   version 1 backup file, already parsed.
+   */
   async restore(file: unknown): Promise<RestoreResultDto> {
     this.assertOnline();
+    const archive = file instanceof Blob;
     return firstValueFrom(
-      this.http.post<RestoreResultDto>(`${API}/gardens/restore`, file, { withCredentials: true }),
+      this.http.post<RestoreResultDto>(`${API}/gardens/restore`, file, {
+        withCredentials: true,
+        ...(archive ? { headers: { 'Content-Type': 'application/x-tar' } } : {}),
+      }),
     );
   }
 

@@ -89,7 +89,7 @@ export class GardenDetailPage implements OnInit {
   readonly seasonNotice = signal<string | null>(null);
   zones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
   /** A download of the property's plantings, harvests, or whole backup (#301). */
-  exportUrl(gardenId: string, file: 'plantings.csv' | 'harvests.csv' | 'backup.json'): string {
+  exportUrl(gardenId: string, file: 'plantings.csv' | 'harvests.csv' | 'backup.tar'): string {
     return `/api/gardens/${encodeURIComponent(gardenId)}/export/${file}`;
   }
 

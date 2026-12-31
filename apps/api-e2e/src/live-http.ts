@@ -24,10 +24,15 @@ export class LiveResponse {
   constructor(
     private readonly httpStatus: number,
     private readonly httpOk: boolean,
-    private readonly bodyText: string,
+    private readonly body: Uint8Array<ArrayBuffer>,
     private readonly cookieHeaders: string[],
     private readonly headers = new Headers(),
   ) {}
+
+  /** The answer's bytes, for a download that is not text. */
+  bytes(): Uint8Array<ArrayBuffer> {
+    return this.body;
+  }
 
   header(name: string): string | null {
     return this.headers.get(name);
@@ -46,11 +51,12 @@ export class LiveResponse {
   }
 
   async text(): Promise<string> {
-    return this.bodyText;
+    return new TextDecoder().decode(this.body);
   }
 
   async json(): Promise<unknown> {
-    return this.bodyText ? JSON.parse(this.bodyText) : null;
+    const text = await this.text();
+    return text ? JSON.parse(text) : null;
   }
 }
 
@@ -112,11 +118,19 @@ export class LiveClient {
     return this.request('POST', path, form);
   }
 
+  /** A POST of a file as it is, as a browser sends a chosen file. */
+  postFile(path: string, file: Blob): Promise<LiveResponse> {
+    return this.request('POST', path, file);
+  }
+
   private async request(method: string, path: string, data?: unknown): Promise<LiveResponse> {
     const headers: Record<string, string> = {};
     if (this.cookie) headers['cookie'] = `og_session=${this.cookie}`;
-    let body: string | FormData | undefined;
-    if (data instanceof FormData) {
+    let body: string | FormData | Blob | undefined;
+    if (data instanceof Blob) {
+      headers['content-type'] = data.type;
+      body = data;
+    } else if (data instanceof FormData) {
       body = data;
     } else if (data !== undefined) {
       headers['content-type'] = 'application/json';
@@ -129,7 +143,8 @@ export class LiveClient {
     const cookieHeaders = setCookies.length > 0 ? setCookies : fallback ? [fallback] : [];
     const token = parseOgSessionCookie(cookieHeaders);
     if (token) this.cookie = token;
-    return new LiveResponse(res.status, res.ok, await res.text(), cookieHeaders, res.headers);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return new LiveResponse(res.status, res.ok, bytes, cookieHeaders, res.headers);
   }
 }
 

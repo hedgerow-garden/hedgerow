@@ -11,7 +11,8 @@ import {
   type PropertyRestoreRows,
 } from './property-backup-repository';
 import type { PropertyBackupDto } from '@hedgerow/shared-types';
-import { JPEG, sampleBackup } from './backup-fixture';
+import { archived, JOURNAL_PHOTO, JPEG, sampleBackup } from './backup-fixture';
+import type { ArchiveFile } from './backup-archive';
 import * as schema from '@hedgerow/database';
 import {
   createTestDb,
@@ -224,9 +225,7 @@ function restoreRows(ownerId: string, plantId: string, harvests = 1): PropertyRe
     pestSightings: [],
     companionPairs: [],
     journalEntries: [],
-    journalPhotos: [],
     seedPackets: [],
-    photoFiles: [],
   };
 }
 
@@ -291,44 +290,102 @@ function sameShape(file: object): unknown {
   });
 }
 
+/** A property's backup, its photos read as an archive would read them. */
+async function backedUp(archive: PropertyBackupRepository, gardenId: string) {
+  const found = (await archive.backupOf(gardenId))!;
+  const files: ArchiveFile[] = [];
+  for await (const file of found.photos) files.push(file);
+  return { content: found.content, files };
+}
+
+/** The sample's journal photo, as its archive holds it. */
+const samplePhotos = () => archived({ [JOURNAL_PHOTO]: JPEG });
+
+/** The first bytes of a GIF: a planting photo may be any image the browser read. */
+const GIF = new TextEncoder().encode('GIF89a');
+
 describe('restoring a backup and backing it up again', () => {
-  it('backs up a restored property as the same file, with new ids', async () => {
+  it('backs up a restored property as the same file and photos, with new ids', async () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
     const archive = new PropertyBackupRepository(t.db, memoryPhotos(), orderedId);
-    const restored = await archive.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    const restored = await archive.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: samplePhotos(),
+    });
     expect(restored.leftOut).toEqual([]);
 
-    const again = (await archive.backupOf(restored.gardenId))!;
+    const again = await backedUp(archive, restored.gardenId);
     const { format: _f, version: _v, exportedAt: _e, ...content } = backup;
-    expect(again.areas[0]!.id).not.toBe(backup.areas[0]!.id);
-    expect(sameShape(again)).toEqual(sameShape(content));
+    expect(again.content.areas[0]!.id).not.toBe(backup.areas[0]!.id);
+    expect(sameShape(again.content)).toEqual(sameShape(content));
+    expect(again.files).toEqual([{ name: JOURNAL_PHOTO, bytes: JPEG }]);
+  });
+
+  it('keeps a planting photo of any image type, and backs it up as the same file', async () => {
+    const owner = await insertUser(t.db);
+    const { backup, kale: kalePlant } = await sampleWithOwnPlants();
+    backup.plantings[0]!.photo = 'photos/plantings/0.gif';
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: archived({ 'photos/plantings/0.gif': GIF }),
+    });
+    const [kale] = await t.db
+      .select({ photo: schema.gardenPlantings.photo })
+      .from(schema.gardenPlantings)
+      .where(eq(schema.gardenPlantings.plantId, kalePlant.id));
+    expect(kale!.photo).toBe(`data:image/gif;base64,${Buffer.from(GIF).toString('base64')}`);
+    const again = await backedUp(repo, restored.gardenId);
+    // The sample's two plantings share a creation time, so either may come first.
+    expect(again.content.plantings.map((x) => x.photo).filter(Boolean)).toEqual([
+      'photos/plantings/0.gif',
+    ]);
+    expect(again.files).toEqual([{ name: 'photos/plantings/0.gif', bytes: GIF }]);
   });
 
   it('leaves out a plant the catalog lacks, and names it', async () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
     backup.plantings[1]!.plant = { varietyKey: 'dataset:no-such-plant', name: 'Yacon' };
-    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: archived({}),
+    });
     expect(restored.leftOut).toEqual(['Yacon']);
-    expect((await repo.backupOf(restored.gardenId))!.plantings).toHaveLength(1);
+    expect((await repo.backupOf(restored.gardenId))!.content.plantings).toHaveLength(1);
   });
 
   it('leaves out a seed packet of a plant the catalog lacks', async () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
     backup.seedPackets![0]!.plant = { varietyKey: 'dataset:no-such-plant', name: 'Yacon' };
-    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: archived({}),
+    });
     expect(restored.leftOut).toEqual(['Yacon']);
-    expect((await repo.backupOf(restored.gardenId))!.seedPackets).toEqual([]);
+    expect((await repo.backupOf(restored.gardenId))!.content.seedPackets).toEqual([]);
   });
 
   it('restores a file made before seed packets', async () => {
     const owner = await insertUser(t.db);
     const { backup } = await sampleWithOwnPlants();
     delete backup.seedPackets;
-    const restored = await repo.restore({ ownerId: owner.id, name: 'Back garden', backup });
-    expect((await repo.backupOf(restored.gardenId))!.seedPackets).toEqual([]);
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: archived({}),
+    });
+    expect((await repo.backupOf(restored.gardenId))!.content.seedPackets).toEqual([]);
   });
 
   it('refuses a backup that breaks a rule only the database holds, writing nothing', async () => {
@@ -337,7 +394,9 @@ describe('restoring a backup and backing it up again', () => {
     // Two beds by one name break a unique index the file's schema cannot see.
     backup.beds.push({ ...backup.beds[0]!, id: 'b-twin' });
     const name = `Twin beds ${randomUUID()}`;
-    await expect(repo.restore({ ownerId: owner.id, name, backup })).rejects.toMatchObject({
+    await expect(
+      repo.restore({ ownerId: owner.id, name, backup, photos: archived({}) }),
+    ).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       message:
         'This backup is damaged: it breaks a rule of a property, such as two beds by one name',
@@ -352,9 +411,9 @@ describe('restoring a backup and backing it up again', () => {
     const down = new Error('connection lost');
     const archive = new PropertyBackupRepository(t.db, memoryPhotos());
     vi.spyOn(archive, 'write').mockRejectedValue(down);
-    await expect(archive.restore({ ownerId: owner.id, name: 'Back garden', backup })).rejects.toBe(
-      down,
-    );
+    await expect(
+      archive.restore({ ownerId: owner.id, name: 'Back garden', backup, photos: archived({}) }),
+    ).rejects.toBe(down);
   });
 
   it('is null for a property that does not exist', async () => {
@@ -369,20 +428,61 @@ describe('restoring a backup and backing it up again', () => {
       ownerId: owner.id,
       name: 'Back garden',
       backup,
+      photos: samplePhotos(),
     });
     const [photo] = await t.db
       .select()
       .from(schema.gardenJournalPhotos)
       .where(eq(schema.gardenJournalPhotos.gardenId, restored.gardenId));
-    expect(photos.files.get(`${restored.gardenId}/${photo!.id}`)).toEqual(
-      Buffer.from(JPEG, 'base64'),
-    );
+    expect(photo).toMatchObject({ contentType: 'image/jpeg', byteSize: JPEG.byteLength });
+    expect(photos.files.get(`${restored.gardenId}/${photo!.id}`)).toEqual(JPEG);
   });
 
-  it('leaves out of a backup a photo the store has lost', async () => {
+  it('names a photo the store has lost, and leaves it out of the archive and the restore', async () => {
     const p = await fullProperty();
-    const backup = (await repo.backupOf(p.gardenId))!;
-    expect(backup.journal).toEqual([expect.objectContaining({ note: 'Netted.', photos: [] })]);
+    const backup = await backedUp(repo, p.gardenId);
+    expect(backup.content.journal).toEqual([
+      expect.objectContaining({ note: 'Netted.', photos: [JOURNAL_PHOTO] }),
+    ]);
+    expect(backup.files).toEqual([]);
+
+    const owner = await insertUser(t.db);
+    const { backup: sample } = await sampleWithOwnPlants();
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup: sample,
+      photos: archived({}),
+    });
+    const rows = await t.db
+      .select()
+      .from(schema.gardenJournalPhotos)
+      .where(eq(schema.gardenJournalPhotos.gardenId, restored.gardenId));
+    expect(rows).toEqual([]);
+  });
+
+  it.each([
+    ['a photo it does not name', { 'photos/journal/9.jpg': JPEG }, 'a photo it does not name'],
+    ['a journal photo that is not an image', { [JOURNAL_PHOTO]: GIF }, 'not a JPEG, PNG, or WebP'],
+    [
+      'a planting photo past the size a planting keeps',
+      { 'photos/plantings/0.jpg': new Uint8Array(300_001) },
+      'planting photo is too large',
+    ],
+  ])('refuses %s, keeping nothing', async (_what, files, message) => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    backup.plantings[0]!.photo = 'photos/plantings/0.jpg';
+    const name = `Damaged ${randomUUID()}`;
+    await expect(
+      repo.restore({ ownerId: owner.id, name, backup, photos: archived(files) }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: expect.stringContaining(message),
+    });
+    expect(await t.db.query.gardens.findFirst({ where: eq(schema.gardens.name, name) })).toBe(
+      undefined,
+    );
   });
 
   it('keeps nothing when the photo store fails, and queues what it kept for deletion', async () => {
@@ -398,7 +498,12 @@ describe('restoring a backup and backing it up again', () => {
     };
     const name = `Photos down ${randomUUID()}`;
     await expect(
-      new PropertyBackupRepository(t.db, failing).restore({ ownerId: owner.id, name, backup }),
+      new PropertyBackupRepository(t.db, failing).restore({
+        ownerId: owner.id,
+        name,
+        backup,
+        photos: samplePhotos(),
+      }),
     ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     expect(await t.db.query.gardens.findFirst({ where: eq(schema.gardens.name, name) })).toBe(
       undefined,

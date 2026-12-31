@@ -30,6 +30,14 @@ function render(restore: (file: unknown) => Promise<unknown>) {
 const json = (body: unknown, name = 'backup.json') =>
   new File([JSON.stringify(body)], name, { type: 'application/json' });
 
+/** A file whose first block is a tar header, as a backup archive starts. */
+function archive(): File {
+  const header = new Uint8Array(512);
+  header.set(new TextEncoder().encode('backup.json'), 0);
+  header.set(new TextEncoder().encode('ustar'), 257);
+  return new File([header], 'plot-backup-2026-12-31.tar');
+}
+
 describe('RestoreBackup (ADR 0056)', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -45,6 +53,22 @@ describe('RestoreBackup (ADR 0056)', () => {
       'Restored as Plot (restored). Left out, as this catalog lacks them: Okra, Yacon.',
     );
     expect(view.router.navigate).toHaveBeenCalledWith(['/gardens', 'g9', 'layout']);
+  });
+
+  it('sends a backup archive as it is, for the server to read as it arrives', async () => {
+    const view = render(async () => ({ gardenId: 'g9', name: 'Plot', leftOut: [] }));
+    const file = archive();
+    await view.choose(file);
+    expect(view.api.restore).toHaveBeenCalledWith(file);
+    expect(view.notices.current()?.message).toBe('Restored as Plot.');
+  });
+
+  it('takes an archive past the size of an older backup file', async () => {
+    const view = render(async () => ({ gardenId: 'g9', name: 'Plot', leftOut: [] }));
+    const big = archive();
+    Object.defineProperty(big, 'size', { value: 5_000_000_000 });
+    await view.choose(big);
+    expect(view.api.restore).toHaveBeenCalledWith(big);
   });
 
   it('says a file that is not JSON is not a backup, without sending it', async () => {

@@ -109,29 +109,44 @@ export interface MemberStore extends MembershipReader {
   ): Promise<{ id: string; email: string; displayName: string | null } | null>;
 }
 
+/** One photo of a backup archive: its file name there, and its bytes. */
+export interface BackupPhoto {
+  name: string;
+  bytes: Uint8Array;
+}
+
+/** A backup without its header (format, version, and when it was made). */
+export type BackupContent = Omit<PropertyBackupDto, 'format' | 'version' | 'exportedAt'>;
+
 /**
- * A property as its backup file, and a backup written as a new property. The
- * repository maps between the file and its rows (ADR 0056, ADR 0057).
+ * A property as its backup, and a backup written as a new property. The
+ * repository maps between the backup and its rows (ADR 0056, ADR 0057).
  */
 export interface PropertyArchive {
   /**
-   * @returns The property as its backup file, without the header (format,
-   *   version, and when it was made); `null` when there is no such property.
+   * @returns The property as its backup, naming each photo by its file, and
+   *   those photos, read one at a time as they are asked for; `null` when
+   *   there is no such property. A photo the store has lost is not among them.
    */
-  backupOf(
-    gardenId: string,
-  ): Promise<Omit<PropertyBackupDto, 'format' | 'version' | 'exportedAt'> | null>;
+  backupOf(gardenId: string): Promise<{
+    content: BackupContent;
+    photos: AsyncIterable<BackupPhoto>;
+  } | null>;
   /**
    * Writes the backup as a new property owned by `ownerId`, under `name`, with
-   * every id new. Plantings and pairs of plants the catalog lacks are left out.
+   * every id new, then each photo as it comes. Plantings and pairs of plants
+   * the catalog lacks are left out, and so is a photo the backup names but
+   * does not have.
    *
    * @returns The new property's id, and the names of the plants left out.
-   * @throws `VALIDATION_ERROR` when the file links to something it does not
-   *   have, or breaks a rule only the database holds; nothing is written then.
+   * @throws `VALIDATION_ERROR` when the backup links to something it does not
+   *   have, breaks a rule only the database holds, or has a photo it does not
+   *   name or that is not an image; nothing is kept then.
    */
   restore(input: {
     ownerId: string;
     name: string;
     backup: PropertyBackupDto;
+    photos: AsyncIterable<BackupPhoto>;
   }): Promise<{ gardenId: string; leftOut: string[] }>;
 }
