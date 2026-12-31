@@ -85,8 +85,6 @@ export function pushMessage(
  *
  * @returns `null` when there is nothing to say.
  */
-// ponytail: cognitive complexity 26 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export function digestEmail(
   tasks: TodayTaskDto[],
   appUrl: string,
@@ -94,36 +92,39 @@ export function digestEmail(
   units?: Units,
 ): { subject: string; text: string } | null {
   if (tasks.length === 0 && alerts.length === 0) return null;
-  const lines: string[] = [];
   const names = [...tasks.map((task) => task.gardenName), ...alerts.map((a) => a.gardenName)];
-  for (const gardenName of [...new Set(names)]) {
-    lines.push(gardenName);
-    for (const alert of alerts.filter((a) => a.gardenName === gardenName)) {
-      lines.push(`- ${alertHeadline(alert, units)}: ${alertAdvice(alert)}`);
-    }
-    for (const task of tasks.filter((t) => t.gardenName === gardenName)) {
-      const when =
-        task.kind === 'overdue'
-          ? 'overdue'
-          : task.kind === 'dueToday'
-            ? 'due today'
-            : 'start this week';
-      const bed = task.bedName ? `, ${task.bedName}` : '';
-      lines.push(`- ${task.title}${bed} (${when})`);
-    }
-    lines.push('');
-  }
-  const care = careTasks(tasks).length;
-  const alert = alerts[0];
-  const subject = alert
-    ? `Hedgerow: ${alert.kind === 'frost' ? 'frost likely' : 'heat'} ${weekday(alert.date)}`
-    : care > 0
-      ? `Hedgerow: ${care} ${care === 1 ? 'task' : 'tasks'} today`
-      : 'Hedgerow: crops to start this week';
+  const lines = [...new Set(names)].flatMap((gardenName) => [
+    gardenName,
+    ...alerts
+      .filter((a) => a.gardenName === gardenName)
+      .map((alert) => `- ${alertHeadline(alert, units)}: ${alertAdvice(alert)}`),
+    ...tasks.filter((t) => t.gardenName === gardenName).map(taskLine),
+    '',
+  ]);
   const link = appUrl ? `Open Today: ${appUrl.replace(/\/$/, '')}/today\n\n` : '';
   const text =
     lines.join('\n') +
     link +
     'You get this because daily email is on for your account. Turn it off on the Today page.\n';
-  return { subject, text };
+  return { subject: digestSubject(careTasks(tasks).length, alerts[0]), text };
+}
+
+const TASK_WHEN: Record<TodayTaskDto['kind'], string> = {
+  overdue: 'overdue',
+  dueToday: 'due today',
+  thisWeek: 'start this week',
+};
+
+/** One task in the email: "- Water tomatoes, North bed (due today)". */
+function taskLine(task: TodayTaskDto): string {
+  const bed = task.bedName ? `, ${task.bedName}` : '';
+  return `- ${task.title}${bed} (${TASK_WHEN[task.kind]})`;
+}
+
+/** The subject: a weather alert first, then today's care tasks, then crops to start. */
+function digestSubject(care: number, alert: Alert | undefined): string {
+  if (alert)
+    return `Hedgerow: ${alert.kind === 'frost' ? 'frost likely' : 'heat'} ${weekday(alert.date)}`;
+  if (care > 0) return `Hedgerow: ${care} ${care === 1 ? 'task' : 'tasks'} today`;
+  return 'Hedgerow: crops to start this week';
 }

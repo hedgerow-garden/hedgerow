@@ -120,8 +120,6 @@ export function zoneFromMinimum(celsius: number): number {
  * frost the earliest after it. A year without one counts as frost-free on that
  * side, so a mostly frost-free place gets no dates. Years with gaps are skipped.
  */
-// ponytail: cognitive complexity 18 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export function climateFromDailyMinimums(
   time: readonly string[],
   minimums: readonly (number | null)[],
@@ -130,39 +128,21 @@ export function climateFromDailyMinimums(
 ): ClimateFacts {
   const monthlyMeanC = monthlyMeans(time, means);
   const seasonStart = latitude < 0 ? dayOfYear(7, 1) : 0;
-  const coldest = new Map<number, number>();
-  const counts = new Map<number, number>();
-  const seasons = new Map<number, { last: number; first: number; days: number }>();
-  for (let i = 0; i < time.length; i++) {
-    const t = minimums[i];
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(time[i] ?? '');
-    if (t == null || !Number.isFinite(t) || !match) continue;
-    const year = Number(match[1]);
-    const doy = dayOfYear(Number(match[2]), Number(match[3]));
-    coldest.set(year, Math.min(coldest.get(year) ?? Infinity, t));
-    counts.set(year, (counts.get(year) ?? 0) + 1);
-    const seasonYear = doy < seasonStart ? year - 1 : year;
-    const offset = (doy - seasonStart + 365) % 365;
-    const season = seasons.get(seasonYear) ?? { last: -1, first: 365, days: 0 };
-    season.days += 1;
-    if (t <= 0) {
-      if (offset < 182) season.last = Math.max(season.last, offset);
-      else season.first = Math.min(season.first, offset);
-    }
-    seasons.set(seasonYear, season);
-  }
+  const { coldest, seasons } = tallyDays(time, minimums, seasonStart);
 
-  const minimaOfFullYears = [...coldest]
-    .filter(([year]) => (counts.get(year) ?? 0) >= MIN_DAYS_PER_YEAR)
-    .map(([, t]) => t);
+  const minimaOfFullYears = [...coldest.values()]
+    .filter((year) => year.days >= MIN_DAYS_PER_YEAR)
+    .map((year) => year.min);
   const hardinessZone = minimaOfFullYears.length
     ? zoneFromMinimum(minimaOfFullYears.reduce((a, b) => a + b, 0) / minimaOfFullYears.length)
     : null;
 
   const full = [...seasons.values()].filter((s) => s.days >= MIN_DAYS_PER_YEAR);
   if (full.length === 0) return { hardinessZone, lastFrost: null, firstFrost: null, monthlyMeanC };
-  const last = median(full.map((s) => s.last));
-  const first = median(full.map((s) => s.first));
+  const lasts = full.map((s) => s.last);
+  const firsts = full.map((s) => s.first);
+  const last = median(lasts);
+  const first = median(firsts);
   const date = (offset: number) => monthDayOf((offset + seasonStart) % 365);
   const lastFrost = last < 0 ? null : date(last);
   const firstFrost = first > 364 ? null : date(first);
@@ -171,21 +151,54 @@ export function climateFromDailyMinimums(
   const frostRisk =
     lastFrost && firstFrost
       ? {
-          lateLastFrost: date(
-            percentile(
-              full.map((s) => s.last),
-              0.9,
-            ),
-          ),
-          earlyFirstFrost: date(
-            percentile(
-              full.map((s) => s.first),
-              0.1,
-            ),
-          ),
+          lateLastFrost: date(percentile(lasts, 0.9)),
+          earlyFirstFrost: date(percentile(firsts, 0.1)),
         }
       : null;
   return { hardinessZone, lastFrost, firstFrost, monthlyMeanC, frostRisk };
+}
+
+/** A growing year's latest spring frost and earliest autumn frost, as days into it. */
+interface FrostSeason {
+  last: number;
+  first: number;
+  days: number;
+}
+
+/**
+ * Each calendar year's coldest minimum, and each growing year's frosts, from
+ * the daily minimums; a day without a reading or a readable date is skipped.
+ *
+ * @param seasonStart - Day of the year a growing year starts (0, or 1 July in the south).
+ */
+function tallyDays(
+  time: readonly string[],
+  minimums: readonly (number | null)[],
+  seasonStart: number,
+) {
+  const coldest = new Map<number, { min: number; days: number }>();
+  const seasons = new Map<number, FrostSeason>();
+  for (let i = 0; i < time.length; i++) {
+    const t = minimums[i];
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(time[i] ?? '');
+    if (t == null || !Number.isFinite(t) || !match) continue;
+    const year = Number(match[1]);
+    const doy = dayOfYear(Number(match[2]), Number(match[3]));
+    const calendar = coldest.get(year) ?? { min: Infinity, days: 0 };
+    coldest.set(year, { min: Math.min(calendar.min, t), days: calendar.days + 1 });
+    const seasonYear = doy < seasonStart ? year - 1 : year;
+    const season = seasons.get(seasonYear) ?? { last: -1, first: 365, days: 0 };
+    season.days += 1;
+    if (t <= 0) markFrost(season, (doy - seasonStart + 365) % 365);
+    seasons.set(seasonYear, season);
+  }
+  return { coldest, seasons };
+}
+
+/** A frost `offset` days into the growing year: spring before midsummer, autumn after. */
+function markFrost(season: FrostSeason, offset: number) {
+  if (offset < 182) season.last = Math.max(season.last, offset);
+  else season.first = Math.min(season.first, offset);
 }
 
 /** Mean of the daily means in each calendar month, to a tenth; null unless every month has a year's worth. */

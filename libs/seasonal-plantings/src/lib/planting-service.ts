@@ -116,8 +116,6 @@ export class PlantingService {
     };
   }
 
-  // ponytail: cognitive complexity 21 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async create(
     userId: string,
     gardenId: string,
@@ -135,12 +133,7 @@ export class PlantingService {
     assertDatePair(plantedOn, harvestedOn);
     const startMethod = dto.startMethod ?? 'direct_seed';
     const indoorStartedOn = dto.indoorStartedOn ?? null;
-    if (startMethod === 'transplant' && !indoorStartedOn) {
-      throw PLANTING_ERRORS.indoorStartRequired();
-    }
-    if (startMethod === 'direct_seed' && indoorStartedOn) {
-      throw PLANTING_ERRORS.indoorStartForbidden();
-    }
+    assertIndoorStart(startMethod, indoorStartedOn);
     if (dto.id) {
       const existing = await this.plantings.getById(dto.id);
       if (existing) {
@@ -151,19 +144,10 @@ export class PlantingService {
         };
       }
     }
-    const bedId = dto.bedId ?? null;
-    let trayId = dto.trayId ?? null;
-    if (bedId) {
-      await this.requireBedInGarden(gardenId, bedId);
-      trayId = null;
-    }
-    if (trayId) await this.requireTray(gardenId, trayId);
-    if (startMethod === 'transplant' && !bedId && !trayId) {
-      const greenhouse = await this.areas.findByKind(gardenId, 'greenhouse');
-      if (greenhouse) trayId = (await this.trays.open(gardenId, greenhouse.id, 'Tray')).id;
-    }
+    const { bedId, trayId } = await this.placeNew(gardenId, dto, startMethod);
     const life = lifeForPlant(plant.plantType, dto.life, plant.perennial);
     await this.assertFits(gardenId, plant, bedId, trayId, null);
+    // A tree's planted year defaults to this one; nothing else has one unless given.
     const plantedYear =
       dto.plantedYear !== undefined
         ? dto.plantedYear
@@ -194,6 +178,31 @@ export class PlantingService {
       spacingFeet: dto.spacingFeet ?? null,
     });
     return { created: true, list: await this.list(userId, gardenId, 1, 200, dto.seasonYear) };
+  }
+
+  /**
+   * Where a new planting goes: its bed, else its tray, else, for a transplant
+   * with neither, an open tray in the property's greenhouse if it has one.
+   */
+  private async placeNew(
+    gardenId: string,
+    dto: PlantingCreateDto,
+    startMethod: StartMethod,
+  ): Promise<{ bedId: string | null; trayId: string | null }> {
+    const bedId = dto.bedId ?? null;
+    if (bedId) {
+      await this.requireBedInGarden(gardenId, bedId);
+      return { bedId, trayId: null };
+    }
+    const trayId = dto.trayId ?? null;
+    if (trayId) {
+      await this.requireTray(gardenId, trayId);
+      return { bedId, trayId };
+    }
+    if (startMethod !== 'transplant') return { bedId, trayId };
+    const greenhouse = await this.areas.findByKind(gardenId, 'greenhouse');
+    if (!greenhouse) return { bedId, trayId };
+    return { bedId, trayId: (await this.trays.open(gardenId, greenhouse.id, 'Tray')).id };
   }
 
   async update(
@@ -715,4 +724,11 @@ export interface SowingPlanner {
 /** Inside one of the windows; with no windows known, any date is. */
 function inWindows(date: string, windows: { from: string; to: string }[] | undefined): boolean {
   return !windows?.length || windows.some((w) => w.from <= date && date <= w.to);
+}
+
+/** A transplant needs the day it was started indoors; a direct seeding has none. */
+function assertIndoorStart(startMethod: StartMethod, indoorStartedOn: string | null) {
+  if (startMethod === 'transplant' && !indoorStartedOn) throw PLANTING_ERRORS.indoorStartRequired();
+  if (startMethod === 'direct_seed' && indoorStartedOn)
+    throw PLANTING_ERRORS.indoorStartForbidden();
 }
