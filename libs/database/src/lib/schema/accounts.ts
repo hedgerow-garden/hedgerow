@@ -53,3 +53,20 @@ export const passwordResets = pgTable(
   },
   (t) => [index('password_resets_user_id_idx').on(t.userId)],
 );
+
+/**
+ * One row per failed sign-in, sign-up, reset, or password check, so the
+ * limits hold across restarts and API instances. The key is a SHA-256 hash of
+ * what was limited (an email address, a client IP, a member), never the value.
+ */
+export const authFailures = pgTable(
+  'auth_failures',
+  {
+    keyHash: text('key_hash').notNull(),
+    failedAt: timestamp('failed_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index('auth_failures_key_idx').on(t.keyHash, t.failedAt),
+    index('auth_failures_failed_at_idx').on(t.failedAt),
+  ],
+);

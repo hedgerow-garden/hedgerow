@@ -45,6 +45,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Security
 
+- **Sign-in limits:** failed sign-ins, password resets, and password checks are counted in the database rather than in the API's memory. Restarting the API no longer clears a lockout, and several API instances share one count. Only a hash of each email address or IP is stored ([ADR 0066](docs/adr/0066-sign-in-limits-in-postgres.md)).
 
 ### Known issues
 

@@ -198,6 +198,14 @@ fi
 
 node scripts/ci/ensure-database.js
 npx nx run api:sync-plants --output-style=static
+# Each run starts with no failed sign-ins on record (ADR 0066). Every test
+# comes from one client IP, so a second run within 15 minutes would otherwise
+# meet the first run's failures in the per-IP limit.
+node -e "
+  const { Client } = require('pg');
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  client.connect().then(() => client.query('delete from auth_failures')).finally(() => client.end());
+"
 
 ensure_port_free 3000
 ensure_port_free 4200

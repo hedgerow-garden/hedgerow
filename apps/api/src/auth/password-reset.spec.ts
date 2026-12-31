@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Response } from 'express';
-import { AuthService } from '@hedgerow/auth';
+import { AuthService, type FailureStore } from '@hedgerow/auth';
 import { AuthController } from './auth.controller';
+import { AuthLimits } from './auth-limits';
 import { openAuthService } from './auth-service.factory';
 import * as senders from '../notifications/senders';
 import { resetEmail, resetLink } from './password-reset';
@@ -11,8 +12,21 @@ const send = vi.fn(async () => undefined);
 const TOKEN = 'c'.repeat(64);
 const res = { req: { headers: {}, socket: { remoteAddress: '10.0.0.1' } } } as unknown as Response;
 
+/** Failures kept in memory for one controller, as the database keeps them. */
+function memoryFailures(): FailureStore {
+  const rows: { keyHash: string; at: Date }[] = [];
+  return {
+    since: async (keyHash, since) =>
+      rows.filter((r) => r.keyHash === keyHash && r.at > since).map((r) => r.at),
+    add: async (keyHash, at) => void rows.push({ keyHash, at }),
+    clear: async (keyHash) => {
+      rows.splice(0, rows.length, ...rows.filter((r) => r.keyHash !== keyHash));
+    },
+  };
+}
+
 function controller() {
-  return new AuthController(openAuthService({} as never));
+  return new AuthController(openAuthService({} as never), new AuthLimits(memoryFailures()));
 }
 
 describe('password reset by email', () => {
