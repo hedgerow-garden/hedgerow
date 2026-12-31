@@ -409,7 +409,7 @@ const SUN: Record<Crop['sun'], string> = { full: 'Full sun', part: 'Part shade',
 const WATER: Record<Crop['water'], string> = { low: 'Low', moderate: 'Moderate', high: 'High' };
 // ponytail: care intervals from the water and feeding classes alone. Rain is
 // handled by care reminders; per-crop intervals belong in the dataset if these
-// prove too coarse.
+// prove too coarse (hedgerow-data#191).
 const WATER_INTERVAL_DAYS: Record<Crop['water'], number> = { low: 14, moderate: 7, high: 3 };
 const FEED_INTERVAL_DAYS: Record<NonNullable<Crop['feeding']>, number> = {
   light: 42,

@@ -29,7 +29,7 @@ export function pinPlace(
   const point = `${lat.toFixed(DECIMALS)}, ${lon.toFixed(DECIMALS)}`;
   const name = near?.name.trim();
   return {
-    // ponytail: a long name is cut to the 300 characters a place may hold.
+    // A long name is cut to the 300 characters a place may hold.
     formattedAddress: (name ? `Pin near ${name}` : `Pin at ${point}`).slice(0, 300),
     latitude: lat,
     longitude: lon,
