@@ -1,7 +1,16 @@
 import type { PropertyBackupDto } from '@hedgerow/shared-types';
+import type { ArchiveFile } from './backup-archive';
 
-/** A journal photo in a backup: the start of a JPEG, as base64. */
-export const JPEG = '/9j/4AAQ';
+/** The first bytes of a JPEG: enough for a restore to know it as one. */
+export const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+
+/** The sample backup's journal photo, as its archive holds it. */
+export const JOURNAL_PHOTO = 'photos/journal/0.jpg';
+
+/** Files as an archive gives them after its `backup.json`. */
+export async function* archived(files: Record<string, Uint8Array>): AsyncGenerator<ArchiveFile> {
+  for (const [name, bytes] of Object.entries(files)) yield { name, bytes };
+}
 
 /**
  * A backup with one of each part, linked by the ids a file carries, for tests:
@@ -32,7 +41,7 @@ export function sampleBackup(): PropertyBackupDto {
   };
   return {
     format: 'hedgerow-property-backup',
-    version: 1,
+    version: 2,
     exportedAt: '2026-12-15T09:00:00.000Z',
     property: {
       name: 'Back garden',
@@ -139,8 +148,7 @@ export function sampleBackup(): PropertyBackupDto {
         plantingId: 'p1',
         writtenOn: '2026-05-02',
         note: 'Kale up.',
-        // The first bytes of a JPEG: enough for a restore to know it as one.
-        photos: [JPEG],
+        photos: [JOURNAL_PHOTO],
       },
     ],
     seedPackets: [

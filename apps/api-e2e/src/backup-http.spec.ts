@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { PropertyBackupDto, RestoreResultDto } from '@hedgerow/shared-types';
+import { archiveFile, readArchive } from './backup-archive';
 import { fixturePlace } from './fixture-place';
 import { API_ORIGIN, liveEnabled, LiveClient, uniqueEmail } from './live-http';
 
@@ -64,37 +65,60 @@ describe.skipIf(!liveEnabled)('property backup and restore http (#301)', () => {
     });
 
     // Any member downloads it; no one else learns it exists.
-    const download = await viewer.get(`${base}/export/backup.json`);
+    const download = await viewer.get(`${base}/export/backup.tar`);
     expect(download.status()).toBe(200);
-    expect(download.header('content-type')).toBe('application/json; charset=utf-8');
+    expect(download.header('content-type')).toBe('application/x-tar');
     expect(download.header('content-disposition')).toMatch(
-      /^attachment; filename="backup-plot-backup-\d{4}-\d{2}-\d{2}\.json"$/,
+      /^attachment; filename="backup-plot-backup-\d{4}-\d{2}-\d{2}\.tar"$/,
     );
     expect(download.header('cache-control')).toBe('no-store');
-    expect((await stranger.get(`${base}/export/backup.json`)).status()).toBe(404);
-    const file = (await download.json()) as PropertyBackupDto;
-    expect(file.plantings[0]).toMatchObject({ plant: { name: 'Potato' }, photo });
+    expect((await stranger.get(`${base}/export/backup.tar`)).status()).toBe(404);
+    const { backup: file, files } = await readArchive(download.bytes());
+    expect(file).toMatchObject({ format: 'hedgerow-property-backup', version: 2 });
+    expect(file.plantings[0]).toMatchObject({
+      plant: { name: 'Potato' },
+      photo: 'photos/plantings/0.jpg',
+    });
+    expect(files.get('photos/plantings/0.jpg')).toEqual(
+      new Uint8Array(Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64')),
+    );
     expect(file.pestSightings[0]).toMatchObject({ pestId: earwigs.id, plantingId });
 
     // The viewer's copy keeps the name; the owner's own is told apart.
-    const viewerCopy = await viewer.post('/api/gardens/restore', { data: file });
+    const archive = new Blob([download.bytes()], { type: 'application/x-tar' });
+    const viewerCopy = await viewer.postFile('/api/gardens/restore', archive);
     expect(viewerCopy.status(), await viewerCopy.text()).toBe(201);
     const restored = (await viewerCopy.json()) as RestoreResultDto;
     expect(restored).toMatchObject({ name: 'Backup plot', leftOut: [] });
     const ownerCopy = (await (
-      await owner.post('/api/gardens/restore', { data: file })
+      await owner.postFile('/api/gardens/restore', archive)
     ).json()) as RestoreResultDto;
     expect(ownerCopy.name).toBe('Backup plot (restored)');
 
-    // The new property is the viewer's alone, and backs up as the same file.
+    // The new property is the viewer's alone, and backs up as the same archive.
     const mine = await viewer.get(`/api/gardens/${restored.gardenId}`);
     expect(mine.status()).toBe(200);
     expect((await owner.get(`/api/gardens/${restored.gardenId}`)).status()).toBe(404);
-    const again = (await (
-      await viewer.get(`/api/gardens/${restored.gardenId}/export/backup.json`)
-    ).json()) as PropertyBackupDto;
-    expect(again.beds[0]!.id).not.toBe(bed.id);
-    expect(sameShape(again)).toEqual(sameShape(file));
+    const again = await readArchive(
+      (await viewer.get(`/api/gardens/${restored.gardenId}/export/backup.tar`)).bytes(),
+    );
+    expect(again.backup.beds[0]!.id).not.toBe(bed.id);
+    expect(sameShape(again.backup)).toEqual(sameShape(file));
+    expect(again.files).toEqual(files);
+
+    // A version 1 file, one JSON with its photos inside, still restores.
+    const v1 = {
+      ...file,
+      version: 1,
+      plantings: file.plantings.map((x) => ({ ...x, photo: x.photo && photo })),
+    };
+    const older = await viewer.post('/api/gardens/restore', { data: v1 });
+    expect(older.status(), await older.text()).toBe(201);
+    const olderId = ((await older.json()) as RestoreResultDto).gardenId;
+    const fromOlder = await readArchive(
+      (await viewer.get(`/api/gardens/${olderId}/export/backup.tar`)).bytes(),
+    );
+    expect(fromOlder.files).toEqual(files);
   });
 
   test('a restore refuses what is not a backup, a damaged one, and a stranger without a session', async () => {
@@ -112,6 +136,21 @@ describe.skipIf(!liveEnabled)('property backup and restore http (#301)', () => {
       /^This backup is damaged: /,
     );
     expect((await new LiveClient().post('/api/gardens/restore', { data: {} })).status()).toBe(401);
+  });
+
+  test('a restore refuses an archive that is not one, or that was cut short', async () => {
+    const member = new LiveClient();
+    await member.register(uniqueEmail('restore-archive'));
+    const message = async (file: Blob) => {
+      const res = await member.postFile('/api/gardens/restore', file);
+      expect(res.status(), await res.text()).toBe(400);
+      return ((await res.json()) as { error: { message: string } }).error.message;
+    };
+    const junk = new Blob([new Uint8Array(4096).fill(65)], { type: 'application/x-tar' });
+    expect(await message(junk)).toBe('This file is not a Hedgerow backup');
+    const whole = await archiveFile({ format: 'hedgerow-property-backup' }, new Map());
+    const cut = new Blob([whole.slice(0, 700)], { type: 'application/x-tar' });
+    expect(await message(cut)).toMatch(/^This backup is incomplete/);
   });
 
   test('a body past 1 MB is refused outside a restore', async () => {

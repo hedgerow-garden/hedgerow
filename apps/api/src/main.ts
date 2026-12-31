@@ -26,11 +26,10 @@ async function bootstrap() {
   // Names the framework to anyone probing for its known weaknesses; nothing needs it.
   app.disable('x-powered-by');
   app.use(requestLog());
-  // A restore's backup file, journal photos and all, may be large; any other
-  // body holds at most a planting's photo (400k characters). The first parser
-  // to read a body wins, so the restore's comes first.
-  // ponytail: the whole file is parsed in memory, so 200 MB (some 500 shrunk
-  // journal photos) is the ceiling; a streamed archive would lift it.
+  // A version 1 backup file holds its photos inside it, so it may be large;
+  // any other JSON body holds at most a planting's photo (400k characters).
+  // The first parser to read a body wins, so the restore's comes first. A
+  // backup archive (tar) is not JSON: the restore reads it as a stream.
   app.use('/api/gardens/restore', json({ limit: '200mb' }));
   app.use(json({ limit: '1mb' }));
   app.use(cookieParser());
@@ -49,6 +48,10 @@ async function bootstrap() {
   // Every interface unless set: the hedgerow-app image sets 127.0.0.1, so only
   // its own nginx can reach the API (docs/deploy.md, ADR 0064).
   const host = process.env['API_LISTEN_HOST'] || undefined;
+  // Node drops a request whose body takes longer than 5 minutes; a restore's
+  // archive, years of photos over a home connection, may take far longer.
+  // Headers still have to arrive within Node's 60 seconds.
+  app.getHttpServer().requestTimeout = 60 * 60 * 1000;
   await (host ? app.listen(port, host) : app.listen(port));
   new Logger('Bootstrap').log(`API listening on http://${host ?? 'localhost'}:${port}/api`);
 }

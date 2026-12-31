@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JPEG, sampleBackup } from './backup-fixture';
+import { JOURNAL_PHOTO, sampleBackup } from './backup-fixture';
 import { restoreRows } from './restore-rows';
 
 /** Ids n1, n2, … in the order they are asked for. */
@@ -114,8 +114,8 @@ describe('restoreRows', () => {
     expect(() => restoreRows(backup, target())).toThrow(/soil test/);
   });
 
-  it('restores journal notes in order, each photo known by its bytes', () => {
-    const { rows } = restoreRows(sampleBackup(), target());
+  it('restores journal notes in order, and says where each photo file goes', () => {
+    const { rows, photos } = restoreRows(sampleBackup(), target());
     const [property, kale] = rows.journalEntries;
     expect(property).toMatchObject({ bedId: null, plantingId: null, authorId: null });
     expect(kale).toMatchObject({
@@ -124,11 +124,24 @@ describe('restoreRows', () => {
       note: 'Kale up.',
     });
     expect(kale!.createdAt!.getTime()).toBeGreaterThan(property!.createdAt!.getTime());
-    const photo = rows.journalPhotos[0]!;
-    expect(photo).toMatchObject({ entryId: kale!.id, contentType: 'image/jpeg', byteSize: 6 });
-    expect(rows.photoFiles).toEqual([
-      { photoId: photo.id, bytes: Buffer.from(JPEG, 'base64'), contentType: 'image/jpeg' },
-    ]);
+    expect([...photos]).toEqual([[JOURNAL_PHOTO, { entryId: kale!.id }]]);
+  });
+
+  it('writes a planting without its photo, which comes as a file after the rows', () => {
+    const backup = sampleBackup();
+    backup.plantings[0]!.photo = 'photos/plantings/0.jpg';
+    backup.plantings[1]!.photo = 'photos/plantings/1.gif';
+    const { rows, photos } = restoreRows(backup, target(new Map([['dataset:kale', 'k']])));
+    expect(rows.plantings[0]!.photo).toBeNull();
+    expect(photos.get('photos/plantings/0.jpg')).toEqual({ plantingId: rows.plantings[0]!.id });
+    // Okra is left out, and so is its photo when it arrives.
+    expect(photos.get('photos/plantings/1.gif')).toEqual({ plantingId: null });
+  });
+
+  it('refuses a file that names one photo twice', () => {
+    const backup = sampleBackup();
+    backup.journal![0]!.photos = [JOURNAL_PHOTO];
+    expect(() => restoreRows(backup, target())).toThrow('two photos share a file');
   });
 
   it('keeps a note about a planting left out, about no planting', () => {
@@ -140,12 +153,6 @@ describe('restoreRows', () => {
     const backup = sampleBackup();
     delete backup.journal;
     expect(restoreRows(backup, target()).rows.journalEntries).toEqual([]);
-  });
-
-  it('refuses a journal photo that is not an image', () => {
-    const backup = sampleBackup();
-    backup.journal![1]!.photos = [Buffer.from('<svg/>').toString('base64')];
-    expect(() => restoreRows(backup, target())).toThrow(/journal photo/);
   });
 
   it('refuses a sighting that names no pest', () => {

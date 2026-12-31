@@ -191,12 +191,23 @@ garden.example.com {
 Any proxy works (nginx, Traefik, your NAS's reverse proxy, a Cloudflare
 Tunnel). Keep `WEB_HOST=127.0.0.1` if the proxy runs on the same machine.
 
-Let request bodies of up to 200 MB through on `/api/gardens/restore`, where a
-household restores a property's backup with its journal photos, 6 MB on
+Let large request bodies through on `/api/gardens/restore`, where a household
+uploads a property's backup archive with all its photos (several GB for years
+of photos), and wait up to an hour for the answer there. Allow 6 MB on
 `/api/gardens/<id>/journal/<entry>/photos` (one journal photo), and 1 MB
 elsewhere (a planting's photo). Caddy has no limit by default. With nginx in
-front, set `client_max_body_size 200m;` for the restore path and `6m` for the
-photo path; its default of 1 MB refuses larger backups and photos.
+front, set these for the restore path:
+
+```nginx
+client_max_body_size 20g;
+proxy_request_buffering off;
+proxy_read_timeout 1h;
+```
+
+and `client_max_body_size 6m;` for the photo path. nginx's default of 1 MB
+refuses larger backups and photos. A Cloudflare Tunnel caps a request at
+100 MB, so restore a large backup from inside your network
+([ADR 0067](adr/0067-backup-archive.md)).
 
 The `web` container takes each visitor's address from the `X-Forwarded-For`
 header your proxy adds, so sign-in limits apply per visitor rather than to

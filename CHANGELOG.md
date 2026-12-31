@@ -41,6 +41,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Bug fixes
 
 - **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.
+- **Backups:** a property with years of photos could be backed up but not restored: past 200 MB the restore refused the file. A backup is now a `.tar` archive, `backup.json` and then each photo as its own file. It is written and restored a photo at a time, so it restores at any size, and a file cut short is refused rather than half restored. Older `.json` backups still restore. Operators: let large bodies through to `/api/gardens/restore` and wait up to an hour for its answer ([deploy guide](docs/deploy.md#https), [ADR 0067](docs/adr/0067-backup-archive.md)).
 
 ### Documentation
 

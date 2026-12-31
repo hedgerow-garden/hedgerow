@@ -2,12 +2,8 @@
 // packed-for year, "sow this week" as the calendar has it, and a backup that
 // carries the packets to a restored property.
 import { describe, expect, test } from 'vitest';
-import type {
-  PlantDetailDto,
-  PropertyBackupDto,
-  RestoreResultDto,
-  SeedPacketsDto,
-} from '@hedgerow/shared-types';
+import type { PlantDetailDto, RestoreResultDto, SeedPacketsDto } from '@hedgerow/shared-types';
+import { readArchive } from './backup-archive';
 import { fixturePlace } from './fixture-place';
 import { liveEnabled, LiveClient, uniqueEmail } from './live-http';
 
@@ -118,13 +114,15 @@ describe.skipIf(!liveEnabled)('seed packets http (#307)', () => {
     await p.owner.post(`${p.base}/seed-packets`, {
       data: { plantId: p.carrot.id, packedForYear: year, seeds: 1500, note: 'Nantes, saved' },
     });
-    const backup = (await (
-      await p.owner.get(`${p.base}/export/backup.json`)
-    ).json()) as PropertyBackupDto;
+    const download = (await p.owner.get(`${p.base}/export/backup.tar`)).bytes();
+    const { backup } = await readArchive(download);
     expect(backup.seedPackets).toEqual([
       expect.objectContaining({ packedForYear: year, seeds: 1500, note: 'Nantes, saved' }),
     ]);
-    const restored = await p.owner.post('/api/gardens/restore', { data: backup });
+    const restored = await p.owner.postFile(
+      '/api/gardens/restore',
+      new Blob([download], { type: 'application/x-tar' }),
+    );
     expect(restored.status(), await restored.text()).toBe(201);
     const { gardenId } = (await restored.json()) as RestoreResultDto;
     const again = (await (
