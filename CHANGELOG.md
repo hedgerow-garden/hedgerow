@@ -28,6 +28,43 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### New features
 
 - **Unraid:** templates in `deploy/unraid/` add Hedgerow as an Unraid app, pointed at a Postgres you already run. `hedgerow-app` is a new image with all of Hedgerow in one container, on one port, with its API reachable only from inside. `hedgerow-api` and `hedgerow-web` can still run apart; the web image's new `API_ADDRESS` setting names the API container ([deploy guide](docs/deploy.md#unraid), [ADR 0064](docs/adr/0064-one-container-image-and-unraid.md), #551).
+
+
+### Improvements
+
+
+### Bug fixes
+
+
+### Documentation
+
+
+### Security
+
+
+### Known issues
+
+
+### Deprecated features
+
+## v0.8.0 (2026-12-30)
+
+### Summary
+
+Hedgerow 0.8.0 adds a journal for each property: dated notes on the
+property, a bed, or a planting, with photos and the pest sightings beside
+them, all carried in its backup. A household can choose who looks after each
+bed, a frost alert can mark a bed covered for the night, and reminders follow
+each member's own time zone. Plant catalog v0.8.0 adds two pests of almond
+and stone fruit and six companion pairs.
+
+The API applies new database migrations when it starts: back up before you
+upgrade. A reverse proxy in front of Hedgerow now needs to let 200 MB through
+for a restore and 6 MB for a journal photo.
+
+
+### New features
+
 - A frost alert on Today can mark a bed covered (row cover, a cold frame) for that night, so the alert and the day's push and email leave it out; Undo brings it back (#315).
 - A household can choose who looks after each bed on the Tasks page: everyone still sees its tasks, labelled with that member's name, but only they get them by push and email. The Tasks page also lists what was done in the last 30 days, and by whom (#306).
 - A journal for each property: dated notes on the property, a bed, or a planting, with up to 10 photos each (shrunk on the device, location removed), and the pest sightings beside them. Property backups carry the journal, photos and all (#305).
