@@ -90,16 +90,19 @@ describe('CareEventRepository', () => {
       .set({ updatedAt: new Date('2026-05-02T09:00:00Z') })
       .where(eq(gardenScoutEvents.bedId, bed.id));
     const name = owner.email.split('@')[0];
-    const done = await care.listDone(garden.id, '2026-05-02');
+    const done = await care.listDone(garden.id, '2026-05-02', 10);
     expect(done.map((d) => [d.kind, d.commonName, d.bedName, d.doneBy, d.doneOn])).toEqual([
       ['water', plant.commonName, 'Done bed', name, '2026-05-03'],
       ['scout', null, 'Done bed', name, '2026-05-02'],
     ]);
     // Done before #306, nobody is recorded.
-    expect((await care.listDone(garden.id, '2026-05-01')).at(-1)).toMatchObject({
+    expect((await care.listDone(garden.id, '2026-05-01', 10)).at(-1)).toMatchObject({
       kind: 'harvest',
       doneBy: null,
     });
+    // A limit keeps the newest of both kinds together, not of each.
+    const newest = await care.listDone(garden.id, '2026-05-01', 2);
+    expect(newest.map((d) => d.kind)).toEqual(['water', 'scout']);
   });
 
   it('keeps a property’s not-a-problem pests, each once (ADR 0047)', async () => {

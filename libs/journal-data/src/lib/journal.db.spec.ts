@@ -64,7 +64,7 @@ describe('JournalRepository', () => {
     const older = await p.write('2026-04-01');
     const newer = await p.write('2026-05-01', { bedId: p.bed.id, plantingId: p.planting.id });
     const photo = await photoOf(p.garden.id, newer);
-    const entries = await repo.listEntries(p.garden.id);
+    const { entries } = await repo.listEntries(p.garden.id, {}, 200);
     expect(entries.map((e) => e.id)).toEqual([newer, older]);
     expect(entries[0]).toMatchObject({
       bedName: 'North',
@@ -75,6 +75,21 @@ describe('JournalRepository', () => {
     expect(entries[1]).toMatchObject({ bedName: null, plantingName: null, photos: [] });
   });
 
+  it('pages by whole days: at least the page size, to the end of the last day', async () => {
+    const p = await property();
+    const june3 = await p.write('2026-06-03');
+    const june2a = await p.write('2026-06-02');
+    const june2b = await p.write('2026-06-02');
+    const june1 = await p.write('2026-06-01');
+    const first = await repo.listEntries(p.garden.id, {}, 2);
+    expect(first.entries.map((e) => e.id).sort()).toEqual([june3, june2a, june2b].sort());
+    expect(first.olderBefore).toBe('2026-06-02');
+    const next = await repo.listEntries(p.garden.id, { before: first.olderBefore! }, 2);
+    expect(next).toMatchObject({ entries: [{ id: june1 }], olderBefore: null });
+    const exact = await repo.listEntries(p.garden.id, { before: '2026-06-03' }, 3);
+    expect(exact.olderBefore).toBeNull();
+  });
+
   it('narrows to a bed or a planting, and keeps to its own property', async () => {
     const p = await property();
     const other = await property();
@@ -82,12 +97,13 @@ describe('JournalRepository', () => {
     const onPlanting = await p.write('2026-05-02', { bedId: p.bed.id, plantingId: p.planting.id });
     await p.write('2026-05-03');
     await other.write('2026-05-04');
-    expect((await repo.listEntries(p.garden.id, { bedId: p.bed.id })).map((e) => e.id)).toEqual([
-      onPlanting,
-      onBed,
-    ]);
     expect(
-      (await repo.listEntries(p.garden.id, { plantingId: p.planting.id })).map((e) => e.id),
+      (await repo.listEntries(p.garden.id, { bedId: p.bed.id }, 200)).entries.map((e) => e.id),
+    ).toEqual([onPlanting, onBed]);
+    expect(
+      (await repo.listEntries(p.garden.id, { plantingId: p.planting.id }, 200)).entries.map(
+        (e) => e.id,
+      ),
     ).toEqual([onPlanting]);
     expect(await repo.getEntry(other.garden.id, onBed)).toBeNull();
     expect(await repo.getPhoto(other.garden.id, await photoOf(p.garden.id, onBed))).toBeNull();

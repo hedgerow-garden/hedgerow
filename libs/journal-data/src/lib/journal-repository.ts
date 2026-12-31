@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt, sql, type SQL } from 'drizzle-orm';
 import { plantName, type JournalEntryDto } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
@@ -20,15 +20,41 @@ import {
 export class JournalRepository {
   constructor(private readonly db: AppDatabase) {}
 
-  /** The property's entries with their photos, newest day first. */
+  /**
+   * A page of the property's entries with their photos, newest day first: at
+   * least `pageEntries` of them before `filter.before`, to the end of the day
+   * the last one is on.
+   *
+   * @returns `olderBefore`, the day the next page starts before; `null` when
+   *   this page reaches the first entry.
+   */
   async listEntries(
     gardenId: string,
-    filter: { bedId?: string; plantingId?: string } = {},
-  ): Promise<JournalEntryDto[]> {
+    filter: { bedId?: string; plantingId?: string; before?: string },
+    pageEntries: number,
+  ): Promise<{ entries: JournalEntryDto[]; olderBefore: string | null }> {
     const where: SQL[] = [eq(gardenJournalEntries.gardenId, gardenId)];
     if (filter.bedId) where.push(eq(gardenJournalEntries.bedId, filter.bedId));
     if (filter.plantingId) where.push(eq(gardenJournalEntries.plantingId, filter.plantingId));
-    return this.entries(and(...where));
+    if (filter.before) where.push(lt(gardenJournalEntries.writtenOn, filter.before));
+    // The day of the page's last entry: the page takes all of that day.
+    const [last] = await this.db
+      .select({ day: gardenJournalEntries.writtenOn })
+      .from(gardenJournalEntries)
+      .where(and(...where))
+      .orderBy(desc(gardenJournalEntries.writtenOn))
+      .offset(pageEntries - 1)
+      .limit(1);
+    if (!last) return { entries: await this.entries(and(...where)), olderBefore: null };
+    const [older] = await this.db
+      .select({ id: gardenJournalEntries.id })
+      .from(gardenJournalEntries)
+      .where(and(...where, lt(gardenJournalEntries.writtenOn, last.day)))
+      .limit(1);
+    return {
+      entries: await this.entries(and(...where, gte(gardenJournalEntries.writtenOn, last.day))),
+      olderBefore: older ? last.day : null,
+    };
   }
 
   async getEntry(gardenId: string, id: string): Promise<JournalEntryDto | null> {
@@ -139,8 +165,6 @@ export class JournalRepository {
       .leftJoin(users, eq(gardenJournalEntries.authorId, users.id))
       .where(where)
       .orderBy(desc(gardenJournalEntries.writtenOn), desc(gardenJournalEntries.createdAt));
-    // ponytail: every entry of a property in one list; page it (by day) if a
-    // household's journal grows past a few thousand entries.
     const photos = rows.length
       ? await this.db
           .select({
