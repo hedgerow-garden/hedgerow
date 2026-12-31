@@ -83,7 +83,7 @@
     "drizzle-kit": "^0.31.11",
     "esbuild": ">=0.25.0",
     "eslint": "^10.17.0",
-    "eslint-plugin-jsdoc": "65.8.5",
+    "eslint-plugin-jsdoc": "65.8.6",
     "eslint-plugin-playwright": "^2.12.3",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-tsdoc": "0.5.4",
