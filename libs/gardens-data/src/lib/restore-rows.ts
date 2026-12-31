@@ -96,8 +96,8 @@ const date = (iso: string | null) => (iso ? new Date(iso) : undefined);
 
 /**
  * The rows that make a backup a new property: every id new, every link inside
- * the file followed, and plantings and pairs of plants this install's catalog
- * lacks left out with what hangs on them.
+ * the file followed, and plantings, pairs, and seed packets of plants this
+ * install's catalog lacks left out with what hangs on them.
  *
  * @returns The rows, and the names of the plants left out, each once.
  * @throws `VALIDATION_ERROR` when the file links to something it does not have.
@@ -287,6 +287,12 @@ export function restoreRows(
       newId,
       bed: beds.maybe,
       planting: keptPlanting,
+    }),
+    seedPackets: (backup.seedPackets ?? []).flatMap((packet) => {
+      const plantId = plantOf(packet.plant);
+      if (!plantId) return [];
+      const { plant: _plant, ...fields } = packet;
+      return [{ gardenId, plantId, ...fields }];
     }),
   };
   return { rows, leftOut: [...leftOut].sort((a, b) => a.localeCompare(b)) };

@@ -6,3 +6,4 @@ export * from './gardens';
 export * from './plantings';
 export * from './care';
 export * from './journal';
+export * from './seeds';

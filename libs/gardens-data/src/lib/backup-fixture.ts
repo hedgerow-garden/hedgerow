@@ -6,7 +6,8 @@ export const JPEG = '/9j/4AAQ';
 /**
  * A backup with one of each part, linked by the ids a file carries, for tests:
  * kale in a bed with a harvest, a care event and a sighting; okra in a tray;
- * a journal note on the property, and one on the kale with a photo.
+ * a journal note on the property, and one on the kale with a photo; a seed
+ * packet of okra.
  */
 export function sampleBackup(): PropertyBackupDto {
   const planting = {
@@ -140,6 +141,15 @@ export function sampleBackup(): PropertyBackupDto {
         note: 'Kale up.',
         // The first bytes of a JPEG: enough for a restore to know it as one.
         photos: [JPEG],
+      },
+    ],
+    seedPackets: [
+      {
+        plant: { varietyKey: 'dataset:okra', name: 'Okra' },
+        packedForYear: 2026,
+        grams: 4.5,
+        seeds: null,
+        note: 'From the seed swap',
       },
     ],
   };

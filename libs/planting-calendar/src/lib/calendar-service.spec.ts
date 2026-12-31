@@ -182,6 +182,22 @@ describe('CalendarService', () => {
     expect(june(tomato)).toBe(false);
   });
 
+  it('leaves out planting out when asked only about starting from seed', async () => {
+    const mem = createMemory();
+    // 22 April: tomato's planting-out window is open, its indoor start is past.
+    const april = new Date(2024, 3, 22);
+    const fromSeed = await mem.service.sowableNow(mem.ownerId, mem.gardenId, april, {
+      fromSeed: true,
+    });
+    expect(fromSeed(tomato)).toBe(false);
+    const february = new Date(2024, 1, 14);
+    expect(
+      (await mem.service.sowableNow(mem.ownerId, mem.gardenId, february, { fromSeed: true }))(
+        tomato,
+      ),
+    ).toBe(true);
+  });
+
   it('keeps "can sow now" to members of the property', async () => {
     const mem = createMemory();
     await expect(

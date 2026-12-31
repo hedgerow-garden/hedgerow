@@ -31,6 +31,7 @@
       "@hedgerow/gardens-data": ["libs/gardens-data/src/index.ts"],
       "@hedgerow/care-data": ["libs/care-data/src/index.ts"],
       "@hedgerow/journal": ["libs/journal/src/index.ts"],
+      "@hedgerow/seed-packets": ["libs/seed-packets/src/index.ts"],
       "@hedgerow/journal-data": ["libs/journal-data/src/index.ts"],
       "@hedgerow/database": ["libs/database/src/index.ts"],
       "@hedgerow/database/testing": ["libs/database/src/testing.ts"],

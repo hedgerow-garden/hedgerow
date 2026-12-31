@@ -22,7 +22,8 @@ any export.
    the property: its settings and place, seasons, areas, trays, beds, other
    shapes, plantings (notes and photos included), harvests, care and scout
    events, ignored pests, soil tests, its own pests and their sightings, and
-   household companion pairs. The format is `hedgerow-property-backup`,
+   household companion pairs, and its seed packets (since
+   [ADR 0065](0065-seed-packets.md)). The format is `hedgerow-property-backup`,
    version 1, checked by `propertyBackupSchema` in shared-types.
 2. **Not in it:** members and invitations, calendar links, accounts, and
    catalog data (plants, catalog pests, catalog companions). Who recorded a
@@ -31,8 +32,8 @@ any export.
 3. **Plants by variety key.** A planting or pair names its plant by
    `varietyKey` and name, not by id, since ids differ between installs. A
    restore looks each key up in its own catalog; a planting whose plant is
-   missing is left out with its harvests and care events, a pair with
-   either plant missing is left out, and a sighting on such a planting stays
+   missing is left out with its harvests and care events, a pair or seed
+   packet with a plant missing is left out, and a sighting on such a planting stays
    with no planting, as when a planting is deleted. The restore names the
    plants it left out. Catalog pests are named by their id already.
 4. **A restore always makes a new property,** `POST /api/gardens/restore`,
