@@ -41,6 +41,8 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Bug fixes
 
 - **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.
+- **Plan:** a save cut off after the plan itself was saved, while it was removing a sowing or a bed, no longer deletes the beds and sowings that save had just added. The save shows as not saved, and the next one finishes the removal (#583).
+- **Offline:** a planting or bed added while offline and then changed before the connection came back was lost: the change took the place of the addition, and only the change was sent. Both are now sent, in order, and a second change to the same planting no longer drops the first (#586).
 - **Backups:** a property with years of photos could be backed up but not restored: past 200 MB the restore refused the file. A backup is now a `.tar` archive, `backup.json` and then each photo as its own file. It is written and restored a photo at a time, so it restores at any size, and a file cut short is refused rather than half restored. Older `.json` backups still restore. Operators: let large bodies through to `/api/gardens/restore` and wait up to an hour for its answer ([deploy guide](docs/deploy.md#https), [ADR 0067](docs/adr/0067-backup-archive.md)).
 
 ### Documentation

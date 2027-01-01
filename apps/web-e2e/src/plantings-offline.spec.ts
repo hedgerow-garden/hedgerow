@@ -141,6 +141,35 @@ test('pending patch of a remotely deleted planting fails visibly and does not re
   await expect(friend.locator('article').filter({ hasText: 'Tomato (Cherry)' })).toHaveCount(0);
 });
 
+test('a planting added offline and then edited offline reaches the server with its edit', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const owner = await newUser(browser, `plant-off-edit-${Date.now()}@example.com`);
+  await openPlantings(owner, 'Offline edit');
+  const gardenId = /\/gardens\/([^/]+)\//.exec(owner.url())?.[1];
+
+  await abortPlantingApis(owner);
+  await addFromCatalog(owner, 'Basil (Genovese)');
+  const basil = owner.locator('article').filter({ hasText: 'Basil (Genovese)' }).first();
+  await expect(basil.getByText('pending')).toBeVisible();
+  await openPlanting(basil);
+  await fillDate(basil.locator('input[name^="planted-"]'), '2026-05-01');
+  await basil.getByRole('button', { name: 'Save planting' }).click();
+  await expect(basil.getByText('pending')).toBeVisible();
+
+  await restorePlantingApis(owner);
+  await owner.reload({ waitUntil: 'domcontentloaded' });
+  await expect(owner.locator('article').filter({ hasText: 'Basil (Genovese)' })).toBeVisible();
+  await expect(owner.getByText('pending')).toHaveCount(0);
+  await expect(owner.getByText(/needs-attention/)).toHaveCount(0);
+
+  const saved = await owner.request.get(`/api/gardens/${gardenId}/plantings`, { timeout: 10_000 });
+  expect(saved.ok(), await saved.text()).toBe(true);
+  const { plantings } = (await saved.json()) as { plantings: { plantedOn: string | null }[] };
+  expect(plantings).toEqual([expect.objectContaining({ plantedOn: '2026-05-01' })]);
+});
+
 test('viewer offline reads cache; removed collaborator drops cache after reconnect', async ({
   browser,
 }) => {

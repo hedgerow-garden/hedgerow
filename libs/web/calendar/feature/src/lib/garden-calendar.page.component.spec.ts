@@ -10,7 +10,7 @@ import type {
   PropertyAreaDto,
   SeasonalWindowDto,
 } from '@hedgerow/shared-types';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FavoritesApiService, PlantsApiService } from '@hedgerow/web-catalog-data-access';
 import { PlantPicker } from '@hedgerow/web-catalog-feature-plant-picker';
 import { CalendarApiService } from '@hedgerow/web-calendar-data-access';
@@ -125,6 +125,14 @@ async function render(stubs: Stubs = {}) {
 }
 
 describe('GardenCalendarPage', () => {
+  // The fixture's season is 2026: "today" must fall in it, whatever day the
+  // tests run. Only Date is faked, so Angular's own timers still run.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 4, 10));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('lets a viewer read the calendar but not change it', async () => {
     const view = await render({ cal: calendar({ myRole: 'viewer' }) });
     expect(view.text()).toContain('Tomato');
