@@ -12,7 +12,8 @@ import { test as base, type Page } from '@playwright/test';
  *
  * ponytail: only pages started here are measured: the `page` fixture (through
  * `test` below) and the pages session.ts opens. A page a test opens itself, or
- * closes before the test ends, is not.
+ * closes before the test ends, is not. If CI reports a changed line untested
+ * that such a page runs, open that page through the fixture instead.
  */
 const DIR = process.env['E2E_WEB_COVERAGE_DIR'];
 const ORIGIN = 'http://localhost:4200/';

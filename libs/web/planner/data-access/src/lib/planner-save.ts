@@ -56,7 +56,8 @@ export function mergeWaitingTransplants(
  * evaluate → POST beds → POST direct seeds → PUT layout → DELETE removed direct seeds, then
  * removed beds (only an undo past a bed's creation removes a saved bed here).
  * Creates in a phase run together. Beds finish before plantings, and both finish before PUT.
- * On PUT failure, compensating DELETE of new direct-seed plantings, then new beds.
+ * On a failure up to and including the PUT, compensating DELETE of new direct-seed plantings,
+ * then new beds. A failed DELETE after the PUT undoes nothing.
  */
 export async function savePlannerDraft(
   draft: GardenLayoutDto,
@@ -72,6 +73,7 @@ export async function savePlannerDraft(
   const changes = layoutChanges(saved, draft);
   const postedBeds: string[] = [];
   const postedPlantings: string[] = [];
+  let result: GardenLayoutDto;
   try {
     await Promise.all(
       changes.newBeds.map(async (bed) => {
@@ -106,10 +108,7 @@ export async function savePlannerDraft(
     await Promise.all(
       changes.changedTrees.map(({ id, ...patch }) => deps.patchPlanting(id, patch)),
     );
-    const result = await deps.putLayout(layoutPutBody(draft));
-    await Promise.all(changes.removedDirectSeedIds.map((id) => deps.deletePlanting(id)));
-    await Promise.all(changes.removedBedIds.map((id) => deps.deleteBed(id)));
-    return { ...result, areas: result.areas ?? [] };
+    result = await deps.putLayout(layoutPutBody(draft));
   } catch (err) {
     await Promise.all(
       postedPlantings.map(async (id) => {
@@ -131,4 +130,10 @@ export async function savePlannerDraft(
     );
     throw err;
   }
+  // The layout is saved: a failed delete must not undo it (#583). The save
+  // fails, and the next one sends the removal again; its creates find the
+  // beds and seeds by id.
+  await Promise.all(changes.removedDirectSeedIds.map((id) => deps.deletePlanting(id)));
+  await Promise.all(changes.removedBedIds.map((id) => deps.deleteBed(id)));
+  return { ...result, areas: result.areas ?? [] };
 }

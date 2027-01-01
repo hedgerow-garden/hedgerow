@@ -8,6 +8,7 @@ import {
   plantTypeSchema,
   rootstockGrowthSchema,
   rootstockSpacingSchema,
+  seedingSchema,
   soilPhSchema,
 } from './plant';
 import { reminderItemSchema } from './reminders';
@@ -118,6 +119,8 @@ export const layoutPlantingSchema = z
     rootstockGrowth: rootstockGrowthSchema.nullable().optional(),
     /** The crop's soil pH range from the dataset, for soil test advice. */
     soilPh: soilPhSchema.nullable().optional(),
+    /** The crop's seed facts from the dataset, for the seed a bed needs. */
+    seeding: seedingSchema.nullable().optional(),
   })
   .meta({ id: 'LayoutPlanting', description: 'A planting as the plan draws it.' });
 

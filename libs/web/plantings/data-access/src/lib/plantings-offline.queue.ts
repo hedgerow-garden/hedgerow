@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import type { DBSchema } from 'idb';
 import type {
   BedCreateDto,
+  BedPatchDto,
   NamedBedDto,
   PlantingCreateDto,
   PlantingDto,
@@ -25,7 +26,7 @@ export interface QueueItem {
   kind: 'planting' | 'bed';
   gardenId: string;
   op: QueueOp;
-  body?: PlantingCreateDto | PlantingPatchDto | BedCreateDto | { name: string };
+  body?: PlantingCreateDto | PlantingPatchDto | BedCreateDto | BedPatchDto;
   preview?: PlantingPreview;
   clientMutationId: string;
   updatedAt: number;
@@ -60,14 +61,21 @@ export class PlantingsOfflineQueue {
     return `${kind}:${id}`;
   }
 
+  /** The planting's or bed's id in a queued change's key. */
+  entityId(item: QueueItem): string {
+    return entityIdOf(item);
+  }
+
+  /** Queues a change, given the planting's or bed's {@link entityKey}; see {@link queuedChange}. */
   async put(item: QueueItem) {
     const db = await this.db();
-    const existing = await db.get('pending', item.key);
-    if (existing?.op === 'create' && item.op === 'delete' && existing.kind === item.kind) {
-      await db.delete('pending', item.key);
-      return;
-    }
-    await db.put('pending', { ...item, failedMessage: undefined });
+    const change = queuedChange(
+      item,
+      await db.get('pending', item.key),
+      await db.get('pending', editKeyOf(item.key)),
+    );
+    for (const key of change.remove) await db.delete('pending', key);
+    if (change.put) await db.put('pending', change.put);
   }
 
   async markFailed(key: string, message: string) {
@@ -97,80 +105,13 @@ export class PlantingsOfflineQueue {
     }
   }
 
-  // ponytail: cognitive complexity 66 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
+  /** The server's list with this device's unsent changes laid over it, each marked pending or failed. */
   overlay(list: PlantingListDto, pending: QueueItem[]): ClientPlantingList {
     const plantings = new Map<string, ClientPlanting>(list.plantings.map((p) => [p.id, { ...p }]));
     const beds = new Map<string, ClientBed>(list.beds.map((b) => [b.id, { ...b }]));
     for (const item of pending) {
-      if (item.kind === 'planting') {
-        const id = item.key.slice('planting:'.length);
-        if (item.op === 'delete') {
-          plantings.delete(id);
-          continue;
-        }
-        if (item.op === 'create' && item.body && 'plantId' in item.body) {
-          const body = item.body as PlantingCreateDto;
-          const existing = plantings.get(id);
-          plantings.set(id, {
-            id,
-            plantId: body.plantId,
-            commonName: existing?.commonName ?? item.preview?.commonName ?? 'Pending planting',
-            species: existing?.species ?? item.preview?.species ?? '',
-            cultivar: existing?.cultivar ?? item.preview?.cultivar ?? null,
-            plantType: existing?.plantType ?? item.preview?.plantType ?? 'vegetable',
-            status: existing?.status ?? item.preview?.status ?? 'active',
-            plannedOn: body.plannedOn ?? existing?.plannedOn ?? null,
-            plantedOn: body.plantedOn ?? existing?.plantedOn ?? null,
-            harvestedOn: body.harvestedOn ?? existing?.harvestedOn ?? null,
-            bedId: body.bedId ?? existing?.bedId ?? null,
-            startMethod: body.startMethod ?? existing?.startMethod ?? 'direct_seed',
-            indoorStartedOn: body.indoorStartedOn ?? existing?.indoorStartedOn ?? null,
-            createdAt: existing?.createdAt ?? new Date(item.updatedAt).toISOString(),
-            updatedAt: new Date(item.updatedAt).toISOString(),
-            sync: item.failedMessage ? 'failed' : 'pending',
-            syncMessage: item.failedMessage,
-          });
-          continue;
-        }
-        const current = plantings.get(id);
-        // An update may carry a plantId too: a move to a retired plant's replacement.
-        if (current && item.op === 'update' && item.body && !('name' in item.body)) {
-          const patch = item.body;
-          plantings.set(id, {
-            ...current,
-            plantId: patch.plantId ?? current.plantId,
-            plannedOn: patch.plannedOn !== undefined ? patch.plannedOn : current.plannedOn,
-            plantedOn: patch.plantedOn !== undefined ? patch.plantedOn : current.plantedOn,
-            harvestedOn: patch.harvestedOn !== undefined ? patch.harvestedOn : current.harvestedOn,
-            bedId: patch.bedId !== undefined ? patch.bedId : current.bedId,
-            note: patch.note !== undefined ? patch.note : current.note,
-            photo: patch.photo !== undefined ? patch.photo : current.photo,
-            life: patch.life ?? current.life,
-            sync: item.failedMessage ? 'failed' : 'pending',
-            syncMessage: item.failedMessage,
-          });
-        }
-      } else {
-        const id = item.key.slice('bed:'.length);
-        if (item.op === 'delete') {
-          beds.delete(id);
-          for (const planting of plantings.values()) {
-            if (planting.bedId === id) planting.bedId = null;
-          }
-          continue;
-        }
-        const name = item.body && 'name' in item.body ? String(item.body.name) : 'Bed';
-        const existing = beds.get(id);
-        beds.set(id, {
-          id,
-          name,
-          createdAt: existing?.createdAt ?? new Date(item.updatedAt).toISOString(),
-          updatedAt: new Date(item.updatedAt).toISOString(),
-          sync: item.failedMessage ? 'failed' : 'pending',
-          syncMessage: item.failedMessage,
-        });
-      }
+      if (item.kind === 'planting') overlayPlanting(plantings, item);
+      else overlayBed(beds, plantings, item);
     }
     return {
       ...list,
@@ -180,4 +121,153 @@ export class PlantingsOfflineQueue {
       ),
     };
   }
+}
+
+/** The key a planting's or bed's queued edit is kept under, beside its create or delete. */
+export function editKeyOf(entityKey: string): string {
+  return `${entityKey}:edit`;
+}
+
+/**
+ * What queuing a change writes, given what is already queued for the same
+ * planting or bed. A create or delete is kept under the entity key, an edit
+ * under {@link editKeyOf} beside it. So an edit of something made offline is
+ * sent after the create rather than in its place, and in the order it was
+ * made (#586). A second edit merges into the first. A delete drops a queued
+ * edit, and a delete of something made offline drops its create: there is
+ * nothing to send.
+ *
+ * @param existing - The change queued under the entity key, if any.
+ * @param edit - The edit queued under its own key, if any.
+ * @returns The row to write, or `null`, and the keys to delete first.
+ */
+export function queuedChange(
+  item: QueueItem,
+  existing: QueueItem | undefined,
+  edit: QueueItem | undefined,
+): { put: QueueItem | null; remove: string[] } {
+  const editKey = editKeyOf(item.key);
+  if (item.op === 'update') {
+    // An edit queued by an older version sits under the entity key.
+    const legacy = existing?.op === 'update' ? existing : undefined;
+    const body = { ...legacy?.body, ...edit?.body, ...item.body } as QueueItem['body'];
+    return {
+      put: { ...item, key: editKey, body, failedMessage: undefined },
+      remove: legacy ? [item.key] : [],
+    };
+  }
+  if (item.op === 'delete' && existing?.op === 'create' && existing.kind === item.kind) {
+    return { put: null, remove: [item.key, editKey] };
+  }
+  return {
+    put: { ...item, failedMessage: undefined },
+    remove: item.op === 'delete' ? [editKey] : [],
+  };
+}
+
+/** The id in a key: `kind:id`, or `kind:id:edit` for an edit. */
+function entityIdOf(item: QueueItem): string {
+  return item.key.split(':')[1] ?? '';
+}
+
+/** How a queued change shows: pending, or failed with the server's message. */
+function syncOf(item: QueueItem): Pick<ClientPlanting, 'sync' | 'syncMessage'> {
+  return { sync: item.failedMessage ? 'failed' : 'pending', syncMessage: item.failedMessage };
+}
+
+/** A queued planting change applied to the list. */
+function overlayPlanting(plantings: Map<string, ClientPlanting>, item: QueueItem) {
+  const id = entityIdOf(item);
+  if (item.op === 'delete') {
+    plantings.delete(id);
+    return;
+  }
+  if (item.op === 'create' && item.body && 'plantId' in item.body) {
+    plantings.set(id, createdPlanting(id, item, item.body as PlantingCreateDto, plantings.get(id)));
+    return;
+  }
+  const current = plantings.get(id);
+  // An update may carry a plantId too: a move to a retired plant's replacement.
+  if (current && item.op === 'update' && item.body && !('name' in item.body)) {
+    plantings.set(id, patchedPlanting(current, item.body, item));
+  }
+}
+
+/** A planting made on this device, filled from what the list or its preview knows. */
+function createdPlanting(
+  id: string,
+  item: QueueItem,
+  body: PlantingCreateDto,
+  existing: ClientPlanting | undefined,
+): ClientPlanting {
+  const preview = item.preview;
+  return {
+    id,
+    plantId: body.plantId,
+    commonName: existing?.commonName ?? preview?.commonName ?? 'Pending planting',
+    species: existing?.species ?? preview?.species ?? '',
+    cultivar: existing?.cultivar ?? preview?.cultivar ?? null,
+    plantType: existing?.plantType ?? preview?.plantType ?? 'vegetable',
+    status: existing?.status ?? preview?.status ?? 'active',
+    plannedOn: body.plannedOn ?? existing?.plannedOn ?? null,
+    plantedOn: body.plantedOn ?? existing?.plantedOn ?? null,
+    harvestedOn: body.harvestedOn ?? existing?.harvestedOn ?? null,
+    bedId: body.bedId ?? existing?.bedId ?? null,
+    startMethod: body.startMethod ?? existing?.startMethod ?? 'direct_seed',
+    indoorStartedOn: body.indoorStartedOn ?? existing?.indoorStartedOn ?? null,
+    createdAt: existing?.createdAt ?? new Date(item.updatedAt).toISOString(),
+    updatedAt: new Date(item.updatedAt).toISOString(),
+    ...syncOf(item),
+  };
+}
+
+/** Fields a patch may clear with `null`; leaving one out keeps the current value. */
+const NULLABLE_PATCH_FIELDS = [
+  'plannedOn',
+  'plantedOn',
+  'harvestedOn',
+  'bedId',
+  'note',
+  'photo',
+] as const satisfies readonly (keyof PlantingPatchDto & keyof ClientPlanting)[];
+
+/** A planting with a queued patch applied. */
+function patchedPlanting(
+  current: ClientPlanting,
+  patch: PlantingPatchDto,
+  item: QueueItem,
+): ClientPlanting {
+  const next: ClientPlanting = {
+    ...current,
+    plantId: patch.plantId ?? current.plantId,
+    life: patch.life ?? current.life,
+    ...syncOf(item),
+  };
+  for (const field of NULLABLE_PATCH_FIELDS) {
+    if (patch[field] !== undefined) Object.assign(next, { [field]: patch[field] });
+  }
+  return next;
+}
+
+/** A queued bed change applied: a deleted bed takes its plantings out of it. */
+function overlayBed(
+  beds: Map<string, ClientBed>,
+  plantings: Map<string, ClientPlanting>,
+  item: QueueItem,
+) {
+  const id = entityIdOf(item);
+  if (item.op === 'delete') {
+    beds.delete(id);
+    for (const planting of plantings.values()) {
+      if (planting.bedId === id) planting.bedId = null;
+    }
+    return;
+  }
+  beds.set(id, {
+    id,
+    name: item.body && 'name' in item.body ? String(item.body.name) : 'Bed',
+    createdAt: beds.get(id)?.createdAt ?? new Date(item.updatedAt).toISOString(),
+    updatedAt: new Date(item.updatedAt).toISOString(),
+    ...syncOf(item),
+  });
 }

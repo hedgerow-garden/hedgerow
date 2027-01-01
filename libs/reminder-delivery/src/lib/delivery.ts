@@ -17,6 +17,8 @@ export interface Recipient {
   /** The member's IANA time zone; null for the server's (ADR 0061). */
   timeZone?: string | null;
   push: PushSubscriptionRecord[];
+  /** The last day (`YYYY-MM-DD`) each channel was sent, so a member already sent today is skipped. */
+  lastSent?: Partial<Record<Channel, string>>;
 }
 
 export type Channel = 'push' | 'email';
@@ -86,8 +88,11 @@ export class ReminderDelivery {
   /** One member's push and email for the day: whether each was delivered. */
   private async deliver(recipient: Recipient, day: string) {
     const none = { push: false, email: false };
-    const push = recipient.push.length > 0 ? this.senders.push : undefined;
-    const email = recipient.emailDigest ? this.senders.email : undefined;
+    // A channel already sent today needs no Today built for it; `claim` still
+    // stops a second send when two runs race.
+    const owed = (channel: Channel) => recipient.lastSent?.[channel] !== day;
+    const push = recipient.push.length > 0 && owed('push') ? this.senders.push : undefined;
+    const email = recipient.emailDigest && owed('email') ? this.senders.email : undefined;
     if (!push && !email) return none;
     let today: TodayDto;
     try {

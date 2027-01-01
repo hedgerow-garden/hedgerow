@@ -56,10 +56,19 @@ export const journalSchema = z
     entries: z.array(journalEntrySchema),
     /** Pest sightings are journal entries too, kept in their own records (ADR 0051). */
     sightings: z.array(pestSightingSchema),
+    /**
+     * Ask again with `?before=` this day for the page older than this one;
+     * `null` when this page reaches the first entry.
+     */
+    olderBefore: isoDate.nullable(),
   })
-  .meta({ id: 'Journal', description: "A property's journal, newest first." });
+  .meta({ id: 'Journal', description: "A page of a property's journal, newest first." });
 
-/** A property's journal: its notes and pest sightings, each newest first. */
+/**
+ * A page of a property's journal: its notes and pest sightings, each newest
+ * first, in whole days, at least {@link JOURNAL_PAGE_ENTRIES} notes unless it
+ * reaches the first.
+ */
 export interface JournalDto extends z.infer<typeof journalSchema> {}
 
 /** Schema for {@link JournalEntryCreateDto}. */
@@ -97,7 +106,12 @@ export interface JournalEntryPatchDto extends z.input<typeof journalEntryPatchSc
 export const journalQuerySchema = z.object({
   bedId: z.uuid({ error: 'Bed not found' }).optional(),
   plantingId: z.uuid({ error: 'Planting not found' }).optional(),
+  /** Only what was written before this day: the next page, from `olderBefore`. */
+  before: isoDate.optional(),
 });
+
+/** Notes on one page of the journal at least; a page ends at the end of a day. */
+export const JOURNAL_PAGE_ENTRIES = 200;
 
 /** The journal's filters, as parsed. */
 export type JournalQuery = z.infer<typeof journalQuerySchema>;

@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import type { PlantDataProvider, ProviderCompanion, ProviderPest } from '@hedgerow/plant-provider';
+import type {
+  PlantDataProvider,
+  ProviderCompanion,
+  ProviderPest,
+  ProviderPlant,
+} from '@hedgerow/plant-provider';
 import type {
   PipelineMergeDecisionDto,
   PipelineRunSourceDto,
@@ -44,6 +49,7 @@ export type PublishedPlant = Pick<
       | 'rootstockGrowth'
       | 'sowingTemperature'
       | 'soilPh'
+      | 'seeding'
       | 'cropCoefficients'
       | 'family'
       | 'cropId'
@@ -145,153 +151,11 @@ export class CatalogPipelineService {
     return this.executeRun(run.id);
   }
 
-  // ponytail: cognitive complexity 22 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async executeRun(runId: string): Promise<PipelineRunSummaryDto> {
     const existing = await this.runs.getById(runId);
     if (!existing) throw PIPELINE_ERRORS.runNotFound();
-
     try {
-      if (this.sources.length === 0) {
-        await this.runs.markTerminal(runId, { status: 'failed', errorMessage: 'No plant sources' });
-        return (await this.runs.getById(runId)) ?? existing;
-      }
-
-      const sourceRows: PipelineRunSourceDto[] = [];
-      const batches: Array<{
-        sourceId: string;
-        plants: import('@hedgerow/plant-provider').ProviderPlant[];
-        skipped: number;
-      }> = [];
-      const companions: ProviderCompanion[] = [];
-      const pests: ProviderPest[] = [];
-
-      for (const provider of this.sources) {
-        const sourceId = provider.id;
-        try {
-          const { plants, skipped } = await fetchAllFromProvider(provider);
-          companions.push(...((await provider.companions?.()) ?? []));
-          pests.push(...((await provider.pests?.()) ?? []));
-          sourceRows.push({
-            sourceId,
-            status: 'succeeded',
-            recordsAccepted: plants.length,
-            recordsRejected: 0,
-            errorMessage: null,
-          });
-          batches.push({ sourceId, plants, skipped });
-        } catch (err) {
-          sourceRows.push({
-            sourceId,
-            status: 'failed',
-            recordsAccepted: 0,
-            recordsRejected: 0,
-            errorMessage: sanitizeErrorMessage(err),
-          });
-        }
-      }
-
-      const succeeded = sourceRows.filter((row) => row.status === 'succeeded');
-      const failed = sourceRows.filter((row) => row.status === 'failed');
-      if (succeeded.length === 0) {
-        await this.runs.markTerminal(runId, {
-          status: 'failed',
-          errorMessage:
-            failed
-              .map((row) => row.errorMessage)
-              .filter(Boolean)
-              .join('. ') || 'All sources failed',
-        });
-        return (await this.runs.getById(runId)) ?? existing;
-      }
-
-      const merge = mergeCatalogRecords(
-        batches,
-        this.sources.map((source) => source.id),
-      );
-      const snapshots = await this.catalog.listSnapshots();
-      const links = await this.catalog.listSourceLinks();
-      const linksByPlant = new Map<string, string[]>();
-      for (const link of links) {
-        const ids = linksByPlant.get(link.plantId) ?? [];
-        ids.push(link.sourceId);
-        linksByPlant.set(link.plantId, ids);
-      }
-      const previous = snapshots.map((snap) => ({
-        varietyKey: snap.varietyKey,
-        sourceIds: linksByPlant.get(snap.id) ?? [],
-        status: snap.status,
-      }));
-      const mergedKeys = new Set(merge.merged.map((plant) => plant.varietyKey));
-      const confirming = new Set(
-        sourceRows
-          .filter((row) => row.status === 'succeeded' && row.recordsAccepted > 0)
-          .map((row) => row.sourceId),
-      );
-      const deprecateKeys = varietiesToDeprecate(previous, mergedKeys, confirming);
-      // A plant the source still retires stays deprecated: it is not reactivated.
-      const offeredKeys = new Set(
-        merge.merged.filter((plant) => !plant.retirement).map((plant) => plant.varietyKey),
-      );
-      const reactivated = previous.filter(
-        (plant) => plant.status === 'deprecated' && offeredKeys.has(plant.varietyKey),
-      ).length;
-
-      for (const row of sourceRows) {
-        if (row.status !== 'succeeded') continue;
-        const batch = batches.find((b) => b.sourceId === row.sourceId);
-        if (!batch) continue;
-        const invalid = batch.plants.filter(
-          (p) => !p.commonName?.trim() || !p.species?.trim(),
-        ).length;
-        // Unreadable records the source left out count as rejected too.
-        row.recordsRejected = invalid + batch.skipped;
-        row.recordsAccepted = batch.plants.length - invalid;
-      }
-
-      const overall: Exclude<PipelineRunStatus, 'running'> =
-        failed.length === 0 ? 'succeeded' : 'incomplete';
-      const errorMessage =
-        failed.length > 0
-          ? failed.map((row) => `${row.sourceId}: ${row.errorMessage ?? 'failed'}`).join('. ')
-          : null;
-
-      const plants = merge.merged.map(toUpsert);
-      const recordsRejected = merge.rejected + batches.reduce((n, b) => n + b.skipped, 0);
-      const catalogHash = overall === 'succeeded' ? hashCatalog(plants, companions, pests) : null;
-      // The catalog matches the last successful run and nothing needs
-      // deprecating or reactivating: record the run, write no plants.
-      const unchanged =
-        catalogHash !== null &&
-        deprecateKeys.length === 0 &&
-        reactivated === 0 &&
-        catalogHash === (await this.runs.latestPublishedHash());
-
-      await this.runs.publish({
-        runId,
-        status: overall,
-        errorMessage: unchanged
-          ? [errorMessage, 'Catalog unchanged since the last run; nothing written']
-              .filter(Boolean)
-              .join('. ')
-          : errorMessage,
-        plants: unchanged ? [] : plants,
-        deprecateKeys,
-        companions: unchanged ? [] : companions,
-        pests: unchanged ? [] : pests,
-        plantsReactivated: reactivated,
-        recordsRejected,
-        sources: sourceRows,
-        merges: unchanged
-          ? []
-          : merge.merged.map((plant) => ({
-              varietyKey: plant.varietyKey,
-              contributingSources: plant.contributingSources,
-              fieldWinners: plant.fieldWinners,
-            })),
-        catalogHash,
-      });
-
+      await this.runSources(runId);
       return (await this.runs.getById(runId)) ?? existing;
     } catch (err) {
       await this.runs.markTerminal(runId, {
@@ -301,11 +165,171 @@ export class CatalogPipelineService {
       throw err;
     }
   }
+
+  /** Fetches every source, merges them, and publishes the run, or marks it failed. */
+  private async runSources(runId: string) {
+    if (this.sources.length === 0) {
+      await this.runs.markTerminal(runId, { status: 'failed', errorMessage: 'No plant sources' });
+      return;
+    }
+    const { sourceRows, batches, companions, pests } = await this.fetchSources();
+    const failed = sourceRows.filter((row) => row.status === 'failed');
+    if (failed.length === sourceRows.length) {
+      await this.runs.markTerminal(runId, {
+        status: 'failed',
+        errorMessage:
+          failed
+            .map((row) => row.errorMessage)
+            .filter(Boolean)
+            .join('. ') || 'All sources failed',
+      });
+      return;
+    }
+
+    const merge = mergeCatalogRecords(
+      batches,
+      this.sources.map((source) => source.id),
+    );
+    const { deprecateKeys, reactivated } = await this.statusChanges(merge.merged, sourceRows);
+    countRecords(sourceRows, batches);
+
+    const overall: Exclude<PipelineRunStatus, 'running'> =
+      failed.length === 0 ? 'succeeded' : 'incomplete';
+    const errorMessage =
+      failed.length > 0
+        ? failed.map((row) => `${row.sourceId}: ${row.errorMessage ?? 'failed'}`).join('. ')
+        : null;
+
+    const plants = merge.merged.map(toUpsert);
+    const recordsRejected = merge.rejected + batches.reduce((n, b) => n + b.skipped, 0);
+    const catalogHash = overall === 'succeeded' ? hashCatalog(plants, companions, pests) : null;
+    // The catalog matches the last successful run and nothing needs
+    // deprecating or reactivating: record the run, write no plants.
+    const unchanged =
+      catalogHash !== null &&
+      deprecateKeys.length === 0 &&
+      reactivated === 0 &&
+      catalogHash === (await this.runs.latestPublishedHash());
+
+    await this.runs.publish({
+      runId,
+      status: overall,
+      errorMessage: unchanged
+        ? [errorMessage, 'Catalog unchanged since the last run; nothing written']
+            .filter(Boolean)
+            .join('. ')
+        : errorMessage,
+      plants: unchanged ? [] : plants,
+      deprecateKeys,
+      companions: unchanged ? [] : companions,
+      pests: unchanged ? [] : pests,
+      plantsReactivated: reactivated,
+      recordsRejected,
+      sources: sourceRows,
+      merges: unchanged
+        ? []
+        : merge.merged.map((plant) => ({
+            varietyKey: plant.varietyKey,
+            contributingSources: plant.contributingSources,
+            fieldWinners: plant.fieldWinners,
+          })),
+      catalogHash,
+    });
+  }
+
+  /** Every source's plants, pairs, and pests; a source that fails is recorded, not thrown. */
+  private async fetchSources() {
+    const sourceRows: PipelineRunSourceDto[] = [];
+    const batches: SourceBatch[] = [];
+    const companions: ProviderCompanion[] = [];
+    const pests: ProviderPest[] = [];
+    for (const provider of this.sources) {
+      const sourceId = provider.id;
+      try {
+        const { plants, skipped } = await fetchAllFromProvider(provider);
+        companions.push(...((await provider.companions?.()) ?? []));
+        pests.push(...((await provider.pests?.()) ?? []));
+        sourceRows.push({
+          sourceId,
+          status: 'succeeded',
+          recordsAccepted: plants.length,
+          recordsRejected: 0,
+          errorMessage: null,
+        });
+        batches.push({ sourceId, plants, skipped });
+      } catch (err) {
+        sourceRows.push({
+          sourceId,
+          status: 'failed',
+          recordsAccepted: 0,
+          recordsRejected: 0,
+          errorMessage: sanitizeErrorMessage(err),
+        });
+      }
+    }
+    return { sourceRows, batches, companions, pests };
+  }
+
+  /**
+   * Plants to deprecate (gone from every source that confirmed it) and how
+   * many deprecated plants come back. A plant the source still retires stays
+   * deprecated: it is not reactivated.
+   */
+  private async statusChanges(merged: MergedPlant[], sourceRows: PipelineRunSourceDto[]) {
+    const snapshots = await this.catalog.listSnapshots();
+    const linksByPlant = new Map<string, string[]>();
+    for (const link of await this.catalog.listSourceLinks()) {
+      const ids = linksByPlant.get(link.plantId) ?? [];
+      ids.push(link.sourceId);
+      linksByPlant.set(link.plantId, ids);
+    }
+    const previous = snapshots.map((snap) => ({
+      varietyKey: snap.varietyKey,
+      sourceIds: linksByPlant.get(snap.id) ?? [],
+      status: snap.status,
+    }));
+    const confirming = new Set(
+      sourceRows
+        .filter((row) => row.status === 'succeeded' && row.recordsAccepted > 0)
+        .map((row) => row.sourceId),
+    );
+    const deprecateKeys = varietiesToDeprecate(
+      previous,
+      new Set(merged.map((plant) => plant.varietyKey)),
+      confirming,
+    );
+    const offeredKeys = new Set(
+      merged.filter((plant) => !plant.retirement).map((plant) => plant.varietyKey),
+    );
+    const reactivated = previous.filter(
+      (plant) => plant.status === 'deprecated' && offeredKeys.has(plant.varietyKey),
+    ).length;
+    return { deprecateKeys, reactivated };
+  }
 }
 
-/** A stable SHA-256 of the plants a run would publish, independent of source order. */
+/** One source's fetched plants, and how many unreadable records it left out. */
+interface SourceBatch {
+  sourceId: string;
+  plants: ProviderPlant[];
+  skipped: number;
+}
+
+/** Accepted and rejected counts on each succeeded source, now its records are read. */
+function countRecords(sourceRows: PipelineRunSourceDto[], batches: SourceBatch[]) {
+  for (const row of sourceRows) {
+    const batch = batches.find((b) => b.sourceId === row.sourceId);
+    if (row.status !== 'succeeded' || !batch) continue;
+    const invalid = batch.plants.filter((p) => !p.commonName?.trim() || !p.species?.trim()).length;
+    // Unreadable records the source left out count as rejected too.
+    row.recordsRejected = invalid + batch.skipped;
+    row.recordsAccepted = batch.plants.length - invalid;
+  }
+}
+
 /**
- * Plants, companion pairs, and pests: a release that changes only pairs or
+ * A stable SHA-256 of what a run would publish, independent of source order:
+ * plants, companion pairs, and pests: a release that changes only pairs or
  * pests is still a change. Each part joins the hash only when present, so a
  * catalog without it hashes as before.
  */
@@ -346,6 +370,7 @@ function toUpsert(plant: MergedPlant): PublishedPlant {
     rootstockGrowth: plant.rootstockGrowth,
     sowingTemperature: plant.sowingTemperature,
     soilPh: plant.soilPh,
+    seeding: plant.seeding,
     cropCoefficients: plant.cropCoefficients,
     family: plant.family,
     cropId: plant.cropId,

@@ -112,11 +112,15 @@ export class CalendarService {
    * A check for "can sow now" at a property the member belongs to: whether a
    * crop's indoor start, sowing, planting, or fall sowing window there is
    * open in the week from `asOf` (the member's local date).
+   *
+   * @param options - `fromSeed` leaves out planting out, which starts from a
+   *   seedling, not a packet.
    */
   async sowableNow(
     userId: string,
     gardenId: string,
     asOf: Date,
+    options: { fromSeed?: boolean } = {},
   ): Promise<(row: GuidanceRow) => boolean> {
     const membership = await this.memberships.get(gardenId, userId);
     if (!membership) throw CALENDAR_ERRORS.gardenNotFound();
@@ -136,7 +140,8 @@ export class CalendarService {
         year,
         warmClimate(row, monthlyMeanC),
       );
-      return overlapsThisWeek([w.indoorStart, w.outdoorSow, w.transplant, w.fallSow], asOf);
+      const transplant = options.fromSeed ? null : w.transplant;
+      return overlapsThisWeek([w.indoorStart, w.outdoorSow, transplant, w.fallSow], asOf);
     };
   }
 

@@ -8,6 +8,7 @@ import {
   type RootstockCropCoefficientsDto,
   type RootstockGrowthDto,
   type RootstockSpacingDto,
+  type SeedingDto,
 } from '@hedgerow/shared-types';
 import { z } from 'zod';
 import { verifyCatalogAttestation } from './catalog-attestation';
@@ -111,68 +112,67 @@ export interface Catalog {
  *   pinned nor attested, its attestation doesn't verify, or it doesn't match
  *   the schema.
  */
-// ponytail: cognitive complexity 17 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export async function readCatalog(
   file: string,
   pinned: readonly string[] = [BUNDLED_CATALOG.sha256],
 ): Promise<Catalog> {
   const json = await readFile(file);
   const sha256 = createHash('sha256').update(json).digest('hex');
-  if (!pinned.includes(sha256)) {
-    const bundle = await readFile(`${file}.sigstore.json`, 'utf8').catch(() => {
-      throw new Error(
-        `Catalog file is not the bundled release and has no attestation (${file}.sigstore.json)`,
-      );
-    });
-    try {
-      verifyCatalogAttestation(JSON.parse(bundle), sha256);
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : 'verification failed';
-      throw new Error(`Catalog attestation does not verify: ${reason}`);
-    }
-  }
+  if (!pinned.includes(sha256)) await assertAttested(file, sha256);
 
   const parsed = catalogSchema.safeParse(JSON.parse(json.toString('utf8')));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     throw new Error(`Catalog file is not valid: ${issue?.path.join('.')} ${issue?.message}`);
   }
-  // Each crop is checked on its own: a crop using a value from a newer minor
-  // release is skipped and counted, and the rest still import.
+  // Each crop, pair, and pest is checked on its own: one using a value from a
+  // newer minor release is left out (crops are counted), and the rest import.
   // "Cabbage family (cabbage, kale, broccoli)" is named "Cabbage family".
   const families = new Map(
     (parsed.data.families ?? []).map((f) => [f.id, withoutParenthetical(f.commonName) || f.name]),
   );
-  const plants: ProviderPlant[] = [];
-  let skipped = 0;
-  for (const raw of parsed.data.crops) {
-    const crop = cropSchema.safeParse(raw);
-    if (crop.success) {
-      plants.push(...cropPlants(crop.data, families.get(crop.data.family ?? '') ?? null));
-    } else skipped += 1;
-  }
-  const companions: ProviderCompanion[] = [];
-  for (const raw of parsed.data.companions ?? []) {
+  const crops = parsed.data.crops.map((raw) => cropSchema.safeParse(raw));
+  const plants = crops.flatMap((crop) =>
+    crop.success ? cropPlants(crop.data, families.get(crop.data.family ?? '') ?? null) : [],
+  );
+  const companions = (parsed.data.companions ?? []).flatMap((raw) => {
     const pair = companionSchema.safeParse(raw);
-    if (!pair.success) continue;
-    const { crops, kind, benefits, evidence, reason, reference, shownIn } = pair.data;
-    companions.push({
-      crops,
-      kind,
-      benefits,
-      evidence,
-      reason,
-      reference: reference ?? null,
-      shownIn: shownIn.map((place) => ({ where: place.where, zones: place.zones ?? null })),
-    });
-  }
-  const pests: ProviderPest[] = [];
-  for (const raw of parsed.data.pests ?? []) {
+    return pair.success ? [toCompanion(pair.data)] : [];
+  });
+  const pests = (parsed.data.pests ?? []).flatMap((raw) => {
     const pest = pestSchema.safeParse(raw);
-    if (pest.success) pests.push(toPest(pest.data));
+    return pest.success ? [toPest(pest.data)] : [];
+  });
+  return { plants, skipped: crops.filter((c) => !c.success).length, companions, pests };
+}
+
+/** Refuses a catalog file whose provenance attestation is missing or does not verify. */
+async function assertAttested(file: string, sha256: string) {
+  const bundle = await readFile(`${file}.sigstore.json`, 'utf8').catch(() => {
+    throw new Error(
+      `Catalog file is not the bundled release and has no attestation (${file}.sigstore.json)`,
+    );
+  });
+  try {
+    verifyCatalogAttestation(JSON.parse(bundle), sha256);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : 'verification failed';
+    throw new Error(`Catalog attestation does not verify: ${reason}`);
   }
-  return { plants, skipped, companions, pests };
+}
+
+/** A companion pair as the provider gives it. */
+function toCompanion(pair: z.infer<typeof companionSchema>): ProviderCompanion {
+  const { crops, kind, benefits, evidence, reason, reference, shownIn } = pair;
+  return {
+    crops,
+    kind,
+    benefits,
+    evidence,
+    reason,
+    reference: reference ?? null,
+    shownIn: shownIn.map((place) => ({ where: place.where, zones: place.zones ?? null })),
+  };
 }
 
 // Only the fields the app uses. Unknown fields are ignored, so a newer minor
@@ -246,6 +246,10 @@ const cropSchema = z.object({
   temperatureC: z.object({ min: z.number(), max: z.number() }).optional(),
   minSoilTemperatureC: z.number().optional(),
   soilPh: z.object({ min: z.number(), max: z.number() }).optional(),
+  // Seed facts since dataset v0.9.0 (hedgerow-data #53, #98).
+  seedsPerGram: z.object({ min: z.number().positive(), max: z.number().positive() }).optional(),
+  minGerminationPercent: z.number().int().min(1).max(100).optional(),
+  seedViabilityYears: z.number().int().positive().optional(),
   cropCoefficients: z
     .object({
       initial: z.number(),
@@ -405,7 +409,7 @@ const SUN: Record<Crop['sun'], string> = { full: 'Full sun', part: 'Part shade',
 const WATER: Record<Crop['water'], string> = { low: 'Low', moderate: 'Moderate', high: 'High' };
 // ponytail: care intervals from the water and feeding classes alone. Rain is
 // handled by care reminders; per-crop intervals belong in the dataset if these
-// prove too coarse.
+// prove too coarse (hedgerow-data#191).
 const WATER_INTERVAL_DAYS: Record<Crop['water'], number> = { low: 14, moderate: 7, high: 3 };
 const FEED_INTERVAL_DAYS: Record<NonNullable<Crop['feeding']>, number> = {
   light: 42,
@@ -446,6 +450,7 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
           }
         : null,
     soilPh: crop.soilPh ? { min: crop.soilPh.min, max: crop.soilPh.max } : null,
+    seeding: seedingOf(crop),
     cropCoefficients: crop.cropCoefficients
       ? {
           initial: crop.cropCoefficients.initial,
@@ -479,6 +484,19 @@ function cropPlants(crop: Crop, family: string | null): ProviderPlant[] {
       retirement: retiredAs(v) ?? base.retirement,
     })),
   ];
+}
+
+/** The crop's seed facts; null when the dataset gives none. */
+function seedingOf(crop: Crop): SeedingDto | null {
+  const { seedsPerGram, minGerminationPercent, seedViabilityYears } = crop;
+  if (!seedsPerGram && minGerminationPercent === undefined && seedViabilityYears === undefined) {
+    return null;
+  }
+  return {
+    seedsPerGram: seedsPerGram ? { min: seedsPerGram.min, max: seedsPerGram.max } : null,
+    minGerminationPercent: minGerminationPercent ?? null,
+    viabilityYears: seedViabilityYears ?? null,
+  };
 }
 
 /** A retired record's reason and replacement, by variety key; null if it is offered. */

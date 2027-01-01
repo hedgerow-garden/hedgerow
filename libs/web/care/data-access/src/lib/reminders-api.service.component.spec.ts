@@ -129,8 +129,8 @@ describe('RemindersApiService', () => {
     const done = t.api.recentlyDone('g1');
     const req = t.backend.expectOne((r) => r.url === '/api/gardens/g1/reminders/done');
     expect(req.request.params.get('asOf')).toBe(TODAY);
-    req.flush({ items: [] });
-    expect(await done).toEqual({ items: [] });
+    req.flush({ items: [], hasMore: false });
+    expect(await done).toEqual({ items: [], hasMore: false });
   });
 
   it('chooses who looks after a bed, then reloads the list (#306)', async () => {

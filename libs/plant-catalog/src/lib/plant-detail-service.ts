@@ -6,7 +6,7 @@ import type {
   PlantStatus,
   PlantType,
 } from '@hedgerow/shared-types';
-import { rootstockSpacing } from '@hedgerow/shared-types';
+import { rootstockSpacing, seedingFromColumns } from '@hedgerow/shared-types';
 import { pestsForPlaces, type MemberPlace } from './pest-guidance';
 import type { CatalogPestReader, CompanionPairReader, FavoriteChecker, PlantReader } from './ports';
 import { rankCompanions } from './rank-companions';
@@ -73,6 +73,7 @@ export class PlantDetailService {
         row.soilPhMin != null && row.soilPhMax != null
           ? { min: row.soilPhMin, max: row.soilPhMax }
           : null,
+      seeding: seedingFromColumns(row),
       cropCoefficients: cropCoefficientsFromRow(row),
       rootstockSpacingInches: rootstockSpacing(row),
       rootstockCropCoefficients: row.rootstockCropCoefficients ?? null,

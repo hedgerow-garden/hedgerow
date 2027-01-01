@@ -122,7 +122,7 @@ describe('GardenDetailPage (Settings)', () => {
     expect(links.map((a) => [a.textContent.trim(), a.getAttribute('href')])).toEqual([
       ['Download plantings', '/api/gardens/g1/export/plantings.csv'],
       ['Download harvests', '/api/gardens/g1/export/harvests.csv'],
-      ['Download backup', '/api/gardens/g1/export/backup.json'],
+      ['Download backup', '/api/gardens/g1/export/backup.tar'],
     ]);
   });
 

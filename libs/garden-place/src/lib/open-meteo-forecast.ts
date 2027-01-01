@@ -18,6 +18,8 @@ export interface ForecastBody {
 
 /** Cached for this long, so the reminders page, Today, and the daily send share one request. */
 const CACHE_MS = 60 * 60 * 1000;
+/** At most this many forecasts kept; the oldest goes first. A property and day is one. */
+const CACHE_ENTRIES = 500;
 
 /**
  * One Open-Meteo request per property and day: evapotranspiration, rain, and
@@ -25,8 +27,7 @@ const CACHE_MS = 60 * 60 * 1000;
  * and the frost and heat alerts both read it.
  */
 export class OpenMeteoForecast {
-  // ponytail: an unbounded in-memory map, one entry per property and day;
-  // fine for a household install. Bound it (LRU) if one API serves many.
+  // A Map keeps insertion order, so its first key is the oldest forecast.
   private readonly cache = new Map<string, { at: number; value: Promise<ForecastBody | null> }>();
 
   constructor(
@@ -46,7 +47,12 @@ export class OpenMeteoForecast {
     if (hit && this.now() - hit.at < CACHE_MS) return hit.value;
     // The promise is cached, so the outlooks asking at once share one request.
     const value = this.fetch(latitude, longitude, asOf);
+    this.cache.delete(key);
     this.cache.set(key, { at: this.now(), value });
+    for (const oldest of this.cache.keys()) {
+      if (this.cache.size <= CACHE_ENTRIES) break;
+      this.cache.delete(oldest);
+    }
     void value.then((body) => {
       if (!body && this.cache.get(key)?.value === value) this.cache.delete(key);
     });

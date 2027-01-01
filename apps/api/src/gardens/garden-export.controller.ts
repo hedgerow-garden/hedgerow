@@ -1,22 +1,26 @@
+import { Readable } from 'node:stream';
 import {
-  Body,
   Controller,
   Get,
   HttpCode,
   Inject,
   Param,
   Post,
+  Req,
   Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
-import type { Response } from 'express';
-import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
+import { ApiBody, ApiConsumes, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import type { AuthUser } from '@hedgerow/auth';
 import { PropertyBackupService } from '@hedgerow/gardens';
 import {
   GardenMembershipRepository,
   GardenRepository,
   PropertyBackupRepository,
+  openBackupArchive,
+  writeBackupArchive,
   type BackupPhotos,
 } from '@hedgerow/gardens-data';
 import { PlantingRepository } from '@hedgerow/plantings-data';
@@ -26,7 +30,7 @@ import {
   domainError,
   type PlantingExportFile,
 } from '@hedgerow/seasonal-plantings';
-import { propertyBackupSchema, restoreResultSchema } from '@hedgerow/shared-types';
+import { restoreResultSchema } from '@hedgerow/shared-types';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
 import { GardenMembershipGuard } from './garden-membership.guard';
@@ -41,7 +45,7 @@ const FILES = new Map<string, PlantingExportFile>([
 /** Headers for a download of a household's records. */
 function download(res: Response, type: string, filename: string): void {
   res.set({
-    'Content-Type': `${type}; charset=utf-8`,
+    'Content-Type': type,
     'Content-Disposition': `attachment; filename="${filename}"`,
     // A household's records: no shared or browser cache keeps a copy.
     'Cache-Control': 'no-store',
@@ -76,18 +80,24 @@ export class GardenExportController {
   }
 
   // Declared before `:file`, which would otherwise take this name.
-  @Get('backup.json')
-  // Documented, not parsed on the way out: a backup is the property as it is,
-  // even past the sizes a restore accepts.
-  @ApiOkResponse({ description: 'The backup file.', standardSchema: propertyBackupSchema })
+  @Get('backup.tar')
+  @ApiProduces('application/x-tar')
+  @ApiOkResponse({
+    description:
+      'The backup archive (tar): `backup.json`, a `PropertyBackup`, then each photo it names.',
+    content: { 'application/x-tar': { schema: { type: 'string', format: 'binary' } } },
+  })
   async backup(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Res({ passthrough: true }) res: Response,
-  ) {
-    const { filename, body } = await this.backups.backup(user.id, id);
-    download(res, 'application/json', filename);
-    return body;
+  ): Promise<StreamableFile> {
+    const { filename, body, photos } = await this.backups.backup(user.id, id);
+    download(res, 'application/x-tar', filename);
+    // Streamed a photo at a time: a property with years of photos is never
+    // held in memory. A failure partway cuts the download short, and a
+    // restore refuses a cut-off archive.
+    return new StreamableFile(Readable.from(writeBackupArchive(JSON.stringify(body), photos)));
   }
 
   @Get(':file')
@@ -105,7 +115,7 @@ export class GardenExportController {
     const file = FILES.get(name);
     if (!file) throw domainError('NOT_FOUND', 'No such export');
     const { filename, body } = await this.exports.csv(user.id, id, file, user.units);
-    download(res, 'text/csv', filename);
+    download(res, 'text/csv; charset=utf-8', filename);
     return body;
   }
 }
@@ -128,8 +138,16 @@ export class GardenRestoreController {
   @Returns(restoreResultSchema, { status: 201 })
   // The service parses the file itself, so a damaged one is answered with
   // where it is damaged, which the validation pipe's message cannot say.
-  @ApiBody({ schema: { $ref: '#/components/schemas/PropertyBackup' } })
-  restore(@CurrentUser() user: AuthUser, @Body() body: unknown) {
-    return this.backups.restore(user.id, body);
+  @ApiConsumes('application/x-tar', 'application/json')
+  @ApiBody({
+    description:
+      'A backup archive (tar) as `GET …/export/backup.tar` makes it, read as a stream; ' +
+      'or a version 1 backup file (JSON, up to 200 MB), which Hedgerow made before.',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async restore(@CurrentUser() user: AuthUser, @Req() req: Request) {
+    if (!req.is('application/x-tar')) return this.backups.restore(user.id, req.body as unknown);
+    const { property, photos } = await openBackupArchive(req as AsyncIterable<Uint8Array>);
+    return this.backups.restore(user.id, property, photos);
   }
 }

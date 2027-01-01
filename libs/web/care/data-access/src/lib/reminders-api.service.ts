@@ -35,43 +35,55 @@ export class RemindersApiService {
     return `${y}-${m}-${d}`;
   }
 
-  // ponytail: cognitive complexity 18 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async list(gardenId: string): Promise<ClientReminderList | null> {
     const userId = this.userId();
-    if (typeof navigator === 'undefined' || navigator.onLine) {
-      try {
-        await this.drain(gardenId);
-      } catch {
-        /* failed items remain marked */
-      }
-    }
-
+    await this.drainQuietly(gardenId);
     try {
       const list = await this.fetchList(gardenId);
       if (userId) await this.cache.save(userId, list);
       const pending = userId ? await this.queue.listForGarden(gardenId) : [];
       return this.queue.overlay(list, pending);
     } catch (err) {
-      if (isNotFound(err)) {
-        if (userId) {
-          await this.cache.delete(userId, gardenId);
-          await this.queue.dropGarden(gardenId);
-        }
-        return null;
-      }
-      if (userId) {
-        const cached = await this.cache.get(userId, gardenId);
-        if (cached) {
-          const pending = await this.queue.listForGarden(gardenId);
-          return this.queue.overlay(cached, pending);
-        }
-      }
-      if (isOfflineFetch(err)) {
-        throw new RemindersColdOfflineError();
-      }
-      throw err;
+      return this.listAfterFailure(userId, gardenId, err);
     }
+  }
+
+  /** Sends queued chores first when online; a refused one stays marked failed. */
+  private async drainQuietly(gardenId: string) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    try {
+      await this.drain(gardenId);
+    } catch {
+      /* failed items remain marked */
+    }
+  }
+
+  /**
+   * After a failed fetch: a property that is gone is forgotten (`null`);
+   * otherwise the kept list with queued chores, or, offline with nothing
+   * kept, {@link RemindersColdOfflineError}.
+   */
+  private async listAfterFailure(
+    userId: string | null,
+    gardenId: string,
+    err: unknown,
+  ): Promise<ClientReminderList | null> {
+    if (isNotFound(err)) {
+      await this.forget(gardenId);
+      return null;
+    }
+    const cached = userId ? await this.cache.get(userId, gardenId) : null;
+    if (cached) return this.queue.overlay(cached, await this.queue.listForGarden(gardenId));
+    if (isOfflineFetch(err)) throw new RemindersColdOfflineError();
+    throw err;
+  }
+
+  /** Drops this device's copy of a property that is gone, and its queued chores. */
+  private async forget(gardenId: string) {
+    const userId = this.userId();
+    if (!userId) return;
+    await this.cache.delete(userId, gardenId);
+    await this.queue.dropGarden(gardenId);
   }
 
   async complete(
@@ -175,11 +187,7 @@ export class RemindersApiService {
       await this.queue.delete(this.queue.itemKey(body.plantingId, body.kind, body.dueOn));
     } catch (err) {
       if (isNotFound(err)) {
-        const userId = this.userId();
-        if (userId) {
-          await this.cache.delete(userId, gardenId);
-          await this.queue.dropGarden(gardenId);
-        }
+        await this.forget(gardenId);
         return null;
       }
       this.rethrowClientError(err);
@@ -219,21 +227,15 @@ export class RemindersApiService {
     });
   }
 
-  // ponytail: cognitive complexity 19 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   private async drain(gardenId: string) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const pending = await this.queue.listForGarden(gardenId);
     for (const item of pending) {
       if (item.failedMessage) continue;
-      const path =
-        item.action === 'complete'
-          ? `${API}/gardens/${gardenId}/reminders/complete`
-          : `${API}/gardens/${gardenId}/reminders/dismiss`;
       try {
         await firstValueFrom(
           this.http.post(
-            path,
+            `${API}/gardens/${gardenId}/reminders/${item.action === 'complete' ? 'complete' : 'dismiss'}`,
             { plantingId: item.plantingId, kind: item.kind, dueOn: item.dueOn },
             { withCredentials: true, responseType: 'text' },
           ),
@@ -241,11 +243,7 @@ export class RemindersApiService {
         await this.queue.delete(item.key);
       } catch (err) {
         if (isGardenGone(err)) {
-          const userId = this.userId();
-          if (userId) {
-            await this.cache.delete(userId, gardenId);
-            await this.queue.dropGarden(gardenId);
-          }
+          await this.forget(gardenId);
           return;
         }
         if (isClientError(err)) {

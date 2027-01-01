@@ -91,8 +91,6 @@ export function spacingInchesFor(
  * @param input - The plan, with the property's USDA `hardinessZone` (null when
  *   not set).
  */
-// ponytail: cognitive complexity 27 (limit 15); split it when it next changes.
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export function placementNotes(input: {
   beds: NoteBed[];
   plantings: NotePlanting[];
@@ -102,94 +100,123 @@ export function placementNotes(input: {
   areaSoilTests?: SoilTestDto[];
   hardinessZone?: number | null;
 }): LayoutFlagDto[] {
-  const flags: LayoutFlagDto[] = [];
-  const bedSun = new Map(input.beds.map((bed) => [bed.id, bed.sun ?? null]));
-  const bedArea = new Map(input.beds.map((bed) => [bed.id, bedAreaKind(bed)]));
-  const bedPh = new Map(
-    input.beds.map((bed) => [bed.id, testForBed(bed, input.areaSoilTests)?.ph ?? null]),
-  );
-  const names = new Map(
-    input.plantings.flatMap((p) =>
-      p.plantId ? [[p.plantId, p.commonName ?? 'Plant'] as const] : [],
+  const beds: BedFacts = {
+    sun: new Map(input.beds.map((bed) => [bed.id, bed.sun ?? null])),
+    area: new Map(input.beds.map((bed) => [bed.id, bedAreaKind(bed)])),
+    ph: new Map(
+      input.beds.map((bed) => [bed.id, testForBed(bed, input.areaSoilTests)?.ph ?? null]),
     ),
-  );
-  const placed = input.plantings.flatMap(({ placement, plantId, ...p }) =>
+  };
+  const placed: PlacedPlanting[] = input.plantings.flatMap(({ placement, plantId, ...p }) =>
     placement && plantId ? [{ ...p, placement, plantId }] : [],
   );
-  const seenPairs = new Set<string>();
-
-  for (const planting of placed) {
-    const bedId = planting.placement.bedId;
-    if (sunDisagrees(bedSun.get(bedId), planting.sunRequirements)) {
-      flags.push({
-        kind: 'sun',
-        plantingIds: [planting.id],
-        blocking: false,
-        message: `${planting.commonName ?? 'Plant'} wants different sun than this bed`,
-      });
-    }
-    // Placing it there now would be refused (a catalog update changed the
-    // plant's type); a saved planting is flagged, never blocked or removed.
-    if (planting.plantType && !allowsPlant(bedArea.get(bedId) ?? 'vegetable', planting.plantType)) {
-      flags.push({
-        kind: 'area',
-        plantingIds: [planting.id],
-        blocking: false,
-        message: `${planting.commonName ?? 'Plant'} no longer suits this bed`,
-      });
-    }
-    const soil = phAdvice(planting.commonName ?? 'Plant', bedPh.get(bedId), planting.soilPh);
-    if (soil) {
-      flags.push({ kind: 'soil', plantingIds: [planting.id], blocking: false, message: soil });
-    }
-    // Rotation advice: the same plant, or another of its family, in this bed last year.
-    const lastYear = (input.priorCrops ?? []).filter((crop) => crop.bedId === bedId);
-    const name = planting.commonName ?? 'Plant';
-    const same = lastYear.find((crop) => crop.plantId === planting.plantId);
-    const family = planting.family;
-    const kin = family ? lastYear.find((crop) => crop.family === family) : undefined;
-    const repeat = same
-      ? `${name} grew in this bed last year`
-      : kin && family
-        ? `${name}: ${kin.commonName} (${family.toLowerCase()}) grew in this bed last year`
-        : null;
-    if (repeat) {
-      flags.push({ kind: 'repeat', plantingIds: [planting.id], blocking: false, message: repeat });
-    }
-  }
-
-  for (const pair of input.pairs ?? []) {
-    const key = [pair.plantId, pair.otherPlantId].sort().join(':') + ':' + pair.kind;
-    if (seenPairs.has(key)) continue;
-    const together = placed.some((a) => {
-      if (a.plantId !== pair.plantId && a.plantId !== pair.otherPlantId) return false;
-      const otherId = a.plantId === pair.plantId ? pair.otherPlantId : pair.plantId;
-      return placed.some(
-        (b) => b.plantId === otherId && b.placement.bedId === a.placement.bedId && b.id !== a.id,
-      );
-    });
-    if (!together) continue;
-    seenPairs.add(key);
-    const verb =
-      pair.kind === 'helps' ? 'helps' : pair.kind === 'hinders' ? 'hinders' : 'pollinates';
-    const left = pair.plantName || names.get(pair.plantId) || 'Plant';
-    const right = pair.otherName || names.get(pair.otherPlantId) || 'Plant';
-    const ids = placed
-      .filter((p) => p.plantId === pair.plantId || p.plantId === pair.otherPlantId)
-      .map((p) => p.id);
-    flags.push({
-      kind: 'companion',
-      plantingIds: ids,
-      blocking: false,
-      message: `${left} ${verb} ${right}${pair.reason ? ` — ${pair.reason}` : ''}`,
-    });
-  }
-
   return [
-    ...flags,
+    ...placed.flatMap((planting) => bedNotes(planting, beds, input.priorCrops ?? [])),
+    ...companionNotes(placed, input.plantings, input.pairs ?? []),
     ...pestNotes(placed, input.pestHistory ?? []),
     ...hardinessNotes(placed, input.hardinessZone),
   ];
+}
+
+/** A planting on the plan: it has a bed and a catalog plant. */
+type PlacedPlanting = NotePlanting & {
+  placement: NonNullable<NotePlanting['placement']>;
+  plantId: string;
+};
+
+/** What the notes read about each bed, by bed id. */
+interface BedFacts {
+  sun: Map<string, string | null>;
+  area: Map<string, ReturnType<typeof bedAreaKind>>;
+  ph: Map<string, number | null>;
+}
+
+/** One flag of advice on one planting. */
+const note = (kind: LayoutFlagDto['kind'], planting: PlacedPlanting, message: string) => ({
+  kind,
+  plantingIds: [planting.id],
+  blocking: false,
+  message,
+});
+
+/** Sun, area type, soil pH, and rotation advice on one planting in its bed. */
+function bedNotes(
+  planting: PlacedPlanting,
+  beds: BedFacts,
+  priorCrops: PriorCropDto[],
+): LayoutFlagDto[] {
+  const bedId = planting.placement.bedId;
+  const name = planting.commonName ?? 'Plant';
+  const notes: LayoutFlagDto[] = [];
+  if (sunDisagrees(beds.sun.get(bedId), planting.sunRequirements)) {
+    notes.push(note('sun', planting, `${name} wants different sun than this bed`));
+  }
+  // Placing it there now would be refused (a catalog update changed the
+  // plant's type); a saved planting is flagged, never blocked or removed.
+  if (planting.plantType && !allowsPlant(beds.area.get(bedId) ?? 'vegetable', planting.plantType)) {
+    notes.push(note('area', planting, `${name} no longer suits this bed`));
+  }
+  const soil = phAdvice(name, beds.ph.get(bedId), planting.soilPh);
+  if (soil) notes.push(note('soil', planting, soil));
+  const repeat = rotationAdvice(
+    planting,
+    priorCrops.filter((crop) => crop.bedId === bedId),
+  );
+  if (repeat) notes.push(note('repeat', planting, repeat));
+  return notes;
+}
+
+/** The same plant, or another of its family, in this bed last year; `null` when neither. */
+function rotationAdvice(planting: PlacedPlanting, lastYear: PriorCropDto[]): string | null {
+  const name = planting.commonName ?? 'Plant';
+  if (lastYear.some((crop) => crop.plantId === planting.plantId)) {
+    return `${name} grew in this bed last year`;
+  }
+  const family = planting.family;
+  const kin = family ? lastYear.find((crop) => crop.family === family) : undefined;
+  return kin && family
+    ? `${name}: ${kin.commonName} (${family.toLowerCase()}) grew in this bed last year`
+    : null;
+}
+
+/** One flag per companion pair whose two plants share a bed, however often listed. */
+function companionNotes(
+  placed: PlacedPlanting[],
+  plantings: NotePlanting[],
+  pairs: CompanionPairDto[],
+): LayoutFlagDto[] {
+  const names = new Map(
+    plantings.flatMap((p) => (p.plantId ? [[p.plantId, p.commonName ?? 'Plant'] as const] : [])),
+  );
+  const seen = new Set<string>();
+  const flags: LayoutFlagDto[] = [];
+  for (const pair of pairs) {
+    const key = [pair.plantId, pair.otherPlantId].sort().join(':') + ':' + pair.kind;
+    if (seen.has(key) || !sharesABed(placed, pair)) continue;
+    seen.add(key);
+    const left = pair.plantName || names.get(pair.plantId) || 'Plant';
+    const right = pair.otherName || names.get(pair.otherPlantId) || 'Plant';
+    flags.push({
+      kind: 'companion',
+      plantingIds: placed
+        .filter((p) => p.plantId === pair.plantId || p.plantId === pair.otherPlantId)
+        .map((p) => p.id),
+      blocking: false,
+      message: `${left} ${pair.kind} ${right}${pair.reason ? ` — ${pair.reason}` : ''}`,
+    });
+  }
+  return flags;
+}
+
+/** Whether a pair's two plants have plantings in one bed. */
+function sharesABed(placed: PlacedPlanting[], pair: CompanionPairDto): boolean {
+  return placed.some((a) => {
+    if (a.plantId !== pair.plantId && a.plantId !== pair.otherPlantId) return false;
+    const otherId = a.plantId === pair.plantId ? pair.otherPlantId : pair.plantId;
+    return placed.some(
+      (b) => b.plantId === otherId && b.placement.bedId === a.placement.bedId && b.id !== a.id,
+    );
+  });
 }
 
 const MONTHS = [

@@ -19,6 +19,7 @@ import {
   type StartMethod,
   type Transaction,
   gardenAccess,
+  seedingFromColumns,
 } from '@hedgerow/shared-types';
 import type { MembershipReader } from '@hedgerow/auth';
 import { LAYOUT_ERRORS } from './domain-error';
@@ -28,9 +29,12 @@ import { spacingInchesFor } from './placement-notes';
 import type {
   LayoutAreaKinds,
   LayoutWalkwayStore,
+  LayoutWalkwayRow,
   LayoutBedReader,
+  LayoutBedRow,
   LayoutGardenReader,
   LayoutPlantingReader,
+  LayoutPlantingRow,
   LayoutSoilTests,
   LayoutWrites,
   LayoutYears,
@@ -76,8 +80,6 @@ export class LayoutService {
     return this.snapshot(gardenId, membership.role as GardenRole, seasons);
   }
 
-  // ponytail: cognitive complexity 19 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async put(
     userId: string,
     gardenId: string,
@@ -93,79 +95,19 @@ export class LayoutService {
 
     // Only this season's plantings are placed, checked for spacing, or
     // taken off the plan when missing; the other season's are left alone.
-    // ponytail: bed geometry is shared, so resizing a bed in one season does
-    // not re-check the other season's plants; checking both would need a
-    // second evaluation.
     const [bedRows, plantingRows, walkwayRows] = await Promise.all([
       this.beds.listByGarden(gardenId),
       this.plantings.listAllForLayout(gardenId, seasons.query),
       this.walkways.listByGarden(gardenId),
     ]);
-    const bedIds = new Set(bedRows.map((b) => b.id));
-    const plantingIds = new Set(plantingRows.map((p) => p.id));
-
-    for (const bed of dto.beds) {
-      if (!bedIds.has(bed.id)) throw LAYOUT_ERRORS.bedNotFound();
-      assertCompleteGeometry(bed);
-    }
-    const sizedIds = new Set(dto.beds.map((b) => b.id));
-    for (const placement of dto.placements) {
-      if (!plantingIds.has(placement.plantingId)) throw LAYOUT_ERRORS.plantingNotFound();
-      if (!sizedIds.has(placement.bedId) && !bedIds.has(placement.bedId)) {
-        throw LAYOUT_ERRORS.bedNotFound();
-      }
-    }
-
-    const walkwayIdByName = new Map(walkwayRows.map((w) => [w.nameNormalized, w.id]));
-    const seenNames = new Map<string, string>();
-    // The wire field stays `areas`, so saved drafts and older clients still load.
-    for (const walkway of dto.areas ?? []) {
-      const names = normalizeWalkwayName(walkway.name);
-      const takenId = seenNames.get(names.nameNormalized);
-      if (takenId && takenId !== walkway.id) throw LAYOUT_ERRORS.walkwayNameTaken();
-      seenNames.set(names.nameNormalized, walkway.id);
-      const existingId = walkwayIdByName.get(names.nameNormalized);
-      if (existingId && existingId !== walkway.id) throw LAYOUT_ERRORS.walkwayNameTaken();
-      if (walkway.lengthInches < 1 || walkway.widthInches < 1) throw LAYOUT_ERRORS.sizeMin();
-    }
-
-    const proposedBeds = bedRows.map((row) => {
-      const put = dto.beds.find((b) => b.id === row.id);
-      return {
-        id: row.id,
-        name: row.name,
-        geometry: put
-          ? {
-              originXInches: put.originXInches,
-              originYInches: put.originYInches,
-              lengthInches: put.lengthInches,
-              widthInches: put.widthInches,
-              orientation: put.orientation,
-            }
-          : toGeometry(row),
-      };
-    });
-    const proposedPlantings = plantingRows.map((row) => {
-      const put = dto.placements.find((p) => p.plantingId === row.id);
-      return {
-        id: row.id,
-        spacingInches: plantingSpacing(row),
-        placement: put ? { bedId: put.bedId, xInches: put.xInches, yInches: put.yInches } : null,
-      };
-    });
-    const saved = {
-      beds: bedRows.map((row) => ({ id: row.id, geometry: toGeometry(row) })),
-      plantings: plantingRows.map((row) => ({
-        id: row.id,
-        spacingInches: plantingSpacing(row),
-        placement:
-          row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
-            ? { bedId: row.bedId, xInches: row.layoutXInches, yInches: row.layoutYInches }
-            : null,
-      })),
-    };
-    const flags = evaluateLayout(proposedBeds, proposedPlantings, saved);
+    assertKnownIds(dto, bedRows, plantingRows);
+    assertWalkways(dto.areas ?? [], walkwayRows);
+    const flags = layoutFlagsAfterPut(dto, bedRows, plantingRows);
     if (flags.some((f) => f.blocking)) throw LAYOUT_ERRORS.spacingProblems();
+    if (dto.beds.length > 0) {
+      const shown = new Set(plantingRows.map((row) => row.id));
+      await this.assertOtherSeasonFits(gardenId, { seasons, dto, bedRows, shown });
+    }
 
     await this.transaction(async ({ beds, plantings, walkways }) => {
       await Promise.all(
@@ -211,6 +153,44 @@ export class LayoutService {
     });
 
     return this.snapshot(gardenId, membership.role as GardenRole, seasons);
+  }
+
+  /**
+   * Beds are shared by both seasons, so a bed resized while planning one must
+   * still hold the other season's plants where they are. A planting on both
+   * plans (a perennial or tree) is in `shown`, already checked where it is put.
+   */
+  private async assertOtherSeasonFits(
+    gardenId: string,
+    put: {
+      seasons: { year: number; current: number };
+      dto: LayoutPutDto;
+      bedRows: LayoutBedRow[];
+      shown: Set<string>;
+    },
+  ) {
+    const { seasons, dto, bedRows, shown } = put;
+    const other = seasons.year === seasons.current ? seasons.current + 1 : seasons.current;
+    const rows = (
+      await this.plantings.listAllForLayout(gardenId, other === seasons.current ? undefined : other)
+    ).filter((row) => !shown.has(row.id));
+    const asSaved = {
+      ...dto,
+      placements: rows.flatMap((row) =>
+        row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
+          ? [
+              {
+                plantingId: row.id,
+                bedId: row.bedId,
+                xInches: row.layoutXInches,
+                yInches: row.layoutYInches,
+              },
+            ]
+          : [],
+      ),
+    };
+    const flags = layoutFlagsAfterPut(asSaved, bedRows, rows);
+    if (flags.some((f) => f.blocking)) throw LAYOUT_ERRORS.otherSeasonOutside(other);
   }
 
   /**
@@ -276,6 +256,7 @@ export class LayoutService {
         family: row.family,
         cropId: row.cropId,
         soilPh: soilPhOf(row),
+        seeding: seedingFromColumns(row),
         ...treeRootstocks(row),
         life: row.life as 'annual' | 'perennial' | 'tree',
         startMethod: row.startMethod as StartMethod,
@@ -319,6 +300,82 @@ export class LayoutService {
       areaSoilTests: [...soilTests.areas.values()],
     };
   }
+}
+
+/** Refuses a put naming a bed or planting this property's season does not have. */
+function assertKnownIds(
+  dto: LayoutPutDto,
+  bedRows: LayoutBedRow[],
+  plantingRows: LayoutPlantingRow[],
+) {
+  const bedIds = new Set(bedRows.map((b) => b.id));
+  const plantingIds = new Set(plantingRows.map((p) => p.id));
+  for (const bed of dto.beds) {
+    if (!bedIds.has(bed.id)) throw LAYOUT_ERRORS.bedNotFound();
+    assertCompleteGeometry(bed);
+  }
+  for (const placement of dto.placements) {
+    if (!plantingIds.has(placement.plantingId)) throw LAYOUT_ERRORS.plantingNotFound();
+    if (!bedIds.has(placement.bedId)) throw LAYOUT_ERRORS.bedNotFound();
+  }
+}
+
+/** Refuses two walkways by one name, or one under 1 inch. */
+function assertWalkways(put: NonNullable<LayoutPutDto['areas']>, saved: LayoutWalkwayRow[]) {
+  const savedIdByName = new Map(saved.map((w) => [w.nameNormalized, w.id]));
+  const seenNames = new Map<string, string>();
+  // The wire field stays `areas`, so saved drafts and older clients still load.
+  for (const walkway of put) {
+    const { nameNormalized } = normalizeWalkwayName(walkway.name);
+    const takenId = seenNames.get(nameNormalized) ?? savedIdByName.get(nameNormalized);
+    if (takenId && takenId !== walkway.id) throw LAYOUT_ERRORS.walkwayNameTaken();
+    seenNames.set(nameNormalized, walkway.id);
+    if (walkway.lengthInches < 1 || walkway.widthInches < 1) throw LAYOUT_ERRORS.sizeMin();
+  }
+}
+
+/** Spacing flags for the plan as put, against the plan as saved. */
+function layoutFlagsAfterPut(
+  dto: LayoutPutDto,
+  bedRows: LayoutBedRow[],
+  plantingRows: LayoutPlantingRow[],
+) {
+  const proposedBeds = bedRows.map((row) => {
+    const put = dto.beds.find((b) => b.id === row.id);
+    return {
+      id: row.id,
+      name: row.name,
+      geometry: put
+        ? {
+            originXInches: put.originXInches,
+            originYInches: put.originYInches,
+            lengthInches: put.lengthInches,
+            widthInches: put.widthInches,
+            orientation: put.orientation,
+          }
+        : toGeometry(row),
+    };
+  });
+  const proposedPlantings = plantingRows.map((row) => {
+    const put = dto.placements.find((p) => p.plantingId === row.id);
+    return {
+      id: row.id,
+      spacingInches: plantingSpacing(row),
+      placement: put ? { bedId: put.bedId, xInches: put.xInches, yInches: put.yInches } : null,
+    };
+  });
+  const saved = {
+    beds: bedRows.map((row) => ({ id: row.id, geometry: toGeometry(row) })),
+    plantings: plantingRows.map((row) => ({
+      id: row.id,
+      spacingInches: plantingSpacing(row),
+      placement:
+        row.bedId !== null && row.layoutXInches !== null && row.layoutYInches !== null
+          ? { bedId: row.bedId, xInches: row.layoutXInches, yInches: row.layoutYInches }
+          : null,
+    })),
+  };
+  return evaluateLayout(proposedBeds, proposedPlantings, saved);
 }
 
 /**

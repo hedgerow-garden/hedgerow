@@ -15,6 +15,10 @@ const PLANTING_DEFAULTS = {
   cropId: null,
   soilPhMin: null,
   soilPhMax: null,
+  seedsPerGramMin: null,
+  seedsPerGramMax: null,
+  minGerminationPercent: null,
+  seedViabilityYears: null,
   dwarfSpacingInches: null,
   semiDwarfSpacingInches: null,
   standardSpacingInches: null,
@@ -33,6 +37,10 @@ const tomato = {
   spacingInches: 24,
   soilPhMin: 6.2,
   soilPhMax: 6.8,
+  seedsPerGramMin: 350,
+  seedsPerGramMax: 400,
+  minGerminationPercent: 75,
+  seedViabilityYears: 3,
 };
 
 const basil = {
@@ -97,6 +105,10 @@ export function createLayoutMemory() {
       spacingInches: number | null;
       soilPhMin?: number;
       soilPhMax?: number;
+      seedsPerGramMin?: number;
+      seedsPerGramMax?: number;
+      minGerminationPercent?: number;
+      seedViabilityYears?: number;
       dwarfSpacingInches?: number;
       zoneMin?: number;
       rootstockGrowth?: typeof maple.rootstockGrowth;
@@ -132,6 +144,10 @@ export function createLayoutMemory() {
   };
   type PlantingRow = {
     id: string;
+    /** Set on a planting of the next season only; others are this season's. */
+    nextSeason?: boolean;
+    /** On both seasons' plans, as a perennial or tree is. */
+    bothSeasons?: boolean;
     gardenId: string;
     plantId: string;
     bedId: string | null;
@@ -204,11 +220,15 @@ export function createLayoutMemory() {
   };
 
   const plantingRepo = {
-    async listAllForLayout(gId: string) {
+    async listAllForLayout(gId: string, seasonYear?: number) {
       // Newest first, ties by id, as PlantingRepository orders them: plantings
       // added in the same millisecond must not come back in a different order.
       return [...plantingRows.values()]
-        .filter((r) => r.gardenId === gId)
+        .filter(
+          (r) =>
+            r.gardenId === gId &&
+            (Boolean(r.bothSeasons) || Boolean(r.nextSeason) === (seasonYear !== undefined)),
+        )
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id))
         .map(withPlant);
     },

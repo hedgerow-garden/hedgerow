@@ -172,6 +172,34 @@ describe('DatasetReleaseProvider', () => {
     expect(items[1]).toMatchObject({ soilPh: null, growingGuidance: { fallSow: null } });
   });
 
+  it('reads seed facts, shared by the crop’s varieties, when the release has them', async () => {
+    const seeded = {
+      ...tomato,
+      seedsPerGram: { min: 350, max: 400 },
+      minGerminationPercent: 75,
+      seedViabilityYears: 3,
+    };
+    const onlyLaw = { ...tomato, id: 'tomatillo', varieties: [], minGerminationPercent: 50 };
+    const { items } = await pinned(
+      catalog([seeded, onlyLaw, { ...tomato, id: 'plain', varieties: [] }]),
+    ).listPage();
+    const seeding = {
+      seedsPerGram: { min: 350, max: 400 },
+      minGerminationPercent: 75,
+      viabilityYears: 3,
+    };
+    expect(items.filter((p) => p.cropId === 'tomato').map((p) => p.seeding)).toEqual([
+      seeding,
+      seeding,
+    ]);
+    expect(items.find((p) => p.externalId === 'tomatillo')?.seeding).toEqual({
+      seedsPerGram: null,
+      minGerminationPercent: 50,
+      viabilityYears: null,
+    });
+    expect(items.find((p) => p.externalId === 'plain')?.seeding).toBeNull();
+  });
+
   it('reads crop coefficients, with stage lengths when the release has them', async () => {
     const withStages = {
       ...tomato,

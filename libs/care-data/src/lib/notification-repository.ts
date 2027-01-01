@@ -82,12 +82,25 @@ export class NotificationRepository {
           rows.map((row) => row.userId),
         ),
       );
+    const userIds = rows.map((row) => row.userId);
+    const sent = await this.db
+      .select({
+        userId: reminderDeliveries.userId,
+        channel: reminderDeliveries.channel,
+        lastOn: sql<string>`max(${reminderDeliveries.sentOn})`,
+      })
+      .from(reminderDeliveries)
+      .where(inArray(reminderDeliveries.userId, userIds))
+      .groupBy(reminderDeliveries.userId, reminderDeliveries.channel);
     return rows.map((row) => ({
       ...row,
       units: row.units === 'metric' ? ('metric' as const) : ('imperial' as const),
       push: devices
         .filter((device) => device.userId === row.userId)
         .map(({ endpoint, p256dh, auth }) => ({ endpoint, p256dh, auth })),
+      lastSent: Object.fromEntries(
+        sent.filter((s) => s.userId === row.userId).map((s) => [s.channel, s.lastOn]),
+      ),
     }));
   }
 

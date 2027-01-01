@@ -157,6 +157,19 @@ describe('savePlannerDraft', () => {
     expect(d.deletePlanting).not.toHaveBeenCalledWith('old-seed');
   });
 
+  it('keeps the new bed and seed the PUT saved when a later delete fails', async () => {
+    const d = deps({
+      deletePlanting: vi.fn(async () => {
+        throw new Error('offline');
+      }),
+    });
+    await expect(savePlannerDraft(layout(), before(), d)).rejects.toThrow('offline');
+    expect(d.putLayout).toHaveBeenCalledTimes(1);
+    expect(d.deletePlanting).toHaveBeenCalledTimes(1);
+    expect(d.deletePlanting).toHaveBeenCalledWith('old-seed');
+    expect(d.deleteBed).not.toHaveBeenCalled();
+  });
+
   it('refuses a blocking layout before any POST', async () => {
     const crowded = layout({
       plantings: [

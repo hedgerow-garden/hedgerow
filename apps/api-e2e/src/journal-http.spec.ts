@@ -2,12 +2,8 @@
 // or planting, photos uploaded and served, who may do what, and a backup
 // that carries them to a restored property.
 import { describe, expect, test } from 'vitest';
-import type {
-  JournalDto,
-  JournalEntryDto,
-  PropertyBackupDto,
-  RestoreResultDto,
-} from '@hedgerow/shared-types';
+import type { JournalDto, JournalEntryDto, RestoreResultDto } from '@hedgerow/shared-types';
+import { readArchive } from './backup-archive';
 import { fixturePlace } from './fixture-place';
 import { liveEnabled, LiveClient, uniqueEmail } from './live-http';
 
@@ -102,6 +98,21 @@ describe.skipIf(!liveEnabled)('journal http (#305)', () => {
     expect(future.status()).toBe(400);
     expect(await future.text()).toContain('The day cannot be in the future');
     expect((await p.owner.get(`${journal}?bedId=not-a-bed`)).status()).toBe(400);
+    expect((await p.owner.get(`${journal}?before=last-week`)).status()).toBe(400);
+  });
+
+  test('lists only what was written before a day, and says when nothing is older', async () => {
+    const p = await property();
+    const journal = `${p.base}/journal`;
+    for (const writtenOn of ['2026-03-01', '2026-03-02']) {
+      await p.owner.post(journal, { data: { writtenOn, note: `On ${writtenOn}` } });
+    }
+    const page = (await (await p.owner.get(`${journal}?before=2026-03-02`)).json()) as {
+      entries: JournalEntryDto[];
+      olderBefore: string | null;
+    };
+    expect(page.entries.map((e) => e.writtenOn)).toEqual(['2026-03-01']);
+    expect(page.olderBefore).toBeNull();
   });
 
   test('changes and deletes an entry', async () => {
@@ -171,16 +182,19 @@ describe.skipIf(!liveEnabled)('journal http (#305)', () => {
     ).json()) as JournalEntryDto;
     await p.owner.postForm(`${journal}/${entry.id}/photos`, photoForm(JPEG));
 
-    const backup = (await (
-      await p.owner.get(`${p.base}/export/backup.json`)
-    ).json()) as PropertyBackupDto;
+    const download = (await p.owner.get(`${p.base}/export/backup.tar`)).bytes();
+    const { backup, files } = await readArchive(download);
     expect(backup.journal).toEqual([
       expect.objectContaining({
         note: 'Lifted the first potatoes.',
-        photos: [Buffer.from(JPEG).toString('base64')],
+        photos: ['photos/journal/0.jpg'],
       }),
     ]);
-    const restored = await p.owner.post('/api/gardens/restore', { data: backup });
+    expect(files.get('photos/journal/0.jpg')).toEqual(JPEG);
+    const restored = await p.owner.postFile(
+      '/api/gardens/restore',
+      new Blob([download], { type: 'application/x-tar' }),
+    );
     expect(restored.status(), await restored.text()).toBe(201);
     const { gardenId } = (await restored.json()) as RestoreResultDto;
     const again = (await (

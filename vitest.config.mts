@@ -142,6 +142,7 @@ export default defineConfig({
       '@hedgerow/care-reminders': path.resolve(root, 'libs/care-reminders/src/index.ts'),
       '@hedgerow/pest-sightings': path.resolve(root, 'libs/pest-sightings/src/index.ts'),
       '@hedgerow/journal': path.resolve(root, 'libs/journal/src/index.ts'),
+      '@hedgerow/seed-packets': path.resolve(root, 'libs/seed-packets/src/index.ts'),
       '@hedgerow/journal-data': path.resolve(root, 'libs/journal-data/src/index.ts'),
       '@hedgerow/web-journal-data-access': path.resolve(
         root,

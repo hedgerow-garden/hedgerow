@@ -32,7 +32,9 @@ harvest) or by planting would mean choosing again for every new planting.
 4. **Who did it is recorded.** A care or Scout event keeps `done_by`, the
    member who completed or dismissed it (null for older events, or once that
    member's account is gone). The Tasks page lists the last 30 days of
-   completed tasks as "Recently done", with who did each.
+   completed tasks as "Recently done", with who did each: the newest 100,
+   and a note when there were more. It is a glance at what is done, not a
+   history, so it is capped rather than paged.
 
 ## Consequences
 

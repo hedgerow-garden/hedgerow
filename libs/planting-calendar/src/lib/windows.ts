@@ -100,7 +100,7 @@ export function windowsAvailable(frost: GardenFrost, monthlyMeanC: readonly numb
  * end, from the 1st of its first month to the end of its last.
  * ponytail: one window per crop; a cool crop with two seasons (spring and
  * autumn in a hot place) gets the longer one. A second window needs a second
- * slot in the calendar.
+ * slot in the calendar (#566).
  */
 function warmMonths(warm: WarmClimate, year: number): DatedWindow | null {
   const means = warm.monthlyMeanC;

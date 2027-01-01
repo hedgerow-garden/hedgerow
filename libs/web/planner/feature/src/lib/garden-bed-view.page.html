@@ -113,6 +113,7 @@
           (remove)="removeFromBed($event)"
           (markPlanted)="markPlanted($event)"
         />
+        <og-seed-to-sow [plantings]="inBed()" />
         @if (plannedPlantings().length) {
           <!-- Crops picked for the season, ready to place (ADR 0040). -->
           <og-planting-tray

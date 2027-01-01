@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import type { GardenRole } from '@hedgerow/shared-types';
 import {
   type AppDatabase,
@@ -56,6 +56,9 @@ export interface GardenUpdate {
   countryCode?: string | null;
 }
 
+/** A property's pin as text, the form `country_missed_pin` keeps it in. */
+const pinText = sql<string>`${gardens.latitude}::text || ',' || ${gardens.longitude}::text`;
+
 /**
  * Properties: their records, owners, and site facts (place, zone, frost dates),
  * and the counts shown in lists.
@@ -63,10 +66,20 @@ export interface GardenUpdate {
 export class GardenRepository {
   constructor(private readonly db: AppDatabase) {}
 
+  /**
+   * Creates the property and makes its owner a member, together.
+   *
+   * @returns The property; `null` when the owner already has one by that
+   *   name, which the unique index settles for two requests at once (#585).
+   */
   async createOwned(input: GardenInsert) {
     return this.db.transaction(async (tx) => {
-      const [garden] = await tx.insert(gardens).values(input).returning();
-      if (!garden) throw new Error('Failed to create garden');
+      const [garden] = await tx
+        .insert(gardens)
+        .values(input)
+        .onConflictDoNothing({ target: [gardens.ownerId, gardens.nameNormalized] })
+        .returning();
+      if (!garden) return null;
       await tx.insert(gardenMemberships).values({
         gardenId: garden.id,
         userId: input.ownerId,
@@ -253,7 +266,12 @@ export class GardenRepository {
       .select({ id: gardens.id, latitude: gardens.latitude, longitude: gardens.longitude })
       .from(gardens)
       .where(
-        and(isNull(gardens.countryCode), isNotNull(gardens.latitude), isNotNull(gardens.longitude)),
+        and(
+          isNull(gardens.countryCode),
+          isNotNull(gardens.latitude),
+          isNotNull(gardens.longitude),
+          sql`${gardens.countryMissedPin} IS DISTINCT FROM ${pinText}`,
+        ),
       );
     return rows.flatMap(({ id, latitude, longitude }) =>
       latitude != null && longitude != null ? [{ id, latitude, longitude }] : [],
@@ -263,6 +281,11 @@ export class GardenRepository {
   /** Saves a property's country without touching its updated time; a household did not change it. */
   async setCountry(id: string, countryCode: string): Promise<void> {
     await this.db.update(gardens).set({ countryCode }).where(eq(gardens.id, id));
+  }
+
+  /** Remembers that this pin names no country (out at sea), so it is not asked about again. */
+  async markNoCountry(id: string): Promise<void> {
+    await this.db.update(gardens).set({ countryMissedPin: pinText }).where(eq(gardens.id, id));
   }
 
   async hardDelete(id: string) {

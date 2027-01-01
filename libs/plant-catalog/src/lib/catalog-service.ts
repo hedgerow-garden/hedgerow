@@ -50,8 +50,9 @@ export class CatalogService {
       family: query.family?.trim() || undefined,
     };
     if (keep) {
-      // ponytail: reads the whole filtered catalog to check each crop's window;
-      // fine at a few hundred crops. Past that, store windows per property.
+      // ponytail: reads the whole filtered catalog to check each crop's window,
+      // cheap at hedgerow-data's 127 crops. Past 1,000 crops, or once this
+      // answer is noticeably slow, store windows per property (#577).
       const all = await this.plants.list({ ...filters, page: 1, pageSize: 100_000 });
       const kept = all.items.filter(keep);
       return {

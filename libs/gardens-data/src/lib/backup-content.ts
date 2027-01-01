@@ -1,32 +1,46 @@
-import type { PropertyBackupDto } from '@hedgerow/shared-types';
+import { backupPhotoFile, type PropertyBackupDto } from '@hedgerow/shared-types';
 import type { PropertyBackupRepository } from './property-backup-repository';
 
 type Read = NonNullable<Awaited<ReturnType<PropertyBackupRepository['read']>>>;
 
-/** A backup file without its header: what a property's rows become. */
+/** A backup without its header: what a property's rows become. */
 export type BackupContent = Omit<PropertyBackupDto, 'format' | 'version' | 'exportedAt'>;
+
+/** The photos a backup names, by their row's id, in the order the archive holds them. */
+export interface BackupPhotoPlan {
+  plantings: Array<{ id: string; name: string }>;
+  journal: Array<{ id: string; name: string }>;
+}
 
 const monthDay = (month: number | null, day: number | null) =>
   month !== null && day !== null ? { month, day } : null;
 const iso = (at: Date | null) => at?.toISOString() ?? null;
 
 /**
- * A property's rows as the content of its backup file: everything but the
- * file's header (format, version, and when it was made).
+ * A property's rows as the content of its backup: everything but the
+ * header (format, version, and when it was made), each photo named by its
+ * file in the archive.
  *
- * @param photoData - Each journal photo's bytes as base64, by its id; a photo
- *   not in it is left out.
+ * @returns The content, and the photos it names, to be read into the archive.
  * @see ADR 0056
  */
-export function toBackupContent(r: Read, photoData: ReadonlyMap<string, string>): BackupContent {
+export function toBackupContent(r: Read): { content: BackupContent; photos: BackupPhotoPlan } {
   const g = r.garden;
+  const photos: BackupPhotoPlan = { plantings: [], journal: [] };
+  const plantingPhoto = new Map<string, string>();
+  for (const { planting, photoType } of r.plantings) {
+    if (!photoType) continue;
+    const name = backupPhotoFile('plantings', photos.plantings.length, photoType);
+    photos.plantings.push({ id: planting.id, name });
+    plantingPhoto.set(planting.id, name);
+  }
   const photosByEntry = new Map<string, string[]>();
   for (const photo of r.journalPhotos) {
-    const data = photoData.get(photo.id);
-    if (data === undefined) continue;
-    photosByEntry.set(photo.entryId, [...(photosByEntry.get(photo.entryId) ?? []), data]);
+    const name = backupPhotoFile('journal', photos.journal.length, photo.contentType);
+    photos.journal.push({ id: photo.id, name });
+    photosByEntry.set(photo.entryId, [...(photosByEntry.get(photo.entryId) ?? []), name]);
   }
-  return {
+  const content: BackupContent = {
     property: {
       name: g.name,
       notes: g.notes,
@@ -92,8 +106,7 @@ export function toBackupContent(r: Read, photoData: ReadonlyMap<string, string>)
       seasonYear: x.seasonYear,
       life: x.life as 'annual',
       note: x.note,
-      // A photo cleared by an edit can be stored as '': the file says no photo.
-      photo: x.photo || null,
+      photo: plantingPhoto.get(x.id) ?? null,
       plantedYear: x.plantedYear,
       rootstock: x.rootstock,
       yearsToFruit: x.yearsToFruit,
@@ -153,5 +166,13 @@ export function toBackupContent(r: Read, photoData: ReadonlyMap<string, string>)
       note: e.note,
       photos: photosByEntry.get(e.id) ?? [],
     })),
+    seedPackets: r.seedPackets.map((x) => ({
+      plant: { varietyKey: x.varietyKey, name: x.name },
+      packedForYear: x.packet.packedForYear,
+      grams: x.packet.grams,
+      seeds: x.packet.seeds,
+      note: x.packet.note,
+    })),
   };
+  return { content, photos };
 }

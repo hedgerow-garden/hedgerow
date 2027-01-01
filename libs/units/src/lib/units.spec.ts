@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatHeightRange,
+  formatSeedGrams,
+  formatSeedsPerGram,
   convertLength,
   formatWeight,
   gramsFromInput,
@@ -121,5 +123,20 @@ describe('tree heights (#397)', () => {
     expect(formatHeightRange({ min: 2.4, max: 4.3 }, 'imperial')).toBe('8–14 ft');
     expect(formatHeightRange({ min: 9, max: 9 }, 'metric')).toBe('9 m');
     expect(formatHeightRange({ min: 9, max: 9 }, 'imperial')).toBe('30 ft');
+  });
+});
+
+describe('seed (#307)', () => {
+  it('weighs seed in grams, to the tenth under 10 g, and never below 0.1 g', () => {
+    expect(formatSeedGrams(0.303)).toBe('0.3 g');
+    expect(formatSeedGrams(0.003)).toBe('0.1 g');
+    expect(formatSeedGrams(4)).toBe('4.0 g');
+    expect(formatSeedGrams(12.6)).toBe('13 g');
+  });
+
+  it('gives seeds per gram as one count or a range, with thousands marked', () => {
+    expect(formatSeedsPerGram({ min: 2500, max: 2500 })).toBe('2,500');
+    expect(formatSeedsPerGram({ min: 710, max: 1100 })).toBe('710–1,100');
+    expect(formatSeedsPerGram({ min: 0.97, max: 3.2 })).toBe('0.97–3.2');
   });
 });

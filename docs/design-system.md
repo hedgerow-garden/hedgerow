@@ -6,7 +6,7 @@ Self-hosted household garden planner. Gardeners plan beds on a scale map, record
 
 **JTBD:** Open the app and know what to do in the yard today; open a garden and see the map.
 
-**Key screens:** Sign in → Today (tasks across properties) → Properties → Plan (Garden Overview map, Bed View, Plantings) → Calendar (and Transplants) → Tasks → Settings (site + invite).
+**Key screens:** Sign in → Today (tasks across properties) → Properties → Plan (Garden Overview map, Bed View, Plantings) → Calendar (and Transplants, Seeds) → Tasks → Settings (site + invite).
 
 ## Brand
 

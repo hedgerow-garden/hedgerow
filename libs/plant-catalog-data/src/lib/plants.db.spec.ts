@@ -39,6 +39,14 @@ describe('PlantRepository', () => {
     expect((await plantsRepo.getById(first!.id))?.daysToMaturity).toBe(70);
   });
 
+  it('reads several plants by id in one call, leaving out unknown ids', async () => {
+    const a = await plantsRepo.upsertByVarietyKey(variety('ids-a'));
+    const b = await plantsRepo.upsertByVarietyKey(variety('ids-b'));
+    const rows = await plantsRepo.getByIds([a!.id, b!.id, crypto.randomUUID()]);
+    expect(rows.map((r) => r.id).sort()).toEqual([a!.id, b!.id].sort());
+    expect(await plantsRepo.getByIds([])).toEqual([]);
+  });
+
   it('stores valid growing windows and drops nonsensical ones', async () => {
     const ok = await plantsRepo.upsertByVarietyKey(
       variety('cat-guidance', {
@@ -132,6 +140,27 @@ describe('PlantRepository', () => {
       variety('cat-ph', { soilPh: { min: 4.5, max: 5.5 } }),
     ]);
     expect(await plantsRepo.getById(row!.id)).toMatchObject({ soilPhMin: 4.5, soilPhMax: 5.5 });
+  });
+
+  it('stores seed facts, and clears them when the catalog drops them', async () => {
+    const seeding = {
+      seedsPerGram: { min: 0.97, max: 3.2 },
+      minGerminationPercent: 70,
+      viabilityYears: 3,
+    };
+    const [row] = await plantsRepo.upsertManyByVarietyKey([variety('cat-seed', { seeding })]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      seedsPerGramMin: 0.97,
+      seedsPerGramMax: 3.2,
+      minGerminationPercent: 70,
+      seedViabilityYears: 3,
+    });
+    await plantsRepo.upsertManyByVarietyKey([variety('cat-seed', { seeding: null })]);
+    expect(await plantsRepo.getById(row!.id)).toMatchObject({
+      seedsPerGramMin: null,
+      minGerminationPercent: null,
+      seedViabilityYears: null,
+    });
   });
 
   it('stores a retired plant as deprecated with its reason, and offers it again once restored', async () => {

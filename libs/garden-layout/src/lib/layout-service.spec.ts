@@ -2,6 +2,16 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { plantingFootprintRadius } from './footprint';
 import { createLayoutMemory } from './test-memory';
 
+/** A bed 48 inches wide at the origin, `lengthInches` long. */
+const sizedBed = (id: string, lengthInches: number) => ({
+  id,
+  originXInches: 0,
+  originYInches: 0,
+  lengthInches,
+  widthInches: 48,
+  orientation: 0 as const,
+});
+
 describe('LayoutService beds', () => {
   it('lists unsized beds with null geometry and persists a beds-only PUT', async () => {
     const mem = createLayoutMemory();
@@ -173,6 +183,56 @@ describe('LayoutService placements', () => {
     const after = await mem.service.get(mem.ownerId, mem.gardenId);
     expect(after.plantings.find((p) => p.id === a.id)?.placement?.xInches).toBe(24);
     expect(after.plantings.find((p) => p.id === b.id)?.placement?.xInches).toBe(60);
+  });
+
+  it('refuses shrinking a bed that would leave the other season’s plants outside it', async () => {
+    const mem = createLayoutMemory();
+    const year = new Date().getUTCFullYear();
+    const bed = mem.addBed('East');
+    const later = mem.addPlanting(mem.tomato.id, bed.id);
+    later.nextSeason = true;
+    const sized = (lengthInches: number) => sizedBed(bed.id, lengthInches);
+    await mem.service.put(
+      mem.ownerId,
+      mem.gardenId,
+      {
+        beds: [sized(96)],
+        areas: [],
+        placements: [{ plantingId: later.id, bedId: bed.id, xInches: 80, yInches: 24 }],
+      },
+      year + 1,
+    );
+    await expect(
+      mem.service.put(mem.ownerId, mem.gardenId, { beds: [sized(48)], areas: [], placements: [] }),
+    ).rejects.toMatchObject({
+      message: `That leaves plants of the ${year + 1} season outside their bed`,
+      httpStatus: 422,
+    });
+    // Making it larger is fine.
+    await mem.service.put(mem.ownerId, mem.gardenId, {
+      beds: [sized(120)],
+      areas: [],
+      placements: [],
+    });
+  });
+
+  it('checks a planting on both plans where it is put, not where it was', async () => {
+    const mem = createLayoutMemory();
+    const bed = mem.addBed('Orchard');
+    const both = mem.addPlanting(mem.tomato.id, bed.id);
+    both.bothSeasons = true;
+    const sized = (lengthInches: number) => sizedBed(bed.id, lengthInches);
+    await mem.service.put(mem.ownerId, mem.gardenId, {
+      beds: [sized(96)],
+      areas: [],
+      placements: [{ plantingId: both.id, bedId: bed.id, xInches: 80, yInches: 24 }],
+    });
+    const saved = await mem.service.put(mem.ownerId, mem.gardenId, {
+      beds: [sized(40)],
+      areas: [],
+      placements: [{ plantingId: both.id, bedId: bed.id, xInches: 20, yInches: 24 }],
+    });
+    expect(saved.plantings.find((p) => p.id === both.id)?.placement?.xInches).toBe(20);
   });
 
   it('never blocks a saved layout that a catalog update made too close', async () => {
@@ -388,6 +448,22 @@ describe('LayoutService soil', () => {
     expect(layout.plantings.map((p) => [p.commonName, p.soilPh])).toEqual(
       expect.arrayContaining([
         ['Cherry Tomato', { min: 6.2, max: 6.8 }],
+        ['Sweet Basil', null],
+      ]),
+    );
+  });
+
+  it('gives each planting its crop’s seed facts, or none', async () => {
+    const mem = createLayoutMemory();
+    mem.addPlanting(mem.tomato.id);
+    mem.addPlanting('plant-basil');
+    const layout = await mem.service.get(mem.ownerId, mem.gardenId);
+    expect(layout.plantings.map((p) => [p.commonName, p.seeding])).toEqual(
+      expect.arrayContaining([
+        [
+          'Cherry Tomato',
+          { seedsPerGram: { min: 350, max: 400 }, minGerminationPercent: 75, viabilityYears: 3 },
+        ],
         ['Sweet Basil', null],
       ]),
     );

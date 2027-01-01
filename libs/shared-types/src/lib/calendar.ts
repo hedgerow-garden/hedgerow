@@ -130,7 +130,7 @@ export const FROST_RARE_MEAN_C = 7;
  * {@link FROST_RARE_MEAN_C}. Where this holds and there are no frost dates,
  * sowing windows follow the monthly temperatures instead.
  * ponytail: one threshold on the coldest month; a frost-night count per year
- * from the same daily data would be more exact.
+ * from the same daily data would be more exact (#569).
  *
  * @param monthlyMeanC - Mean daily temperature in each month, January first,
  *   °C; null, undefined, or fewer than twelve months is not frost-rare.

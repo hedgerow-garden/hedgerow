@@ -40,10 +40,6 @@ export class GardenService {
     // A property may have no place (#506): its zone and frost dates are then typed in.
     const place = dto.place == null ? null : requirePlace(dto.place);
     const season = place ? await this.seasonFrom(place, dto) : typedSeason(dto, null);
-    const taken = await this.gardens.findOwnedByNormalizedName(actorId, nameNormalized);
-    if (taken) {
-      throw domainError('CONFLICT', 'You already own a garden with that name');
-    }
     const garden = await this.gardens.createOwned({
       ownerId: actorId,
       name,
@@ -57,6 +53,7 @@ export class GardenService {
       ...frostColumns(season.lastFrost, season.firstFrost),
       ...(place ? placeColumns(place) : NO_PLACE_COLUMNS),
     });
+    if (!garden) throw domainError('CONFLICT', 'You already own a garden with that name');
     return { ...(await this.toDetail(garden, actorId)), seasonNotice: season.seasonNotice };
   }
 
@@ -92,8 +89,6 @@ export class GardenService {
     return this.toDetail(garden, actorId);
   }
 
-  // ponytail: cognitive complexity 24 (limit 15); split it when it next changes.
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   async patch(actorId: string, gardenId: string, dto: GardenPatchDto): Promise<GardenWriteDto> {
     gardenAccess(await this.memberships.get(gardenId, actorId), 'edit', () =>
       domainError('FORBIDDEN', 'Viewers cannot update this garden'),
@@ -102,56 +97,27 @@ export class GardenService {
     if (!garden) throw domainError('NOT_FOUND', 'Garden not found');
 
     const nextName = dto.name !== undefined ? requireName(dto.name) : garden.name;
-    const nextNotes = dto.notes !== undefined ? normalizeNotes(dto.notes) : garden.notes;
     if (dto.notes !== undefined) validateNotes(dto.notes);
     const nextPlace = dto.place !== undefined ? requirePlace(dto.place) : null;
     const season = nextPlace ? await this.seasonFrom(nextPlace, dto) : null;
-    const nextZone = season
-      ? season.hardinessZone
-      : dto.hardinessZone !== undefined
-        ? dto.hardinessZone
-        : garden.hardinessZone;
-    const nextLast = season
-      ? season.lastFrost
-      : dto.lastFrost !== undefined
-        ? dto.lastFrost
-        : toMonthDay(garden.lastFrostMonth, garden.lastFrostDay);
-    const nextFirst = season
-      ? season.firstFrost
-      : dto.firstFrost !== undefined
-        ? dto.firstFrost
-        : toMonthDay(garden.firstFrostMonth, garden.firstFrostDay);
-
+    const site = season ?? siteAfterPatch(garden, dto);
     validateSiteProfile({
-      hardinessZone: nextZone,
-      lastFrost: nextLast,
-      firstFrost: nextFirst,
+      ...site,
       latitude: nextPlace ? nextPlace.latitude : garden.latitude,
     });
-
     const nameNormalized = normalizeName(nextName);
-    if (nameNormalized !== garden.nameNormalized) {
-      const taken = await this.gardens.findOwnedByNormalizedName(
-        garden.ownerId,
-        nameNormalized,
-        garden.id,
-      );
-      if (taken) {
-        throw domainError('CONFLICT', 'The owner already has a garden with that name');
-      }
-    }
+    await this.assertNameFree(garden, nameNormalized);
 
-    const frost = frostColumns(nextLast, nextFirst);
     const updated = await this.gardens.update(garden.id, {
       name: nextName,
       nameNormalized,
-      notes: nextNotes,
-      hardinessZone: nextZone,
+      notes: dto.notes !== undefined ? normalizeNotes(dto.notes) : garden.notes,
+      hardinessZone: site.hardinessZone,
       lengthInches:
         dto.lengthInches !== undefined ? gardenInches(dto.lengthInches) : garden.lengthInches,
       widthInches:
         dto.widthInches !== undefined ? gardenInches(dto.widthInches) : garden.widthInches,
-      ...frost,
+      ...frostColumns(site.lastFrost, site.firstFrost),
       ...(season ? { monthlyMeanC: season.monthlyMeanC, ...riskColumns(season.frostRisk) } : {}),
       ...(nextPlace ? placeColumns(nextPlace) : {}),
     });
@@ -160,6 +126,20 @@ export class GardenService {
       ...(await this.toDetail(updated, actorId)),
       seasonNotice: season?.seasonNotice ?? null,
     };
+  }
+
+  /** Refuses a rename to a name the owner already uses for another property. */
+  private async assertNameFree(
+    garden: { id: string; ownerId: string; nameNormalized: string },
+    nameNormalized: string,
+  ) {
+    if (nameNormalized === garden.nameNormalized) return;
+    const taken = await this.gardens.findOwnedByNormalizedName(
+      garden.ownerId,
+      nameNormalized,
+      garden.id,
+    );
+    if (taken) throw domainError('CONFLICT', 'The owner already has a garden with that name');
   }
 
   async remove(actorId: string, gardenId: string): Promise<void> {
@@ -451,5 +431,29 @@ function toMember(row: {
     email: row.email,
     displayName: row.displayName,
     role: row.role as GardenRole,
+  };
+}
+
+/** Zone and frost dates after a patch that keeps the place: each sent value, else the saved one. */
+function siteAfterPatch(
+  garden: {
+    hardinessZone: number | null;
+    lastFrostMonth: number | null;
+    lastFrostDay: number | null;
+    firstFrostMonth: number | null;
+    firstFrostDay: number | null;
+  },
+  dto: GardenPatchDto,
+) {
+  return {
+    hardinessZone: dto.hardinessZone !== undefined ? dto.hardinessZone : garden.hardinessZone,
+    lastFrost:
+      dto.lastFrost !== undefined
+        ? dto.lastFrost
+        : toMonthDay(garden.lastFrostMonth, garden.lastFrostDay),
+    firstFrost:
+      dto.firstFrost !== undefined
+        ? dto.firstFrost
+        : toMonthDay(garden.firstFrostMonth, garden.firstFrostDay),
   };
 }

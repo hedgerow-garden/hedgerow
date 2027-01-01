@@ -207,6 +207,16 @@ function tomorrow(): string {
             </li>
           }
         </ol>
+        @if (data.olderBefore; as before) {
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="loadingOlder()"
+            (click)="showOlder(data, before)"
+          >
+            {{ loadingOlder() ? 'Loading…' : 'Show older entries' }}
+          </button>
+        }
       }
     }
   `,
@@ -228,6 +238,7 @@ export class GardenJournalPage implements OnInit {
   /** What the save button says while it works, such as "Adding photo 2 of 3…"; null when idle. */
   readonly saving = signal<string | null>(null);
   readonly shownBed = signal('');
+  readonly loadingOlder = signal(false);
   readonly editing = signal<string | null>(null);
 
   writtenOn = localIso();
@@ -368,6 +379,28 @@ export class GardenJournalPage implements OnInit {
       await this.load();
     } catch (err) {
       this.error.set(errorMessage(err, failure));
+    }
+  }
+
+  /** Adds the next page of older entries and sightings below the ones shown. */
+  async showOlder(shown: JournalDto, before: string) {
+    this.loadingOlder.set(true);
+    try {
+      const bedId = this.shownBed();
+      const older = await this.api.list(this.gardenId, {
+        ...(bedId ? { bedId } : {}),
+        before,
+      });
+      this.journal.set({
+        ...shown,
+        entries: [...shown.entries, ...older.entries],
+        sightings: [...shown.sightings, ...older.sightings],
+        olderBefore: older.olderBefore,
+      });
+    } catch (err) {
+      this.error.set(errorMessage(err, 'Could not load older entries'));
+    } finally {
+      this.loadingOlder.set(false);
     }
   }
 

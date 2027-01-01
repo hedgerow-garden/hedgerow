@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CalendarFeedRepository } from './calendar-feed-repository';
-import { gardenMemberships, gardens } from '@hedgerow/database';
+import { gardenMemberships, gardens, users } from '@hedgerow/database';
 import {
   createTestDb,
   insertGarden,
@@ -30,12 +30,23 @@ describe('CalendarFeedRepository (ADR 0055)', () => {
     const first = hash();
     await feeds.save(owner.id, garden.id, first);
     expect(await feeds.madeAt(owner.id, garden.id)).toBeInstanceOf(Date);
-    expect(await feeds.resolve(first)).toEqual({ userId: owner.id, gardenId: garden.id });
+    expect(await feeds.resolve(first)).toEqual({
+      userId: owner.id,
+      gardenId: garden.id,
+      timeZone: null,
+    });
 
     const second = hash();
     await feeds.save(owner.id, garden.id, second);
     expect(await feeds.resolve(first)).toBeNull();
-    expect(await feeds.resolve(second)).toEqual({ userId: owner.id, gardenId: garden.id });
+    expect(await feeds.resolve(second)).toEqual({
+      userId: owner.id,
+      gardenId: garden.id,
+      timeZone: null,
+    });
+
+    await t.db.update(users).set({ timeZone: 'Europe/Berlin' }).where(eq(users.id, owner.id));
+    expect((await feeds.resolve(second))?.timeZone).toBe('Europe/Berlin');
 
     await feeds.remove(owner.id, garden.id);
     expect(await feeds.resolve(second)).toBeNull();

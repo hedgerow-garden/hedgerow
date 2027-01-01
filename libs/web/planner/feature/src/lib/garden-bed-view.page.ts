@@ -41,7 +41,7 @@ import { GardenPlanCanvas } from './garden-plan-canvas';
 import { PlantingTray } from '@hedgerow/web-planner-ui';
 import { PlannerDraftService } from '@hedgerow/web-planner-data-access';
 import { BedPlantPanel } from './bed-plant-panel';
-import { BedPlantingsList } from '@hedgerow/web-planner-ui';
+import { BedPlantingsList, SeedToSow } from '@hedgerow/web-planner-ui';
 import { PlanSaveStatus } from './plan-save-status';
 import { SeasonPicker } from '@hedgerow/web-shared-ui';
 import { SoilTestPanel } from '@hedgerow/web-planner-ui';
@@ -61,6 +61,7 @@ import { localIso } from '@hedgerow/web-shared-util';
     PlaceMarker,
     BedPlantPanel,
     BedPlantingsList,
+    SeedToSow,
     PlanSaveStatus,
     SeasonPicker,
     SoilTestPanel,

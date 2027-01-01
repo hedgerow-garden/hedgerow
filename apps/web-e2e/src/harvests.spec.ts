@@ -17,7 +17,7 @@ function daysAgo(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 }
 
-test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, reach a calendar link, and restore from a backup', async ({
+test('harvests logged on a planting and on a Harvest task add up by crop, download as CSV, reach a calendar link, and restore from a backup archive', async ({
   browser,
 }) => {
   const page = await signedInPage(browser, `harvests-${Date.now()}@example.com`);
@@ -70,8 +70,8 @@ test('harvests logged on a planting and on a Harvest task add up by crop, downlo
       page.waitForEvent('download'),
       page.getByRole('link', { name }).click(),
     ]);
-    const path = await file.path();
-    return { name: file.suggestedFilename(), text: readFileSync(path, 'utf8') };
+    const bytes = readFileSync(await file.path());
+    return { name: file.suggestedFilename(), text: bytes.toString('utf8'), bytes };
   };
   const plantings = await download('Download plantings');
   expect(plantings.name).toMatch(/^harvest-plot-plantings-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -96,12 +96,12 @@ test('harvests logged on a planting and on a Harvest task add up by crop, downlo
 
   // A backup restores from Properties as a second property of the member's own (ADR 0056).
   const backup = await download('Download backup');
-  expect(backup.name).toMatch(/^harvest-plot-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(backup.name).toMatch(/^harvest-plot-backup-\d{4}-\d{2}-\d{2}\.tar$/);
   await page.getByRole('link', { name: 'Properties' }).first().click();
   await page.locator('og-restore-backup input[type="file"]').setInputFiles({
     name: backup.name,
-    mimeType: 'application/json',
-    buffer: Buffer.from(backup.text),
+    mimeType: 'application/x-tar',
+    buffer: backup.bytes,
   });
   await expect(page.getByText('Restored as Harvest plot (restored).')).toBeVisible();
   await expect(page).toHaveURL(/\/gardens\/[^/]+\/layout$/);

@@ -10,14 +10,18 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
   const entries = new Map<string, JournalEntryDto>();
   const files = new Map<string, Uint8Array>();
   let next = 0;
+  /** What the store says the next page starts before. */
+  let older: string | null = null;
   const store: JournalStore = {
-    listEntries: async (gardenId, filter) =>
-      [...entries.values()].filter(
+    listEntries: async (gardenId, filter) => ({
+      entries: [...entries.values()].filter(
         (e) =>
           gardenId === 'g1' &&
           (!filter.bedId || e.bedId === filter.bedId) &&
           (!filter.plantingId || e.plantingId === filter.plantingId),
       ),
+      olderBefore: older,
+    }),
     getEntry: async (gardenId, id) => (gardenId === 'g1' ? (entries.get(id) ?? null) : null),
     insertEntry: async (input) => {
       const id = `e${++next}`;
@@ -58,8 +62,8 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
     },
   };
   const sightings = [
-    { id: 's1', bedId: 'b1', plantingId: 'p1' },
-    { id: 's2', bedId: 'b1', plantingId: null },
+    { id: 's1', bedId: 'b1', plantingId: 'p1', seenOn: '2026-05-04' },
+    { id: 's2', bedId: 'b1', plantingId: null, seenOn: '2026-05-02' },
   ] as PestSightingDto[];
   const service = new JournalService(
     { get: async (gardenId) => (gardenId === 'g1' && role ? { role } : null) },
@@ -81,7 +85,14 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
       ...photoStore,
     },
   );
-  return { service, entries, files };
+  return {
+    service,
+    entries,
+    files,
+    pageStartsBefore: (day: string | null) => {
+      older = day;
+    },
+  };
 }
 
 const note = (extra: object = {}) => ({ writtenOn: TODAY, note: 'Mulched.', ...extra });
@@ -115,6 +126,17 @@ describe('JournalService (#305)', () => {
     const journal = await service.list('g1', 'u1', { plantingId: 'p1' });
     expect(journal.entries).toHaveLength(1);
     expect(journal.sightings.map((s) => s.id)).toEqual(['s1']);
+  });
+
+  it('gives the sightings of the page’s own days, and where the next page starts', async () => {
+    const t = setup();
+    t.pageStartsBefore('2026-05-03');
+    const first = await t.service.list('g1', 'u1');
+    expect(first.olderBefore).toBe('2026-05-03');
+    expect(first.sightings.map((s) => s.id)).toEqual(['s1']);
+    t.pageStartsBefore(null);
+    const older = await t.service.list('g1', 'u1', { before: '2026-05-03' });
+    expect(older.sightings.map((s) => s.id)).toEqual(['s2']);
   });
 
   it('takes a day up to one after today, for a member a time zone ahead', async () => {

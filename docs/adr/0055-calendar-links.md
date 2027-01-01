@@ -40,7 +40,8 @@ itself has to be the key.
      windows of the crops on the property's calendar that are not planted yet.
 
    All are all-day events, so no time zone is involved. "Today" is the
-   server's day, as for the daily reminders. The feed asks to be fetched
+   member's own day, in their time zone, as for the daily reminders
+   (ADR 0061); a member with none has the server's. The feed asks to be fetched
    again every six hours (`REFRESH-INTERVAL`); apps decide for themselves, and
    Google Calendar can take a day.
 5. **Built per request** by `CalendarFeedService` in `care-reminders`, from the

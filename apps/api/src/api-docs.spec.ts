@@ -111,9 +111,13 @@ describe('the OpenAPI document', () => {
     expect(JSON.stringify(body)).toContain('FavoriteMutation');
   });
 
-  it('documents a body parsed by its service with a schema the document defines', () => {
-    const restore = document.paths['/api/gardens/restore']?.post;
-    expect(JSON.stringify(restore?.requestBody)).toContain('#/components/schemas/PropertyBackup');
-    expect(document.components?.schemas).toHaveProperty('PropertyBackup');
+  it('documents a backup archive both ways, and the schemas of the files it holds', () => {
+    const restore = document.paths['/api/gardens/restore']?.post?.requestBody as
+      { content: object } | undefined;
+    expect(Object.keys(restore?.content ?? {})).toEqual(['application/x-tar', 'application/json']);
+    const backup = document.paths['/api/gardens/{id}/export/backup.tar']?.get?.responses['200'];
+    expect(JSON.stringify(backup)).toContain('application/x-tar');
+    expect(document.components?.schemas).toHaveProperty('PropertyBackup.properties.version');
+    expect(document.components?.schemas).toHaveProperty('PropertyBackupV1');
   });
 });

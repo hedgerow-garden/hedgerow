@@ -21,9 +21,11 @@ describe.skipIf(!liveEnabled)('CSV export http (#301)', () => {
       (await search.json()) as { items: { id: string; cultivar: string | null }[] }
     ).items.find((p) => !p.cultivar)!;
     const id = crypto.randomUUID();
-    await owner.post(`/api/gardens/${garden.id}/plantings`, {
+    const created = await owner.post(`/api/gardens/${garden.id}/plantings`, {
       data: { id, plantId: plant.id, plantedOn: '2026-05-01' },
     });
+    // The season a new planting joins is the open one: the calendar year until one is closed.
+    const { currentSeasonYear: season } = (await created.json()) as { currentSeasonYear: number };
     await owner.patch(`/api/gardens/${garden.id}/plantings/${id}`, {
       data: { note: '=1+1' },
     });
@@ -44,7 +46,7 @@ describe.skipIf(!liveEnabled)('CSV export http (#301)', () => {
 
     const harvests = await viewer.get(`/api/gardens/${garden.id}/export/harvests.csv`);
     expect((await harvests.text()).trim().split('\r\n')[1]).toBe(
-      `2026-07-01,Tomato,,2026,,3.31,4,${id}`,
+      `2026-07-01,Tomato,,${season},,3.31,4,${id}`,
     );
 
     expect((await stranger.get(`/api/gardens/${garden.id}/export/plantings.csv`)).status()).toBe(

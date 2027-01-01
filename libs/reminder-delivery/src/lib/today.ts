@@ -32,21 +32,43 @@ export async function todayFor(
   asOf: string,
 ): Promise<TodayDto> {
   const today = localDateOf(asOf);
-  // Every property at once, and each property's sources at once: one after
-  // another, 20 properties took seconds (#416). Results keep property order.
-  // ponytail: unbounded; the database pool (10 connections) queues the rest,
-  // so a member with many properties can briefly delay other requests. Batch
-  // the queries behind the sources if that shows.
-  const perGarden = await Promise.all(
-    (await sources.gardens(userId)).map((garden) =>
-      gardenToday(sources, garden, { userId, asOf, today }),
-    ),
+  // A few properties at once, and each property's sources at once: one after
+  // another, 20 properties took seconds (#416), and all at once took the
+  // whole database pool (10 connections) from other members' requests.
+  // Results keep property order.
+  const perGarden = await mapAtMost(await sources.gardens(userId), GARDENS_AT_ONCE, (garden) =>
+    gardenToday(sources, garden, { userId, asOf, today }),
   );
   return {
     tasks: perGarden.flatMap((g) => g.tasks),
     gardens: perGarden.map((g) => g.counts),
     alerts: perGarden.flatMap((g) => g.alerts),
   };
+}
+
+/** Properties worked on at once: each takes three pool connections at most. */
+const GARDENS_AT_ONCE = 3;
+
+/**
+ * `work` over every item, at most `limit` at a time, results in item order.
+ *
+ * @param limit - At least 1.
+ */
+async function mapAtMost<T, R>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await work(items[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
 type Garden = Awaited<ReturnType<TodaySources['gardens']>>[number];
@@ -111,7 +133,7 @@ function startTasks(garden: Garden, entries: CalendarEntryDto[], today: Date): T
     entries
       // A crop already in the ground is not one to start.
       // ponytail: that includes a spring crop whose fall sowing is due; a
-      // second planting in one season would need the planting's dates here.
+      // second planting in one season would need the planting's dates here (#566).
       .filter((entry) => !entry.planted)
       .filter(({ windows: { outdoorSow, transplant, fallSow } }) =>
         overlapsThisWeek([outdoorSow, transplant, fallSow], today),

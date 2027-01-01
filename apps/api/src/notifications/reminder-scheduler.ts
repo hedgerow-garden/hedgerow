@@ -61,10 +61,6 @@ export class ReminderScheduler implements OnApplicationBootstrap, OnModuleDestro
   async tick(now = new Date()) {
     if (!this.delivery || this.running) return;
     this.running = true;
-    // ponytail: every tick rebuilds Today for each recipient past their hour,
-    // even ones already sent (the claim only stops a second send). Fine for a
-    // household; for many members, skip users with today's slots taken in
-    // recipients().
     try {
       const sent = await this.delivery.run(now);
       if (sent.push || sent.email) {

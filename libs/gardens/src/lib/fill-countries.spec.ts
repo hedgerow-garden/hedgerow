@@ -3,20 +3,24 @@ import { fillMissingCountries, type CountryStore, type PinnedProperty } from './
 
 function store(properties: PinnedProperty[]) {
   const saved = new Map<string, string>();
+  const missed: string[] = [];
   const countries: CountryStore = {
     pinnedWithoutCountry: async () => properties,
     setCountry: async (id, code) => {
       saved.set(id, code);
     },
+    markNoCountry: async (id) => {
+      missed.push(id);
+    },
   };
-  return { countries, saved };
+  return { countries, saved, missed };
 }
 
 const at = (id: string, latitude: number): PinnedProperty => ({ id, latitude, longitude: 0 });
 
 describe('fillMissingCountries', () => {
-  it('saves the upper-cased country of each pin, and skips a pin that names none', async () => {
-    const { countries, saved } = store([at('g1', 1), at('g2', 2), at('g3', 3)]);
+  it('saves the upper-cased country of each pin, and remembers a pin that names none', async () => {
+    const { countries, saved, missed } = store([at('g1', 1), at('g2', 2), at('g3', 3)]);
     const named: Record<number, string | null> = { 1: 'nz', 2: null, 3: 'Not a code' };
     const filled = await fillMissingCountries(
       countries,
@@ -25,6 +29,7 @@ describe('fillMissingCountries', () => {
     );
     expect(filled).toBe(1);
     expect([...saved]).toEqual([['g1', 'NZ']]);
+    expect(missed).toEqual(['g2', 'g3']);
   });
 
   it('goes on past a failed lookup and reports it', async () => {

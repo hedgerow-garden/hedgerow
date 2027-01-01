@@ -10,6 +10,7 @@ import { GardenTransplantsController } from './garden-transplants.controller';
 import { GardenRemindersController } from './garden-reminders.controller';
 import { GardenSeasonController } from './garden-season.controller';
 import { GardenPestSightingsController } from './garden-pest-sightings.controller';
+import { GardenSeedPacketsController } from './garden-seed-packets.controller';
 import { GardenAreasController } from './garden-areas.controller';
 import { GardenExportController, GardenRestoreController } from './garden-export.controller';
 import { CalendarFeedController, GardenCalendarFeedController } from './calendar-feed.controller';
@@ -39,6 +40,7 @@ import { JournalModule } from '../journal/journal.module';
     GardenCalendarFeedController,
     CalendarFeedController,
     GardenPestSightingsController,
+    GardenSeedPacketsController,
     GardenFrostCoversController,
     GardenBedAssigneeController,
   ],

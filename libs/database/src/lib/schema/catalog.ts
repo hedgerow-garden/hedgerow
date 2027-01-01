@@ -56,6 +56,13 @@ export const plants = pgTable(
     /** The soil pH the crop grows best in. */
     soilPhMin: real('soil_ph_min'),
     soilPhMax: real('soil_ph_max'),
+    /** Seeds in a gram, a range across varieties and seed lots (#307). */
+    seedsPerGramMin: real('seeds_per_gram_min'),
+    seedsPerGramMax: real('seeds_per_gram_max'),
+    /** The US Federal Seed Act minimum germination, in percent. */
+    minGerminationPercent: integer('min_germination_percent'),
+    /** Years seed stays viable stored cool and dry. */
+    seedViabilityYears: integer('seed_viability_years'),
     /** Crop coefficients (Kc) and days per growth stage, after FAO-56. */
     kcInitial: real('kc_initial'),
     kcMid: real('kc_mid'),

@@ -4,8 +4,15 @@ import { NoticeService } from '@hedgerow/web-shared-ui';
 import { errorMessage, UserFacingError } from '@hedgerow/web-shared-data-access';
 import { GardensApiService } from '@hedgerow/web-gardens-data-access';
 
-/** The largest backup the server takes (apps/api main.ts). */
-const MAX_BYTES = 200_000_000;
+/** The largest version 1 backup file (JSON) the server takes (apps/api main.ts). */
+const MAX_JSON_BYTES = 200_000_000;
+/** The largest backup archive the web image's nginx lets through (apps/web nginx.conf). */
+const MAX_ARCHIVE_BYTES = 20 * 1024 ** 3;
+
+/** Whether a file is a tar archive, by the `ustar` its first header holds. */
+async function isArchive(file: File): Promise<boolean> {
+  return (await file.slice(257, 262).text()) === 'ustar';
+}
 
 /**
  * Properties: restore a backup file as a new property of the member's own,
@@ -15,7 +22,13 @@ const MAX_BYTES = 200_000_000;
   selector: 'og-restore-backup',
   standalone: true,
   template: `
-    <input #picker type="file" accept="application/json,.json" hidden (change)="restore(picker)" />
+    <input
+      #picker
+      type="file"
+      accept=".tar,application/x-tar,.json,application/json"
+      hidden
+      (change)="restore(picker)"
+    />
     <button
       type="button"
       class="btn btn-secondary"
@@ -39,15 +52,7 @@ export class RestoreBackup {
     if (!file) return;
     await this.notices.run('restore-backup', async () => {
       try {
-        if (file.size > MAX_BYTES)
-          throw new UserFacingError('This backup is larger than Hedgerow takes');
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(await file.text());
-        } catch {
-          throw new UserFacingError('This file is not a Hedgerow backup');
-        }
-        const restored = await this.api.restore(parsed);
+        const restored = await this.api.restore(await this.body(file));
         const leftOut = restored.leftOut.length
           ? ` Left out, as this catalog lacks them: ${restored.leftOut.join(', ')}.`
           : '';
@@ -58,5 +63,22 @@ export class RestoreBackup {
         this.notices.error(errorMessage(err, 'Could not restore the backup'));
       }
     });
+  }
+
+  /**
+   * What is sent: an archive as it is, for the server to read as a stream, or
+   * an older backup file (JSON) parsed first.
+   */
+  private async body(file: File): Promise<unknown> {
+    const archive = await isArchive(file);
+    if (file.size > (archive ? MAX_ARCHIVE_BYTES : MAX_JSON_BYTES)) {
+      throw new UserFacingError('This backup is larger than Hedgerow takes');
+    }
+    if (archive) return file;
+    try {
+      return JSON.parse(await file.text()) as unknown;
+    } catch {
+      throw new UserFacingError('This file is not a Hedgerow backup');
+    }
   }
 }

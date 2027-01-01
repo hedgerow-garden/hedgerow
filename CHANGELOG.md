@@ -27,18 +27,33 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### New features
 
+- **Unraid:** templates in `deploy/unraid/` add Hedgerow as an Unraid app, pointed at a Postgres you already run. `hedgerow-app` is a new image with all of Hedgerow in one container, on one port, with its API reachable only from inside. `hedgerow-api` and `hedgerow-web` can still run apart; the web image's new `API_ADDRESS` setting names the API container ([deploy guide](docs/deploy.md#unraid), [ADR 0064](docs/adr/0064-one-container-image-and-unraid.md), #551).
+- **Seed to sow:** a plant's page gives its seeds per gram, the US minimum germination, and how many years its seed keeps. Bed View lists how much seed the bed's direct seedings still need, by crop: seeds, allowing for germination, and grams. The facts come from hedgerow-data 0.9.0; until the app bundles that release, plants show none (#307).
+- **Seeds:** a property's Seeds page (under Calendar) keeps the seed packets a household has: the plant, the season it was packed for, and how much is left, in grams, seeds, or both. Each packet says whether its seed is still good, and a **Sow this week** list shows the packets whose sowing window is open at the property. Backups carry the packets ([ADR 0065](docs/adr/0065-seed-packets.md), #307).
+
 
 ### Improvements
 
+- **Server load:** Today works on three properties at a time instead of all at once, so one member with many properties no longer holds up everyone else's requests. The daily reminder run skips members already sent theirs. Weather forecasts and climate lookups are shared between nearby properties and kept within a fixed size. A pin out at sea is asked about its country only once.
+- **Journal:** a property's journal opens on its 200 most recent entries, by whole days, with **Show older entries** below to load more. A property with years of notes no longer loads them all at once.
+- **Tasks:** Recently done shows the 100 newest tasks of the last 30 days, and says so when there were more.
 
 ### Bug fixes
 
+- **Properties and sharing:** creating a property, or inviting someone, twice at once (a double tap, or two tabs) now says "You already own a garden with that name" or "That person is already a member" instead of "An unexpected error occurred". A restore that loses its name to a property made at the same moment says so and asks to restore again, where it used to call the backup damaged (#585).
+- **Calendar link:** the tasks in a calendar link now follow the member's own day, in their time zone, as their reminders do. On a server running in UTC, a member in New York saw tomorrow's tasks from the early evening on (#582).
+- **Calendar link:** a property with more than 200 crops on its calendar lost the rest from the link's sowing windows. The link now lists them all (#584).
+- **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.
+- **Plan:** a save cut off after the plan itself was saved, while it was removing a sowing or a bed, no longer deletes the beds and sowings that save had just added. The save shows as not saved, and the next one finishes the removal (#583).
+- **Offline:** a planting or bed added while offline and then changed before the connection came back was lost: the change took the place of the addition, and only the change was sent. Both are now sent, in order, and a second change to the same planting no longer drops the first (#586).
+- **Backups:** a property with years of photos could be backed up but not restored: past 200 MB the restore refused the file. A backup is now a `.tar` archive, `backup.json` and then each photo as its own file. It is written and restored a photo at a time, so it restores at any size, and a file cut short is refused rather than half restored. Older `.json` backups still restore. Operators: let large bodies through to `/api/gardens/restore` and wait up to an hour for its answer ([deploy guide](docs/deploy.md#https), [ADR 0067](docs/adr/0067-backup-archive.md)).
 
 ### Documentation
 
 
 ### Security
 
+- **Sign-in limits:** failed sign-ins, password resets, and password checks are counted in the database rather than in the API's memory. Restarting the API no longer clears a lockout, and several API instances share one count. Only a hash of each email address or IP is stored ([ADR 0066](docs/adr/0066-sign-in-limits-in-postgres.md)).
 
 ### Known issues
 
