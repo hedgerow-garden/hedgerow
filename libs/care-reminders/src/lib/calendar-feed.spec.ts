@@ -64,7 +64,9 @@ function service(members = new Set(['u1', 'u2'])) {
     },
     resolve: async (hash: string) => {
       const row = [...rows.values()].find((r) => r.hash === hash);
-      return row && members.has(row.userId) ? { userId: row.userId, gardenId: row.gardenId } : null;
+      return row && members.has(row.userId)
+        ? { userId: row.userId, gardenId: row.gardenId, timeZone: null }
+        : null;
     },
   };
   const svc = new CalendarFeedService(feeds, {
@@ -84,6 +86,7 @@ function service(members = new Set(['u1', 'u2'])) {
     calendar: async () => ({
       seasonYear: 2026,
       entries: [entry({}), entry({ plantId: 'leek', commonName: 'Leek', planted: true })],
+      total: 2,
     }),
   });
   return { svc, rows, members };
@@ -98,15 +101,41 @@ const namedFeed = (name: string) =>
       save: async () => undefined,
       madeAt: async () => null,
       remove: async () => undefined,
-      resolve: async () => ({ userId: 'u1', gardenId: 'g1' }),
+      resolve: async () => ({ userId: 'u1', gardenId: 'g1', timeZone: null }),
     },
     {
       isMember: async () => true,
       gardenName: async () => name,
       tasks: async () => [],
-      calendar: async () => ({ seasonYear: 2026, entries: [] }),
+      calendar: async () => ({ seasonYear: 2026, entries: [], total: 0 }),
     },
   );
+
+/** A feed for member `u1` in `timeZone`, over a calendar read in `pages`; it records what it asked. */
+function feedOver(timeZone: string | null, pages: CalendarEntryDto[][], total: number) {
+  const asked = { asOf: [] as string[], pages: [] as number[] };
+  const svc = new CalendarFeedService(
+    {
+      save: async () => undefined,
+      madeAt: async () => null,
+      remove: async () => undefined,
+      resolve: async () => ({ userId: 'u1', gardenId: 'g1', timeZone }),
+    },
+    {
+      isMember: async () => true,
+      gardenName: async () => 'Plot',
+      tasks: async (_gardenId, _userId, asOf) => {
+        asked.asOf.push(asOf);
+        return [];
+      },
+      calendar: async (_gardenId, _userId, page) => {
+        asked.pages.push(page);
+        return { seasonYear: 2026, entries: pages[page - 1] ?? [], total };
+      },
+    },
+  );
+  return { svc, asked };
+}
 
 describe('CalendarFeedService (ADR 0055)', () => {
   it('makes a link that is not stored as is, and says when it was made', async () => {
@@ -120,7 +149,7 @@ describe('CalendarFeedService (ADR 0055)', () => {
 
   it('shows the tasks and the windows of crops not yet planted, as all-day events', async () => {
     const { svc } = service();
-    const ics = (await svc.feed(await svc.make('u1', 'g1'), '2026-06-01', now))!;
+    const ics = (await svc.feed(await svc.make('u1', 'g1'), now))!;
     expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(ics).toContain('X-WR-CALNAME:Back\\; garden\\, 1 (Hedgerow)\r\n');
@@ -150,7 +179,7 @@ describe('CalendarFeedService (ADR 0055)', () => {
   });
 
   it('folds long lines at 75 octets without splitting a character', async () => {
-    const ics = (await namedFeed('é'.repeat(80)).feed('a'.repeat(64), '2026-06-01', now))!;
+    const ics = (await namedFeed('é'.repeat(80)).feed('a'.repeat(64), now))!;
     const lines = ics.split('\r\n');
     for (const line of lines) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
     const name = lines.findIndex((l) => l.startsWith('X-WR-CALNAME:'));
@@ -163,7 +192,6 @@ describe('CalendarFeedService (ADR 0055)', () => {
   it('keeps a name with a lone carriage return or a control character on its own line', async () => {
     const ics = (await namedFeed('Back\rEND:VCALENDAR\r\nX\n\u0000Y\u007f\tZ').feed(
       'a'.repeat(64),
-      '2026-06-01',
       now,
     ))!;
     expect(ics).toContain(
@@ -174,10 +202,10 @@ describe('CalendarFeedService (ADR 0055)', () => {
 
   it('never lets a name add a line or a control character to the feed', async () => {
     const lineCount = (ics: string) => ics.split('\r\n').filter((l) => !l.startsWith(' ')).length;
-    const plain = lineCount((await namedFeed('').feed('a'.repeat(64), '2026-06-01', now))!);
+    const plain = lineCount((await namedFeed('').feed('a'.repeat(64), now))!);
     await fc.assert(
       fc.asyncProperty(fc.string({ unit: 'binary' }), async (name) => {
-        const ics = (await namedFeed(name).feed('a'.repeat(64), '2026-06-01', now))!;
+        const ics = (await namedFeed(name).feed('a'.repeat(64), now))!;
         expect(lineCount(ics)).toBe(plain);
         expect(ics.replaceAll('\r\n', '')).not.toMatch(/(?!\t)\p{Cc}/u);
       }),
@@ -188,21 +216,49 @@ describe('CalendarFeedService (ADR 0055)', () => {
     const { svc, members } = service();
     const first = await svc.make('u1', 'g1');
     const second = await svc.make('u1', 'g1');
-    expect(await svc.feed(first, '2026-06-01', now)).toBeNull();
-    expect(await svc.feed(second, '2026-06-01', now)).not.toBeNull();
+    expect(await svc.feed(first, now)).toBeNull();
+    expect(await svc.feed(second, now)).not.toBeNull();
     await svc.turnOff('u1', 'g1');
-    expect(await svc.feed(second, '2026-06-01', now)).toBeNull();
+    expect(await svc.feed(second, now)).toBeNull();
 
     const friends = await svc.make('u2', 'g1');
     members.delete('u2');
-    expect(await svc.feed(friends, '2026-06-01', now)).toBeNull();
+    expect(await svc.feed(friends, now)).toBeNull();
   });
 
   it('answers a malformed link with nothing, and refuses a non-member', async () => {
     const { svc } = service();
-    expect(await svc.feed('not-a-token', '2026-06-01', now)).toBeNull();
+    expect(await svc.feed('not-a-token', now)).toBeNull();
     await expect(svc.make('u3', 'g1')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(svc.status('u1', 'other')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(svc.turnOff('u3', 'g1')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it("lists the tasks as of the member's own day, in their time zone (#582)", async () => {
+    // 02:00 UTC on 2 June is still the evening of 1 June in New York.
+    const late = new Date('2026-06-02T02:00:00Z');
+    const newYork = feedOver('America/New_York', [], 0);
+    await newYork.svc.feed('a'.repeat(64), late);
+    expect(newYork.asked.asOf).toEqual(['2026-06-01']);
+    const tokyo = feedOver('Asia/Tokyo', [], 0);
+    await tokyo.svc.feed('a'.repeat(64), late);
+    expect(tokyo.asked.asOf).toEqual(['2026-06-02']);
+  });
+
+  it('shows every window of a calendar longer than one page (#584)', async () => {
+    const onPage = (n: number, from: number) =>
+      Array.from({ length: n }, (_, i) =>
+        entry({ plantId: `crop-${from + i}`, commonName: `Crop ${from + i}` }),
+      );
+    const { svc, asked } = feedOver(null, [onPage(2, 1), onPage(1, 3)], 3);
+    const ics = (await svc.feed('a'.repeat(64), now))!;
+    expect(asked.pages).toEqual([1, 2]);
+    for (const name of ['Crop 1', 'Crop 2', 'Crop 3']) expect(ics).toContain(`SUMMARY:Sow ${name}`);
+  });
+
+  it('stops reading pages when the calendar shrinks while it is read', async () => {
+    const { svc, asked } = feedOver(null, [[entry({})]], 5);
+    expect(await svc.feed('a'.repeat(64), now)).toContain('SUMMARY:Sow Kale');
+    expect(asked.pages).toEqual([1, 2]);
   });
 });

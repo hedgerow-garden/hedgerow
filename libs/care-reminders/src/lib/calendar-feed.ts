@@ -9,6 +9,7 @@ import {
   type ReminderItemDto,
   type SeasonalWindowDto,
 } from '@hedgerow/shared-types';
+import { localTime } from '@hedgerow/reminder-delivery';
 import { CARE_ERRORS } from './domain-error';
 
 /** Where calendar links are kept: one per member and property, by its token's hash. */
@@ -17,8 +18,13 @@ export interface CalendarFeedStore {
   /** @returns When the member's link was made, or `null` when there is none. */
   madeAt(userId: string, gardenId: string): Promise<Date | null>;
   remove(userId: string, gardenId: string): Promise<void>;
-  /** @returns Whose link the hash is, or `null` when it is unknown or revoked. */
-  resolve(tokenHash: string): Promise<{ userId: string; gardenId: string } | null>;
+  /**
+   * @returns Whose link the hash is, with the member's IANA time zone (`null`
+   *   when they have none), or `null` when the link is unknown or revoked.
+   */
+  resolve(
+    tokenHash: string,
+  ): Promise<{ userId: string; gardenId: string; timeZone: string | null } | null>;
 }
 
 /** What a feed shows, read on each request with the member's own access. */
@@ -27,11 +33,17 @@ export interface CalendarFeedSources {
   gardenName(gardenId: string): Promise<string>;
   /** The Tasks page's list as of `asOf`. */
   tasks(gardenId: string, userId: string, asOf: string): Promise<ReminderItemDto[]>;
-  /** The current season's calendar. */
+  /**
+   * One page of the current season's calendar.
+   *
+   * @param page - From 1.
+   * @returns The page's entries, and `total`, how many the calendar has in all.
+   */
   calendar(
     gardenId: string,
     userId: string,
-  ): Promise<{ seasonYear: number; entries: CalendarEntryDto[] }>;
+    page: number,
+  ): Promise<{ seasonYear: number; entries: CalendarEntryDto[]; total: number }>;
 }
 
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -83,24 +95,40 @@ export class CalendarFeedService {
   }
 
   /**
-   * The calendar a link shows, as iCalendar text.
+   * The calendar a link shows, as iCalendar text. Its tasks are as of the
+   * member's own day, in their time zone, as their reminders are (ADR 0061).
    *
-   * @param asOf - Today at the server, `YYYY-MM-DD`.
-   * @param now - Stamped on each event.
+   * @param now - The moment of the request; stamped on each event.
    * @returns `null` for a malformed, unknown, or replaced link, or once its
    *   member has left the property.
    */
-  async feed(token: string, asOf: string, now: Date): Promise<string | null> {
+  async feed(token: string, now: Date): Promise<string | null> {
     if (!TOKEN.test(token)) return null;
     const link = await this.feeds.resolve(hashToken(token));
     if (!link) return null;
     const { userId, gardenId } = link;
+    const asOf = localTime(now, link.timeZone).day;
     const [name, tasks, calendar] = await Promise.all([
       this.sources.gardenName(gardenId),
       this.sources.tasks(gardenId, userId, asOf),
-      this.sources.calendar(gardenId, userId),
+      this.wholeCalendar(gardenId, userId),
     ]);
     return icsCalendar({ gardenId, name, tasks, ...calendar, now });
+  }
+
+  /** Every entry of the current season's calendar, page by page (#584). */
+  private async wholeCalendar(gardenId: string, userId: string) {
+    const first = await this.sources.calendar(gardenId, userId, 1);
+    const entries = [...first.entries];
+    let page = 1;
+    while (entries.length < first.total) {
+      page += 1;
+      const next = await this.sources.calendar(gardenId, userId, page);
+      // The calendar shrank while it was read: what was read is all there is.
+      if (next.entries.length === 0) break;
+      entries.push(...next.entries);
+    }
+    return { seasonYear: first.seasonYear, entries };
   }
 }
 

@@ -23,11 +23,11 @@ function controllers(feed: string | null) {
 describe('calendar feed requests (ADR 0055)', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('serves a feed as an uncached calendar, as of the server’s day', async () => {
-    vi.useFakeTimers({ now: new Date(2026, 5, 3, 23, 59) });
+  it('serves a feed as an uncached calendar, built at the moment of the request', async () => {
+    vi.useFakeTimers({ now: new Date('2026-06-03T23:59:00Z') });
     const { app, feeds, res, set } = controllers('BEGIN:VCALENDAR');
     expect(await app.feed('a'.repeat(64), res)).toBe('BEGIN:VCALENDAR');
-    expect(feeds.feed).toHaveBeenCalledWith('a'.repeat(64), '2026-06-03', expect.any(Date));
+    expect(feeds.feed).toHaveBeenCalledWith('a'.repeat(64), new Date('2026-06-03T23:59:00Z'));
     expect(set).toHaveBeenCalledWith({
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'inline; filename="hedgerow.ics"',

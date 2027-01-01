@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { notificationConfig } from './notification-config';
-import { localDay } from '../common/local-day';
 
 describe('notificationConfig', () => {
   it('turns a channel on only when it is set up', () => {
@@ -42,11 +41,5 @@ describe('notificationConfig', () => {
       }).push?.subject,
     ).toBe('mailto:me@example.com');
     expect(notificationConfig({ SMTP_HOST: 'smtp.example' }).smtp).toBeNull();
-  });
-});
-
-describe('localDay', () => {
-  it('is the server calendar day', () => {
-    expect(localDay(new Date(2026, 5, 3, 23, 59))).toBe('2026-06-03');
   });
 });
