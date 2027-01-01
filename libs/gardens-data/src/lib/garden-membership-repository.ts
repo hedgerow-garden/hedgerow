@@ -15,12 +15,23 @@ export class GardenMembershipRepository {
     return row ?? null;
   }
 
-  async insert(gardenId: string, userId: string, role: Exclude<GardenRole, 'owner'> | 'owner') {
-    const [row] = await this.db
+  /**
+   * Adds a member.
+   *
+   * @returns `false` when they already are one, which the unique index
+   *   settles for two invites at once (#585).
+   */
+  async insert(
+    gardenId: string,
+    userId: string,
+    role: Exclude<GardenRole, 'owner'> | 'owner',
+  ): Promise<boolean> {
+    const rows = await this.db
       .insert(gardenMemberships)
       .values({ gardenId, userId, role })
-      .returning();
-    return row;
+      .onConflictDoNothing({ target: [gardenMemberships.gardenId, gardenMemberships.userId] })
+      .returning({ id: gardenMemberships.id });
+    return rows.length > 0;
   }
 
   async listMembers(gardenId: string) {

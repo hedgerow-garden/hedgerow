@@ -27,10 +27,17 @@ beforeAll(async () => {
 });
 afterAll(() => t.close());
 
+/** A new property for a test that needs one; its name is never one the owner has. */
+async function createOwned(input: Parameters<GardenRepository['createOwned']>[0]) {
+  const garden = await gardens.createOwned(input);
+  if (!garden) throw new Error(`The owner already has a property named ${input.name}`);
+  return garden;
+}
+
 describe('GardenRepository and GardenMembershipRepository', () => {
   it('creating a property makes its creator the owner', async () => {
     const owner = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id, 'Backyard'));
+    const garden = await createOwned(gardenInput(owner.id, 'Backyard'));
     expect(garden.ownerId).toBe(owner.id);
     expect((await members.get(garden.id, owner.id))?.role).toBe('owner');
     expect(await gardens.getById(garden.id)).toMatchObject({ name: 'Backyard' });
@@ -39,9 +46,9 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('lists only properties the user belongs to, with their role, sorted and paged', async () => {
     const alice = await insertUser(t.db);
     const bob = await insertUser(t.db);
-    const a1 = await gardens.createOwned(gardenInput(alice.id, 'B plot'));
-    await gardens.createOwned(gardenInput(alice.id, 'A plot'));
-    const bobs = await gardens.createOwned(gardenInput(bob.id, 'Bob only'));
+    const a1 = await createOwned(gardenInput(alice.id, 'B plot'));
+    await createOwned(gardenInput(alice.id, 'A plot'));
+    const bobs = await createOwned(gardenInput(bob.id, 'Bob only'));
     await members.insert(a1.id, bob.id, 'viewer');
 
     const aliceList = await gardens.listForUser(alice.id, 1, 20);
@@ -64,30 +71,40 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('a stranger sees nothing and has no membership', async () => {
     const owner = await insertUser(t.db);
     const stranger = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
     expect((await gardens.listForUser(stranger.id, 1, 20)).items).toEqual([]);
     expect(await members.get(garden.id, stranger.id)).toBeNull();
   });
 
   it('finds an owner’s property by normalized name, optionally excluding one', async () => {
     const owner = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id, 'Front Yard'));
+    const garden = await createOwned(gardenInput(owner.id, 'Front Yard'));
     expect((await gardens.findOwnedByNormalizedName(owner.id, 'front yard'))?.id).toBe(garden.id);
     expect(await gardens.findOwnedByNormalizedName(owner.id, 'front yard', garden.id)).toBeNull();
     const other = await insertUser(t.db);
     expect(await gardens.findOwnedByNormalizedName(other.id, 'front yard')).toBeNull();
   });
 
-  it('the database rejects a second property with the same name for one owner', async () => {
+  it('the database refuses a second property by the same name for one owner, without an error (#585)', async () => {
     const owner = await insertUser(t.db);
-    await gardens.createOwned(gardenInput(owner.id, 'Dup'));
-    await expect(gardens.createOwned(gardenInput(owner.id, 'Dup'))).rejects.toThrow();
+    await createOwned(gardenInput(owner.id, 'Dup'));
+    expect(await gardens.createOwned(gardenInput(owner.id, 'Dup'))).toBeNull();
+    expect(await gardens.listForUser(owner.id, 1, 20)).toMatchObject({ totalCount: 1 });
+  });
+
+  it('adding a member twice adds them once, without an error (#585)', async () => {
+    const owner = await insertUser(t.db);
+    const friend = await insertUser(t.db);
+    const garden = await createOwned(gardenInput(owner.id));
+    expect(await members.insert(garden.id, friend.id, 'viewer')).toBe(true);
+    expect(await members.insert(garden.id, friend.id, 'collaborator')).toBe(false);
+    expect(await members.get(garden.id, friend.id)).toMatchObject({ role: 'viewer' });
   });
 
   it('counts beds and placed plantings per property', async () => {
     const owner = await insertUser(t.db);
-    const g1 = await gardens.createOwned(gardenInput(owner.id));
-    const g2 = await gardens.createOwned(gardenInput(owner.id));
+    const g1 = await createOwned(gardenInput(owner.id));
+    const g2 = await createOwned(gardenInput(owner.id));
     const one = await insertBed(t.db, g1.id, {
       name: 'One',
       originXInches: 0,
@@ -138,7 +155,7 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('transfers ownership: old owner becomes a collaborator', async () => {
     const owner = await insertUser(t.db);
     const helper = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
     await members.insert(garden.id, helper.id, 'collaborator');
     const moved = await gardens.transferOwner(garden.id, owner.id, helper.id);
     expect(moved?.ownerId).toBe(helper.id);
@@ -149,14 +166,14 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('allows only one owner per property', async () => {
     const owner = await insertUser(t.db);
     const other = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
     await expect(members.insert(garden.id, other.id, 'owner')).rejects.toThrow();
   });
 
   it('updates fields and deleting a property removes its memberships and beds', async () => {
     const owner = await insertUser(t.db);
     const helper = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
     await members.insert(garden.id, helper.id, 'viewer');
     await insertBed(t.db, garden.id, {
       name: 'Gone',
@@ -181,17 +198,17 @@ describe('GardenRepository and GardenMembershipRepository', () => {
     const owner = await insertUser(t.db);
     const pin = { latitude: -41.3, longitude: 174.8 };
     const place = { ...pin, formattedAddress: 'Wellington', placeId: 'osm:1' };
-    const old = await gardens.createOwned({
+    const old = await createOwned({
       ...gardenInput(owner.id),
       ...place,
       countryCode: null,
     });
-    const known = await gardens.createOwned({
+    const known = await createOwned({
       ...gardenInput(owner.id),
       ...place,
       countryCode: 'NZ',
     });
-    const unpinned = await gardens.createOwned(gardenInput(owner.id));
+    const unpinned = await createOwned(gardenInput(owner.id));
     const mine = new Set([old.id, known.id, unpinned.id]);
     const found = (await gardens.pinnedWithoutCountry()).filter((p) => mine.has(p.id));
     expect(found).toEqual([{ id: old.id, ...pin }]);
@@ -203,7 +220,7 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('does not ask again about a pin that names no country, until the pin moves', async () => {
     const owner = await insertUser(t.db);
     const place = { latitude: -30, longitude: -120, formattedAddress: 'Pacific', placeId: 'osm:2' };
-    const sea = await gardens.createOwned({
+    const sea = await createOwned({
       ...gardenInput(owner.id),
       ...place,
       countryCode: null,
@@ -217,7 +234,7 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('manages members: list, change role, remove, and look up users by email', async () => {
     const owner = await insertUser(t.db, 'owner-members@example.com');
     const friend = await insertUser(t.db, 'friend-members@example.com');
-    const garden = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
     await members.insert(garden.id, friend.id, 'viewer');
     expect((await members.listMembers(garden.id)).map((m) => [m.email, m.role])).toEqual([
       ['friend-members@example.com', 'viewer'],
@@ -236,8 +253,8 @@ describe('GardenRepository and GardenMembershipRepository', () => {
   it('gives a removed member’s beds back to the household, in that property only (#306)', async () => {
     const owner = await insertUser(t.db);
     const friend = await insertUser(t.db);
-    const garden = await gardens.createOwned(gardenInput(owner.id));
-    const other = await gardens.createOwned(gardenInput(owner.id));
+    const garden = await createOwned(gardenInput(owner.id));
+    const other = await createOwned(gardenInput(owner.id));
     await members.insert(garden.id, friend.id, 'collaborator');
     await members.insert(other.id, friend.id, 'collaborator');
     const mine = await insertBed(t.db, garden.id, { assigneeId: friend.id });
@@ -251,17 +268,17 @@ describe('GardenRepository and GardenMembershipRepository', () => {
 
   it('lists the hardiness zones of a member’s properties', async () => {
     const owner = await insertUser(t.db);
-    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
-    await gardens.createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
-    await gardens.createOwned(gardenInput(owner.id));
+    await createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
+    await createOwned({ ...gardenInput(owner.id), hardinessZone: 5 });
+    await createOwned(gardenInput(owner.id));
     expect(await gardens.zonesForUser(owner.id)).toEqual([5]);
   });
 
   it('lists the country and zone of each property a member belongs to', async () => {
     const owner = await insertUser(t.db);
-    await gardens.createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
-    await gardens.createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
-    await gardens.createOwned(gardenInput(owner.id));
+    await createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
+    await createOwned({ ...gardenInput(owner.id), countryCode: 'US', hardinessZone: 5 });
+    await createOwned(gardenInput(owner.id));
     expect(
       (await gardens.placesForUser(owner.id)).sort((a, b) => (a.zone ?? 0) - (b.zone ?? 0)),
     ).toEqual([

@@ -67,8 +67,12 @@ export interface GardenCounts {
 
 /** Reads and writes properties. */
 export interface GardenStore {
-  /** Creates the property and makes `ownerId` its owner, together. */
-  createOwned(input: NewGarden): Promise<GardenRecord>;
+  /**
+   * Creates the property and makes `ownerId` its owner, together.
+   *
+   * @returns `null` when the owner already has a property by that name.
+   */
+  createOwned(input: NewGarden): Promise<GardenRecord | null>;
   getById(id: string): Promise<GardenRecord | null>;
   /** The member's property by this normalized name, other than `excludeId`. */
   findOwnedByNormalizedName(
@@ -100,7 +104,8 @@ export interface MemberStore extends MembershipReader {
   listMembers(
     gardenId: string,
   ): Promise<Array<{ userId: string; email: string; displayName: string | null; role: string }>>;
-  insert(gardenId: string, userId: string, role: GardenRole): Promise<unknown>;
+  /** @returns `false` when they already are a member. */
+  insert(gardenId: string, userId: string, role: GardenRole): Promise<boolean>;
   updateRole(gardenId: string, userId: string, role: GardenRole): Promise<unknown>;
   delete(gardenId: string, userId: string): Promise<void>;
   /** An account by email, to invite; `null` when there is none. */
@@ -141,7 +146,8 @@ export interface PropertyArchive {
    * @returns The new property's id, and the names of the plants left out.
    * @throws `VALIDATION_ERROR` when the backup links to something it does not
    *   have, breaks a rule only the database holds, or has a photo it does not
-   *   name or that is not an image; nothing is kept then.
+   *   name or that is not an image; `CONFLICT` when the owner made a property
+   *   by `name` since it was picked. Nothing is kept then.
    */
   restore(input: {
     ownerId: string;

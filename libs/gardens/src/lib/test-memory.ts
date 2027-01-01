@@ -38,6 +38,11 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
 
   const gardenRepo = {
     async createOwned(input: NewGarden) {
+      // Like the unique index on (owner, normalized name).
+      const taken = [...gardens.values()].some(
+        (g) => g.ownerId === input.ownerId && g.nameNormalized === input.nameNormalized,
+      );
+      if (taken) return null;
       const row: GardenRow = {
         ...input,
         id: randomUUID(),
@@ -125,9 +130,10 @@ export function createGardenMemory(opts?: { climate?: ClimateLookup | null }) {
       return memberships.get(`${gardenId}:${userId}`) ?? null;
     },
     async insert(gardenId: string, userId: string, role: GardenRole) {
-      const row = { gardenId, userId, role };
-      memberships.set(`${gardenId}:${userId}`, row);
-      return row;
+      // Like the unique index on (garden, user).
+      if (memberships.has(`${gardenId}:${userId}`)) return false;
+      memberships.set(`${gardenId}:${userId}`, { gardenId, userId, role });
+      return true;
     },
     async listMembers(gardenId: string) {
       return [...memberships.values()]

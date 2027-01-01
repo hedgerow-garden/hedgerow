@@ -35,14 +35,12 @@ export class MembershipService {
     if (account.id === actorId) {
       throw domainError('VALIDATION_ERROR', 'You are already the owner of this garden');
     }
-    const existing = await this.memberships.get(gardenId, account.id);
-    if (existing) {
-      throw domainError('CONFLICT', 'That person is already a member');
-    }
     if (dto.role === ('owner' as string)) {
       throw domainError('VALIDATION_ERROR', 'Invite role must be collaborator or viewer');
     }
-    await this.memberships.insert(gardenId, account.id, dto.role);
+    if (!(await this.memberships.insert(gardenId, account.id, dto.role))) {
+      throw domainError('CONFLICT', 'That person is already a member');
+    }
     return {
       userId: account.id,
       email: account.email,
