@@ -26,3 +26,4 @@ export { exportFilename } from './lib/export-filename';
 export * from './lib/journal';
 export * from './lib/photo-type';
 export * from './lib/seed-packets';
+export * from './lib/varieties';

@@ -7,3 +7,4 @@ export * from './lib/calendar-entry-repository';
 export * from './lib/soil-test-repository';
 export * from './lib/year-record-repository';
 export * from './lib/seed-packet-repository';
+export * from './lib/variety-repository';

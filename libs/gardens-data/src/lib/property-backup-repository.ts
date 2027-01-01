@@ -22,6 +22,7 @@ import {
   gardenJournalEntries,
   gardenJournalPhotos,
   gardenSeedPackets,
+  gardenVarieties,
   plants,
   isIntegrityViolation,
 } from '@hedgerow/database';
@@ -59,6 +60,7 @@ export interface PropertyRestoreRows {
   companionPairs: (typeof companionPairs.$inferInsert)[];
   journalEntries: (typeof gardenJournalEntries.$inferInsert)[];
   seedPackets: (typeof gardenSeedPackets.$inferInsert)[];
+  varieties: (typeof gardenVarieties.$inferInsert)[];
 }
 
 /**
@@ -172,6 +174,7 @@ export class PropertyBackupRepository {
       ...backup.plantings.map((x) => x.plant.varietyKey),
       ...backup.companionPairs.flatMap((x) => [x.plant.varietyKey, x.otherPlant.varietyKey]),
       ...(backup.seedPackets ?? []).map((x) => x.plant.varietyKey),
+      ...(backup.varieties ?? []).map((x) => x.plant.varietyKey),
     ];
     const plantIds = await this.plantIdsByVarietyKey([...new Set(keys)]);
     const { rows, leftOut, photos } = restoreRows(backup, {
@@ -246,6 +249,7 @@ export class PropertyBackupRepository {
       journalEntries,
       journalPhotos,
       seedPackets,
+      varieties,
     ] = await Promise.all([
       this.db.select().from(gardenSeasons).where(eq(gardenSeasons.gardenId, gardenId)),
       this.db.select().from(gardenAreas).where(eq(gardenAreas.gardenId, gardenId)),
@@ -324,6 +328,16 @@ export class PropertyBackupRepository {
         .innerJoin(plants, eq(gardenSeedPackets.plantId, plants.id))
         .where(eq(gardenSeedPackets.gardenId, gardenId))
         .orderBy(asc(gardenSeedPackets.createdAt), asc(gardenSeedPackets.id)),
+      this.db
+        .select({
+          variety: gardenVarieties,
+          varietyKey: plants.varietyKey,
+          name: plants.commonName,
+        })
+        .from(gardenVarieties)
+        .innerJoin(plants, eq(gardenVarieties.plantId, plants.id))
+        .where(eq(gardenVarieties.gardenId, gardenId))
+        .orderBy(asc(gardenVarieties.createdAt), asc(gardenVarieties.id)),
     ]);
     return {
       garden,
@@ -344,6 +358,7 @@ export class PropertyBackupRepository {
       journalEntries,
       journalPhotos,
       seedPackets,
+      varieties,
     };
   }
 
@@ -433,6 +448,8 @@ export class PropertyBackupRepository {
       await insert(gardenTrays, rows.trays);
       await insert(gardenBeds, rows.beds);
       await insert(gardenNonPlantingAreas, rows.shapes);
+      // Before the plantings and packets that name them.
+      await insert(gardenVarieties, rows.varieties);
       await insert(gardenPlantings, rows.plantings);
       await insert(gardenPlantingHarvests, rows.harvests);
       await insert(gardenCareEvents, rows.careEvents);

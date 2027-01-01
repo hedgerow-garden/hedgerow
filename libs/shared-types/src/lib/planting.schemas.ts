@@ -27,6 +27,8 @@ export const plantingCreateSchema = z
   .object({
     id: z.uuid().optional(),
     plantId: z.uuid({ error: 'Plant is required' }),
+    /** The property's own variety of the plant (#308). */
+    varietyId: z.uuid().nullable().optional(),
     seasonYear: z.number().int().min(1900).max(2500).optional(),
     startMethod: startMethodSchema.default('direct_seed'),
     indoorStartedOn: optionalIsoDate,
@@ -105,6 +107,8 @@ const photoField = z
 export const plantingPatchSchema = z
   .object({
     plantId: z.uuid().optional(),
+    /** The property's own variety of the plant; null goes back to the plant as the catalog has it. */
+    varietyId: z.uuid().nullable().optional(),
     plannedOn: optionalIsoDate,
     plantedOn: optionalIsoDate,
     harvestedOn: optionalIsoDate,

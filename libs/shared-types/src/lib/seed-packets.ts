@@ -45,7 +45,10 @@ export const seedPacketSchema = z
   .object({
     id: z.guid(),
     plantId: z.guid(),
+    /** The property's own variety of the plant (#308); null for the plant as the catalog has it. */
+    varietyId: z.guid().nullable(),
     commonName: z.string(),
+    /** The property's own variety's name when it has one, else the catalog plant's cultivar. */
     cultivar: z.string().nullable(),
     packedForYear: z.number().int().nullable(),
     grams: z.number().nullable(),
@@ -76,6 +79,7 @@ export interface SeedPacketsDto extends z.infer<typeof seedPacketsSchema> {}
 export const seedPacketCreateSchema = z
   .object({
     plantId: z.uuid({ error: 'Plant is required' }),
+    varietyId: z.uuid().nullable().optional(),
     packedForYear: packedForYear.nullable().optional(),
     grams: grams.nullable().optional(),
     seeds: seeds.nullable().optional(),
@@ -89,6 +93,7 @@ export interface SeedPacketCreateDto extends z.input<typeof seedPacketCreateSche
 /** Schema for {@link SeedPacketPatchDto}; at least one field. */
 export const seedPacketPatchSchema = z
   .object({
+    varietyId: z.uuid().nullable(),
     packedForYear: packedForYear.nullable(),
     grams: grams.nullable(),
     seeds: seeds.nullable(),
@@ -96,9 +101,12 @@ export const seedPacketPatchSchema = z
   })
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, 'Nothing to change')
-  .meta({ id: 'SeedPacketPatch', description: "Changing a seed packet's year, amount, or note." });
+  .meta({
+    id: 'SeedPacketPatch',
+    description: "Changing a seed packet's variety, year, amount, or note.",
+  });
 
-/** Changing a seed packet's year, amount, or note; `null` clears one. */
+/** Changing a seed packet's variety, year, amount, or note; `null` clears one. */
 export interface SeedPacketPatchDto extends z.input<typeof seedPacketPatchSchema> {}
 
 /** Schema for the optional `?asOf=` on the seed packets: the member's today. */

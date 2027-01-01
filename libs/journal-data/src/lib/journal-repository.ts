@@ -7,6 +7,7 @@ import {
   gardenJournalEntries,
   gardenJournalPhotos,
   gardenPlantings,
+  gardenVarieties,
   journalPhotoDeletions,
   plants,
   users,
@@ -155,13 +156,15 @@ export class JournalRepository {
         bedName: gardenBeds.name,
         plantingId: gardenJournalEntries.plantingId,
         commonName: plants.commonName,
-        cultivar: plants.cultivar,
+        // The property's own variety's name, else the catalog plant's (#308).
+        cultivar: sql<string | null>`coalesce(${gardenVarieties.name}, ${plants.cultivar})`,
         author: sql<string | null>`coalesce(${users.displayName}, ${users.email})`,
       })
       .from(gardenJournalEntries)
       .leftJoin(gardenBeds, eq(gardenJournalEntries.bedId, gardenBeds.id))
       .leftJoin(gardenPlantings, eq(gardenJournalEntries.plantingId, gardenPlantings.id))
       .leftJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, eq(gardenPlantings.varietyId, gardenVarieties.id))
       .leftJoin(users, eq(gardenJournalEntries.authorId, users.id))
       .where(where)
       .orderBy(desc(gardenJournalEntries.writtenOn), desc(gardenJournalEntries.createdAt));

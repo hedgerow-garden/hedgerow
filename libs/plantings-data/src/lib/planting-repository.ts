@@ -7,6 +7,7 @@ import {
   gardenPlantingHarvests,
   gardenPlantings,
   gardenTrays,
+  gardenVarieties,
   plants,
   returnedRow,
   users,
@@ -65,6 +66,11 @@ const replacementJoin = and(
   eq(replacement.status, 'active'),
 );
 
+/** A planting's own variety (#308), joined where its name is shown. */
+const varietyJoin = eq(gardenPlantings.varietyId, gardenVarieties.id);
+/** The property's own variety's name, else the catalog plant's cultivar. */
+const cultivar = sql<string | null>`coalesce(${gardenVarieties.name}, ${plants.cultivar})`;
+
 /**
  * A property's plantings: their records, where they sit on the plan, and the
  * views the plan, reminders, and calendar read.
@@ -81,6 +87,7 @@ export class PlantingRepository {
         id: gardenPlantings.id,
         gardenId: gardenPlantings.gardenId,
         plantId: gardenPlantings.plantId,
+        varietyId: gardenPlantings.varietyId,
         bedId: gardenPlantings.bedId,
         trayId: gardenPlantings.trayId,
         plannedOn: gardenPlantings.plannedOn,
@@ -100,7 +107,7 @@ export class PlantingRepository {
         updatedAt: gardenPlantings.updatedAt,
         commonName: plants.commonName,
         species: plants.species,
-        cultivar: plants.cultivar,
+        cultivar,
         plantType: plants.plantType,
         status: plants.status,
         namedRootstocks: plants.namedRootstocks,
@@ -110,6 +117,7 @@ export class PlantingRepository {
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .leftJoin(replacement, replacementJoin)
       .where(where)
       .orderBy(desc(gardenPlantings.createdAt), desc(gardenPlantings.id))
@@ -141,6 +149,7 @@ export class PlantingRepository {
         id: gardenPlantings.id,
         gardenId: gardenPlantings.gardenId,
         plantId: gardenPlantings.plantId,
+        varietyId: gardenPlantings.varietyId,
         bedId: gardenPlantings.bedId,
         trayId: gardenPlantings.trayId,
         plannedOn: gardenPlantings.plannedOn,
@@ -162,7 +171,7 @@ export class PlantingRepository {
         updatedAt: gardenPlantings.updatedAt,
         commonName: plants.commonName,
         species: plants.species,
-        cultivar: plants.cultivar,
+        cultivar,
         plantType: plants.plantType,
         status: plants.status,
         spacingInches: plants.spacingInches,
@@ -173,6 +182,7 @@ export class PlantingRepository {
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .leftJoin(replacement, replacementJoin)
       .where(and(eq(gardenPlantings.gardenId, gardenId), eq(gardenPlantings.id, id)))
       .limit(1);
@@ -183,6 +193,7 @@ export class PlantingRepository {
     id?: string;
     gardenId: string;
     plantId: string;
+    varietyId?: string | null;
     bedId: string | null;
     trayId?: string | null;
     plannedOn?: string | null;
@@ -207,6 +218,7 @@ export class PlantingRepository {
           id: input.id,
           gardenId: input.gardenId,
           plantId: input.plantId,
+          varietyId: input.varietyId ?? null,
           bedId: input.bedId,
           trayId: input.trayId ?? null,
           plannedOn: input.plannedOn ?? null,
@@ -243,6 +255,7 @@ export class PlantingRepository {
     id: string,
     patch: {
       plantId?: string;
+      varietyId?: string | null;
       plannedOn?: string | null;
       plantedOn?: string | null;
       harvestedOn?: string | null;
@@ -280,6 +293,29 @@ export class PlantingRepository {
     return deleted.length > 0;
   }
 
+  /** The property's own varieties, to pick from for a planting (#308). */
+  async listVarieties(gardenId: string) {
+    return this.db
+      .select({
+        id: gardenVarieties.id,
+        plantId: gardenVarieties.plantId,
+        name: gardenVarieties.name,
+      })
+      .from(gardenVarieties)
+      .where(eq(gardenVarieties.gardenId, gardenId))
+      .orderBy(gardenVarieties.nameNormalized);
+  }
+
+  /** @returns `null` when the property has no such variety. */
+  async findVariety(gardenId: string, id: string) {
+    const [row] = await this.db
+      .select({ id: gardenVarieties.id, plantId: gardenVarieties.plantId })
+      .from(gardenVarieties)
+      .where(and(eq(gardenVarieties.gardenId, gardenId), eq(gardenVarieties.id, id)))
+      .limit(1);
+    return row ?? null;
+  }
+
   async listAllForLayout(gardenId: string, seasonYear?: number) {
     return this.db
       .select({
@@ -298,7 +334,7 @@ export class PlantingRepository {
         updatedAt: gardenPlantings.updatedAt,
         commonName: plants.commonName,
         species: plants.species,
-        cultivar: plants.cultivar,
+        cultivar,
         plantType: plants.plantType,
         status: plants.status,
         spacingInches: plants.spacingInches,
@@ -323,6 +359,7 @@ export class PlantingRepository {
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .where(visiblePlantings(gardenId, seasonYear))
       .orderBy(desc(gardenPlantings.createdAt), desc(gardenPlantings.id));
   }
@@ -347,7 +384,7 @@ export class PlantingRepository {
         yearsToFruit: gardenPlantings.yearsToFruit,
         note: gardenPlantings.note,
         commonName: plants.commonName,
-        cultivar: plants.cultivar,
+        cultivar,
         species: plants.species,
         areaName: gardenAreas.name,
         bedName: gardenBeds.name,
@@ -355,6 +392,7 @@ export class PlantingRepository {
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .leftJoin(gardenBeds, eq(gardenPlantings.bedId, gardenBeds.id))
       .leftJoin(gardenTrays, eq(gardenPlantings.trayId, gardenTrays.id))
       .leftJoin(
@@ -453,7 +491,7 @@ export class PlantingRepository {
         updatedAt: gardenPlantings.updatedAt,
         commonName: plants.commonName,
         species: plants.species,
-        cultivar: plants.cultivar,
+        cultivar,
         plantType: plants.plantType,
         status: plants.status,
         spacingInches: plants.spacingInches,
@@ -462,6 +500,7 @@ export class PlantingRepository {
       })
       .from(gardenPlantings)
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .where(
         and(
           visiblePlantings(gardenId),
@@ -482,13 +521,16 @@ export class PlantingRepository {
           cropId: plants.cropId,
           commonName: plants.commonName,
           species: plants.species,
-          cultivar: plants.cultivar,
+          cultivar,
           plantType: plants.plantType,
           status: plants.status,
           plannedOn: gardenPlantings.plannedOn,
           plantedOn: gardenPlantings.plantedOn,
           harvestedOn: gardenPlantings.harvestedOn,
-          daysToMaturity: plants.daysToMaturity,
+          // A variety's own days to maturity move its harvest (#308).
+          daysToMaturity: sql<
+            number | null
+          >`coalesce(${gardenVarieties.daysToMaturity}, ${plants.daysToMaturity})`,
           waterIntervalDays: plants.waterIntervalDays,
           fertilizeIntervalDays: plants.fertilizeIntervalDays,
           bedId: gardenPlantings.bedId,
@@ -514,6 +556,7 @@ export class PlantingRepository {
         })
         .from(gardenPlantings)
         .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+        .leftJoin(gardenVarieties, varietyJoin)
         .leftJoin(gardenBeds, eq(gardenPlantings.bedId, gardenBeds.id))
         .leftJoin(users, eq(gardenBeds.assigneeId, users.id))
         // The next season's planned sowings get their Sow tasks too.
@@ -612,11 +655,12 @@ export class PlantingRepository {
         plantId: plants.id,
         cropId: plants.cropId,
         commonName: plants.commonName,
-        cultivar: plants.cultivar,
+        cultivar,
       })
       .from(gardenPlantingHarvests)
       .innerJoin(gardenPlantings, eq(gardenPlantingHarvests.plantingId, gardenPlantings.id))
       .innerJoin(plants, eq(gardenPlantings.plantId, plants.id))
+      .leftJoin(gardenVarieties, varietyJoin)
       .where(
         and(eq(gardenPlantings.gardenId, gardenId), eq(gardenPlantings.seasonYear, seasonYear)),
       )

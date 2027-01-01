@@ -68,6 +68,12 @@ export const routes: Routes = [
       import('@hedgerow/web-plantings-feature').then((m) => m.GardenHarvestsPage),
   },
   {
+    path: 'gardens/:id/varieties',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('@hedgerow/web-plantings-feature').then((m) => m.GardenVarietiesPage),
+  },
+  {
     path: 'gardens/:id/seeds',
     canActivate: [authGuard],
     loadComponent: () => import('@hedgerow/web-plantings-feature').then((m) => m.GardenSeedsPage),

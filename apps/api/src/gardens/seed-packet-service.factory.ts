@@ -1,7 +1,7 @@
 import { SeedPacketService } from '@hedgerow/seed-packets';
 import { PlantRepository } from '@hedgerow/plant-catalog-data';
 import { GardenMembershipRepository } from '@hedgerow/gardens-data';
-import { SeedPacketRepository } from '@hedgerow/plantings-data';
+import { SeedPacketRepository, VarietyRepository } from '@hedgerow/plantings-data';
 import { type AppDatabase } from '@hedgerow/database';
 import { localDateOf } from '@hedgerow/shared-types';
 import { openCalendarService } from './calendar-service.factory';
@@ -10,6 +10,7 @@ import { openCalendarService } from './calendar-service.factory';
 export function openSeedPacketService(db: AppDatabase): SeedPacketService {
   const calendar = openCalendarService(db);
   const plants = new PlantRepository(db);
+  const varieties = new VarietyRepository(db);
   return new SeedPacketService(
     new GardenMembershipRepository(db),
     new SeedPacketRepository(db),
@@ -20,5 +21,6 @@ export function openSeedPacketService(db: AppDatabase): SeedPacketService {
       const rows = await plants.getByIds(plantIds);
       return new Set(rows.flatMap((row) => (sowable(row) ? [row.id] : [])));
     },
+    (gardenId, id) => varieties.get(gardenId, id),
   );
 }

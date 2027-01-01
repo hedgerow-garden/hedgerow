@@ -43,7 +43,9 @@ async function startPipelineRun(client: LiveClient) {
   throw new Error('could not start pipeline run');
 }
 
-describe.skipIf(!liveEnabled)('pipeline http', () => {
+// Its tests wait up to 30 s for the pipeline to go idle, and the first import
+// of a fresh stack can take 20 s on a loaded machine: past the suite's 20 s.
+describe.skipIf(!liveEnabled)('pipeline http', { timeout: 90_000 }, () => {
   test('unauthenticated pipeline start is 401', async () => {
     const request = new LiveClient();
     const res = await request.post('/api/admin/pipeline/runs', { data: {} });

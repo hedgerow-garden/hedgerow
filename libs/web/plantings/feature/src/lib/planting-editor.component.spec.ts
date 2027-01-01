@@ -49,6 +49,29 @@ describe('PlantingEditor', () => {
     });
   });
 
+  it("offers the property's own varieties of its plant, and sends one only once picked (#308)", async () => {
+    const view = await render(planting());
+    expect(view.field('variety-p1')).toBeNull();
+    view.fixture.componentRef.setInput('varieties', [
+      { id: 'v-cork', plantId: 'tomato', name: 'Cork' },
+      { id: 'v-bean', plantId: 'bean', name: 'Blue Lake' },
+    ]);
+    await settled(view.fixture);
+    const select = view.field<HTMLSelectElement>('variety-p1');
+    expect([...select.options].map((o) => o.text.trim())).toEqual([
+      'As the catalog has it',
+      'Cork',
+    ]);
+    view.button('Save planting')!.click();
+    expect(view.saved[0]).not.toHaveProperty('varietyId');
+    await view.type('variety-p1', 'v-cork');
+    view.button('Save planting')!.click();
+    expect(view.saved[1]).toMatchObject({ varietyId: 'v-cork' });
+    await view.type('variety-p1', '');
+    view.button('Save planting')!.click();
+    expect(view.saved[2]).toMatchObject({ varietyId: null });
+  });
+
   it('warns beside the rootstock when the property is too cold for it (#395)', async () => {
     const bud9 = {
       id: 'bud-9',

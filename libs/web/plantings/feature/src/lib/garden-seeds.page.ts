@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import {
   plantName,
   SEED_PACKET_NOTE_MAX,
+  type GardenVarietyDto,
   type PlantSummaryDto,
   type SeedPacketDto,
   type SeedPacketsDto,
@@ -12,7 +13,7 @@ import {
 import { formatSeedGrams } from '@hedgerow/units';
 import { PlantPicker } from '@hedgerow/web-catalog-feature-plant-picker';
 import { GardensApiService, OnlineRequiredError } from '@hedgerow/web-gardens-data-access';
-import { SeedPacketsApiService } from '@hedgerow/web-plantings-data-access';
+import { SeedPacketsApiService, VarietiesApiService } from '@hedgerow/web-plantings-data-access';
 import { errorMessage } from '@hedgerow/web-shared-data-access';
 import { NoticeService, PlaceMarker } from '@hedgerow/web-shared-ui';
 import { isNetworkError } from './network-error';
@@ -20,15 +21,22 @@ import { isNetworkError } from './network-error';
 /** A number field as typed: blank is `null` or `''`. */
 type TypedNumber = number | null | '';
 
-/** A packet's year and amounts as typed. */
+/** A packet's variety, year, and amounts as typed; `''` is no variety of its own. */
 interface PacketDraft {
+  varietyId: string;
   packedForYear: TypedNumber;
   grams: TypedNumber;
   seeds: TypedNumber;
   note: string;
 }
 
-const blank = (): PacketDraft => ({ packedForYear: null, grams: null, seeds: null, note: '' });
+const blank = (): PacketDraft => ({
+  varietyId: '',
+  packedForYear: null,
+  grams: null,
+  seeds: null,
+  note: '',
+});
 const valueOf = (n: TypedNumber) => (n === '' || n === null ? null : n);
 
 /** How much is in a packet: "2.5 g · 300 seeds"; empty when neither is recorded. */
@@ -92,7 +100,10 @@ function viabilityNote(packet: Pick<SeedPacketDto, 'viability'>): string {
                   <form class="filters" (ngSubmit)="save(p)">
                     <span>{{ plantName(p) }}</span>
                     <ng-container
-                      *ngTemplateOutlet="fields; context: { $implicit: edit, key: 'edit' }"
+                      *ngTemplateOutlet="
+                        fields;
+                        context: { $implicit: edit, key: 'edit', plantId: p.plantId }
+                      "
                     />
                     <button type="submit" class="btn btn-primary" [disabled]="busy('save')">
                       Save
@@ -172,7 +183,7 @@ function viabilityNote(packet: Pick<SeedPacketDto, 'viability'>): string {
                   <ng-container
                     *ngTemplateOutlet="
                       fields;
-                      context: { $implicit: draftFor(plant.id), key: plant.id }
+                      context: { $implicit: draftFor(plant.id), key: plant.id, plantId: plant.id }
                     "
                   />
                   <button
@@ -193,7 +204,23 @@ function viabilityNote(packet: Pick<SeedPacketDto, 'viability'>): string {
       <p class="muted">Garden unavailable or not found.</p>
     }
 
-    <ng-template #fields let-draft let-key="key">
+    <ng-template #fields let-draft let-key="key" let-plantId="plantId">
+      @let own = varietiesOf(plantId);
+      @if (own.length) {
+        <label>
+          Variety
+          <select
+            [name]="key + '-variety'"
+            [attr.name]="key + '-variety'"
+            [(ngModel)]="draft.varietyId"
+          >
+            <option value="">As the catalog has it</option>
+            @for (v of own; track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+      }
       <label>
         Packed for
         <input
@@ -246,6 +273,7 @@ export class GardenSeedsPage implements OnInit {
   readonly plantName = plantName;
   readonly noteMax = SEED_PACKET_NOTE_MAX;
   private readonly api = inject(SeedPacketsApiService);
+  private readonly varietiesApi = inject(VarietiesApiService);
   private readonly gardensApi = inject(GardensApiService);
   private readonly route = inject(ActivatedRoute);
   readonly notices = inject(NoticeService);
@@ -257,6 +285,8 @@ export class GardenSeedsPage implements OnInit {
   /** Why the packets could not load; distinct from a property that does not exist. */
   loadError = signal('');
   catalogHits = signal<PlantSummaryDto[]>([]);
+  /** The property's own varieties (#308), for a packet to be of one. */
+  varieties = signal<GardenVarietyDto[]>([]);
   editingId = signal<string | null>(null);
   confirmDeleteId = signal<string | null>(null);
   online = signal(typeof navigator === 'undefined' || navigator.onLine);
@@ -302,6 +332,10 @@ export class GardenSeedsPage implements OnInit {
       .join(' · ');
   }
 
+  varietiesOf(plantId: string): GardenVarietyDto[] {
+    return this.varieties().filter((v) => v.plantId === plantId);
+  }
+
   draftFor(plantId: string): PacketDraft {
     let draft = this.drafts.get(plantId);
     if (!draft) {
@@ -315,11 +349,13 @@ export class GardenSeedsPage implements OnInit {
     this.loading.set(true);
     this.loadError.set('');
     try {
-      const [list, detail] = await Promise.all([
+      const [list, detail, own] = await Promise.all([
         this.api.list(this.gardenId),
         this.gardensApi.detail(this.gardenId),
+        this.varietiesApi.list(this.gardenId),
       ]);
       this.list.set(list);
+      this.varieties.set(own.varieties);
       if (detail) this.gardenName.set(detail.name);
     } catch (err) {
       this.list.set(null);
@@ -358,6 +394,7 @@ export class GardenSeedsPage implements OnInit {
 
   startEdit(p: SeedPacketDto) {
     this.edit = {
+      varietyId: p.varietyId ?? '',
       packedForYear: p.packedForYear,
       grams: p.grams,
       seeds: p.seeds,
@@ -407,6 +444,7 @@ export class GardenSeedsPage implements OnInit {
 /** A draft as the API takes it: blanks become `null`. */
 function fieldsOf(draft: PacketDraft) {
   return {
+    varietyId: draft.varietyId || null,
     packedForYear: valueOf(draft.packedForYear),
     grams: valueOf(draft.grams),
     seeds: valueOf(draft.seeds),

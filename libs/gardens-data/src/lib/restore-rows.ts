@@ -1,4 +1,4 @@
-import { domainError, type PropertyBackupDto } from '@hedgerow/shared-types';
+import { domainError, normalizeVarietyName, type PropertyBackupDto } from '@hedgerow/shared-types';
 import type { PropertyRestoreRows } from './property-backup-repository';
 
 /**
@@ -85,8 +85,8 @@ const date = (iso: string | null) => (iso ? new Date(iso) : undefined);
 
 /**
  * The rows that make a backup a new property: every id new, every link inside
- * the file followed, and plantings, pairs, and seed packets of plants this
- * install's catalog lacks left out with what hangs on them.
+ * the file followed, and plantings, pairs, varieties, and seed packets of
+ * plants this install's catalog lacks left out with what hangs on them.
  *
  * @returns The rows, the names of the plants left out, each once, and where
  *   each photo file goes once the rows are in.
@@ -133,6 +133,42 @@ export function restoreRows(
     if (!id) leftOut.add(plant.name);
     return id;
   };
+  const varieties = idMap(
+    (backup.varieties ?? []).map((x) => x.id),
+    'variety',
+    newId,
+  );
+  const varietyPlant = new Map((backup.varieties ?? []).map((v) => [v.id, v.plant.varietyKey]));
+  /** A planting's or packet's variety, which must be of its own plant. */
+  const varietyOf = (
+    x: { varietyId?: string | null; plant: { varietyKey: string } },
+    from: string,
+  ): string | null => {
+    const fileId = x.varietyId ?? null;
+    if (fileId === null) return null;
+    const id = varieties.get(fileId, from);
+    if (varietyPlant.get(fileId) !== x.plant.varietyKey) {
+      throw damaged(`${from} names a variety of another plant`);
+    }
+    return id;
+  };
+  const varietyRows: PropertyRestoreRows['varieties'] = (backup.varieties ?? []).flatMap((v) => {
+    const plantId = plantOf(v.plant);
+    return plantId
+      ? [
+          {
+            id: varieties.get(v.id, 'a variety'),
+            gardenId,
+            plantId,
+            name: v.name,
+            nameNormalized: normalizeVarietyName(v.name),
+            note: v.note,
+            daysToMaturity: v.daysToMaturity,
+          },
+        ]
+      : [];
+  });
+
   /** Plantings kept, by their id in the file. */
   const kept = new Set<string>();
   const plantingRows: PropertyRestoreRows['plantings'] = [];
@@ -148,6 +184,7 @@ export function restoreRows(
       id: plantings.get(x.id, 'a planting'),
       gardenId,
       plantId,
+      varietyId: varietyOf(x, 'a planting'),
       bedId: beds.maybe(x.bedId, 'a planting'),
       trayId: trays.maybe(x.trayId, 'a planting'),
       plannedOn: x.plannedOn,
@@ -288,9 +325,10 @@ export function restoreRows(
     seedPackets: (backup.seedPackets ?? []).flatMap((packet) => {
       const plantId = plantOf(packet.plant);
       if (!plantId) return [];
-      const { plant: _plant, ...fields } = packet;
-      return [{ gardenId, plantId, ...fields }];
+      const { plant: _plant, varietyId: _varietyId, ...fields } = packet;
+      return [{ gardenId, plantId, varietyId: varietyOf(packet, 'a seed packet'), ...fields }];
     }),
+    varieties: varietyRows,
   };
   return { rows, leftOut: [...leftOut].sort((a, b) => a.localeCompare(b)), photos };
 }

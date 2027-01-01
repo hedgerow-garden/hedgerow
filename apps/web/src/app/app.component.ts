@@ -84,6 +84,12 @@ import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
                     >Harvests</a
                   >
                   <a
+                    class="nav-sub"
+                    [routerLink]="['/gardens', id, 'varieties']"
+                    routerLinkActive="active"
+                    >Varieties</a
+                  >
+                  <a
                     [routerLink]="['/gardens', id, 'calendar']"
                     [class.active]="section() === 'calendar'"
                     >Calendar</a
@@ -141,6 +147,9 @@ import { SOURCE_CODE_URL } from '@hedgerow/web-shared-util';
                   >
                   <a [routerLink]="['/gardens', id, 'harvests']" routerLinkActive="active"
                     >Harvests</a
+                  >
+                  <a [routerLink]="['/gardens', id, 'varieties']" routerLinkActive="active"
+                    >Varieties</a
                   >
                 </nav>
               } @else if (section() === 'calendar') {
@@ -316,7 +325,8 @@ function bedIdFrom(url: string): string | null {
 
 function sectionFrom(url: string): 'plan' | 'calendar' | 'tasks' | 'settings' | null {
   const page = (url.split(/[?#]/)[0] ?? '').match(/^\/gardens\/[^/]+\/([^/]+)/)?.[1];
-  if (page === 'layout' || page === 'plantings' || page === 'harvests') return 'plan';
+  if (page === 'layout' || page === 'plantings' || page === 'harvests' || page === 'varieties')
+    return 'plan';
   if (page === 'calendar' || page === 'transplants' || page === 'seeds') return 'calendar';
   if (page === 'reminders') return 'tasks';
   if (page === 'configure') return 'settings';

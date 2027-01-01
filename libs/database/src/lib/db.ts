@@ -59,11 +59,21 @@ export function transactionOn<Repos>(
   return (work) => db.transaction((tx) => work(repos(tx)));
 }
 
-/** True when a query failed on a unique constraint (Postgres 23505), directly or wrapped by Drizzle. */
-export function isUniqueViolation(err: unknown): boolean {
+/** Whether a query failed with this Postgres error code, directly or wrapped by Drizzle. */
+function failedWith(err: unknown, code: string): boolean {
   if (!err || typeof err !== 'object') return false;
   const e = err as { code?: string; cause?: { code?: string } };
-  return e.code === '23505' || e.cause?.code === '23505';
+  return e.code === code || e.cause?.code === code;
+}
+
+/** True when a query failed on a unique constraint (Postgres 23505), directly or wrapped by Drizzle. */
+export function isUniqueViolation(err: unknown): boolean {
+  return failedWith(err, '23505');
+}
+
+/** True when a query failed on a foreign key (Postgres 23503): a row still referenced, or a missing one. */
+export function isForeignKeyViolation(err: unknown): boolean {
+  return failedWith(err, '23503');
 }
 
 /**

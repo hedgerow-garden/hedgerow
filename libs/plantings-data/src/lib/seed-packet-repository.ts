@@ -1,8 +1,15 @@
-import { and, asc, eq } from 'drizzle-orm';
-import { type AppDatabase, gardenSeedPackets, plants, returnedRow } from '@hedgerow/database';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import {
+  type AppDatabase,
+  gardenSeedPackets,
+  gardenVarieties,
+  plants,
+  returnedRow,
+} from '@hedgerow/database';
 
 /** A packet's year, amount, and note, as stored. */
 export interface SeedPacketValues {
+  varietyId?: string | null;
   packedForYear: number | null;
   grams: number | null;
   seeds: number | null;
@@ -18,8 +25,9 @@ export class SeedPacketRepository {
       .select({
         id: gardenSeedPackets.id,
         plantId: gardenSeedPackets.plantId,
+        varietyId: gardenSeedPackets.varietyId,
         commonName: plants.commonName,
-        cultivar: plants.cultivar,
+        cultivar: sql<string | null>`coalesce(${gardenVarieties.name}, ${plants.cultivar})`,
         packedForYear: gardenSeedPackets.packedForYear,
         grams: gardenSeedPackets.grams,
         seeds: gardenSeedPackets.seeds,
@@ -27,7 +35,8 @@ export class SeedPacketRepository {
         viabilityYears: plants.seedViabilityYears,
       })
       .from(gardenSeedPackets)
-      .innerJoin(plants, eq(gardenSeedPackets.plantId, plants.id));
+      .innerJoin(plants, eq(gardenSeedPackets.plantId, plants.id))
+      .leftJoin(gardenVarieties, eq(gardenSeedPackets.varietyId, gardenVarieties.id));
   }
 
   /** The property's packets, A to Z by plant, oldest packet first for each. */
@@ -37,6 +46,7 @@ export class SeedPacketRepository {
       .orderBy(
         asc(plants.commonName),
         asc(plants.cultivar),
+        asc(gardenVarieties.nameNormalized),
         asc(gardenSeedPackets.packedForYear),
         asc(gardenSeedPackets.createdAt),
       );

@@ -1,4 +1,5 @@
 import type { MembershipReader } from '@hedgerow/auth';
+import { checkedVariety, type FindVariety } from '@hedgerow/garden-varieties';
 import {
   domainError,
   gardenAccess,
@@ -19,7 +20,10 @@ export const SEED_PACKET_ERRORS = {
 export interface SeedPacketRow {
   id: string;
   plantId: string;
+  /** The property's own variety of the plant; `null` for the plant as the catalog has it. */
+  varietyId: string | null;
   commonName: string;
+  /** The variety's name when it has one, else the catalog plant's cultivar. */
   cultivar: string | null;
   packedForYear: number | null;
   grams: number | null;
@@ -29,8 +33,9 @@ export interface SeedPacketRow {
   viabilityYears: number | null;
 }
 
-/** What a packet's year, amount, and note are set to. */
+/** What a packet's variety, year, amount, and note are set to. */
 export interface SeedPacketFields {
+  varietyId: string | null;
   packedForYear: number | null;
   grams: number | null;
   seeds: number | null;
@@ -74,6 +79,8 @@ export class SeedPacketService {
     private readonly memberships: MembershipReader,
     private readonly store: SeedPacketStore,
     private readonly sowable: SowableThisWeek,
+    /** The property's own varieties, so a packet names only one of its plant. */
+    private readonly findVariety: FindVariety,
   ) {}
 
   /**
@@ -104,8 +111,9 @@ export class SeedPacketService {
   /**
    * Adds a packet of a catalog plant's seed.
    *
-   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or a plant
-   *   the catalog lacks.
+   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member, a plant
+   *   the catalog lacks, or a variety the property lacks; `VALIDATION_ERROR`
+   *   for a variety of another plant.
    */
   async add(
     gardenId: string,
@@ -115,9 +123,15 @@ export class SeedPacketService {
   ): Promise<SeedPacketDto> {
     await this.requireEditor(gardenId, userId);
     if (!(await this.store.plantExists(input.plantId))) throw SEED_PACKET_ERRORS.plantNotFound();
+    const varietyId = await checkedVariety(
+      this.findVariety,
+      { gardenId, ...input },
+      input.varietyId,
+    );
     const id = await this.store.insert({
       gardenId,
       plantId: input.plantId,
+      varietyId: varietyId ?? null,
       packedForYear: input.packedForYear ?? null,
       grams: input.grams ?? null,
       seeds: input.seeds ?? null,
@@ -127,10 +141,12 @@ export class SeedPacketService {
   }
 
   /**
-   * Changes a packet's year, amount, or note.
+   * Changes a packet's variety, year, amount, or note.
    *
    * @param patch - Only the fields given change; `null`, or a blank note, clears one.
-   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or an unknown packet.
+   * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member, an unknown
+   *   packet, or a variety the property lacks; `VALIDATION_ERROR` for a variety
+   *   of another plant.
    */
   async change(
     gardenId: string,
@@ -140,9 +156,16 @@ export class SeedPacketService {
     asOf: string,
   ): Promise<SeedPacketDto> {
     await this.requireEditor(gardenId, userId);
-    if (!(await this.store.get(gardenId, id))) throw SEED_PACKET_ERRORS.packetNotFound();
+    const current = await this.store.get(gardenId, id);
+    if (!current) throw SEED_PACKET_ERRORS.packetNotFound();
+    const varietyId = await checkedVariety(
+      this.findVariety,
+      { gardenId, plantId: current.plantId },
+      patch.varietyId,
+    );
     await this.store.update(gardenId, id, {
       ...patch,
+      varietyId,
       ...(patch.note !== undefined ? { note: patch.note?.trim() || null } : {}),
     });
     return this.packet(gardenId, userId, id, asOf);
@@ -183,6 +206,7 @@ function toPacket(row: SeedPacketRow, seasonYear: number, sowThisWeek: boolean):
   return {
     id: row.id,
     plantId: row.plantId,
+    varietyId: row.varietyId,
     commonName: row.commonName,
     cultivar: row.cultivar,
     packedForYear: row.packedForYear,

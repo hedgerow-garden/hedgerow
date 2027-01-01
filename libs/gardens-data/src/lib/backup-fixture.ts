@@ -16,7 +16,7 @@ export async function* archived(files: Record<string, Uint8Array>): AsyncGenerat
  * A backup with one of each part, linked by the ids a file carries, for tests:
  * kale in a bed with a harvest, a care event and a sighting; okra in a tray;
  * a journal note on the property, and one on the kale with a photo; a seed
- * packet of okra.
+ * packet of okra; the kale is the property's own variety of it.
  */
 export function sampleBackup(): PropertyBackupDto {
   const planting = {
@@ -88,8 +88,20 @@ export function sampleBackup(): PropertyBackupDto {
       { name: 'Shed', originXInches: 120, originYInches: 0, lengthInches: 48, widthInches: 48 },
     ],
     plantings: [
-      { ...planting, id: 'p1', plant: { varietyKey: 'dataset:kale', name: 'Kale' }, bedId: 'b1' },
-      { ...planting, id: 'p2', plant: { varietyKey: 'dataset:okra', name: 'Okra' }, trayId: 't1' },
+      {
+        ...planting,
+        id: 'p1',
+        plant: { varietyKey: 'dataset:kale', name: 'Kale' },
+        varietyId: 'v1',
+        bedId: 'b1',
+      },
+      {
+        ...planting,
+        id: 'p2',
+        plant: { varietyKey: 'dataset:okra', name: 'Okra' },
+        varietyId: null,
+        trayId: 't1',
+      },
     ],
     harvests: [
       { plantingId: 'p1', harvestedOn: '2026-06-01', grams: 300, count: null },
@@ -151,9 +163,19 @@ export function sampleBackup(): PropertyBackupDto {
         photos: [JOURNAL_PHOTO],
       },
     ],
+    varieties: [
+      {
+        id: 'v1',
+        plant: { varietyKey: 'dataset:kale', name: 'Kale' },
+        name: "Gran's Curly",
+        note: 'Saved since 1950',
+        daysToMaturity: 60,
+      },
+    ],
     seedPackets: [
       {
         plant: { varietyKey: 'dataset:okra', name: 'Okra' },
+        varietyId: null,
         packedForYear: 2026,
         grams: 4.5,
         seeds: null,
