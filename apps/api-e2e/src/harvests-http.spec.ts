@@ -18,7 +18,12 @@ describe.skipIf(!liveEnabled)('harvests http (ADR 0038)', () => {
       data: { id: crypto.randomUUID(), plantId: plant.id, plantedOn: '2026-05-01' },
     });
     expect(created.status()).toBe(201);
-    return ((await created.json()) as { plantings: { id: string }[] }).plantings[0]!.id;
+    // The season a new planting joins is the open one: the calendar year until one is closed.
+    const list = (await created.json()) as {
+      plantings: { id: string }[];
+      currentSeasonYear: number;
+    };
+    return { id: list.plantings[0]!.id, season: list.currentSeasonYear };
   }
 
   test('logs harvests, adds a second pick that day, totals by crop, and deletes one', async () => {
@@ -34,7 +39,7 @@ describe.skipIf(!liveEnabled)('harvests http (ADR 0038)', () => {
     await owner.post(`/api/gardens/${garden.id}/members`, {
       data: { email: viewerUser.email, role: 'viewer' },
     });
-    const id = await plantTomato(owner, garden.id);
+    const { id, season } = await plantTomato(owner, garden.id);
     const log = (client: LiveClient, data: unknown) =>
       client.post(`/api/gardens/${garden.id}/plantings/${id}/harvests`, { data });
 
@@ -51,13 +56,15 @@ describe.skipIf(!liveEnabled)('harvests http (ADR 0038)', () => {
     const totals = await viewer.get(`/api/gardens/${garden.id}/harvests`);
     expect(totals.status()).toBe(200);
     expect(await totals.json()).toMatchObject({
-      seasonYear: 2026,
-      seasons: [2026],
+      seasonYear: season,
+      seasons: [season],
       crops: [{ name: 'Tomato', grams: 1000, count: 8 }],
     });
     expect(
       (
-        (await (await owner.get(`/api/gardens/${garden.id}/harvests?season=2025`)).json()) as {
+        (await (
+          await owner.get(`/api/gardens/${garden.id}/harvests?season=${season - 1}`)
+        ).json()) as {
           crops: unknown[];
         }
       ).crops,
