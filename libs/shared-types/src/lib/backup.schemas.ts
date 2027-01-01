@@ -121,6 +121,8 @@ function backupSchema<const V extends number>(
         z.object({
           id: ref,
           plant: plantRef,
+          /** The property's own variety (#308). Not in files made before them. */
+          varietyId: ref.nullable().optional(),
           bedId: ref.nullable(),
           trayId: ref.nullable(),
           plannedOn: isoDate.nullable(),
@@ -237,11 +239,25 @@ function backupSchema<const V extends number>(
       )
       .max(20_000)
       .optional(),
+    /** The property's own varieties (#308). Not in files made before them. */
+    varieties: z
+      .array(
+        z.object({
+          id: ref,
+          plant: plantRef,
+          name: z.string().trim().min(1).max(80),
+          note: text(500),
+          daysToMaturity: z.number().int().min(1).max(730).nullable(),
+        }),
+      )
+      .max(5000)
+      .optional(),
     /** Seed packets (#307). Not in files made before them. */
     seedPackets: z
       .array(
         z.object({
           plant: plantRef,
+          varietyId: ref.nullable().optional(),
           packedForYear: year.nullable(),
           grams: z.number().min(0).max(100_000).nullable(),
           seeds: z.number().int().min(0).max(10_000_000).nullable(),

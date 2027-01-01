@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { pgTable, uuid, text, integer, real, timestamp, index, check } from 'drizzle-orm/pg-core';
 import { plants } from './catalog';
 import { gardens } from './gardens';
+import { gardenVarieties } from './varieties';
 
 /**
  * A packet of one catalog plant's seed. How much is left is a weight, a
@@ -19,6 +20,12 @@ export const gardenSeedPackets = pgTable(
     plantId: uuid('plant_id')
       .notNull()
       .references(() => plants.id, { onDelete: 'restrict' }),
+    /**
+     * The property's own variety of the plant (#308); null for the plant as the
+     * catalog has it. No action, not restrict: deleting a property removes its
+     * plantings and varieties in one statement, checked at its end.
+     */
+    varietyId: uuid('variety_id').references(() => gardenVarieties.id, { onDelete: 'no action' }),
     /** The season the seed was packed for, as printed on the packet. */
     packedForYear: integer('packed_for_year'),
     grams: real('grams'),
@@ -34,5 +41,6 @@ export const gardenSeedPackets = pgTable(
     ),
     check('garden_seed_packets_note_len', sql`char_length(${t.note}) <= 500`),
     index('garden_seed_packets_garden_id_idx').on(t.gardenId),
+    index('garden_seed_packets_variety_id_idx').on(t.varietyId),
   ],
 );

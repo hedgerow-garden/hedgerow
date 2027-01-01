@@ -87,9 +87,19 @@ async function fullProperty() {
     widthInches: 48,
   });
   await t.db.insert(schema.gardenSeasons).values({ gardenId: garden.id, year: 2026 });
+  const [variety] = await t.db
+    .insert(schema.gardenVarieties)
+    .values({ gardenId: garden.id, plantId: kale.id, name: 'Curly', nameNormalized: 'curly' })
+    .returning();
   const [planting] = await t.db
     .insert(schema.gardenPlantings)
-    .values({ gardenId: garden.id, plantId: kale.id, bedId: bed!.id, plantedOn: '2026-04-01' })
+    .values({
+      gardenId: garden.id,
+      plantId: kale.id,
+      varietyId: variety!.id,
+      bedId: bed!.id,
+      plantedOn: '2026-04-01',
+    })
     .returning();
   await t.db
     .insert(schema.gardenPlantings)
@@ -164,6 +174,7 @@ describe('reading a property for a backup', () => {
       read.journalEntries,
       read.journalPhotos,
       read.seedPackets,
+      read.varieties,
     ]) {
       expect(part).toHaveLength(1);
     }
@@ -233,6 +244,7 @@ function restoreRows(ownerId: string, plantId: string, harvests = 1): PropertyRe
     companionPairs: [],
     journalEntries: [],
     seedPackets: [],
+    varieties: [],
   };
 }
 
@@ -307,7 +319,7 @@ async function sampleWithOwnPlants() {
 /** A file with each id replaced by the order it first appears in, to compare two files' shape. */
 function sameShape(file: object): unknown {
   const seen = new Map<string, string>();
-  const idKey = /^(id|areaId|bedId|trayId|plantingId|pestId)$/;
+  const idKey = /^(id|areaId|bedId|trayId|plantingId|pestId|varietyId)$/;
   return JSON.parse(JSON.stringify(file), (key, value: unknown) => {
     if (!idKey.test(key) || typeof value !== 'string') return value;
     if (!seen.has(value)) seen.set(value, `#${seen.size}`);
@@ -411,6 +423,57 @@ describe('restoring a backup and backing it up again', () => {
       photos: archived({}),
     });
     expect((await repo.backupOf(restored.gardenId))!.content.seedPackets).toEqual([]);
+  });
+
+  it('restores a file made before varieties', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    delete backup.varieties;
+    for (const x of backup.plantings) delete x.varietyId;
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: samplePhotos(),
+    });
+    const again = (await repo.backupOf(restored.gardenId))!.content;
+    expect(again.varieties).toEqual([]);
+    expect(again.plantings.map((x) => x.varietyId)).toEqual([null, null]);
+  });
+
+  it('leaves out a variety of a plant the catalog lacks, with its plantings', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    const yacon = { varietyKey: 'dataset:no-such-plant', name: 'Yacon' };
+    backup.varieties![0]!.plant = yacon;
+    backup.plantings[0]!.plant = yacon;
+    const restored = await repo.restore({
+      ownerId: owner.id,
+      name: 'Back garden',
+      backup,
+      photos: samplePhotos(),
+    });
+    expect(restored.leftOut).toEqual(['Yacon']);
+    const again = (await repo.backupOf(restored.gardenId))!.content;
+    expect([again.varieties, again.plantings.length]).toEqual([[], 1]);
+  });
+
+  it('refuses a planting that names a variety of another plant, or one it lacks', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    backup.plantings[1]!.varietyId = 'v1';
+    await expect(
+      repo.restore({ ownerId: owner.id, name: 'Back garden', backup, photos: archived({}) }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'This backup is damaged: a planting names a variety of another plant',
+    });
+    backup.plantings[1]!.varietyId = 'v9';
+    await expect(
+      repo.restore({ ownerId: owner.id, name: 'Back garden', backup, photos: archived({}) }),
+    ).rejects.toMatchObject({
+      message: 'This backup is damaged: a planting names a variety it does not have',
+    });
   });
 
   it('refuses a backup that breaks a rule only the database holds, writing nothing', async () => {

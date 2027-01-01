@@ -15,6 +15,7 @@ import {
   plantingPatchSchema,
   startMethodSchema,
 } from './planting.schemas';
+import { varietyChoiceSchema } from './varieties';
 
 /** Household calendar date `YYYY-MM-DD`, or null when unset. */
 export type IsoDate = string;
@@ -53,9 +54,12 @@ export const plantingSchema = z
     plantId: z.guid(),
     commonName: z.string(),
     species: z.string(),
+    /** The property's own variety's name when it has one (#308), else the catalog plant's cultivar. */
     cultivar: z.string().nullable(),
     plantType: plantTypeSchema,
     status: plantStatusSchema,
+    /** The property's own variety of the plant; null or absent for the plant as the catalog has it. */
+    varietyId: z.guid().nullable().optional(),
     /** What the catalog offers instead of its retired plant; null or absent if nothing. */
     replacement: plantReplacementSchema.nullable().optional(),
     /**
@@ -145,6 +149,8 @@ export const plantingListSchema = z
     plantings: z.array(plantingSchema),
     areas: z.array(propertyAreaSchema).optional(),
     trays: z.array(traySchema).optional(),
+    /** The property's own varieties, to pick from for a planting (#308). */
+    varieties: z.array(varietyChoiceSchema).optional(),
     page: z.number().int(),
     pageSize: z.number().int(),
     total: z.number().int(),

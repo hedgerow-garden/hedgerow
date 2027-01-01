@@ -32,6 +32,7 @@ import {
   rootstockChoice,
   type PlantingPatchDto,
   type Units,
+  type VarietyChoiceDto,
 } from '@hedgerow/shared-types';
 import { AuthApiService } from '@hedgerow/web-shared-data-access';
 import type { ClientBed, ClientPlanting } from '@hedgerow/web-plantings-data-access';
@@ -39,7 +40,7 @@ import type { ClientBed, ClientPlanting } from '@hedgerow/web-plantings-data-acc
 type Life = NonNullable<ClientPlanting['life']>;
 
 /**
- * Edits one planting: dates, bed, note, photo, and its life. Emits the
+ * Edits one planting: its variety, dates, bed, note, photo, and its life. Emits the
  * change; the page saves it, so a late list response cannot undo a save.
  */
 @Component({
@@ -49,6 +50,21 @@ type Life = NonNullable<ClientPlanting['life']>;
   template: `
     @let p = planting();
     <div class="planting-editor">
+      @if (varietyChoices().length) {
+        <label>
+          Variety
+          <select
+            [attr.name]="'variety-' + p.id"
+            [ngModel]="varietyDraft() ?? p.varietyId ?? ''"
+            (ngModelChange)="varietyDraft.set($event)"
+          >
+            <option value="">As the catalog has it</option>
+            @for (v of varietyChoices(); track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+      }
       <label>
         Planned for
         <input #plannedInput type="date" [attr.name]="'planned-' + p.id" />
@@ -311,6 +327,11 @@ export class PlantingEditor {
 
   planting = input.required<ClientPlanting>();
   beds = input<ClientBed[]>([]);
+  /** The property's own varieties (#308); those of this planting's plant are offered. */
+  varieties = input<VarietyChoiceDto[]>([]);
+  readonly varietyChoices = computed(() =>
+    this.varieties().filter((v) => v.plantId === this.planting().plantId),
+  );
   /** The property's USDA hardiness zone, for the rootstock hardiness warning; null if not set. */
   hardinessZone = input<number | null | undefined>(null);
   saving = input(false);
@@ -343,6 +364,8 @@ export class PlantingEditor {
 
   /** Values typed but not yet saved; null means "as saved". */
   note = signal<string | null>(null);
+  /** The variety picked; `''` is the plant as the catalog has it. */
+  varietyDraft = signal<string | null>(null);
   photo = signal<string | null>(null);
   lifeDraft = signal<Life | null>(null);
   rootstock = signal<string | null>(null);
@@ -479,7 +502,10 @@ export class PlantingEditor {
       return;
     }
     this.shown = { planned: plannedOn, planted: plantedOn, harvested: harvestedOn };
+    const variety = this.varietyDraft();
     this.save.emit({
+      // Sent only once picked, so a save elsewhere cannot undo a variety.
+      ...(variety !== null ? { varietyId: variety || null } : {}),
       plannedOn,
       plantedOn,
       harvestedOn,

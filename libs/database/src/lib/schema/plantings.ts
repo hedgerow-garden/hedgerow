@@ -16,6 +16,7 @@ import {
 import { plants } from './catalog';
 import { gardens } from './gardens';
 import { users } from './accounts';
+import { gardenVarieties } from './varieties';
 
 export const gardenAreas = pgTable(
   'garden_areas',
@@ -124,6 +125,12 @@ export const gardenPlantings = pgTable(
     plantId: uuid('plant_id')
       .notNull()
       .references(() => plants.id, { onDelete: 'restrict' }),
+    /**
+     * The property's own variety of the plant (#308); null for the plant as the
+     * catalog has it. No action, not restrict: deleting a property removes its
+     * plantings and varieties in one statement, checked at its end.
+     */
+    varietyId: uuid('variety_id').references(() => gardenVarieties.id, { onDelete: 'no action' }),
     bedId: uuid('bed_id').references(() => gardenBeds.id, { onDelete: 'set null' }),
     trayId: uuid('tray_id').references(() => gardenTrays.id, { onDelete: 'set null' }),
     /** The day the household means to sow or plant out (ADR 0040). */
@@ -154,6 +161,7 @@ export const gardenPlantings = pgTable(
     index('garden_plantings_bed_id_idx').on(t.bedId),
     index('garden_plantings_tray_id_idx').on(t.trayId),
     index('garden_plantings_plant_id_idx').on(t.plantId),
+    index('garden_plantings_variety_id_idx').on(t.varietyId),
   ],
 );
 

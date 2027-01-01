@@ -64,6 +64,8 @@ function fakes(parts: Parts) {
       deleteHarvest: none,
       assignLooseTransplants: none,
       clearLayoutCoords: none,
+      listVarieties: empty,
+      findVariety: none,
       ...parts.plantings,
     },
     beds: { setSite: none, listByGarden: empty, ...parts.beds },
@@ -365,6 +367,7 @@ function createMemory(sowing?: SowingPlanner) {
     id: string;
     gardenId: string;
     plantId: string;
+    varietyId: string | null;
     bedId: string | null;
     plannedOn?: string | null;
     plantedOn: string | null;
@@ -392,9 +395,13 @@ function createMemory(sowing?: SowingPlanner) {
   const bedRows = new Map<string, BedRow>();
   let seq = 0;
 
+  /** Garden 1's own variety of the tomato (#308). */
+  const varieties = [{ id: 'variety-gran', gardenId, plantId: tomato.id, name: "Gran's" }];
+
   function withPlant(row: PlantingRow) {
     const plant = plants.get(row.plantId)!;
-    return { ...plant, ...row };
+    const variety = varieties.find((v) => v.id === row.varietyId);
+    return { ...plant, ...row, cultivar: variety?.name ?? plant.cultivar };
   }
 
   const membershipRepo = {
@@ -429,10 +436,20 @@ function createMemory(sowing?: SowingPlanner) {
       if (!row || row.gardenId !== gId) return null;
       return withPlant(row);
     },
+    async listVarieties(gId: string) {
+      return varieties
+        .filter((v) => v.gardenId === gId)
+        .map(({ id, plantId, name }) => ({ id, plantId, name }));
+    },
+    async findVariety(gId: string, id: string) {
+      const variety = varieties.find((v) => v.gardenId === gId && v.id === id);
+      return variety ? { id: variety.id, plantId: variety.plantId } : null;
+    },
     async insert(input: {
       id?: string;
       gardenId: string;
       plantId: string;
+      varietyId?: string | null;
       bedId: string | null;
       plannedOn?: string | null;
       plantedOn: string | null;
@@ -447,6 +464,7 @@ function createMemory(sowing?: SowingPlanner) {
         id: input.id ?? `planting-${++seq}`,
         gardenId: input.gardenId,
         plantId: input.plantId,
+        varietyId: input.varietyId ?? null,
         bedId: input.bedId,
         plannedOn: input.plannedOn ?? null,
         plantedOn: input.plantedOn,
@@ -465,6 +483,7 @@ function createMemory(sowing?: SowingPlanner) {
       gId: string,
       id: string,
       patch: {
+        varietyId?: string | null;
         plannedOn?: string | null;
         plantedOn?: string | null;
         harvestedOn?: string | null;
@@ -473,6 +492,7 @@ function createMemory(sowing?: SowingPlanner) {
     ) {
       const row = plantingRows.get(id);
       if (!row || row.gardenId !== gId) return null;
+      if (patch.varietyId !== undefined) row.varietyId = patch.varietyId;
       if (patch.plannedOn !== undefined) row.plannedOn = patch.plannedOn;
       if (patch.plantedOn !== undefined) row.plantedOn = patch.plantedOn;
       if (patch.harvestedOn !== undefined) row.harvestedOn = patch.harvestedOn;
@@ -682,6 +702,60 @@ describe('PlantingService planned or planted (ADR 0040)', () => {
   });
 });
 
+describe("PlantingService and a property's own varieties (#308)", () => {
+  it('plants a variety, named by it, and lists the varieties to pick from', async () => {
+    const mem = createMemory();
+    const { list } = await mem.service.create(mem.ownerId, mem.gardenId, {
+      plantId: tomato.id,
+      varietyId: 'variety-gran',
+    });
+    expect(list.plantings[0]).toMatchObject({ varietyId: 'variety-gran', cultivar: "Gran's" });
+    expect(list.varieties).toEqual([{ id: 'variety-gran', plantId: tomato.id, name: "Gran's" }]);
+    const plain = await mem.service.update(mem.ownerId, mem.gardenId, list.plantings[0]!.id, {
+      varietyId: null,
+    });
+    expect(plain).toMatchObject({ varietyId: null, cultivar: 'Cherry' });
+  });
+
+  it("refuses a variety of another plant, or another property's", async () => {
+    const mem = createMemory();
+    await expect(
+      mem.service.create(mem.ownerId, mem.gardenId, {
+        plantId: asparagus.id,
+        varietyId: 'variety-gran',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    await expect(
+      mem.service.create(mem.ownerId, mem.otherGardenId, {
+        plantId: tomato.id,
+        varietyId: 'variety-gran',
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Variety not found' });
+  });
+
+  it('keeps the variety on each sowing of a succession series', async () => {
+    const mem = createMemory();
+    const { list } = await mem.service.create(mem.ownerId, mem.gardenId, {
+      plantId: tomato.id,
+      varietyId: 'variety-gran',
+      plantedOn: '2026-05-01',
+    });
+    const result = await mem.service.repeat(
+      mem.ownerId,
+      mem.gardenId,
+      list.plantings[0]!.id,
+      2,
+      '2026-05-29',
+    );
+    expect(result.added).toBe(2);
+    expect(result.list.plantings.map((p) => p.varietyId)).toEqual([
+      'variety-gran',
+      'variety-gran',
+      'variety-gran',
+    ]);
+  });
+});
+
 describe('PlantingService seasons (ADR 0040)', () => {
   it('adds a planting to the next season to plan it, and refuses other years', async () => {
     const mem = createMemory();
@@ -798,6 +872,12 @@ describe('PlantingService moving a planting to its retired plant’s replacement
       commonName: 'Carrot',
       cultivar: 'Napoli',
     });
+  });
+
+  it('drops its own variety on the move, as the variety is of the retired plant', async () => {
+    const { service, updates } = serviceFor({ ...merida, varietyId: 'variety-x' } as typeof merida);
+    await service.update('u', 'g', merida.id, { plantId: 'plant-napoli' });
+    expect(updates[0]).toMatchObject({ plantId: 'plant-napoli', varietyId: null });
   });
 
   it('refuses any plant but the replacement', async () => {

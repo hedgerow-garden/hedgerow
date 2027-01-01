@@ -94,6 +94,7 @@ export function toBackupContent(r: Read): { content: BackupContent; photos: Back
     plantings: r.plantings.map(({ planting: x, varietyKey, commonName, cultivar }) => ({
       id: x.id,
       plant: { varietyKey, name: cultivar ? `${commonName} (${cultivar})` : commonName },
+      varietyId: x.varietyId,
       bedId: x.bedId,
       trayId: x.trayId,
       plannedOn: x.plannedOn,
@@ -166,8 +167,16 @@ export function toBackupContent(r: Read): { content: BackupContent; photos: Back
       note: e.note,
       photos: photosByEntry.get(e.id) ?? [],
     })),
+    varieties: r.varieties.map((x) => ({
+      id: x.variety.id,
+      plant: { varietyKey: x.varietyKey, name: x.name },
+      name: x.variety.name,
+      note: x.variety.note,
+      daysToMaturity: x.variety.daysToMaturity,
+    })),
     seedPackets: r.seedPackets.map((x) => ({
       plant: { varietyKey: x.varietyKey, name: x.name },
+      varietyId: x.packet.varietyId,
       packedForYear: x.packet.packedForYear,
       grams: x.packet.grams,
       seeds: x.packet.seeds,

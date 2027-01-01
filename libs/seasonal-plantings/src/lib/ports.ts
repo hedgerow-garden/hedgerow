@@ -38,8 +38,11 @@ export interface PlantingPlantReader {
 export interface PlantingRow {
   id: string;
   plantId: string;
+  /** The property's own variety of the plant (#308); `null` for the plant as the catalog has it. */
+  varietyId: string | null;
   commonName: string;
   species: string;
+  /** The variety's name when it has one, else the catalog plant's cultivar. */
   cultivar: string | null;
   plantType: string;
   status: string;
@@ -94,6 +97,7 @@ export interface NewPlanting {
   id?: string;
   gardenId: string;
   plantId: string;
+  varietyId?: string | null;
   bedId: string | null;
   trayId?: string | null;
   plannedOn?: string | null;
@@ -115,6 +119,7 @@ export interface NewPlanting {
 /** A change to a planting; a field left out stays as it is. */
 export interface PlantingChanges {
   plantId?: string;
+  varietyId?: string | null;
   plannedOn?: string | null;
   plantedOn?: string | null;
   harvestedOn?: string | null;
@@ -191,6 +196,10 @@ export interface PlantingStore extends PlantingWriter {
     count: number | null,
   ): Promise<void>;
   deleteHarvest(plantingId: string, harvestedOn: string): Promise<void>;
+  /** The property's own varieties, to pick from for a planting (#308). */
+  listVarieties(gardenId: string): Promise<{ id: string; plantId: string; name: string }[]>;
+  /** @returns `null` when the property has no such variety. */
+  findVariety(gardenId: string, id: string): Promise<{ id: string; plantId: string } | null>;
 }
 
 /** One planting as the plantings export reads it. */

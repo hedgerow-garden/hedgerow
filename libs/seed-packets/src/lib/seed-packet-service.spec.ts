@@ -19,6 +19,11 @@ const plants: Record<
   mystery: { commonName: 'Mystery', cultivar: null, keeps: null },
 };
 
+/** Property g1's own varieties. */
+const varieties: Record<string, { plantId: string; name: string }> = {
+  gran: { plantId: 'carrot', name: "Gran's" },
+};
+
 /** Property g1, where carrots can be sown this week and onions cannot. */
 function setup(role: GardenRole | null = 'collaborator') {
   const rows = new Map<string, SeedPacketRow>();
@@ -37,14 +42,16 @@ function setup(role: GardenRole | null = 'collaborator') {
         id,
         plantId,
         commonName: plant.commonName,
-        cultivar: plant.cultivar,
+        cultivar: (fields.varietyId && varieties[fields.varietyId]?.name) || plant.cultivar,
         viabilityYears: plant.keeps,
         ...fields,
       });
       return id;
     },
     update: async (_gardenId, id, patch) => {
-      rows.set(id, { ...rows.get(id)!, ...patch });
+      const row = { ...rows.get(id)!, ...patch };
+      const variety = row.varietyId ? varieties[row.varietyId] : undefined;
+      rows.set(id, { ...row, cultivar: variety?.name ?? plants[row.plantId]!.cultivar });
     },
     delete: async (_gardenId, id) => {
       rows.delete(id);
@@ -59,7 +66,11 @@ function setup(role: GardenRole | null = 'collaborator') {
     get: async (gardenId: string, userId: string) =>
       gardenId === 'g1' && userId === 'u1' && role ? { role } : null,
   };
-  return { service: new SeedPacketService(memberships, store, sowable), asked };
+  const findVariety = async (gardenId: string, id: string) => {
+    const variety = gardenId === 'g1' ? varieties[id] : undefined;
+    return variety ? { id, plantId: variety.plantId } : null;
+  };
+  return { service: new SeedPacketService(memberships, store, sowable, findVariety), asked };
 }
 
 describe('SeedPacketService', () => {
@@ -117,6 +128,31 @@ describe('SeedPacketService', () => {
     const changed = await service.change('g1', 'u1', id, { grams: 1, note: '' }, TODAY);
     expect(changed).toMatchObject({ grams: 1, seeds: 2000, note: null });
     expect((await service.change('g1', 'u1', id, { seeds: null }, TODAY)).seeds).toBeNull();
+  });
+
+  it("keeps a packet of the property's own variety, named by it, and changes it back", async () => {
+    const { service } = setup();
+    const packet = await service.add('g1', 'u1', { plantId: 'carrot', varietyId: 'gran' }, TODAY);
+    expect(packet).toMatchObject({ varietyId: 'gran', cultivar: "Gran's" });
+    const plain = await service.change('g1', 'u1', packet.id, { varietyId: null }, TODAY);
+    expect(plain).toMatchObject({ varietyId: null, cultivar: null });
+  });
+
+  it("refuses a variety of another plant, or one the property doesn't have", async () => {
+    const { service } = setup();
+    await expect(
+      service.add('g1', 'u1', { plantId: 'onion', varietyId: 'gran' }, TODAY),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'That variety is of another plant',
+    });
+    const { id } = await service.add('g1', 'u1', { plantId: 'onion' }, TODAY);
+    await expect(
+      service.change('g1', 'u1', id, { varietyId: 'gran' }, TODAY),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    await expect(
+      service.add('g1', 'u1', { plantId: 'carrot', varietyId: 'nope' }, TODAY),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Variety not found' });
   });
 
   it('deletes a packet', async () => {

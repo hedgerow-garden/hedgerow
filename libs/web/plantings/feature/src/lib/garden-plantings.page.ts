@@ -166,6 +166,7 @@ import { errorMessage } from '@hedgerow/web-shared-data-access';
                     <og-planting-editor
                       [planting]="p"
                       [beds]="list()!.beds"
+                      [varieties]="list()!.varieties ?? []"
                       [hardinessZone]="list()!.hardinessZone"
                       [saving]="notices.busyMap().has('save-planting-' + p.id)"
                       (save)="save(p, $event)"

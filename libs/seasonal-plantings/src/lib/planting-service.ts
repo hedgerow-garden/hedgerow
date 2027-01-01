@@ -28,6 +28,7 @@ import {
   gardenAccess,
 } from '@hedgerow/shared-types';
 import type { MembershipReader } from '@hedgerow/auth';
+import { checkedVariety } from '@hedgerow/garden-varieties';
 import { domainError, PLANTING_ERRORS } from './domain-error';
 import { assertDatePair, plannedOrPlanted, utcToday } from './dates';
 import { isAreaKind, toAreaDto, toBedDto, toStation, toTrayDto } from './bed-service';
@@ -93,9 +94,10 @@ export class PlantingService {
       this.areas ? this.areas.listByGarden(gardenId) : Promise.resolve([]),
       this.trays ? this.trays.listByGarden(gardenId) : Promise.resolve([]),
     ]);
-    const [harvests, garden] = await Promise.all([
+    const [harvests, garden, varieties] = await Promise.all([
       this.harvestsByPlanting(gardenId),
       this.gardens.getById(gardenId),
+      this.plantings.listVarieties(gardenId),
     ]);
     return {
       gardenId,
@@ -110,6 +112,7 @@ export class PlantingService {
       })),
       areas: areaRows.map(toAreaDto),
       trays: trayRows.map(toTrayDto),
+      varieties,
       page: result.page,
       pageSize: result.pageSize,
       total: result.totalCount,
@@ -144,6 +147,7 @@ export class PlantingService {
         };
       }
     }
+    const varietyId = await this.variety(gardenId, dto.plantId, dto.varietyId);
     const { bedId, trayId } = await this.placeNew(gardenId, dto, startMethod);
     const life = lifeForPlant(plant.plantType, dto.life, plant.perennial);
     await this.assertFits(gardenId, plant, bedId, trayId, null);
@@ -159,6 +163,7 @@ export class PlantingService {
       id: dto.id,
       gardenId,
       plantId: dto.plantId,
+      varietyId: varietyId ?? null,
       bedId,
       trayId,
       plannedOn,
@@ -220,6 +225,13 @@ export class PlantingService {
     assertDatePair(plantedOn, harvestedOn);
     const { bedId, trayId } = await this.placeAsked(gardenId, dto);
     const plant = replacingPlant(current, dto.plantId);
+    // A variety belongs to one plant: moving to the catalog's replacement drops it.
+    const varietyId =
+      dto.varietyId !== undefined
+        ? await this.variety(gardenId, plant.id, dto.varietyId)
+        : plant.id !== current.plantId && current.varietyId
+          ? null
+          : undefined;
     await this.assertChangeFits({ gardenId, current, plant, dto, place: { bedId, trayId } });
     const bedChanging = bedId !== undefined && bedId !== current.bedId;
     if (bedChanging || dto.trayId) {
@@ -230,6 +242,7 @@ export class PlantingService {
     }
     const updated = await this.plantings.update(gardenId, plantingId, {
       plantId: plant.id === current.plantId ? undefined : plant.id,
+      varietyId,
       plannedOn: dates.plannedOn,
       plantedOn: dates.plantedOn,
       harvestedOn: dto.harvestedOn,
@@ -298,6 +311,7 @@ export class PlantingService {
         await plantings.insert({
           gardenId,
           plantId: current.plantId,
+          varietyId: current.varietyId,
           bedId: null,
           trayId: null,
           // Each copy is a sowing still to come (ADR 0040).
@@ -464,6 +478,15 @@ export class PlantingService {
     };
   }
 
+  /** The property's own variety for a planting of this plant; see {@link checkedVariety}. */
+  private variety(gardenId: string, plantId: string, varietyId: string | null | undefined) {
+    return checkedVariety(
+      (g, id) => this.plantings.findVariety(g, id),
+      { gardenId, plantId },
+      varietyId,
+    );
+  }
+
   private async requirePlantingEditor(userId: string, gardenId: string) {
     gardenAccess(
       await this.memberships.get(gardenId, userId),
@@ -598,6 +621,7 @@ function replacingPlant(
 function toPlantingDto(row: {
   id: string;
   plantId: string;
+  varietyId?: string | null;
   commonName: string;
   species: string;
   cultivar: string | null;
@@ -636,6 +660,7 @@ function toPlantingDto(row: {
     cultivar: row.cultivar,
     plantType: row.plantType as PlantType,
     status: row.status as PlantStatus,
+    varietyId: row.varietyId ?? null,
     replacement:
       row.replacementId && row.replacementCommonName
         ? {

@@ -1,0 +1,23 @@
+{
+  "name": "garden-varieties",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/garden-varieties/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:plantings", "layer:domain"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run libs/garden-varieties --passWithNoTests --config vitest.config.mts",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/garden-varieties/**/*.ts\"",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}
