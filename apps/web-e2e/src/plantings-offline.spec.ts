@@ -148,6 +148,8 @@ test('a planting added offline and then edited offline reaches the server with i
   const owner = await newUser(browser, `plant-off-edit-${Date.now()}@example.com`);
   await openPlantings(owner, 'Offline edit');
   const gardenId = /\/gardens\/([^/]+)\//.exec(owner.url())?.[1];
+  // The add form shows once the list has loaded and been kept for offline use.
+  await expect(owner.getByRole('textbox', { name: 'Search catalog to add' })).toBeVisible();
 
   await abortPlantingApis(owner);
   await addFromCatalog(owner, 'Basil (Genovese)');
@@ -156,18 +158,25 @@ test('a planting added offline and then edited offline reaches the server with i
   await openPlanting(basil);
   await fillDate(basil.locator('input[name^="planted-"]'), '2026-05-01');
   await basil.getByRole('button', { name: 'Save planting' }).click();
-  await expect(basil.getByText('pending')).toBeVisible();
+  // The card shows the planted day only once the edit is queued ("pending" was already there).
+  await expect(basil.getByText(/^Planted /)).toBeVisible();
 
   await restorePlantingApis(owner);
   await owner.reload({ waitUntil: 'domcontentloaded' });
-  await expect(owner.locator('article').filter({ hasText: 'Basil (Genovese)' })).toBeVisible();
-  await expect(owner.getByText('pending')).toHaveCount(0);
-  await expect(owner.getByText(/needs-attention/)).toHaveCount(0);
+  // The page lists plantings only after sending the queue.
+  await expect(basil.getByText(/^Planted /)).toBeVisible();
 
-  const saved = await owner.request.get(`/api/gardens/${gardenId}/plantings`, { timeout: 10_000 });
-  expect(saved.ok(), await saved.text()).toBe(true);
-  const { plantings } = (await saved.json()) as { plantings: { plantedOn: string | null }[] };
-  expect(plantings).toEqual([expect.objectContaining({ plantedOn: '2026-05-01' })]);
+  const plantedOn = async () => {
+    const saved = await owner.request.get(`/api/gardens/${gardenId}/plantings`, {
+      timeout: 10_000,
+    });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    const { plantings } = (await saved.json()) as { plantings: { plantedOn: string | null }[] };
+    return plantings.map((p) => p.plantedOn);
+  };
+  await expect.poll(plantedOn).toEqual(['2026-05-01']);
+  await expect(basil.getByText('pending')).toBeHidden();
+  await expect(owner.getByText(/needs-attention/)).toBeHidden();
 });
 
 test('viewer offline reads cache; removed collaborator drops cache after reconnect', async ({
