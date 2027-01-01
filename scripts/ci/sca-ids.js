@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Extract HIGH/CRITICAL finding IDs from npm audit / Trivy JSON and
-// diff head vs an optional base (empty base = hard gate).
+// Extract HIGH/CRITICAL finding IDs from npm audit JSON and diff head vs an
+// optional base (empty base = hard gate). The OSV-Scanner workflow covers the
+// dependencies too; Trivy scans only the images (#538).
 'use strict';
 
 const fs = require('fs');
@@ -47,24 +48,6 @@ function extractAudit(data) {
   return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function extractTrivy(data) {
-  const byId = new Map();
-  for (const result of data.Results || []) {
-    for (const vuln of result.Vulnerabilities || []) {
-      if (!isHigh(vuln.Severity)) continue;
-      const id = String(vuln.VulnerabilityID || '').toLowerCase();
-      if (!id || byId.has(id)) continue;
-      byId.set(id, {
-        id,
-        name: vuln.PkgName || '',
-        version: vuln.InstalledVersion || '',
-        fix: vuln.FixedVersion || '',
-      });
-    }
-  }
-  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
-}
-
 function formatFinding(finding) {
   const parts = [finding.id];
   if (finding.name) parts.push(finding.name);
@@ -78,17 +61,13 @@ function diff(head, base) {
   return head.filter((id) => !have.has(id));
 }
 
-function extractors() {
-  return { audit: extractAudit, trivy: extractTrivy };
-}
-
 function parseGateArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i];
     const val = argv[i + 1];
     if (!key || !key.startsWith('--') || val === undefined) {
-      throw new Error(`usage: sca-ids.js gate --audit-head FILE [--audit-base FILE] ...`);
+      throw new Error(`usage: sca-ids.js gate --audit-head FILE [--audit-base FILE]`);
     }
     out[key.slice(2)] = val;
   }
@@ -96,38 +75,32 @@ function parseGateArgs(argv) {
 }
 
 function gate(args) {
-  const kinds = ['audit', 'trivy'];
-  const extract = extractors();
-  let failed = false;
-  for (const kind of kinds) {
-    const headPath = args[`${kind}-head`];
-    if (!headPath) throw new Error(`missing --${kind}-head`);
-    const head = extract[kind](loadJson(headPath));
-    const basePath = args[`${kind}-base`];
-    const base = basePath ? extract[kind](loadJson(basePath)) : [];
-    const headIds = head.map((finding) => finding.id);
-    const baseIds = base.map((finding) => finding.id);
-    const added = diff(headIds, baseIds);
-    const removed = diff(baseIds, headIds);
-    const headById = new Map(head.map((finding) => [finding.id, finding]));
-    const baseById = new Map(base.map((finding) => [finding.id, finding]));
-    const mode = basePath ? 'vs base' : 'absolute';
+  const headPath = args['audit-head'];
+  if (!headPath) throw new Error('missing --audit-head');
+  const head = extractAudit(loadJson(headPath));
+  const basePath = args['audit-base'];
+  const base = basePath ? extractAudit(loadJson(basePath)) : [];
+  const headIds = head.map((finding) => finding.id);
+  const baseIds = base.map((finding) => finding.id);
+  const added = diff(headIds, baseIds);
+  const removed = diff(baseIds, headIds);
+  const headById = new Map(head.map((finding) => [finding.id, finding]));
+  const baseById = new Map(base.map((finding) => [finding.id, finding]));
+  const mode = basePath ? 'vs base' : 'absolute';
+  console.log(
+    `sca audit (${mode}): head=${head.length} base=${base.length} new=${added.length} removed=${removed.length}`,
+  );
+  if (removed.length) {
     console.log(
-      `sca ${kind} (${mode}): head=${head.length} base=${base.length} new=${added.length} removed=${removed.length}`,
+      `removed audit findings:\n${removed.map((id) => formatFinding(baseById.get(id))).join('\n')}`,
     );
-    if (added.length) {
-      failed = true;
-      console.error(
-        `new ${kind} findings:\n${added.map((id) => formatFinding(headById.get(id))).join('\n')}`,
-      );
-    }
-    if (removed.length) {
-      console.log(
-        `removed ${kind} findings:\n${removed.map((id) => formatFinding(baseById.get(id))).join('\n')}`,
-      );
-    }
   }
-  if (failed) process.exit(1);
+  if (added.length) {
+    console.error(
+      `new audit findings:\n${added.map((id) => formatFinding(headById.get(id))).join('\n')}`,
+    );
+    process.exit(1);
+  }
 }
 
 function assertEqual(actual, expected, label) {
@@ -172,32 +145,6 @@ function selfcheck() {
     'extractAudit',
   );
 
-  const trivy = extractTrivy({
-    Results: [
-      {
-        Vulnerabilities: [
-          {
-            VulnerabilityID: 'CVE-2026-1',
-            Severity: 'HIGH',
-            PkgName: 'proxy-addr',
-            InstalledVersion: '2.0.7',
-            FixedVersion: '2.0.8',
-          },
-          { VulnerabilityID: 'CVE-2026-2', Severity: 'MEDIUM' },
-          { VulnerabilityID: 'GHSA-aaaa-bbbb-cccc', Severity: 'CRITICAL' },
-        ],
-      },
-    ],
-  });
-  assertEqual(
-    trivy,
-    [
-      { id: 'cve-2026-1', name: 'proxy-addr', version: '2.0.7', fix: '2.0.8' },
-      { id: 'ghsa-aaaa-bbbb-cccc', name: '', version: '', fix: '' },
-    ],
-    'extractTrivy',
-  );
-
   assertEqual(diff(['a', 'b'], ['a']), ['b'], 'diff new');
   assertEqual(diff(['a'], ['a', 'b']), [], 'diff subset');
   assertEqual(diff(['a'], []), ['a'], 'diff no base');
@@ -215,6 +162,6 @@ if (cmd === 'selfcheck' || cmd === '--selfcheck') {
 } else if (cmd === 'gate') {
   gate(parseGateArgs(rest));
 } else {
-  console.error('usage: sca-ids.js selfcheck | gate --audit-head FILE ...');
+  console.error('usage: sca-ids.js selfcheck | gate --audit-head FILE [--audit-base FILE]');
   process.exit(2);
 }

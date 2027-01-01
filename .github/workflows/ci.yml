@@ -169,44 +169,13 @@ jobs:
           if [[ -d "${RUNNER_TEMP}/sca-base" ]]; then
             audit_to "${GITHUB_WORKSPACE}/.sca-out/audit-base.json" "${RUNNER_TEMP}/sca-base"
           fi
-      - name: Trivy filesystem scan (head)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          severity: HIGH,CRITICAL
-          exit-code: '0'
-          ignore-unfixed: true
-          format: json
-          scanners: vuln
-          skip-dirs: .sca-out,node_modules
-          output: .sca-out/trivy-head.json
-      - name: Trivy filesystem scan (base)
-        if: steps.sca-base.outputs.present == 'true'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: ${{ runner.temp }}/sca-base
-          severity: HIGH,CRITICAL
-          exit-code: '0'
-          ignore-unfixed: true
-          format: json
-          scanners: vuln
-          skip-dirs: node_modules
-          output: .sca-out/trivy-base.json
       - name: SCA gate
         run: |
           node scripts/ci/sca-ids.js selfcheck
-          for f in .sca-out/audit-head.json .sca-out/trivy-head.json; do
-            test -f "$f" || { echo "missing $f"; exit 2; }
-          done
-          args=(
-            gate
-            --audit-head .sca-out/audit-head.json
-            --trivy-head .sca-out/trivy-head.json
-          )
-          if [[ -f .sca-out/audit-base.json && -f .sca-out/trivy-base.json ]]; then
-            args+=(--audit-base .sca-out/audit-base.json --trivy-base .sca-out/trivy-base.json)
+          test -f .sca-out/audit-head.json || { echo "missing .sca-out/audit-head.json"; exit 2; }
+          args=(gate --audit-head .sca-out/audit-head.json)
+          if [[ -f .sca-out/audit-base.json ]]; then
+            args+=(--audit-base .sca-out/audit-base.json)
           fi
           node scripts/ci/sca-ids.js "${args[@]}"
 
@@ -305,19 +274,16 @@ jobs:
           tags: hedgerow-${{ matrix.image }}:ci
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - uses: ./.github/actions/setup-trivy
+        if: steps.gate.outputs.run == 'run'
       - name: Scan image
         if: steps.gate.outputs.run == 'run'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: hedgerow-${{ matrix.image }}:ci
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          scanners: vuln
-          # Time-limited exceptions with a tracking issue (ADR 0041).
-          trivyignores: .trivyignore
-          exit-code: '1'
-          format: table
+        env:
+          IMAGE: ${{ matrix.image }}
+        # Time-limited exceptions with a tracking issue (ADR 0041).
+        run: |
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln \
+            --ignorefile .trivyignore --exit-code 1 --format table "hedgerow-${IMAGE}:ci"
       - name: Smoke-test the web image (compression, caching, visitor address)
         if: steps.gate.outputs.run == 'run' && matrix.image == 'web'
         run: bash scripts/ci/web-image-smoke.sh hedgerow-web:ci
