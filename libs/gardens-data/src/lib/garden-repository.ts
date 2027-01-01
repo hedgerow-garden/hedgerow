@@ -66,10 +66,20 @@ const pinText = sql<string>`${gardens.latitude}::text || ',' || ${gardens.longit
 export class GardenRepository {
   constructor(private readonly db: AppDatabase) {}
 
+  /**
+   * Creates the property and makes its owner a member, together.
+   *
+   * @returns The property; `null` when the owner already has one by that
+   *   name, which the unique index settles for two requests at once (#585).
+   */
   async createOwned(input: GardenInsert) {
     return this.db.transaction(async (tx) => {
-      const [garden] = await tx.insert(gardens).values(input).returning();
-      if (!garden) throw new Error('Failed to create garden');
+      const [garden] = await tx
+        .insert(gardens)
+        .values(input)
+        .onConflictDoNothing({ target: [gardens.ownerId, gardens.nameNormalized] })
+        .returning();
+      if (!garden) return null;
       await tx.insert(gardenMemberships).values({
         gardenId: garden.id,
         userId: input.ownerId,

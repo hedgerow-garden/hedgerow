@@ -40,6 +40,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 ### Bug fixes
 
+- **Properties and sharing:** creating a property, or inviting someone, twice at once (a double tap, or two tabs) now says "You already own a garden with that name" or "That person is already a member" instead of "An unexpected error occurred". A restore that loses its name to a property made at the same moment says so and asks to restore again, where it used to call the backup damaged (#585).
 - **Calendar link:** the tasks in a calendar link now follow the member's own day, in their time zone, as their reminders do. On a server running in UTC, a member in New York saw tomorrow's tasks from the early evening on (#582).
 - **Calendar link:** a property with more than 200 crops on its calendar lost the rest from the link's sowing windows. The link now lists them all (#584).
 - **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.

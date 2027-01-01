@@ -25,6 +25,13 @@ import {
 let t: TestDb;
 let repo: PropertyBackupRepository;
 
+/** A new property for a test that needs one; its name is never one the owner has. */
+async function createOwned(input: Parameters<GardenRepository['createOwned']>[0]) {
+  const garden = await new GardenRepository(t.db).createOwned(input);
+  if (!garden) throw new Error(`The owner already has a property named ${input.name}`);
+  return garden;
+}
+
 /** A photo store in memory, as the API's Postgres or S3 store would keep bytes. */
 function memoryPhotos(): BackupPhotos & { files: Map<string, Uint8Array> } {
   const files = new Map<string, Uint8Array>();
@@ -50,7 +57,7 @@ afterEach(() => {
 /** A property with one of every row a backup holds. */
 async function fullProperty() {
   const owner = await insertUser(t.db);
-  const garden = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+  const garden = await createOwned(gardenInput(owner.id));
   const kale = await insertPlant(t.db, 'Kale');
   const bean = await insertPlant(t.db, 'Bean');
   const [area] = await t.db
@@ -174,7 +181,7 @@ describe('reading a property for a backup', () => {
   it("leaves out another property's rows", async () => {
     await fullProperty();
     const owner = await insertUser(t.db);
-    const empty = await new GardenRepository(t.db).createOwned(gardenInput(owner.id));
+    const empty = await createOwned(gardenInput(owner.id));
     const read = (await repo.read(empty.id))!;
     expect([read.plantings, read.harvests, read.soilTests, read.scoutEvents, read.pairs]).toEqual([
       [],
@@ -242,6 +249,24 @@ describe('writing a restored property', () => {
     const read = (await repo.read(rows.garden.id))!;
     expect(read.plantings[0]!.planting.bedId).toBe(rows.beds[0]!.id);
     expect(read.harvests).toHaveLength(1);
+  });
+
+  it('writes nothing, and says so, when the owner made a property by its name since (#585)', async () => {
+    const owner = await insertUser(t.db);
+    const plant = await insertPlant(t.db);
+    const rows = restoreRows(owner.id, plant.id);
+    await createOwned(gardenInput(owner.id, rows.garden.name));
+    expect(await repo.write(owner.id, rows)).toBe(false);
+    expect(await repo.read(rows.garden.id)).toBeNull();
+  });
+
+  it('answers a restore that lost its name to another with a conflict, not a damaged file', async () => {
+    const owner = await insertUser(t.db);
+    const { backup } = await sampleWithOwnPlants();
+    await createOwned(gardenInput(owner.id, 'Taken plot'));
+    await expect(
+      repo.restore({ ownerId: owner.id, name: 'Taken plot', backup, photos: samplePhotos() }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
   it('writes nothing when one row breaks a rule', async () => {

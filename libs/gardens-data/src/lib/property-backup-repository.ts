@@ -157,7 +157,8 @@ export class PropertyBackupRepository {
    * @returns The new property's id, and the names of the plants left out.
    * @throws `VALIDATION_ERROR` when the file links to something it does not
    *   have, breaks a rule only the database holds (two beds by one name), or
-   *   has a photo it does not name or that is not an image;
+   *   has a photo it does not name or that is not an image; `CONFLICT` when
+   *   the owner made a property by its name since it was picked;
    *   `SERVICE_UNAVAILABLE` when the photo store fails. Nothing is kept then.
    */
   async restore(input: {
@@ -179,8 +180,9 @@ export class PropertyBackupRepository {
       plantIds,
       newId: this.newId,
     });
+    let written: boolean;
     try {
-      await this.write(input.ownerId, rows);
+      written = await this.write(input.ownerId, rows);
     } catch (err) {
       if (isIntegrityViolation(err)) {
         throw domainError(
@@ -189,6 +191,12 @@ export class PropertyBackupRepository {
         );
       }
       throw err;
+    }
+    if (!written) {
+      throw domainError(
+        'CONFLICT',
+        'A property by this name was just made. Restore the backup again to give it another name',
+      );
     }
     const gardenId = rows.garden.id;
     try {
@@ -400,10 +408,18 @@ export class PropertyBackupRepository {
   /**
    * Write a restored property, its owner's membership, and all its rows, all
    * or nothing.
+   *
+   * @returns `false`, writing nothing, when the owner already has a property
+   *   by its name: one made since the free name was picked (#585).
    */
-  async write(ownerId: string, rows: PropertyRestoreRows): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.insert(gardens).values(rows.garden);
+  async write(ownerId: string, rows: PropertyRestoreRows): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const made = await tx
+        .insert(gardens)
+        .values(rows.garden)
+        .onConflictDoNothing({ target: [gardens.ownerId, gardens.nameNormalized] })
+        .returning({ id: gardens.id });
+      if (made.length === 0) return false;
       await tx
         .insert(gardenMemberships)
         .values({ gardenId: rows.garden.id, userId: ownerId, role: 'owner' });
@@ -428,6 +444,7 @@ export class PropertyBackupRepository {
       await insert(companionPairs, rows.companionPairs);
       await insert(gardenJournalEntries, rows.journalEntries);
       await insert(gardenSeedPackets, rows.seedPackets);
+      return true;
     });
   }
 }

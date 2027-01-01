@@ -222,6 +222,7 @@ describe('GardenService', () => {
       placeId: null,
       monthlyMeanC: null,
     });
+    if (!bare) throw new Error('The owner already has a property named Old plot');
     const loaded = await mem.service.get(mem.ownerId, bare.id);
     expect(loaded.place).toBeNull();
 

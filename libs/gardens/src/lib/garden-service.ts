@@ -40,10 +40,6 @@ export class GardenService {
     // A property may have no place (#506): its zone and frost dates are then typed in.
     const place = dto.place == null ? null : requirePlace(dto.place);
     const season = place ? await this.seasonFrom(place, dto) : typedSeason(dto, null);
-    const taken = await this.gardens.findOwnedByNormalizedName(actorId, nameNormalized);
-    if (taken) {
-      throw domainError('CONFLICT', 'You already own a garden with that name');
-    }
     const garden = await this.gardens.createOwned({
       ownerId: actorId,
       name,
@@ -57,6 +53,7 @@ export class GardenService {
       ...frostColumns(season.lastFrost, season.firstFrost),
       ...(place ? placeColumns(place) : NO_PLACE_COLUMNS),
     });
+    if (!garden) throw domainError('CONFLICT', 'You already own a garden with that name');
     return { ...(await this.toDetail(garden, actorId)), seasonNotice: season.seasonNotice };
   }
 
