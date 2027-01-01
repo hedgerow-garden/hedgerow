@@ -195,11 +195,11 @@ through the ruleset's code-scanning rule, the rest as required checks.
 |---|---|
 | `changelog` | Whether the change needs a line in CHANGELOG.md, worked out from its files (see [Releasing](#releasing)), and that the file is well formed |
 | `verify` | Prettier check, affected ESLint (typescript-eslint strict, SonarJS, naming, and library doc-comment rules; warnings fail), knip (unused files, exports, and dependencies), the Vitest coverage gate and per-area coverage ratchet from one unit run, the dependency-license check, and affected builds |
-| `sca` | `npm audit` (high+) and Trivy filesystem scan, compared with the base so only new findings fail |
+| `sca` | `npm audit` (high+), compared with the base so only new findings fail; the OSV-Scanner workflow checks the dependencies too |
 | `secrets` | Gitleaks |
 | `workflows` | actionlint and zizmor on the GitHub Actions workflows |
 | `Analyze (javascript-typescript)`, `Analyze (actions)` | CodeQL (default and security-extended queries) on the code and on the workflows (`codeql.yml`, a workflow rather than the organization's default setup, which never ran for pull requests from forks). The main ruleset blocks a merge on a high or critical security alert, or an error |
-| `images (api)`, `images (web)` | hadolint, image build, and Trivy image scan (fixable HIGH/CRITICAL fail, except time-limited entries in `.trivyignore`, ADR 0041); skipped for documentation-only changes |
+| `images (api)`, `images (web)` | hadolint, image build, and Trivy image scan (fixable HIGH/CRITICAL fail, except time-limited entries in `.trivyignore`, ADR 0041; Trivy is installed at a pinned version and checked against its SHA-256, `.github/actions/setup-trivy`); skipped for documentation-only changes |
 | `e2e` | Live HTTP, then Playwright (4 workers, no retries; the 2 s load specs run after the rest, one at a time) against a seeded API (run from the same bundle the Docker image ships) and web app; reports unit + live coverage; on a pull request, fails if under 80% of the changed lines ran in a test |
 
 The `e2e` job passes without running browsers when a pull request only changes

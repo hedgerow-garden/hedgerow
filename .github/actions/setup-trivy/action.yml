@@ -1,0 +1,41 @@
+name: Setup Trivy
+description: Install the Trivy CLI at a pinned version, checked against its recorded SHA-256, and cache its database
+# In March 2026 the trivy-action and setup-trivy tags were hijacked and a
+# malicious Trivy release stole CI secrets. Pinning an action by commit does
+# not pin the binary it downloads, so this installs Trivy itself and refuses
+# a file whose SHA-256 is not the one recorded here (#538). To upgrade: take
+# the new release's Linux-64bit.tar.gz, check its Sigstore bundle
+# (`uvx sigstore verify identity --bundle <file>.sigstore.json --cert-identity
+# https://github.com/aquasecurity/trivy/.github/workflows/reusable-release.yaml@refs/tags/v<version>
+# --cert-oidc-issuer https://token.actions.githubusercontent.com <file>`), and
+# record its version and SHA-256 below.
+runs:
+  using: composite
+  steps:
+    - name: Install Trivy
+      shell: bash
+      env:
+        TRIVY_VERSION: 0.70.0
+        TRIVY_SHA256: 8b4376d5d6befe5c24d503f10ff136d9e0c49f9127a4279fd110b727929a5aa9
+      run: |
+        dir="${RUNNER_TEMP}/trivy"
+        mkdir -p "${dir}"
+        archive="${dir}/trivy.tar.gz"
+        curl -fsSL --retry 3 -o "${archive}" \
+          "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+        echo "${TRIVY_SHA256}  ${archive}" | sha256sum --check --strict -
+        tar -xzf "${archive}" -C "${dir}" trivy
+        sudo install -m 0755 "${dir}/trivy" /usr/local/bin/trivy
+        trivy --version
+    - name: Date for the database cache
+      id: date
+      shell: bash
+      run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+    # One download of the vulnerability database a day, as trivy-action's own
+    # cache did, so the scans do not each ask the registry for it.
+    - name: Trivy database cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/trivy
+        key: trivy-db-${{ steps.date.outputs.date }}
+        restore-keys: trivy-db-

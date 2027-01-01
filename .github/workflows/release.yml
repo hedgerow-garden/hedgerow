@@ -178,16 +178,13 @@ jobs:
           # artifacts, which nothing here reads; making one needs
           # artifact-metadata: write, which the job does not otherwise need.
           create-storage-record: false
+      - uses: ./.github/actions/setup-trivy
       - name: Scan the published image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}@${{ steps.build.outputs.digest }}
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          scanners: vuln
-          exit-code: '1'
-          format: table
+        env:
+          REF: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln \
+            --exit-code 1 --format table "${REF}"
 
   compose:
     name: attach compose.yaml
