@@ -9,6 +9,7 @@ export const DEVICE_STORES = [
   'og-calendar',
   'og-favorites',
   'og-gardens',
+  'og-journal-queue',
   'og-layout',
   'og-plant-catalog',
   'og-plantings',

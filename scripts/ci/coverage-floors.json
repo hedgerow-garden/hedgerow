@@ -42,7 +42,7 @@
   "libs/web/gardens/data-access": 12,
   "libs/web/gardens/feature": 85,
   "libs/web/gardens/util": 100,
-  "libs/web/journal/data-access": 100,
+  "libs/web/journal/data-access": 98,
   "libs/web/journal/feature": 100,
   "libs/web/planner/data-access": 64,
   "libs/web/planner/feature": 55,

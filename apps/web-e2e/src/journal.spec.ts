@@ -72,3 +72,49 @@ test('a member writes a dated note with a photo, and a viewer reads it (#305)', 
   await changed.getByRole('button', { name: /^Delete the entry from / }).click();
   await expect(owner.getByText('Nothing written yet.')).toBeVisible();
 });
+
+test('a note written with no connection waits on the device and is sent once it returns (#542)', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const stamp = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  const owner = await newUser(browser, `journal-offline-${stamp}@example.com`);
+  const api = owner.context().request;
+  const garden = (await (
+    await api.post('/api/gardens', { data: { name: 'Offline journal', place: fixturePlace } })
+  ).json()) as { id: string };
+  const bed = await api.post(`/api/gardens/${garden.id}/beds`, {
+    data: { id: crypto.randomUUID(), name: 'Squash patch', lengthInches: 96, widthInches: 48 },
+  });
+  expect(bed.status(), await bed.text()).toBe(201);
+
+  await owner.goto(`/gardens/${garden.id}/journal`);
+  await expect(owner.getByText('Nothing written yet.')).toBeVisible();
+
+  await owner.context().setOffline(true);
+  const form = owner.getByRole('form', { name: 'Write in the journal' });
+  await form.getByLabel('Bed').selectOption({ label: 'Squash patch' });
+  await form.getByLabel('Note').fill('First frost on the squash.');
+  await form.getByRole('button', { name: 'Save entry' }).click();
+
+  await expect(owner.getByText(/the note waits on this device/)).toBeVisible();
+  const waiting = owner.getByRole('list', { name: 'Notes waiting to send' });
+  await expect(waiting).toContainText('Squash patch');
+  await expect(waiting).toContainText('First frost on the squash.');
+  await expect(waiting).toContainText('Sent when you are online.');
+  await expect(owner.getByText('Connect to read the journal.')).toBeVisible();
+  await expect(form.getByLabel('Photos')).toBeDisabled();
+  await expect(form.getByLabel('Note')).toHaveValue('');
+
+  // Back online, the page sends the note and shows it in the journal.
+  await owner.context().setOffline(false);
+  const line = owner.locator('.journal-line').filter({ hasText: 'First frost on the squash.' });
+  await expect(waiting).toHaveCount(0);
+  await expect(line).toContainText('Squash patch');
+  await expect(line).toHaveCount(1);
+
+  const listed = await api.get(`/api/gardens/${garden.id}/journal`);
+  expect(listed.status(), await listed.text()).toBe(200);
+  const { entries } = (await listed.json()) as { entries: Array<{ note: string }> };
+  expect(entries.map((e) => e.note)).toEqual(['First frost on the squash.']);
+});

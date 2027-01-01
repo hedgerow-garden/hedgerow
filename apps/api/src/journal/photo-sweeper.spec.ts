@@ -33,6 +33,7 @@ async function deletedPhotos(count: number): Promise<string[]> {
     note: 'Pruned.',
     authorId: owner.id,
   });
+  if (!entryId) throw new Error('Not written');
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
     ids.push(

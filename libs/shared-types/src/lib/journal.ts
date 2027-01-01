@@ -74,6 +74,11 @@ export interface JournalDto extends z.infer<typeof journalSchema> {}
 /** Schema for {@link JournalEntryCreateDto}. */
 export const journalEntryCreateSchema = z
   .object({
+    /**
+     * The entry's id, chosen by the device, so a note written offline and
+     * sent twice is kept once (#542).
+     */
+    id: z.uuid().optional(),
     writtenOn: isoDate,
     note: journalNote,
     bedId: z.uuid().nullable().optional(),

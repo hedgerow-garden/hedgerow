@@ -24,7 +24,8 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
     }),
     getEntry: async (gardenId, id) => (gardenId === 'g1' ? (entries.get(id) ?? null) : null),
     insertEntry: async (input) => {
-      const id = `e${++next}`;
+      const id = input.id ?? `e${++next}`;
+      if (entries.has(id)) return null;
       entries.set(id, {
         id,
         writtenOn: input.writtenOn,
@@ -87,6 +88,7 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
   );
   return {
     service,
+    store,
     entries,
     files,
     pageStartsBefore: (day: string | null) => {
@@ -106,6 +108,24 @@ describe('JournalService (#305)', () => {
     expect(journal.myRole).toBe('collaborator');
     expect(journal.entries.map((e) => e.id)).toEqual([entry.id]);
     expect(journal.sightings.map((s) => s.id)).toEqual(['s1', 's2']);
+  });
+
+  it('keeps a note sent twice with the same id once, and returns it both times', async () => {
+    const { service, entries } = setup();
+    const first = await service.write('g1', 'u1', note({ id: 'n1' }), TODAY);
+    const again = await service.write('g1', 'u1', note({ id: 'n1', note: 'Resent.' }), TODAY);
+    expect(again).toEqual(first);
+    expect([...entries.keys()]).toEqual(['n1']);
+  });
+
+  it("refuses an id another property's entry has", async () => {
+    const { service, store } = setup();
+    await service.write('g1', 'u1', note({ id: 'n1' }), TODAY);
+    // The entry is another property's: this one cannot read it.
+    store.getEntry = async () => null;
+    await expect(service.write('g1', 'u1', note({ id: 'n1' }), TODAY)).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
   });
 
   it('puts a note on a planting in its bed when no bed is given', async () => {

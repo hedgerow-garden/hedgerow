@@ -36,6 +36,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Improvements
 
 - **Server load:** Today works on three properties at a time instead of all at once, so one member with many properties no longer holds up everyone else's requests. The daily reminder run skips members already sent theirs. Weather forecasts and climate lookups are shared between nearby properties and kept within a fixed size. A pin out at sea is asked about its country only once.
+- **Journal:** a note can be written with no connection, out in the garden where the signal is weakest. It waits on the device, shown as waiting to send, and is sent when the connection returns. Photos, and reading the journal, still need a connection ([ADR 0063](docs/adr/0063-journal-and-photo-store.md), #542).
 - **Journal:** a property's journal opens on its 200 most recent entries, by whole days, with **Show older entries** below to load more. A property with years of notes no longer loads them all at once.
 - **Tasks:** Recently done shows the 100 newest tasks of the last 30 days, and says so when there were more.
 
