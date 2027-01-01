@@ -347,7 +347,7 @@ describe('PlantingService', () => {
   });
 });
 
-function createMemory(sowing?: SowingPlanner) {
+function createMemory(sowing?: SowingPlanner, extra: Pick<Parts, 'areas' | 'trays'> = {}) {
   const ownerId = 'owner-1';
   const viewerId = 'viewer-1';
   const strangerId = 'stranger-1';
@@ -369,6 +369,7 @@ function createMemory(sowing?: SowingPlanner) {
     plantId: string;
     varietyId: string | null;
     bedId: string | null;
+    trayId?: string | null;
     plannedOn?: string | null;
     plantedOn: string | null;
     harvestedOn: string | null;
@@ -451,6 +452,7 @@ function createMemory(sowing?: SowingPlanner) {
       plantId: string;
       varietyId?: string | null;
       bedId: string | null;
+      trayId?: string | null;
       plannedOn?: string | null;
       plantedOn: string | null;
       harvestedOn: string | null;
@@ -466,6 +468,7 @@ function createMemory(sowing?: SowingPlanner) {
         plantId: input.plantId,
         varietyId: input.varietyId ?? null,
         bedId: input.bedId,
+        trayId: input.trayId ?? null,
         plannedOn: input.plannedOn ?? null,
         plantedOn: input.plantedOn,
         harvestedOn: input.harvestedOn,
@@ -659,6 +662,7 @@ function createMemory(sowing?: SowingPlanner) {
     plantings: plantingRepo,
     beds: bedRepo,
     sowing,
+    ...extra,
   };
   const service = buildService(parts);
   return {
@@ -671,6 +675,38 @@ function createMemory(sowing?: SowingPlanner) {
     otherGardenId,
   };
 }
+
+describe('PlantingService trays', () => {
+  it('starts a transplant with no bed or tray in a tray of the greenhouse', async () => {
+    const opened: string[] = [];
+    const mem = createMemory(undefined, {
+      areas: {
+        findByKind: async (_g: string, kind: string) =>
+          kind === 'greenhouse' ? { id: 'gh', name: 'Greenhouse', kind } : null,
+      },
+      trays: {
+        open: async (_g: string, areaId: string, name: string) => {
+          opened.push(`${areaId}:${name}`);
+          return { id: 'tray-9', areaId, name };
+        },
+      },
+    });
+    const { list } = await mem.service.create(mem.ownerId, mem.gardenId, {
+      plantId: tomato.id,
+      startMethod: 'transplant',
+      indoorStartedOn: '2026-03-01',
+    });
+    expect(opened).toEqual(['gh:Tray']);
+    expect(list.plantings[0]).toMatchObject({ bedId: null, trayId: 'tray-9' });
+  });
+
+  it('refuses a tray the property does not have', async () => {
+    const mem = createMemory();
+    await expect(
+      mem.service.create(mem.ownerId, mem.gardenId, { plantId: tomato.id, trayId: 'elsewhere' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Tray not found' });
+  });
+});
 
 describe('PlantingService planned or planted (ADR 0040)', () => {
   it('records a planned date, then the real one when it is marked planted', async () => {
