@@ -307,10 +307,15 @@ describe('changing and deleting a sighting', () => {
     const { service, sightings } = setup();
     const { id } = await service.record(GARDEN, 'ann', seen(), TODAY);
     expect(
-      await service.changeSighting(GARDEN, 'ann', id, { severity: 'damaging', note: '' }, TODAY),
+      await service.changeSighting(
+        GARDEN,
+        'ann',
+        { id: id, patch: { severity: 'damaging', note: '' } },
+        TODAY,
+      ),
     ).toMatchObject({ severity: 'damaging', note: null });
     await expect(
-      service.changeSighting(GARDEN, 'ann', id, { seenOn: '2026-07-01' }, TODAY),
+      service.changeSighting(GARDEN, 'ann', { id: id, patch: { seenOn: '2026-07-01' } }, TODAY),
     ).rejects.toMatchObject({ message: 'The day seen cannot be in the future' });
 
     await service.deleteSighting(GARDEN, 'ann', id);
@@ -320,7 +325,7 @@ describe('changing and deleting a sighting', () => {
   it('answers "Sighting not found" for an id the property does not have', async () => {
     const { service } = setup();
     await expect(
-      service.changeSighting(GARDEN, 'ann', 'x', { severity: 'few' }, TODAY),
+      service.changeSighting(GARDEN, 'ann', { id: 'x', patch: { severity: 'few' } }, TODAY),
     ).rejects.toMatchObject({
       message: 'Sighting not found',
     });

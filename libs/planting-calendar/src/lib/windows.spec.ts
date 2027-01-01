@@ -23,7 +23,12 @@ const typicalFrost = {
 
 describe('computeWindows', () => {
   it('shifts last-frost indoor/transplant as a range (Apr 15 tomato)', () => {
-    const windows = computeWindows(typicalFrost, tomatoGuidance, 65, 2024);
+    const windows = computeWindows({
+      frost: typicalFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+    });
     expect(windows.indoorStart).toEqual({
       earliest: { month: 2, day: 19 },
       latest: { month: 3, day: 4 },
@@ -47,7 +52,10 @@ describe('computeWindows', () => {
       ...spinachGuidance,
       fallSow: { frostAnchor: 'first', weeksEarliest: -8, weeksLatest: -4 },
     };
-    expect(computeWindows(typicalFrost, lettuce, 45, 2024).fallSow).toEqual({
+    expect(
+      computeWindows({ frost: typicalFrost, guidance: lettuce, daysToMaturity: 45, year: 2024 })
+        .fallSow,
+    ).toEqual({
       earliest: { month: 8, day: 25 },
       latest: { month: 9, day: 22 },
       wrapsYear: false,
@@ -55,18 +63,18 @@ describe('computeWindows', () => {
   });
 
   it('SC-003: same guidance with different last frost yields different indoor ranges', () => {
-    const a = computeWindows(
-      { lastFrost: { month: 4, day: 1 }, firstFrost: { month: 10, day: 20 } },
-      tomatoGuidance,
-      65,
-      2024,
-    );
-    const b = computeWindows(
-      { lastFrost: { month: 5, day: 1 }, firstFrost: { month: 10, day: 20 } },
-      tomatoGuidance,
-      65,
-      2024,
-    );
+    const a = computeWindows({
+      frost: { lastFrost: { month: 4, day: 1 }, firstFrost: { month: 10, day: 20 } },
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+    });
+    const b = computeWindows({
+      frost: { lastFrost: { month: 5, day: 1 }, firstFrost: { month: 10, day: 20 } },
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+    });
     expect(a.indoorStart?.earliest).not.toEqual(b.indoorStart?.earliest);
     expect(a.transplant?.earliest).not.toEqual(b.transplant?.earliest);
     expect(a.outdoorSow).toBeNull();
@@ -74,19 +82,24 @@ describe('computeWindows', () => {
   });
 
   it('isolates last vs first frost: spinach sow ignores last frost', () => {
-    const a = computeWindows(typicalFrost, spinachGuidance, 45, 2024);
-    const shiftedLast = computeWindows(
-      { lastFrost: { month: 5, day: 1 }, firstFrost: { month: 10, day: 20 } },
-      spinachGuidance,
-      45,
-      2024,
-    );
-    const shiftedFirst = computeWindows(
-      { lastFrost: { month: 4, day: 15 }, firstFrost: { month: 11, day: 1 } },
-      spinachGuidance,
-      45,
-      2024,
-    );
+    const a = computeWindows({
+      frost: typicalFrost,
+      guidance: spinachGuidance,
+      daysToMaturity: 45,
+      year: 2024,
+    });
+    const shiftedLast = computeWindows({
+      frost: { lastFrost: { month: 5, day: 1 }, firstFrost: { month: 10, day: 20 } },
+      guidance: spinachGuidance,
+      daysToMaturity: 45,
+      year: 2024,
+    });
+    const shiftedFirst = computeWindows({
+      frost: { lastFrost: { month: 4, day: 15 }, firstFrost: { month: 11, day: 1 } },
+      guidance: spinachGuidance,
+      daysToMaturity: 45,
+      year: 2024,
+    });
     expect(a.outdoorSow).toEqual(shiftedLast.outdoorSow);
     expect(a.outdoorSow).not.toEqual(shiftedFirst.outdoorSow);
     expect(a.outdoorSow).toEqual({
@@ -97,64 +110,69 @@ describe('computeWindows', () => {
   });
 
   it('stores a single catalog number as a same-day range', () => {
-    const windows = computeWindows(
-      typicalFrost,
-      {
+    const windows = computeWindows({
+      frost: typicalFrost,
+      guidance: {
         indoorStart: { frostAnchor: 'last', weeksEarliest: -4, weeksLatest: -4 },
         outdoorSow: null,
         transplant: null,
         fallSow: null,
       },
-      null,
-      2024,
-    );
+      daysToMaturity: null,
+      year: 2024,
+    });
     expect(windows.indoorStart?.earliest).toEqual(windows.indoorStart?.latest);
     expect(windows.harvest).toBeNull();
   });
 
   it('harvest prefers transplant, then sow, then indoor', () => {
-    const fromTransplant = computeWindows(typicalFrost, tomatoGuidance, 10, 2024);
+    const fromTransplant = computeWindows({
+      frost: typicalFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 10,
+      year: 2024,
+    });
     expect(fromTransplant.harvest?.earliest).toEqual({ month: 5, day: 2 });
 
-    const fromSow = computeWindows(
-      typicalFrost,
-      {
+    const fromSow = computeWindows({
+      frost: typicalFrost,
+      guidance: {
         indoorStart: { frostAnchor: 'last', weeksEarliest: -8, weeksLatest: -6 },
         outdoorSow: { frostAnchor: 'last', weeksEarliest: 0, weeksLatest: 1 },
         transplant: null,
         fallSow: null,
       },
-      10,
-      2024,
-    );
+      daysToMaturity: 10,
+      year: 2024,
+    });
     expect(fromSow.harvest?.earliest).toEqual({ month: 4, day: 25 });
 
-    const fromIndoor = computeWindows(
-      typicalFrost,
-      {
+    const fromIndoor = computeWindows({
+      frost: typicalFrost,
+      guidance: {
         indoorStart: { frostAnchor: 'last', weeksEarliest: -8, weeksLatest: -6 },
         outdoorSow: null,
         transplant: null,
         fallSow: null,
       },
-      10,
-      2024,
-    );
+      daysToMaturity: 10,
+      year: 2024,
+    });
     expect(fromIndoor.harvest?.earliest).toEqual({ month: 2, day: 29 });
   });
 
   it('missing guidance or incomplete frost yields unavailable windows', () => {
-    const noGuidance = computeWindows(
-      typicalFrost,
-      {
+    const noGuidance = computeWindows({
+      frost: typicalFrost,
+      guidance: {
         indoorStart: null,
         outdoorSow: null,
         transplant: null,
         fallSow: null,
       },
-      65,
-      2024,
-    );
+      daysToMaturity: 65,
+      year: 2024,
+    });
     expect(noGuidance).toEqual({
       indoorStart: null,
       outdoorSow: null,
@@ -163,34 +181,39 @@ describe('computeWindows', () => {
       harvest: null,
     });
 
-    const incomplete = computeWindows(
-      { lastFrost: { month: 4, day: 15 }, firstFrost: null },
-      tomatoGuidance,
-      65,
-      2024,
-    );
+    const incomplete = computeWindows({
+      frost: { lastFrost: { month: 4, day: 15 }, firstFrost: null },
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+    });
     expect(incomplete.indoorStart).toBeNull();
     expect(incomplete.harvest).toBeNull();
   });
 
   it('does not clip ranges to frost dates', () => {
-    const windows = computeWindows(typicalFrost, tomatoGuidance, 65, 2024);
+    const windows = computeWindows({
+      frost: typicalFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+    });
     expect(windows.indoorStart?.latest).toEqual({ month: 3, day: 4 });
     expect(windows.transplant?.earliest).toEqual({ month: 4, day: 22 });
   });
 
   it('keeps a 29 February frost day in a leap year', () => {
-    const windows = computeWindows(
-      { lastFrost: { month: 2, day: 29 }, firstFrost: { month: 10, day: 1 } },
-      {
+    const windows = computeWindows({
+      frost: { lastFrost: { month: 2, day: 29 }, firstFrost: { month: 10, day: 1 } },
+      guidance: {
         indoorStart: { frostAnchor: 'last', weeksEarliest: 0, weeksLatest: 0 },
         outdoorSow: null,
         transplant: null,
         fallSow: null,
       },
-      null,
-      2024,
-    );
+      daysToMaturity: null,
+      year: 2024,
+    });
     expect(windows.indoorStart).toEqual({
       earliest: { month: 2, day: 29 },
       latest: { month: 2, day: 29 },
@@ -199,17 +222,17 @@ describe('computeWindows', () => {
   });
 
   it('marks wrapsYear when a range crosses 31 Dec', () => {
-    const windows = computeWindows(
-      { lastFrost: { month: 1, day: 5 }, firstFrost: { month: 10, day: 20 } },
-      {
+    const windows = computeWindows({
+      frost: { lastFrost: { month: 1, day: 5 }, firstFrost: { month: 10, day: 20 } },
+      guidance: {
         indoorStart: { frostAnchor: 'last', weeksEarliest: -4, weeksLatest: 1 },
         outdoorSow: null,
         transplant: null,
         fallSow: null,
       },
-      null,
-      2024,
-    );
+      daysToMaturity: null,
+      year: 2024,
+    });
     expect(windows.indoorStart?.wrapsYear).toBe(true);
     expect(windows.indoorStart?.earliest.month).toBe(12);
     expect(windows.indoorStart?.latest.month).toBe(1);
@@ -217,11 +240,25 @@ describe('computeWindows', () => {
 
   it('counts days in the real year, so 29 February only shifts leap years', () => {
     // 8 weeks before 15 April: 19 February in 2024, 18 February in 2025.
-    expect(computeWindows(typicalFrost, tomatoGuidance, 65, 2024).indoorStart?.earliest).toEqual({
+    expect(
+      computeWindows({
+        frost: typicalFrost,
+        guidance: tomatoGuidance,
+        daysToMaturity: 65,
+        year: 2024,
+      }).indoorStart?.earliest,
+    ).toEqual({
       month: 2,
       day: 19,
     });
-    expect(computeWindows(typicalFrost, tomatoGuidance, 65, 2025).indoorStart?.earliest).toEqual({
+    expect(
+      computeWindows({
+        frost: typicalFrost,
+        guidance: tomatoGuidance,
+        daysToMaturity: 65,
+        year: 2025,
+      }).indoorStart?.earliest,
+    ).toEqual({
       month: 2,
       day: 18,
     });
@@ -229,7 +266,12 @@ describe('computeWindows', () => {
 
   it('works out a southern season that wraps the year end', () => {
     const south = { lastFrost: { month: 9, day: 15 }, firstFrost: { month: 5, day: 10 } };
-    const tomato = computeWindows(south, tomatoGuidance, 65, 2025);
+    const tomato = computeWindows({
+      frost: south,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2025,
+    });
     expect(tomato.transplant).toEqual({
       earliest: { month: 9, day: 22 },
       latest: { month: 9, day: 29 },
@@ -241,13 +283,19 @@ describe('computeWindows', () => {
       wrapsYear: false,
     });
     // Autumn spinach counts back from first frost on 10 May 2026, across no leap day.
-    expect(computeWindows(south, spinachGuidance, 45, 2025).outdoorSow).toEqual({
+    expect(
+      computeWindows({ frost: south, guidance: spinachGuidance, daysToMaturity: 45, year: 2025 })
+        .outdoorSow,
+    ).toEqual({
       earliest: { month: 3, day: 15 },
       latest: { month: 3, day: 29 },
       wrapsYear: false,
     });
     // The same in a season whose autumn falls in leap year 2028.
-    expect(computeWindows(south, spinachGuidance, 45, 2027).outdoorSow?.earliest).toEqual({
+    expect(
+      computeWindows({ frost: south, guidance: spinachGuidance, daysToMaturity: 45, year: 2027 })
+        .outdoorSow?.earliest,
+    ).toEqual({
       month: 3,
       day: 15,
     });
@@ -279,9 +327,15 @@ describe('windows where it rarely frosts', () => {
   const lettuceTemps = { minC: 4, maxC: 24, minSoilC: 4 };
 
   it('plants a warm crop all year, from the crop’s own method', () => {
-    const w = computeWindows(noFrost, tomatoGuidance, 65, 2026, {
-      monthlyMeanC: warm,
-      sowingTemperature: tomatoTemps,
+    const w = computeWindows({
+      frost: noFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2026,
+      warm: {
+        monthlyMeanC: warm,
+        sowingTemperature: tomatoTemps,
+      },
     });
     expect(w.transplant).toEqual({
       earliest: { month: 1, day: 1 },
@@ -295,9 +349,15 @@ describe('windows where it rarely frosts', () => {
 
   it('gives a cool crop the cooler months, across the year end', () => {
     const fall = { frostAnchor: 'first' as const, weeksEarliest: -8, weeksLatest: -4 };
-    const w = computeWindows(noFrost, { ...spinachGuidance, fallSow: fall }, 45, 2026, {
-      monthlyMeanC: warm,
-      sowingTemperature: lettuceTemps,
+    const w = computeWindows({
+      frost: noFrost,
+      guidance: { ...spinachGuidance, fallSow: fall },
+      daysToMaturity: 45,
+      year: 2026,
+      warm: {
+        monthlyMeanC: warm,
+        sowingTemperature: lettuceTemps,
+      },
     });
     expect(w.outdoorSow).toEqual({
       earliest: { month: 12, day: 1 },
@@ -312,9 +372,15 @@ describe('windows where it rarely frosts', () => {
     // Cool in Jan–Mar and again in Oct–Nov; too hot in between and in December.
     const twoSeasons = [20, 20, 20, 30, 30, 30, 30, 30, 30, 20, 20, 30];
     expect(Math.min(...twoSeasons)).toBeGreaterThanOrEqual(7);
-    const w = computeWindows(noFrost, spinachGuidance, null, 2026, {
-      monthlyMeanC: twoSeasons,
-      sowingTemperature: lettuceTemps,
+    const w = computeWindows({
+      frost: noFrost,
+      guidance: spinachGuidance,
+      daysToMaturity: null,
+      year: 2026,
+      warm: {
+        monthlyMeanC: twoSeasons,
+        sowingTemperature: lettuceTemps,
+      },
     });
     expect(w.outdoorSow).toEqual({
       earliest: { month: 1, day: 1 },
@@ -333,32 +399,58 @@ describe('windows where it rarely frosts', () => {
     };
     const hot = new Array<number>(12).fill(30);
     expect(
-      computeWindows(noFrost, spinachGuidance, 45, 2026, {
-        monthlyMeanC: hot,
-        sowingTemperature: lettuceTemps,
+      computeWindows({
+        frost: noFrost,
+        guidance: spinachGuidance,
+        daysToMaturity: 45,
+        year: 2026,
+        warm: {
+          monthlyMeanC: hot,
+          sowingTemperature: lettuceTemps,
+        },
       }),
     ).toEqual(empty);
     expect(
-      computeWindows(noFrost, tomatoGuidance, 65, 2026, {
-        monthlyMeanC: warm,
-        sowingTemperature: null,
+      computeWindows({
+        frost: noFrost,
+        guidance: tomatoGuidance,
+        daysToMaturity: 65,
+        year: 2026,
+        warm: {
+          monthlyMeanC: warm,
+          sowingTemperature: null,
+        },
       }),
     ).toEqual(empty);
-    expect(computeWindows(noFrost, tomatoGuidance, 65, 2026)).toEqual(empty);
+    expect(
+      computeWindows({ frost: noFrost, guidance: tomatoGuidance, daysToMaturity: 65, year: 2026 }),
+    ).toEqual(empty);
   });
 
   it('gives no warm window from a soil temperature alone, without a growing range', () => {
-    const w = computeWindows(noFrost, tomatoGuidance, 65, 2026, {
-      monthlyMeanC: warm,
-      sowingTemperature: { minC: null, maxC: null, minSoilC: 16 },
+    const w = computeWindows({
+      frost: noFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2026,
+      warm: {
+        monthlyMeanC: warm,
+        sowingTemperature: { minC: null, maxC: null, minSoilC: 16 },
+      },
     });
     expect(w.transplant).toBeNull();
   });
 
   it('uses frost dates whenever the property has both', () => {
-    const w = computeWindows(typicalFrost, tomatoGuidance, 65, 2024, {
-      monthlyMeanC: warm,
-      sowingTemperature: tomatoTemps,
+    const w = computeWindows({
+      frost: typicalFrost,
+      guidance: tomatoGuidance,
+      daysToMaturity: 65,
+      year: 2024,
+      warm: {
+        monthlyMeanC: warm,
+        sowingTemperature: tomatoTemps,
+      },
     });
     expect(w.transplant?.earliest).toEqual({ month: 4, day: 22 });
   });
@@ -372,9 +464,15 @@ describe('windows where it rarely frosts', () => {
     const temperate = [2, 4, 9, 14, 20, 25, 27, 26, 22, 15, 10, 4];
     expect(windowsAvailable(noFrost, temperate)).toBe(false);
     expect(
-      computeWindows(noFrost, tomatoGuidance, 65, 2026, {
-        monthlyMeanC: temperate,
-        sowingTemperature: tomatoTemps,
+      computeWindows({
+        frost: noFrost,
+        guidance: tomatoGuidance,
+        daysToMaturity: 65,
+        year: 2026,
+        warm: {
+          monthlyMeanC: temperate,
+          sowingTemperature: tomatoTemps,
+        },
       }).transplant,
     ).toBeNull();
   });

@@ -59,13 +59,13 @@ export function fitsInBed(
  * Whether a plant at a point in a bed keeps half its spacing from every edge.
  * Every argument is in the bed's own inches.
  *
+ * @param at - The plant's point in the bed.
+ * @param bed - The bed's size.
  * @param spacingInches - `null` always fits.
  */
 export function placementFits(
-  xInches: number,
-  yInches: number,
-  lengthInches: number,
-  widthInches: number,
+  { xInches, yInches }: { xInches: number; yInches: number },
+  { lengthInches, widthInches }: { lengthInches: number; widthInches: number },
   spacingInches: number | null,
 ): boolean {
   if (spacingInches === null) return true;

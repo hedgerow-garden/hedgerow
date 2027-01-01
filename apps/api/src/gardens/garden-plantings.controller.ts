@@ -59,7 +59,11 @@ export class GardenPlantingsController {
     @Query({ schema: plantingListQuerySchema }) query: PlantingListQueryParsed,
     @Query('season') seasonRaw?: string,
   ) {
-    return this.plantings.list(user.id, id, query.page, query.pageSize, season(seasonRaw));
+    return this.plantings.list(user.id, id, {
+      page: query.page,
+      pageSize: query.pageSize,
+      seasonYear: season(seasonRaw),
+    });
   }
 
   /** 201 for a new planting; 200 when its `clientMutationId` was already applied. */
@@ -109,7 +113,7 @@ export class GardenPlantingsController {
     @Param('plantingId', idOf('Planting')) plantingId: string,
     @Body({ schema: plantingRepeatSchema }) body: z.infer<typeof plantingRepeatSchema>,
   ) {
-    return this.plantings.repeat(user.id, id, plantingId, body.everyWeeks, body.until);
+    return this.plantings.repeat(user.id, id, plantingId, body);
   }
 
   /** Log a harvest: the day, and optionally a weight in grams and a count (ADR 0038). */

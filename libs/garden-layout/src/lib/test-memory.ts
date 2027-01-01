@@ -310,21 +310,21 @@ export function createLayoutMemory() {
   const garden = { hardinessZone: null as number | null };
   /** The property's typed areas; a bed in none of them counts as in a vegetable garden. */
   const plantingAreas: { id: string; kind: string }[] = [];
-  const service = new LayoutService(
-    membershipRepo,
-    plantingRepo,
-    bedRepo,
-    walkwayRepo,
-    {
+  const service = new LayoutService({
+    memberships: membershipRepo,
+    plantings: plantingRepo,
+    beds: bedRepo,
+    walkways: walkwayRepo,
+    years: {
       currentYear: async () => new Date().getUTCFullYear(),
       layoutAdvice: async () => ({ prior: [], pests: [], pairs: [] }),
     },
-    { latestByGarden: async () => soilTests },
-    { listByGarden: async () => plantingAreas },
+    soilTests: { latestByGarden: async () => soilTests },
+    plantingAreas: { listByGarden: async () => plantingAreas },
     // In memory there is nothing to roll back; the db specs test that.
-    (work) => work({ beds: bedRepo, plantings: plantingRepo, walkways: walkwayRepo }),
-    { getById: async () => garden },
-  );
+    transaction: (work) => work({ beds: bedRepo, plantings: plantingRepo, walkways: walkwayRepo }),
+    gardens: { getById: async () => garden },
+  });
 
   function addBed(name: string, id?: string) {
     const now = new Date();

@@ -249,13 +249,12 @@ function resizedWalkway(
 ): DragPreview | null {
   const walkway = plan.walkways.find((a) => a.id === drag.walkwayId);
   if (!walkway) return null;
-  const size = clampSizeToPlot(
-    plan.plot,
-    walkway.originXInches,
-    walkway.originYInches,
-    drag.length + (pointer.x - drag.startX),
-    drag.width + (pointer.y - drag.startY),
-  );
+  const size = clampSizeToPlot(plan.plot, {
+    x: walkway.originXInches,
+    y: walkway.originYInches,
+    width: drag.length + (pointer.x - drag.startX),
+    height: drag.width + (pointer.y - drag.startY),
+  });
   return {
     kind: 'walkway',
     walkway: { ...walkway, lengthInches: size.width, widthInches: size.height },
@@ -282,13 +281,12 @@ function resizedBed(
   if (!geometry) return null;
   // A turned bed's length runs down the plan, so the pointer's x sizes its width.
   const turned = geometry.orientation === 90 || geometry.orientation === 270;
-  const size = clampSizeToPlot(
-    plan.plot,
-    geometry.originXInches,
-    geometry.originYInches,
-    drag.planWidth + (pointer.x - drag.startX),
-    drag.planHeight + (pointer.y - drag.startY),
-  );
+  const size = clampSizeToPlot(plan.plot, {
+    x: geometry.originXInches,
+    y: geometry.originYInches,
+    width: drag.planWidth + (pointer.x - drag.startX),
+    height: drag.planHeight + (pointer.y - drag.startY),
+  });
   return {
     kind: 'bed',
     bedId: drag.bedId,
@@ -312,11 +310,10 @@ function snappedOrigin(
     grabbedAt: { x: drag.startX, y: drag.startY },
     pointer,
   });
-  return clampOriginToPlot(
-    plot,
-    snapHalfFoot(next.originXInches),
-    snapHalfFoot(next.originYInches),
-    size.width,
-    size.height,
-  );
+  return clampOriginToPlot(plot, {
+    x: snapHalfFoot(next.originXInches),
+    y: snapHalfFoot(next.originYInches),
+    width: size.width,
+    height: size.height,
+  });
 }

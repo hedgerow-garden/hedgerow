@@ -6,10 +6,12 @@ import { settled } from '@hedgerow/web-shared-ui/testing';
 
 async function render(
   area: PropertyAreaDto,
-  beds = 0,
-  trays = 0,
-  canEdit = true,
-  bedList: AreaBed[] = [],
+  {
+    beds = 0,
+    trays = 0,
+    canEdit = true,
+    bedList = [],
+  }: { beds?: number; trays?: number; canEdit?: boolean; bedList?: AreaBed[] } = {},
 ) {
   const fixture = TestBed.createComponent(AreaPanel);
   fixture.componentRef.setInput('area', area);
@@ -35,7 +37,7 @@ const veg: PropertyAreaDto = { id: 'a1', name: 'Vegetable garden', kind: 'vegeta
 
 describe('AreaPanel', () => {
   it('renames, ignoring an unchanged or blank name', async () => {
-    const view = await render(veg, 2);
+    const view = await render(veg, { beds: 2 });
     const input = view.el.querySelector<HTMLInputElement>('input[name="areaName-a1"]')!;
     view.byLabel('Rename Vegetable garden')!.click();
     input.value = '   ';
@@ -49,7 +51,7 @@ describe('AreaPanel', () => {
   });
 
   it('says what it holds, and offers delete only when empty, after a confirm', async () => {
-    const full = await render(veg, 2);
+    const full = await render(veg, { beds: 2 });
     expect(full.el.textContent).toContain('2 beds');
     expect(full.byLabel('Delete area Vegetable garden')).toBeNull();
 
@@ -62,34 +64,38 @@ describe('AreaPanel', () => {
   });
 
   it('counts trays in a greenhouse and offers no soil test there', async () => {
-    const view = await render({ id: 'g1', name: 'Greenhouse', kind: 'greenhouse' }, 0, 1);
+    const view = await render({ id: 'g1', name: 'Greenhouse', kind: 'greenhouse' }, { trays: 1 });
     expect(view.el.textContent).toContain('1 tray');
     expect(view.el.querySelector('og-soil-test-panel')).toBeNull();
     expect(view.byLabel('Delete area Greenhouse')).toBeNull();
   });
 
   it('lists its beds, what grows in each, and a bed’s own soil test; read-only for viewers', async () => {
-    const view = await render(veg, 2, 0, false, [
-      {
-        id: 'b1',
-        name: 'North',
-        plants: ['Tomato', 'Basil'],
-        soilTest: {
-          id: 't',
-          areaId: null,
-          bedId: 'b1',
-          testedOn: '2026-04-01',
-          lab: null,
-          ph: 6.5,
-          organicMatterPct: null,
-          nitrogen: null,
-          phosphorus: null,
-          potassium: null,
-          recommendations: null,
+    const view = await render(veg, {
+      beds: 2,
+      canEdit: false,
+      bedList: [
+        {
+          id: 'b1',
+          name: 'North',
+          plants: ['Tomato', 'Basil'],
+          soilTest: {
+            id: 't',
+            areaId: null,
+            bedId: 'b1',
+            testedOn: '2026-04-01',
+            lab: null,
+            ph: 6.5,
+            organicMatterPct: null,
+            nitrogen: null,
+            phosphorus: null,
+            potassium: null,
+            recommendations: null,
+          },
         },
-      },
-      { id: 'b2', name: 'South', plants: [], soilTest: null },
-    ]);
+        { id: 'b2', name: 'South', plants: [], soilTest: null },
+      ],
+    });
     const items = [...view.el.querySelectorAll('.area-beds li')].map((li) =>
       li.textContent?.replace(/\s+/g, ' ').trim(),
     );

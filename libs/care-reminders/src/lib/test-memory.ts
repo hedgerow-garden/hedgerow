@@ -112,14 +112,14 @@ export function createReminderMemory() {
     };
   }
 
-  const service = new CareReminderService(
-    {
+  const service = new CareReminderService({
+    memberships: {
       get: async (g, u) => {
         const row = memberships.get(`${g}:${u}`);
         return row ? { role: row.role } : null;
       },
     },
-    {
+    plantings: {
       listAllForReminders: async (g) =>
         [...plantings.values()].filter((p) => p.gardenId === g).map(withPlant),
       getInGarden: async (g, id) => {
@@ -127,7 +127,7 @@ export function createReminderMemory() {
         return row ? { id: row.id } : null;
       },
     },
-    {
+    events: {
       listForGarden: async (g) =>
         [...events.values()]
           .filter((e) => {
@@ -135,7 +135,7 @@ export function createReminderMemory() {
             return planting?.gardenId === g;
           })
           .map(({ plantingId, kind, occurrenceOn }) => ({ plantingId, kind, occurrenceOn })),
-      upsert: async (plantingId, kind, occurrenceOn, action) => {
+      upsert: async ({ plantingId, kind, occurrenceOn, action }) => {
         events.set(eventKey(plantingId, kind, occurrenceOn), {
           plantingId,
           kind,
@@ -145,9 +145,9 @@ export function createReminderMemory() {
       },
     },
     // No weather: watering falls back to fixed intervals.
-    async () => null,
-    noScouting,
-  );
+    weather: async () => null,
+    scouting: noScouting,
+  });
 
   return {
     service,

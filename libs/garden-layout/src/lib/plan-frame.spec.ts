@@ -25,13 +25,16 @@ describe('plan frame', () => {
     const frame = { x: 0, y: 0, w: 240, h: 160 };
     expect(snapHalfFoot(40)).toBe(42);
     expect(snapHalfFoot(97)).toBe(96);
-    expect(clampSizeToPlot(frame, 0, 0, 300, 48)).toEqual({ width: 240, height: 48 });
-    expect(clampOriginToPlot(frame, 200, 0, 96, 48)).toEqual({
+    expect(clampSizeToPlot(frame, { x: 0, y: 0, width: 300, height: 48 })).toEqual({
+      width: 240,
+      height: 48,
+    });
+    expect(clampOriginToPlot(frame, { x: 200, y: 0, width: 96, height: 48 })).toEqual({
       originXInches: 144,
       originYInches: 0,
     });
-    expect(rectAtPlotEdge(frame, 144, 0, 96, 48)).toBe(true);
-    expect(rectAtPlotEdge(frame, 36, 36, 96, 48)).toBe(false);
+    expect(rectAtPlotEdge(frame, { x: 144, y: 0, width: 96, height: 48 })).toBe(true);
+    expect(rectAtPlotEdge(frame, { x: 36, y: 36, width: 96, height: 48 })).toBe(false);
     expect(rectsFit(frame, [{ x0: 200, y0: 0, x1: 400, y1: 48 }])).toBe(false);
   });
 });

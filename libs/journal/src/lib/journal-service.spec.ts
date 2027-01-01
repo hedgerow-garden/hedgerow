@@ -66,26 +66,26 @@ function setup(role: GardenRole | null = 'collaborator', photoStore?: Partial<Ph
     { id: 's1', bedId: 'b1', plantingId: 'p1', seenOn: '2026-05-04' },
     { id: 's2', bedId: 'b1', plantingId: null, seenOn: '2026-05-02' },
   ] as PestSightingDto[];
-  const service = new JournalService(
-    { get: async (gardenId) => (gardenId === 'g1' && role ? { role } : null) },
+  const service = new JournalService({
+    memberships: { get: async (gardenId) => (gardenId === 'g1' && role ? { role } : null) },
     store,
-    {
+    places: {
       bedInGarden: async (gardenId, bedId) => gardenId === 'g1' && ['b1', 'b2'].includes(bedId),
       plantingBed: async (_gardenId, plantingId) =>
         (({ p1: 'b1', p2: null }) as Record<string, string | null>)[plantingId],
     },
-    {
+    sightings: {
       listSightings: async (_gardenId, bedId) =>
         sightings.filter((s) => !bedId || s.bedId === bedId),
     },
-    {
+    photos: {
       put: async (gardenId, photoId, bytes) => {
         files.set(`${gardenId}/${photoId}`, bytes);
       },
       get: async (gardenId, photoId) => files.get(`${gardenId}/${photoId}`) ?? null,
       ...photoStore,
     },
-  );
+  });
   return {
     service,
     store,
@@ -195,22 +195,30 @@ describe('JournalService (#305)', () => {
   it('changes a note, and moves it with a new planting to that planting’s bed', async () => {
     const { service } = setup();
     const entry = await service.write('g1', 'u1', note({ bedId: 'b2' }), TODAY);
-    expect(await service.change('g1', 'u1', entry.id, { note: 'Watered.' }, TODAY)).toMatchObject({
+    expect(
+      await service.change('g1', 'u1', { id: entry.id, patch: { note: 'Watered.' } }, TODAY),
+    ).toMatchObject({
       note: 'Watered.',
       bedId: 'b2',
     });
-    expect(await service.change('g1', 'u1', entry.id, { plantingId: 'p1' }, TODAY)).toMatchObject({
+    expect(
+      await service.change('g1', 'u1', { id: entry.id, patch: { plantingId: 'p1' } }, TODAY),
+    ).toMatchObject({
       bedId: 'b1',
       plantingId: 'p1',
     });
-    expect(await service.change('g1', 'u1', entry.id, { bedId: null }, TODAY)).toMatchObject({
+    expect(
+      await service.change('g1', 'u1', { id: entry.id, patch: { bedId: null } }, TODAY),
+    ).toMatchObject({
       bedId: null,
       plantingId: 'p1',
     });
     await expect(
-      service.change('g1', 'u1', entry.id, { writtenOn: '2027-01-01' }, TODAY),
+      service.change('g1', 'u1', { id: entry.id, patch: { writtenOn: '2027-01-01' } }, TODAY),
     ).rejects.toMatchObject({ message: 'The day cannot be in the future' });
-    await expect(service.change('g1', 'u1', 'e9', { note: 'x' }, TODAY)).rejects.toMatchObject({
+    await expect(
+      service.change('g1', 'u1', { id: 'e9', patch: { note: 'x' } }, TODAY),
+    ).rejects.toMatchObject({
       message: 'Journal entry not found',
     });
   });

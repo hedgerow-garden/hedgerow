@@ -18,22 +18,21 @@ export function openCareReminderService(db: AppDatabase): CareReminderService {
   const pests = new CatalogPestRepository(db);
   water ??= waterOutlookFor();
   const outlook = water;
-  return new CareReminderService(
+  return new CareReminderService({
     memberships,
-    new PlantingRepository(db),
-    {
+    plantings: new PlantingRepository(db),
+    events: {
       listForGarden: (gardenId) => events.listForGarden(gardenId),
-      upsert: (plantingId, kind, occurrenceOn, action, doneBy) =>
-        events.upsertEvent(plantingId, kind, occurrenceOn, action, doneBy),
+      upsert: (event) => events.upsertEvent(event),
       remove: (plantingId, kind, occurrenceOn) =>
         events.deleteEvent(plantingId, kind, occurrenceOn),
     },
-    async (gardenId, asOf) => {
+    weather: async (gardenId, asOf) => {
       const garden = await gardens.getById(gardenId);
       if (garden?.latitude == null || garden.longitude == null) return null;
       return outlook.daily(garden.latitude, garden.longitude, asOf);
     },
-    {
+    scouting: {
       pests: (cropIds) => pests.listForCrops(cropIds),
       country: async (gardenId) => (await gardens.getById(gardenId))?.countryCode ?? null,
       bedInGarden: async (gardenId, bedId) => (await beds.getInGarden(gardenId, bedId)) !== null,
@@ -46,5 +45,5 @@ export function openCareReminderService(db: AppDatabase): CareReminderService {
       restore: (gardenId, pestId) => events.restorePest(gardenId, pestId),
       names: (pestIds) => pests.namesFor(pestIds),
     },
-  );
+  });
 }

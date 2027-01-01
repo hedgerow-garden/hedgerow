@@ -24,7 +24,8 @@ export function todaySources(db: AppDatabase): TodaySources {
     gardens: async (userId) => (await gardens.list(userId, 1, 100)).items,
     reminders: async (gardenId, userId, asOf) =>
       (await reminders.list(gardenId, userId, asOf)).items,
-    calendar: async (gardenId, userId) => (await calendar.list(userId, gardenId, 1, 200)).entries,
+    calendar: async (gardenId, userId) =>
+      (await calendar.list(userId, gardenId, { pageSize: 200 })).entries,
     // Only called for properties `gardens` listed for the member.
     weather: async (gardenId, asOf) => {
       const garden = await gardenRows.getById(gardenId);

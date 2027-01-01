@@ -42,13 +42,11 @@ export const CLICK_INCH_THRESHOLD = 4;
  * it moved less than `threshold`. Every argument is in plan inches.
  */
 export function isClickNotDrag(
-  startX: number,
-  startY: number,
-  endX: number,
-  endY: number,
+  start: { x: number; y: number },
+  end: { x: number; y: number },
   threshold = CLICK_INCH_THRESHOLD,
 ): boolean {
-  return Math.hypot(endX - startX, endY - startY) < threshold;
+  return Math.hypot(end.x - start.x, end.y - start.y) < threshold;
 }
 
 /** What a plan hit-test looks at, and where. */

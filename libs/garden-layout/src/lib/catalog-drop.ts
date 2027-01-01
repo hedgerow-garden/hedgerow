@@ -11,8 +11,7 @@ const PROBE_ID = 'catalog-drop-probe';
  * What happens when a plant dragged from the catalog panel is dropped on the
  * open bed.
  *
- * @param planX - The drop point, in plan inches.
- * @param planY - The drop point, in plan inches.
+ * @param drop - The drop point, in plan inches.
  * @param spacingInches - The plant's spacing, in inches.
  * @returns `'miss'` outside the bed (or when it has no shape), `'fit'` too
  *   close to the bed's edge, `'spacing'` too close to another plant, else
@@ -21,10 +20,10 @@ const PROBE_ID = 'catalog-drop-probe';
 export function catalogDropOutcome(
   openBed: LayoutBedDto,
   existing: LayoutPlantingDto[],
-  planX: number,
-  planY: number,
+  drop: { x: number; y: number },
   spacingInches: number,
 ): CatalogDropOutcome {
+  const { x: planX, y: planY } = drop;
   const geo = openBed.geometry;
   if (!geo) return 'miss';
   const size = bedPlanSize(geo);

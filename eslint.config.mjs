@@ -83,6 +83,9 @@ export default tseslint.config(
       'sonarjs/no-async-constructor': 'off',
       // Functions above 15 carry a ponytail: disable naming their score.
       'sonarjs/cognitive-complexity': ['error', 15],
+      // Past four parameters, one options object (AGENTS.md, "Functions");
+      // constructors too, with one object of their ports (#465).
+      '@typescript-eslint/max-params': ['error', { max: 4 }],
       // One spelling per kind of name (AGENTS.md, "Names and docs").
       '@typescript-eslint/naming-convention': [
         'error',
@@ -307,6 +310,12 @@ export default tseslint.config(
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
       'sonarjs/cognitive-complexity': 'off',
     },
+  },
+  {
+    // Nest binds each controller parameter by its decorator (@Param, @Query,
+    // @Body), so a route takes one per input it has, named where it is read.
+    files: ['apps/api/src/**/*.controller.ts'],
+    rules: { '@typescript-eslint/max-params': 'off' },
   },
   {
     // Only the persistence libraries query the database; the layer rule

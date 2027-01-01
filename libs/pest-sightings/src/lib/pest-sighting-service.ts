@@ -228,7 +228,8 @@ export class PestSightingService {
   /**
    * Changes a sighting's day, how bad it was, or its note.
    *
-   * @param patch - Only the fields given change; an empty `note` clears it.
+   * @param edit - The sighting, and its fields to change: only those given
+   *   change; an empty `note` clears it.
    * @param today - The server's date, `YYYY-MM-DD`.
    * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or an
    *   unknown sighting;
@@ -237,10 +238,10 @@ export class PestSightingService {
   async changeSighting(
     gardenId: string,
     userId: string,
-    id: string,
-    patch: { seenOn?: string; severity?: PestSeverity; note?: string | null },
+    edit: { id: string; patch: { seenOn?: string; severity?: PestSeverity; note?: string | null } },
     today: string,
   ): Promise<PestSightingDto> {
+    const { id, patch } = edit;
     await this.access(gardenId, userId, 'edit');
     if (!(await this.store.getSighting(gardenId, id)))
       throw PEST_SIGHTING_ERRORS.sightingNotFound();

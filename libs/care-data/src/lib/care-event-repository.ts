@@ -43,14 +43,20 @@ export class CareEventRepository {
     }));
   }
 
-  /** @param doneBy - The member who did it; left out by callers that record no one. */
-  async upsertEvent(
-    plantingId: string,
-    kind: CareKind,
-    occurrenceOn: string,
-    action: CareAction,
-    doneBy: string | null = null,
-  ) {
+  /** Records what was done with one task; `doneBy` is left out by callers that record no one. */
+  async upsertEvent({
+    plantingId,
+    kind,
+    occurrenceOn,
+    action,
+    doneBy = null,
+  }: {
+    plantingId: string;
+    kind: CareKind;
+    occurrenceOn: string;
+    action: CareAction;
+    doneBy?: string | null;
+  }) {
     await this.db
       .insert(gardenCareEvents)
       .values({ plantingId, kind, occurrenceOn, action, doneBy, updatedAt: new Date() })

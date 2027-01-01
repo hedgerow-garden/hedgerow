@@ -1,5 +1,7 @@
 export type PlanFrame = { x: number; y: number; w: number; h: number };
 export type PlanRect = { x0: number; y0: number; x1: number; y1: number };
+/** A rectangle on the plan by its top-left corner and size, in plan inches. */
+export type PlanBox = { x: number; y: number; width: number; height: number };
 
 const PAD = 36;
 export const HALF_FOOT_INCHES = 6;
@@ -50,10 +52,7 @@ export function rectsFit(frame: PlanFrame, rects: PlanRect[]): boolean {
 /** Half-foot size that stays inside the plot, measured from a fixed origin. */
 export function clampSizeToPlot(
   frame: PlanFrame,
-  originX: number,
-  originY: number,
-  width: number,
-  height: number,
+  { x: originX, y: originY, width, height }: PlanBox,
 ): { width: number; height: number } {
   const maxW = frame.x + frame.w - originX;
   const maxH = frame.y + frame.h - originY;
@@ -67,10 +66,7 @@ export function clampSizeToPlot(
 /** Half-foot origin that keeps the rectangle inside the plot. */
 export function clampOriginToPlot(
   frame: PlanFrame,
-  originX: number,
-  originY: number,
-  width: number,
-  height: number,
+  { x: originX, y: originY, width, height }: PlanBox,
 ): { originXInches: number; originYInches: number } {
   const right = frame.x + frame.w;
   const bottom = frame.y + frame.h;
@@ -88,10 +84,7 @@ export function clampOriginToPlot(
 /** Within one half-foot of the plot boundary. */
 export function rectAtPlotEdge(
   frame: PlanFrame,
-  originX: number,
-  originY: number,
-  width: number,
-  height: number,
+  { x: originX, y: originY, width, height }: PlanBox,
 ): boolean {
   const right = frame.x + frame.w;
   const bottom = frame.y + frame.h;

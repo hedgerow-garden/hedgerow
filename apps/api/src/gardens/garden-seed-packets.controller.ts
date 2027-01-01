@@ -75,7 +75,7 @@ export class GardenSeedPacketsController {
     @Query({ schema: seedPacketsQuerySchema }) query: { asOf?: string },
     @Body({ schema: seedPacketPatchSchema }) body: SeedPacketPatchDto,
   ) {
-    return this.packets.change(id, user.id, packetId, body, today(query.asOf));
+    return this.packets.change(id, user.id, { id: packetId, patch: body }, today(query.asOf));
   }
 
   @Delete(':packetId')

@@ -13,12 +13,12 @@ import { type AppDatabase } from '@hedgerow/database';
  * plant pages, and succession planting all see the same season and areas.
  */
 export function openCalendarService(db: AppDatabase): CalendarService {
-  return new CalendarService(
-    new GardenRepository(db),
-    new GardenMembershipRepository(db),
-    new PlantRepository(db),
-    new CalendarEntryRepository(db),
-    new PlantingAreaRepository(db),
-    new YearRecordRepository(db),
-  );
+  return new CalendarService({
+    gardens: new GardenRepository(db),
+    memberships: new GardenMembershipRepository(db),
+    plants: new PlantRepository(db),
+    entries: new CalendarEntryRepository(db),
+    areas: new PlantingAreaRepository(db),
+    seasons: new YearRecordRepository(db),
+  });
 }

@@ -12,6 +12,16 @@ export interface FailureStore {
 /** The longest window a limiter may use: older failures are deleted for every key. */
 export const FAILURE_WINDOW_MAX_MS = 24 * 60 * 60 * 1000;
 
+/** What one {@link FailureLimiter} limits, and how hard. */
+export interface FailureLimit {
+  /** Names what is limited (`sign_in_email`), so one key counts separately in each limiter. */
+  scope: string;
+  /** The failures allowed in the window. */
+  max: number;
+  /** At most {@link FAILURE_WINDOW_MAX_MS}. */
+  windowMs: number;
+}
+
 /**
  * Counts failed attempts per key (an email address, a client IP) in a sliding
  * window, so guessing passwords or probing for accounts slows to a crawl.
@@ -22,19 +32,15 @@ export const FAILURE_WINDOW_MAX_MS = 24 * 60 * 60 * 1000;
  * @see ADR 0066
  */
 export class FailureLimiter {
-  /**
-   * @param scope - Names what is limited (`sign_in_email`), so one key counts
-   *   separately in each limiter.
-   * @param windowMs - At most {@link FAILURE_WINDOW_MAX_MS}.
-   */
+  /** @throws When `limit.windowMs` is over {@link FAILURE_WINDOW_MAX_MS}. */
   constructor(
     private readonly store: FailureStore,
-    private readonly scope: string,
-    private readonly max: number,
-    private readonly windowMs: number,
+    private readonly limit: FailureLimit,
     private readonly now: () => number = Date.now,
   ) {
-    if (windowMs > FAILURE_WINDOW_MAX_MS) throw new Error('A failure window is a day at most');
+    if (limit.windowMs > FAILURE_WINDOW_MAX_MS) {
+      throw new Error('A failure window is a day at most');
+    }
   }
 
   /**
@@ -44,11 +50,12 @@ export class FailureLimiter {
    */
   async retryAfterMs(key: string): Promise<number> {
     const now = this.now();
-    const recent = await this.store.since(this.hash(key), new Date(now - this.windowMs));
+    const recent = await this.store.since(this.hash(key), new Date(now - this.limit.windowMs));
     // The failure that has to age out before one more is allowed.
-    const oldest = recent.length < this.max ? undefined : recent[recent.length - this.max];
+    const oldest =
+      recent.length < this.limit.max ? undefined : recent[recent.length - this.limit.max];
     if (oldest === undefined) return 0;
-    return Math.max(0, oldest.getTime() + this.windowMs - now);
+    return Math.max(0, oldest.getTime() + this.limit.windowMs - now);
   }
 
   async fail(key: string): Promise<void> {
@@ -61,6 +68,6 @@ export class FailureLimiter {
   }
 
   private hash(key: string): string {
-    return createHash('sha256').update(`${this.scope}:${key}`).digest('hex');
+    return createHash('sha256').update(`${this.limit.scope}:${key}`).digest('hex');
   }
 }

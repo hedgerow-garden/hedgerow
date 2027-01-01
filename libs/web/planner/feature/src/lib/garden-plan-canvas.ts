@@ -252,7 +252,7 @@ export class GardenPlanCanvas {
       width: walkway.lengthInches,
       height: walkway.widthInches,
     }));
-    return [...beds, ...walkways].some((r) => rectAtPlotEdge(frame, r.x, r.y, r.width, r.height));
+    return [...beds, ...walkways].some((r) => rectAtPlotEdge(frame, r));
   });
 
   zoomIn() {
@@ -350,9 +350,7 @@ export class GardenPlanCanvas {
     const point = this.probePoint();
     if (spacing == null || !point) return null;
     const bed = bedAt(this.drawnBeds(), point.x, point.y);
-    const ok = bed
-      ? catalogDropOutcome(bed, this.plantings(), point.x, point.y, spacing) === 'ok'
-      : false;
+    const ok = bed ? catalogDropOutcome(bed, this.plantings(), point, spacing) === 'ok' : false;
     return { x: point.x, y: point.y, r: plantingFootprintRadius(spacing), ok };
   }
 
@@ -505,7 +503,7 @@ export class GardenPlanCanvas {
       this.endPlantingDrag(g, ev, plan, click);
       return;
     }
-    if (g.type === 'move-bed' && isClickNotDrag(g.startX, g.startY, plan.x, plan.y)) {
+    if (g.type === 'move-bed' && isClickNotDrag({ x: g.startX, y: g.startY }, plan)) {
       this.focusBed.emit(g.bedId);
       this.previewBed.set(null);
       return;
@@ -574,7 +572,9 @@ export class GardenPlanCanvas {
     const others = this.plantings().filter((p) => p.id !== plantingId);
     const bed = bedAt(this.drawnBeds(), planX, planY);
     if (!bed) return true;
-    return catalogDropOutcome(bed, others, planX, planY, planting.spacingInches ?? 12) !== 'ok';
+    return (
+      catalogDropOutcome(bed, others, { x: planX, y: planY }, planting.spacingInches ?? 12) !== 'ok'
+    );
   }
 
   private emitPlantingSelect(clientX: number, clientY: number) {

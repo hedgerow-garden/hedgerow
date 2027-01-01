@@ -83,15 +83,7 @@ function fitProblems(beds: EvaluateBed[], placed: Placed[]): LayoutFlagDto[] {
       return [{ kind: 'unavailable', plantingIds: [planting.id], blocking: false }];
     }
     const geometry = bedById.get(placement.bedId)?.geometry;
-    const fits =
-      geometry &&
-      placementFits(
-        placement.xInches,
-        placement.yInches,
-        geometry.lengthInches,
-        geometry.widthInches,
-        planting.spacingInches,
-      );
+    const fits = geometry && placementFits(placement, geometry, planting.spacingInches);
     return fits ? [] : [{ kind: 'fit', plantingIds: [planting.id], blocking: true }];
   });
 }

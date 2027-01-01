@@ -47,21 +47,24 @@ function normalizeWalkwayName(raw: string): { name: string; nameNormalized: stri
   return { name, nameNormalized: name.toLowerCase() };
 }
 
+/** What {@link LayoutService} reads and writes through, by name. */
+export interface LayoutServiceDeps {
+  memberships: MembershipReader;
+  // Layout writes go through `transaction` only, so these read.
+  plantings: LayoutPlantingReader;
+  beds: LayoutBedReader;
+  walkways: LayoutWalkwayStore;
+  years: LayoutYears;
+  soilTests: LayoutSoilTests;
+  plantingAreas: LayoutAreaKinds;
+  /** A layout save writes beds, placements, and walkways; all of it or none. */
+  transaction: Transaction<LayoutWrites>;
+  gardens: LayoutGardenReader;
+}
+
 /** Every dependency is required and typed as the slice this service uses. */
 export class LayoutService {
-  constructor(
-    private readonly memberships: MembershipReader,
-    // Layout writes go through `transaction` only, so these read.
-    private readonly plantings: LayoutPlantingReader,
-    private readonly beds: LayoutBedReader,
-    private readonly walkways: LayoutWalkwayStore,
-    private readonly years: LayoutYears,
-    private readonly soilTests: LayoutSoilTests,
-    private readonly plantingAreas: LayoutAreaKinds,
-    /** A layout save writes beds, placements, and walkways; all of it or none. */
-    private readonly transaction: Transaction<LayoutWrites>,
-    private readonly gardens: LayoutGardenReader,
-  ) {}
+  constructor(private readonly deps: LayoutServiceDeps) {}
 
   /**
    * The plan of a season: the current one, or the next, which is planned
@@ -74,7 +77,7 @@ export class LayoutService {
    * @see ADR 0040
    */
   async get(userId: string, gardenId: string, season?: number): Promise<GardenLayoutDto> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw LAYOUT_ERRORS.gardenNotFound();
     const seasons = await this.seasons(gardenId, season);
     return this.snapshot(gardenId, membership.role as GardenRole, seasons);
@@ -87,7 +90,7 @@ export class LayoutService {
     season?: number,
   ): Promise<GardenLayoutDto> {
     const membership = gardenAccess(
-      await this.memberships.get(gardenId, userId),
+      await this.deps.memberships.get(gardenId, userId),
       'edit',
       LAYOUT_ERRORS.viewerLayout,
     );
@@ -96,9 +99,9 @@ export class LayoutService {
     // Only this season's plantings are placed, checked for spacing, or
     // taken off the plan when missing; the other season's are left alone.
     const [bedRows, plantingRows, walkwayRows] = await Promise.all([
-      this.beds.listByGarden(gardenId),
-      this.plantings.listAllForLayout(gardenId, seasons.query),
-      this.walkways.listByGarden(gardenId),
+      this.deps.beds.listByGarden(gardenId),
+      this.deps.plantings.listAllForLayout(gardenId, seasons.query),
+      this.deps.walkways.listByGarden(gardenId),
     ]);
     assertKnownIds(dto, bedRows, plantingRows);
     assertWalkways(dto.areas ?? [], walkwayRows);
@@ -109,7 +112,7 @@ export class LayoutService {
       await this.assertOtherSeasonFits(gardenId, { seasons, dto, bedRows, shown });
     }
 
-    await this.transaction(async ({ beds, plantings, walkways }) => {
+    await this.deps.transaction(async ({ beds, plantings, walkways }) => {
       await Promise.all(
         bedRows.flatMap((row) => {
           const put = dto.beds.find((b) => b.id === row.id);
@@ -172,7 +175,10 @@ export class LayoutService {
     const { seasons, dto, bedRows, shown } = put;
     const other = seasons.year === seasons.current ? seasons.current + 1 : seasons.current;
     const rows = (
-      await this.plantings.listAllForLayout(gardenId, other === seasons.current ? undefined : other)
+      await this.deps.plantings.listAllForLayout(
+        gardenId,
+        other === seasons.current ? undefined : other,
+      )
     ).filter((row) => !shown.has(row.id));
     const asSaved = {
       ...dto,
@@ -199,15 +205,19 @@ export class LayoutService {
    * so a property that never closed one keeps its earlier years' annuals.
    */
   private async seasons(gardenId: string, season?: number) {
-    const current = await this.years.currentYear(gardenId);
+    const current = await this.deps.years.currentYear(gardenId);
     const year = season ?? current;
     if (year !== current && year !== current + 1) throw LAYOUT_ERRORS.seasonOutOfRange();
     return { year, current, query: year === current ? undefined : year };
   }
 
   async deleteWalkway(userId: string, gardenId: string, walkwayId: string): Promise<void> {
-    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', LAYOUT_ERRORS.viewerLayout);
-    const deleted = await this.walkways.delete(gardenId, walkwayId);
+    gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      'edit',
+      LAYOUT_ERRORS.viewerLayout,
+    );
+    const deleted = await this.deps.walkways.delete(gardenId, walkwayId);
     if (!deleted) throw LAYOUT_ERRORS.walkwayNotFound();
   }
 
@@ -217,15 +227,15 @@ export class LayoutService {
     seasons: { year: number; current: number; query: number | undefined },
   ): Promise<GardenLayoutDto> {
     const [bedRows, plantingRows, walkwayRows] = await Promise.all([
-      this.beds.listByGarden(gardenId),
-      this.plantings.listAllForLayout(gardenId, seasons.query),
-      this.walkways.listByGarden(gardenId),
+      this.deps.beds.listByGarden(gardenId),
+      this.deps.plantings.listAllForLayout(gardenId, seasons.query),
+      this.deps.walkways.listByGarden(gardenId),
     ]);
     const [advice, soilTests, plantingAreaRows, garden] = await Promise.all([
-      this.years.layoutAdvice(gardenId, seasons.year),
-      this.soilTests.latestByGarden(gardenId),
-      this.plantingAreas.listByGarden(gardenId),
-      this.gardens.getById(gardenId),
+      this.deps.years.layoutAdvice(gardenId, seasons.year),
+      this.deps.soilTests.latestByGarden(gardenId),
+      this.deps.plantingAreas.listByGarden(gardenId),
+      this.deps.gardens.getById(gardenId),
     ]);
     const areaKinds = new Map(plantingAreaRows.map((row) => [row.id, row.kind]));
     const beds = bedRows.map((row): LayoutBedDto => ({

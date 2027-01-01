@@ -141,7 +141,7 @@ export class GardenPestSightingsController {
     @Param('sightingId', idOf('Sighting')) sightingId: string,
     @Body({ schema: pestSightingPatchSchema }) body: PestSightingPatchDto,
   ) {
-    return this.sightings.changeSighting(id, user.id, sightingId, body, today());
+    return this.sightings.changeSighting(id, user.id, { id: sightingId, patch: body }, today());
   }
 
   @Delete('pest-sightings/:sightingId')

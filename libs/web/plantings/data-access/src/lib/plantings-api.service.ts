@@ -206,18 +206,27 @@ export class PlantingsApiService {
     }
   }
 
+  /**
+   * Renames a bed and changes its sun, site, or mulch; a field left
+   * `undefined` is not sent. Offline, the change waits in the queue.
+   */
   async renameBed(
     gardenId: string,
     bedId: string,
-    name: string,
-    sun?: 'full' | 'part' | 'shade' | null,
-    extra?: { site?: 'raised' | 'in_ground'; mulch?: NamedBedDto['mulch'] },
+    patch: {
+      name: string;
+      sun?: 'full' | 'part' | 'shade' | null;
+      site?: 'raised' | 'in_ground';
+      mulch?: NamedBedDto['mulch'];
+    },
   ): Promise<NamedBedDto> {
+    const { name, sun, site, mulch } = patch;
+    // Only the fields given: a queued `undefined` would undo an earlier queued edit.
     const body = {
       name,
       ...(sun !== undefined ? { sun } : {}),
-      ...(extra?.site !== undefined ? { site: extra.site } : {}),
-      ...(extra?.mulch !== undefined ? { mulch: extra.mulch } : {}),
+      ...(site !== undefined ? { site } : {}),
+      ...(mulch !== undefined ? { mulch } : {}),
     };
     try {
       return await firstValueFrom(
