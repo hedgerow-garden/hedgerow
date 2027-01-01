@@ -68,7 +68,11 @@ describe('PipelineRunRepository', () => {
   it('allows one running run at a time and sweeps stale ones', async () => {
     const run = await runs.insertRunning('operator');
     await expect(runs.insertRunning('operator')).rejects.toMatchObject({ code: 'CONFLICT' });
-    expect(await runs.failStaleRunning('restart')).toBe(1);
+    const started = new Date((await runs.getById(run.id))?.startedAt ?? 0);
+    // Another process's run, started just now, is left alone.
+    expect(await runs.failStaleRunning('restart', started)).toBe(0);
+    expect(await runs.getById(run.id)).toMatchObject({ status: 'running' });
+    expect(await runs.failStaleRunning('restart', new Date(started.getTime() + 1))).toBe(1);
     expect(await runs.getById(run.id)).toMatchObject({ status: 'failed', errorMessage: 'restart' });
   });
 

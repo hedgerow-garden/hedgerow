@@ -1,5 +1,6 @@
 // Repository tests against a real PostgreSQL (PGlite) for the journal and its
 // photos (ADR 0063). Every test makes its own users and properties.
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { gardenBeds, gardenPlantings, gardens, users } from '@hedgerow/database';
@@ -39,11 +40,11 @@ async function property() {
     plantId: plant.id,
     bedId: bed.id,
   });
-  const write = (
+  const write = async (
     writtenOn: string,
     extra: Partial<Parameters<JournalRepository['insertEntry']>[0]> = {},
-  ) =>
-    repo.insertEntry({
+  ) => {
+    const id = await repo.insertEntry({
       gardenId: garden.id,
       bedId: null,
       plantingId: null,
@@ -52,6 +53,9 @@ async function property() {
       authorId: owner.id,
       ...extra,
     });
+    if (!id) throw new Error('Not written');
+    return id;
+  };
   return { owner, garden, bed, planting, write };
 }
 
@@ -73,6 +77,15 @@ describe('JournalRepository', () => {
       photos: [{ id: photo, contentType: 'image/jpeg' }],
     });
     expect(entries[1]).toMatchObject({ bedName: null, plantingName: null, photos: [] });
+  });
+
+  it('writes an entry under the id given once; a second write with it writes nothing', async () => {
+    const p = await property();
+    const id = randomUUID();
+    expect(await p.write('2026-05-01', { id })).toBe(id);
+    await expect(p.write('2026-05-02', { id })).rejects.toThrow('Not written');
+    const { entries } = await repo.listEntries(p.garden.id, {}, 200);
+    expect(entries.map((e) => [e.id, e.writtenOn])).toEqual([[id, '2026-05-01']]);
   });
 
   it('pages by whole days: at least the page size, to the end of the last day', async () => {

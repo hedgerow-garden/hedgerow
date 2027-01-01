@@ -30,12 +30,17 @@ async function main() {
   const { pipeline } = openCatalogPipeline(db);
   // Every boot: a run whose catalog matches the last one writes nothing, and
   // an upgraded image imports the release it bundles.
-  await pipeline.failStaleRunning();
-  const result = await pipeline.runAndWait('operator');
-  console.log(
-    `Catalog import ${result.status}: upserted ${result.plantsUpserted} plants` +
-      (result.errorMessage ? ` (${result.errorMessage})` : ''),
-  );
+  try {
+    const result = await pipeline.runAndWait('operator');
+    console.log(
+      `Catalog import ${result.status}: upserted ${result.plantsUpserted} plants` +
+        (result.errorMessage ? ` (${result.errorMessage})` : ''),
+    );
+  } catch (err) {
+    // Another API process is importing; this one boots on the catalog it has.
+    if ((err as { code?: string }).code !== 'CONFLICT') throw err;
+    console.log('Catalog import skipped: another process is running one');
+  }
   await pool.end();
 }
 

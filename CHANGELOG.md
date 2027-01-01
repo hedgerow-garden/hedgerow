@@ -36,6 +36,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 ### Improvements
 
 - **Server load:** Today works on three properties at a time instead of all at once, so one member with many properties no longer holds up everyone else's requests. The daily reminder run skips members already sent theirs. Weather forecasts and climate lookups are shared between nearby properties and kept within a fixed size. A pin out at sea is asked about its country only once.
+- **Journal:** a note can be written with no connection, out in the garden where the signal is weakest. It waits on the device, shown as waiting to send, and is sent when the connection returns. Photos, and reading the journal, still need a connection ([ADR 0063](docs/adr/0063-journal-and-photo-store.md), #542).
 - **Journal:** a property's journal opens on its 200 most recent entries, by whole days, with **Show older entries** below to load more. A property with years of notes no longer loads them all at once.
 - **Tasks:** Recently done shows the 100 newest tasks of the last 30 days, and says so when there were more.
 
@@ -43,6 +44,7 @@ Headings, in this order (leave one empty when nothing belongs there):
 
 - **Properties and sharing:** creating a property, or inviting someone, twice at once (a double tap, or two tabs) now says "You already own a garden with that name" or "That person is already a member" instead of "An unexpected error occurred". A restore that loses its name to a property made at the same moment says so and asks to restore again, where it used to call the backup damaged (#585).
 - **Calendar link:** the tasks in a calendar link now follow the member's own day, in their time zone, as their reminders do. On a server running in UTC, a member in New York saw tomorrow's tasks from the early evening on (#582).
+- **Catalog import:** an API that starts while another API process is importing the catalog no longer marks that import failed and starts a second one beside it; it skips its own import. A run left by a stopped process is marked failed once it is 30 minutes old, when the next import starts (#587).
 - **Calendar link:** a property with more than 200 crops on its calendar lost the rest from the link's sowing windows. The link now lists them all (#584).
 - **Plan:** making a bed smaller while planning one season no longer leaves the other season's plants outside it. The plan refuses the change and names the season.
 - **Plan:** a save cut off after the plan itself was saved, while it was removing a sowing or a bed, no longer deletes the beds and sowings that save had just added. The save shows as not saved, and the next one finishes the removal (#583).

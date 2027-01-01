@@ -88,6 +88,21 @@ describe.skipIf(!liveEnabled)('journal http (#305)', () => {
     expect((await p.stranger.get(journal)).status()).toBe(404);
   });
 
+  test("keeps a note sent twice with the device's id once, and refuses another property's id (#542)", async () => {
+    const p = await property();
+    const other = await property();
+    const note = { id: crypto.randomUUID(), writtenOn: today, note: 'First frost.' };
+    const first = await p.owner.post(`${p.base}/journal`, { data: note });
+    expect(first.status(), await first.text()).toBe(201);
+    const again = await p.owner.post(`${p.base}/journal`, { data: note });
+    expect(again.status(), await again.text()).toBe(201);
+    expect(await again.json()).toEqual(await first.json());
+    const read = (await (await p.owner.get(`${p.base}/journal`)).json()) as JournalDto;
+    expect(read.entries.map((e) => e.id)).toEqual([note.id]);
+    const taken = await other.owner.post(`${other.base}/journal`, { data: note });
+    expect(taken.status(), await taken.text()).toBe(409);
+  });
+
   test('refuses an empty note, a day in the future, and a malformed filter', async () => {
     const p = await property();
     const journal = `${p.base}/journal`;

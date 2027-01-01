@@ -62,7 +62,8 @@ export type PublishedPlant = Pick<
 export interface PipelineRunPort {
   insertRunning(triggeredBy: PipelineTriggeredBy): Promise<PipelineRunSummaryDto>;
   getById(id: string): Promise<PipelineRunSummaryDto | null>;
-  failStaleRunning(message: string): Promise<number>;
+  /** Marks every run still running that started before `startedBefore` as failed; returns how many. */
+  failStaleRunning(message: string, startedBefore: Date): Promise<number>;
   /** Hash of the catalog the last successful run published. */
   latestPublishedHash(): Promise<string | null>;
   markTerminal(
@@ -100,6 +101,11 @@ export interface PipelineCatalogPort {
 }
 
 const STALE_MESSAGE = 'Pipeline run did not finish (process restart)';
+/**
+ * An import takes seconds. A run still running after this long was left by a
+ * process that stopped; a younger one may belong to another live API process.
+ */
+const STALE_AFTER_MS = 30 * 60_000;
 
 /**
  * A source's error as it is stored on a pipeline run: keys and bearer tokens
@@ -116,7 +122,7 @@ export function sanitizeErrorMessage(err: unknown): string {
 /**
  * Runs the catalog import: reads each source through the provider abstraction,
  * merges, and publishes the result only when it changed (by hash). One run at a
- * time; a run left running by a restart is marked failed.
+ * time; starting one first marks failed any run left running for 30 minutes.
  */
 export class CatalogPipelineService {
   /** `sources` in merge order: a later source's values win. The app registers one, the dataset. */
@@ -126,11 +132,12 @@ export class CatalogPipelineService {
     private readonly sources: PlantDataProvider[],
   ) {}
 
-  async failStaleRunning(): Promise<number> {
-    return this.runs.failStaleRunning(STALE_MESSAGE);
-  }
-
+  /**
+   * Starts a run.
+   * @throws CONFLICT when another run started less than 30 minutes ago is still running.
+   */
   async start(triggeredBy: PipelineTriggeredBy = 'operator'): Promise<PipelineRunSummaryDto> {
+    await this.runs.failStaleRunning(STALE_MESSAGE, new Date(Date.now() - STALE_AFTER_MS));
     try {
       return await this.runs.insertRunning(triggeredBy);
     } catch (err) {

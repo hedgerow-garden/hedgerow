@@ -4,7 +4,8 @@
 
 Accepted (#305). Amends [ADR 0051](0051-pest-sightings.md), whose sightings
 the journal lists, and [ADR 0056](0056-property-backup.md), whose backup now
-carries the journal.
+carries the journal. Amended for #542: a note can be written offline
+(decision 7).
 
 ## Context
 
@@ -65,8 +66,17 @@ large files there, out of the database.
    entries with the other rows, in one transaction, then puts the photos in
    the store; if the store fails, the new property is deleted again and the
    outbox removes what the store kept. A restore may now send 200 MB.
-7. **Online only.** The journal page says to connect when there is no
-   connection. A photo is too large to queue on a device.
+7. **Notes wait offline; the rest is online only.** With no connection, a
+   new note (without photos) waits on the device in IndexedDB
+   (`og-journal-queue`) and shows above the journal as waiting to send. The
+   page sends waiting notes, oldest first, each time it loads and when the
+   connection returns. The device chooses the entry's id, and the API keeps
+   a note sent twice with the same id once, so a send whose answer was lost
+   cannot write it twice. A note the server refuses (its planting was
+   deleted, say) stays, with the reason, until the member discards it.
+   Reading the journal, changing or deleting an entry, and photos need a
+   connection: a photo is too large to keep waiting on a device, so the
+   photo field is off while offline (#542).
 
 ## Consequences
 
@@ -82,4 +92,5 @@ large files there, out of the database.
   shrunk photos, is the ceiling. A streamed archive would lift it.
 - The journal lists every entry at once; past a few thousand it will want
   paging by day.
-- Notes cannot be written offline.
+- A note written offline has no photos, and the journal cannot be read
+  offline; the form offers the beds and plantings the device kept.

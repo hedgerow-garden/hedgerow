@@ -66,16 +66,21 @@ export class JournalRepository {
   }
 
   async insertEntry(input: {
+    id?: string;
     gardenId: string;
     bedId: string | null;
     plantingId: string | null;
     writtenOn: string;
     note: string;
     authorId: string;
-  }): Promise<string> {
-    const id = randomUUID();
-    await this.db.insert(gardenJournalEntries).values({ ...input, id });
-    return id;
+  }): Promise<string | null> {
+    const id = input.id ?? randomUUID();
+    const rows = await this.db
+      .insert(gardenJournalEntries)
+      .values({ ...input, id })
+      .onConflictDoNothing({ target: gardenJournalEntries.id })
+      .returning({ id: gardenJournalEntries.id });
+    return rows.length ? id : null;
   }
 
   async updateEntry(

@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { JournalDto, JournalEntryDto, PestSightingDto } from '@hedgerow/shared-types';
-import { JournalApiService } from '@hedgerow/web-journal-data-access';
+import { JournalApiService, type QueuedNote } from '@hedgerow/web-journal-data-access';
 import { PlantingsApiService } from '@hedgerow/web-plantings-data-access';
 import { settled } from '@hedgerow/web-shared-ui/testing';
 import { GardenJournalPage } from './garden-journal.page';
@@ -39,10 +39,22 @@ const journal = (over: Partial<JournalDto> = {}): JournalDto => ({
   ...over,
 });
 
-function render(list: () => Promise<JournalDto>) {
+const waiting = (over: Partial<QueuedNote> = {}): QueuedNote => ({
+  gardenId: 'g1',
+  body: { id: 'n1', writtenOn: '2026-06-03', note: 'First frost on the squash.' },
+  bedName: 'North',
+  plantingName: null,
+  queuedAt: 1,
+  ...over,
+});
+
+function render(list: () => Promise<JournalDto>, queued: QueuedNote[] = []) {
   const api = {
     list: vi.fn(list),
-    write: vi.fn(async () => entry({ id: 'e2' })),
+    write: vi.fn(async (): Promise<JournalEntryDto | null> => entry({ id: 'e2' })),
+    send: vi.fn(async () => 0),
+    pending: vi.fn(async () => queued),
+    discard: vi.fn(async () => undefined),
     change: vi.fn(async () => entry()),
     remove: vi.fn(async () => undefined),
     addPhoto: vi.fn(async (_gardenId: string, _entryId: string, _photo: Blob) => entry()),
@@ -52,6 +64,7 @@ function render(list: () => Promise<JournalDto>) {
   };
   const plantings = {
     list: vi.fn(async () => ({
+      myRole: 'collaborator',
       beds: [
         { id: 'b1', name: 'North' },
         { id: 'b2', name: 'South' },
@@ -184,16 +197,73 @@ describe('GardenJournalPage (#305)', () => {
     expect(el.querySelectorAll('.journal-line button')).toHaveLength(0);
   });
 
-  it('says nothing is written yet, and asks for a connection when offline', async () => {
-    const empty = render(async () => journal({ entries: [] }));
-    await settled(empty.fixture);
-    expect(text(empty.el)).toContain('Nothing written yet.');
-    TestBed.resetTestingModule();
-    const offline = render(async () => {
+  it('says nothing is written yet', async () => {
+    const { fixture, el } = render(async () => journal({ entries: [] }));
+    await settled(fixture);
+    expect(text(el)).toContain('Nothing written yet.');
+  });
+
+  it('offers the form offline from the plantings kept on the device, without photos (#542)', async () => {
+    const { fixture, el } = render(async () => {
       throw new HttpErrorResponse({ status: 0 });
     });
-    await settled(offline.fixture);
-    expect(text(offline.el)).toContain('Connect to read and write the journal.');
+    await settled(fixture);
+    expect(text(el)).toContain(
+      'Connect to read the journal. A note you write now waits on this device.',
+    );
+    expect(el.querySelector('form[aria-label="Write in the journal"]')).not.toBeNull();
+    expect(el.querySelector<HTMLInputElement>('input[type="file"]')?.disabled).toBe(true);
+    expect(text(el)).toContain('Photos need a connection.');
+  });
+
+  it('keeps a note written offline on the device and says so (#542)', async () => {
+    const { fixture, el, api, page } = render(async () => journal());
+    await settled(fixture);
+    api.write.mockResolvedValueOnce(null);
+    api.pending.mockResolvedValue([waiting()]);
+    page.bedId = 'b1';
+    page.note = 'First frost on the squash.';
+    page.photos = [new File(['a'], 'a.jpg')];
+    await page.save();
+    await settled(fixture);
+    expect(api.write).toHaveBeenCalledWith(
+      'g1',
+      expect.objectContaining({ note: 'First frost on the squash.' }),
+      { bedName: 'North', plantingName: null },
+    );
+    expect(api.addPhoto).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="status"]')?.textContent).toContain(
+      'the note waits on this device, without its photos',
+    );
+    const list = el.querySelector('[aria-label="Notes waiting to send"]');
+    expect(text(list!)).toContain('North');
+    expect(text(list!)).toContain('Sent when you are online.');
+    expect(page.note).toBe('');
+  });
+
+  it('sends waiting notes before reading the journal, and discards one (#542)', async () => {
+    const { fixture, el, api } = render(
+      async () => journal(),
+      [waiting({ failedMessage: 'Planting not found' })],
+    );
+    await settled(fixture);
+    expect(api.send).toHaveBeenCalledWith('g1');
+    expect(api.send.mock.invocationCallOrder[0]).toBeLessThan(
+      api.list.mock.invocationCallOrder[0]!,
+    );
+    expect(text(el)).toContain('Not sent: Planting not found');
+    button(el, 'Discard the note from Jun 3, 2026').click();
+    await settled(fixture);
+    expect(api.discard).toHaveBeenCalledWith('n1');
+  });
+
+  it('loads again when the connection returns', async () => {
+    const { fixture, api } = render(async () => journal());
+    await settled(fixture);
+    window.dispatchEvent(new Event('online'));
+    await settled(fixture);
+    expect(api.send).toHaveBeenCalledTimes(2);
+    expect(api.list).toHaveBeenCalledTimes(2);
   });
 
   it('says when the journal cannot be read', async () => {
@@ -216,12 +286,16 @@ describe('GardenJournalPage (#305)', () => {
     page.photos = [new File(['a'], 'a.jpg'), new File(['b'], 'b.jpg')];
     await page.save();
     await settled(fixture);
-    expect(api.write).toHaveBeenCalledWith('g1', {
-      writtenOn: page.writtenOn,
-      note: 'Lifted the first potatoes.',
-      bedId: 'b1',
-      plantingId: 'p1',
-    });
+    expect(api.write).toHaveBeenCalledWith(
+      'g1',
+      {
+        writtenOn: page.writtenOn,
+        note: 'Lifted the first potatoes.',
+        bedId: 'b1',
+        plantingId: 'p1',
+      },
+      { bedName: 'North', plantingName: 'Potato' },
+    );
     expect(api.addPhoto).toHaveBeenCalledTimes(2);
     expect(api.addPhoto.mock.calls[0]![1]).toBe('e2');
     expect(page.note).toBe('');
@@ -246,11 +320,16 @@ describe('GardenJournalPage (#305)', () => {
   it('says when the entry itself cannot be saved', async () => {
     const { fixture, el, api, page } = render(async () => journal());
     await settled(fixture);
-    api.write.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+    api.write.mockRejectedValueOnce(
+      new HttpErrorResponse({
+        status: 404,
+        error: { error: { code: 'NOT_FOUND', message: 'Planting not found' } },
+      }),
+    );
     page.note = 'Mulched.';
     await page.save();
     await settled(fixture);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('try when online');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Planting not found');
     expect(page.note).toBe('Mulched.');
   });
 

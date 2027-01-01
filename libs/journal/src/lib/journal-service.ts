@@ -22,6 +22,7 @@ export const JOURNAL_ERRORS = {
   plantingNotFound: () => domainError('NOT_FOUND', 'Planting not found'),
   plantingNotInBed: () => domainError('VALIDATION_ERROR', 'That planting is not in this bed'),
   entryNotFound: () => domainError('NOT_FOUND', 'Journal entry not found'),
+  idTaken: () => domainError('CONFLICT', 'Another journal entry has that id'),
   photoNotFound: () => domainError('NOT_FOUND', 'Photo not found'),
   future: () => domainError('VALIDATION_ERROR', 'The day cannot be in the future'),
   notAPhoto: () => domainError('VALIDATION_ERROR', 'Choose a JPEG, PNG, or WebP photo'),
@@ -45,14 +46,20 @@ export interface JournalStore {
     pageEntries: number,
   ): Promise<{ entries: JournalEntryDto[]; olderBefore: string | null }>;
   getEntry(gardenId: string, id: string): Promise<JournalEntryDto | null>;
+  /**
+   * Writes an entry, under `id` when given.
+   *
+   * @returns The entry's id; `null` when an entry already has `id`.
+   */
   insertEntry(input: {
+    id?: string;
     gardenId: string;
     bedId: string | null;
     plantingId: string | null;
     writtenOn: string;
     note: string;
     authorId: string;
-  }): Promise<string>;
+  }): Promise<string | null>;
   updateEntry(
     gardenId: string,
     id: string,
@@ -162,11 +169,13 @@ export class JournalService {
 
   /**
    * Writes an entry. With a planting and no bed, it is about the planting's bed too.
+   * Sent again with the same `id`, it returns the entry already written.
    *
    * @param today - The server's date, `YYYY-MM-DD`.
    * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member or an
    *   unknown bed or planting; `VALIDATION_ERROR` for a planting in another
-   *   bed or a day more than one after `today`.
+   *   bed or a day more than one after `today`; `CONFLICT` for an `id`
+   *   another property's entry has.
    */
   async write(
     gardenId: string,
@@ -178,13 +187,18 @@ export class JournalService {
     if (input.writtenOn > dayAfter(today)) throw JOURNAL_ERRORS.future();
     const subject = await this.subject(gardenId, input.bedId, input.plantingId ?? null);
     const id = await this.store.insertEntry({
+      ...(input.id ? { id: input.id } : {}),
       gardenId,
       ...subject,
       writtenOn: input.writtenOn,
       note: input.note,
       authorId: userId,
     });
-    return this.readBack(gardenId, id);
+    if (id) return this.readBack(gardenId, id);
+    // Only a device's id is ever already taken: a note it sent before.
+    const sent = input.id ? await this.store.getEntry(gardenId, input.id) : null;
+    if (!sent) throw JOURNAL_ERRORS.idTaken();
+    return sent;
   }
 
   /**

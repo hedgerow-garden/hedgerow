@@ -88,10 +88,10 @@ export class MemoryPipeline {
       const run = this.runs.find((row) => row.id === id);
       return run ? { ...run } : null;
     },
-    failStaleRunning: async (message: string) => {
+    failStaleRunning: async (message: string, startedBefore: Date) => {
       let count = 0;
       for (const run of this.runs) {
-        if (run.status !== 'running') continue;
+        if (run.status !== 'running' || new Date(run.startedAt) >= startedBefore) continue;
         run.status = 'failed';
         run.finishedAt = new Date().toISOString();
         run.errorMessage = message;

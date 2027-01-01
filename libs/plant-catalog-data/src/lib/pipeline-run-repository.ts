@@ -199,7 +199,7 @@ export class PipelineRunRepository {
     return deleted.length;
   }
 
-  async failStaleRunning(message: string): Promise<number> {
+  async failStaleRunning(message: string, startedBefore: Date): Promise<number> {
     const rows = await this.db
       .update(catalogPipelineRuns)
       .set({
@@ -207,7 +207,12 @@ export class PipelineRunRepository {
         finishedAt: new Date(),
         errorMessage: message,
       })
-      .where(eq(catalogPipelineRuns.status, 'running'))
+      .where(
+        and(
+          eq(catalogPipelineRuns.status, 'running'),
+          lt(catalogPipelineRuns.startedAt, startedBefore),
+        ),
+      )
       .returning({ id: catalogPipelineRuns.id });
     return rows.length;
   }

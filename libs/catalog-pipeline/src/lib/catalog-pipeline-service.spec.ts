@@ -312,14 +312,17 @@ describe('CatalogPipelineService', () => {
     });
   });
 
-  it('sweeps stale running rows to failed', async () => {
+  it('marks a run left running for over 30 minutes failed and starts a new one', async () => {
     const mem = new MemoryPipeline();
     const svc = mem.service([]);
-    const run = await svc.start();
-    const n = await svc.failStaleRunning();
-    expect(n).toBe(1);
-    expect((await mem.runsPort.getById(run.id))?.status).toBe('failed');
-    expect((await mem.runsPort.getById(run.id))?.errorMessage).toMatch(/did not finish/i);
+    const left = await svc.start();
+    for (const run of mem.runs) run.startedAt = new Date(Date.now() - 31 * 60_000).toISOString();
+    const next = await svc.start();
+    expect(next.id).not.toBe(left.id);
+    expect(await mem.runsPort.getById(left.id)).toMatchObject({
+      status: 'failed',
+      errorMessage: expect.stringMatching(/did not finish/i),
+    });
   });
 
   it('marks incomplete when one source fails and still publishes the successful source', async () => {
