@@ -26,7 +26,6 @@ import {
 import { Returns } from '../common/returns';
 import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { DATABASE } from '../database/database.tokens';
-import { localDay } from '../common/local-day';
 import { openCalendarService } from './calendar-service.factory';
 import { openCareReminderService } from './care-reminder-service.factory';
 import { GardenMembershipGuard } from './garden-membership.guard';
@@ -41,9 +40,13 @@ function openCalendarFeedService(db: AppDatabase): CalendarFeedService {
     isMember: async (gardenId, userId) => (await memberships.get(gardenId, userId)) !== null,
     gardenName: async (gardenId) => (await gardens.getById(gardenId))?.name ?? 'Garden',
     tasks: async (gardenId, userId, asOf) => (await reminders.list(gardenId, userId, asOf)).items,
-    calendar: async (gardenId, userId) => {
-      const dto = await calendar.list(userId, gardenId, 1, 200);
-      return { seasonYear: dto.seasonYear ?? new Date().getFullYear(), entries: dto.entries };
+    calendar: async (gardenId, userId, page) => {
+      const dto = await calendar.list(userId, gardenId, page, 200);
+      return {
+        seasonYear: dto.seasonYear ?? new Date().getFullYear(),
+        entries: dto.entries,
+        total: dto.total,
+      };
     },
   });
 }
@@ -99,9 +102,7 @@ export class CalendarFeedController {
     content: { 'text/calendar': { schema: { type: 'string' } } },
   })
   async feed(@Query('token') token: unknown, @Res({ passthrough: true }) res: Response) {
-    const now = new Date();
-    const body =
-      typeof token === 'string' ? await this.feeds.feed(token, localDay(now), now) : null;
+    const body = typeof token === 'string' ? await this.feeds.feed(token, new Date()) : null;
     if (body === null) throw domainError('NOT_FOUND', 'No such calendar');
     res.set({
       'Content-Type': 'text/calendar; charset=utf-8',

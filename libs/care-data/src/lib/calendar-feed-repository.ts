@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { type AppDatabase, calendarFeeds, gardenMemberships } from '@hedgerow/database';
+import { type AppDatabase, calendarFeeds, gardenMemberships, users } from '@hedgerow/database';
 
 /**
  * Members' calendar links, one per member and property, kept as the SHA-256
@@ -38,15 +38,23 @@ export class CalendarFeedRepository {
   }
 
   /**
-   * Whose link a token hash is, and for which property.
+   * Whose link a token hash is, for which property, and the member's time
+   * zone (`null` when they have none).
    *
    * @returns `null` for an unknown or replaced link, or once the member has
    *   left the property.
    */
-  async resolve(tokenHash: string): Promise<{ userId: string; gardenId: string } | null> {
+  async resolve(
+    tokenHash: string,
+  ): Promise<{ userId: string; gardenId: string; timeZone: string | null } | null> {
     const [row] = await this.db
-      .select({ userId: calendarFeeds.userId, gardenId: calendarFeeds.gardenId })
+      .select({
+        userId: calendarFeeds.userId,
+        gardenId: calendarFeeds.gardenId,
+        timeZone: users.timeZone,
+      })
       .from(calendarFeeds)
+      .innerJoin(users, eq(users.id, calendarFeeds.userId))
       .innerJoin(
         gardenMemberships,
         and(
