@@ -303,8 +303,7 @@ export class PlantingsApiService {
 
   private async play(item: QueueItem) {
     const { gardenId } = item;
-    // Keys are `kind:id` (PlantingsOfflineQueue.entityKey).
-    const id = item.key.slice(item.key.indexOf(':') + 1);
+    const id = this.queue.entityId(item);
     if (item.kind === 'planting') {
       if (item.op === 'create') {
         await firstValueFrom(

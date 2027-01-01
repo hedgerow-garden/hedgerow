@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import type { DBSchema } from 'idb';
 import type {
   BedCreateDto,
+  BedPatchDto,
   NamedBedDto,
   PlantingCreateDto,
   PlantingDto,
@@ -25,7 +26,7 @@ export interface QueueItem {
   kind: 'planting' | 'bed';
   gardenId: string;
   op: QueueOp;
-  body?: PlantingCreateDto | PlantingPatchDto | BedCreateDto | { name: string };
+  body?: PlantingCreateDto | PlantingPatchDto | BedCreateDto | BedPatchDto;
   preview?: PlantingPreview;
   clientMutationId: string;
   updatedAt: number;
@@ -60,14 +61,21 @@ export class PlantingsOfflineQueue {
     return `${kind}:${id}`;
   }
 
+  /** The planting's or bed's id in a queued change's key. */
+  entityId(item: QueueItem): string {
+    return entityIdOf(item);
+  }
+
+  /** Queues a change, given the planting's or bed's {@link entityKey}; see {@link queuedChange}. */
   async put(item: QueueItem) {
     const db = await this.db();
-    const existing = await db.get('pending', item.key);
-    if (existing?.op === 'create' && item.op === 'delete' && existing.kind === item.kind) {
-      await db.delete('pending', item.key);
-      return;
-    }
-    await db.put('pending', { ...item, failedMessage: undefined });
+    const change = queuedChange(
+      item,
+      await db.get('pending', item.key),
+      await db.get('pending', editKeyOf(item.key)),
+    );
+    for (const key of change.remove) await db.delete('pending', key);
+    if (change.put) await db.put('pending', change.put);
   }
 
   async markFailed(key: string, message: string) {
@@ -115,6 +123,53 @@ export class PlantingsOfflineQueue {
   }
 }
 
+/** The key a planting's or bed's queued edit is kept under, beside its create or delete. */
+export function editKeyOf(entityKey: string): string {
+  return `${entityKey}:edit`;
+}
+
+/**
+ * What queuing a change writes, given what is already queued for the same
+ * planting or bed. A create or delete is kept under the entity key, an edit
+ * under {@link editKeyOf} beside it. So an edit of something made offline is
+ * sent after the create rather than in its place, and in the order it was
+ * made (#586). A second edit merges into the first. A delete drops a queued
+ * edit, and a delete of something made offline drops its create: there is
+ * nothing to send.
+ *
+ * @param existing - The change queued under the entity key, if any.
+ * @param edit - The edit queued under its own key, if any.
+ * @returns The row to write, or `null`, and the keys to delete first.
+ */
+export function queuedChange(
+  item: QueueItem,
+  existing: QueueItem | undefined,
+  edit: QueueItem | undefined,
+): { put: QueueItem | null; remove: string[] } {
+  const editKey = editKeyOf(item.key);
+  if (item.op === 'update') {
+    // An edit queued by an older version sits under the entity key.
+    const legacy = existing?.op === 'update' ? existing : undefined;
+    const body = { ...legacy?.body, ...edit?.body, ...item.body } as QueueItem['body'];
+    return {
+      put: { ...item, key: editKey, body, failedMessage: undefined },
+      remove: legacy ? [item.key] : [],
+    };
+  }
+  if (item.op === 'delete' && existing?.op === 'create' && existing.kind === item.kind) {
+    return { put: null, remove: [item.key, editKey] };
+  }
+  return {
+    put: { ...item, failedMessage: undefined },
+    remove: item.op === 'delete' ? [editKey] : [],
+  };
+}
+
+/** The id in a key: `kind:id`, or `kind:id:edit` for an edit. */
+function entityIdOf(item: QueueItem): string {
+  return item.key.split(':')[1] ?? '';
+}
+
 /** How a queued change shows: pending, or failed with the server's message. */
 function syncOf(item: QueueItem): Pick<ClientPlanting, 'sync' | 'syncMessage'> {
   return { sync: item.failedMessage ? 'failed' : 'pending', syncMessage: item.failedMessage };
@@ -122,7 +177,7 @@ function syncOf(item: QueueItem): Pick<ClientPlanting, 'sync' | 'syncMessage'> {
 
 /** A queued planting change applied to the list. */
 function overlayPlanting(plantings: Map<string, ClientPlanting>, item: QueueItem) {
-  const id = item.key.slice('planting:'.length);
+  const id = entityIdOf(item);
   if (item.op === 'delete') {
     plantings.delete(id);
     return;
@@ -200,7 +255,7 @@ function overlayBed(
   plantings: Map<string, ClientPlanting>,
   item: QueueItem,
 ) {
-  const id = item.key.slice('bed:'.length);
+  const id = entityIdOf(item);
   if (item.op === 'delete') {
     beds.delete(id);
     for (const planting of plantings.values()) {

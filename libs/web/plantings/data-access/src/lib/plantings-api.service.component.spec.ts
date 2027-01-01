@@ -16,7 +16,12 @@ import { planting } from '../testing';
 import { GardenLayoutCacheService } from './garden-layout-cache.service';
 import { GardenPlantingsCacheService } from './garden-plantings-cache.service';
 import { PlantingsApiService } from './plantings-api.service';
-import { PlantingsOfflineQueue, type QueueItem } from './plantings-offline.queue';
+import {
+  PlantingsOfflineQueue,
+  editKeyOf,
+  queuedChange,
+  type QueueItem,
+} from './plantings-offline.queue';
 
 const list = (plantings: PlantingDto[]): PlantingListDto => ({
   gardenId: 'g1',
@@ -28,11 +33,13 @@ const list = (plantings: PlantingDto[]): PlantingListDto => ({
   plantings,
 });
 
-/** The real queue's overlay over rows kept in memory. */
+/** The real queue's rules and overlay over rows kept in memory. */
 class MemoryQueue extends PlantingsOfflineQueue {
   readonly rows = new Map<string, QueueItem>();
   override async put(row: QueueItem) {
-    this.rows.set(row.key, { ...row, failedMessage: undefined });
+    const change = queuedChange(row, this.rows.get(row.key), this.rows.get(editKeyOf(row.key)));
+    for (const key of change.remove) this.rows.delete(key);
+    if (change.put) this.rows.set(change.put.key, change.put);
   }
   override async markFailed(key: string, message: string) {
     const row = this.rows.get(key);
@@ -42,7 +49,9 @@ class MemoryQueue extends PlantingsOfflineQueue {
     this.rows.delete(key);
   }
   override async listForGarden(gardenId: string) {
-    return [...this.rows.values()].filter((r) => r.gardenId === gardenId);
+    return [...this.rows.values()]
+      .filter((r) => r.gardenId === gardenId)
+      .sort((a, b) => a.updatedAt - b.updatedAt);
   }
   override async dropGarden(gardenId: string) {
     for (const [key, row] of this.rows) if (row.gardenId === gardenId) this.rows.delete(key);
@@ -125,10 +134,30 @@ describe('PlantingsApiService', () => {
     await settle();
     t.backend.expectOne(listRequest).flush(list([planting({ id: 'p2' })]));
     const after = await loaded;
-    expect([...t.queue.rows.keys()]).toEqual(['planting:p2']);
+    expect([...t.queue.rows.keys()]).toEqual(['planting:p2:edit']);
     expect(after?.plantings).toEqual([
       expect.objectContaining({ id: 'p2', sync: 'failed', syncMessage: 'Planting not found' }),
     ]);
+  });
+
+  it('sends a planting made offline and then edited offline: the create, then the edit', async () => {
+    const t = setup();
+    await t.queue.put(queued({ op: 'create', body: { plantId: 'plant-okra' }, updatedAt: 1 }));
+    await t.queue.put(queued({ body: { plantedOn: '2027-05-01' }, updatedAt: 2 }));
+    await t.queue.put(queued({ body: { note: 'thinned' }, updatedAt: 3 }));
+    const loaded = t.api.list('g1');
+    await settle();
+    const create = t.backend.expectOne({ method: 'POST', url: '/api/gardens/g1/plantings' });
+    expect(create.request.body).toEqual({ plantId: 'plant-okra' });
+    create.flush({});
+    await settle();
+    const edit = t.backend.expectOne({ method: 'PATCH', url: '/api/gardens/g1/plantings/p1' });
+    expect(edit.request.body).toEqual({ plantedOn: '2027-05-01', note: 'thinned' });
+    edit.flush({});
+    await settle();
+    t.backend.expectOne(listRequest).flush(list([planting({ id: 'p1' })]));
+    await loaded;
+    expect(t.queue.rows.size).toBe(0);
   });
 
   it('forgets a property that is gone, its copy and its queue', async () => {

@@ -141,6 +141,44 @@ test('pending patch of a remotely deleted planting fails visibly and does not re
   await expect(friend.locator('article').filter({ hasText: 'Tomato (Cherry)' })).toHaveCount(0);
 });
 
+test('a planting added offline and then edited offline reaches the server with its edit', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const owner = await newUser(browser, `plant-off-edit-${Date.now()}@example.com`);
+  await openPlantings(owner, 'Offline edit');
+  const gardenId = /\/gardens\/([^/]+)\//.exec(owner.url())?.[1];
+  // The add form shows once the list has loaded and been kept for offline use.
+  await expect(owner.getByRole('textbox', { name: 'Search catalog to add' })).toBeVisible();
+
+  await abortPlantingApis(owner);
+  await addFromCatalog(owner, 'Basil (Genovese)');
+  const basil = owner.locator('article').filter({ hasText: 'Basil (Genovese)' }).first();
+  await expect(basil.getByText('pending')).toBeVisible();
+  await openPlanting(basil);
+  await fillDate(basil.locator('input[name^="planted-"]'), '2026-05-01');
+  await basil.getByRole('button', { name: 'Save planting' }).click();
+  // The card shows the planted day only once the edit is queued ("pending" was already there).
+  await expect(basil.getByText(/^Planted /)).toBeVisible();
+
+  await restorePlantingApis(owner);
+  await owner.reload({ waitUntil: 'domcontentloaded' });
+  // The page lists plantings only after sending the queue.
+  await expect(basil.getByText(/^Planted /)).toBeVisible();
+
+  const plantedOn = async () => {
+    const saved = await owner.request.get(`/api/gardens/${gardenId}/plantings`, {
+      timeout: 10_000,
+    });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    const { plantings } = (await saved.json()) as { plantings: { plantedOn: string | null }[] };
+    return plantings.map((p) => p.plantedOn);
+  };
+  await expect.poll(plantedOn).toEqual(['2026-05-01']);
+  await expect(basil.getByText('pending')).toBeHidden();
+  await expect(owner.getByText(/needs-attention/)).toBeHidden();
+});
+
 test('viewer offline reads cache; removed collaborator drops cache after reconnect', async ({
   browser,
 }) => {

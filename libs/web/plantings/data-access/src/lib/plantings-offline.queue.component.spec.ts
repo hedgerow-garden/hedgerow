@@ -1,7 +1,7 @@
 import type { PlantingListDto } from '@hedgerow/shared-types';
 import { describe, expect, it } from 'vitest';
 import { planting } from '../testing';
-import { PlantingsOfflineQueue, type QueueItem } from './plantings-offline.queue';
+import { PlantingsOfflineQueue, queuedChange, type QueueItem } from './plantings-offline.queue';
 
 describe('PlantingsOfflineQueue.overlay', () => {
   const queue = new PlantingsOfflineQueue();
@@ -105,5 +105,76 @@ describe('PlantingsOfflineQueue.overlay', () => {
       expect.objectContaining({ id: 'b2', name: 'South', sync: 'pending' }),
     ]);
     expect(shown.plantings[0]?.bedId).toBeNull();
+  });
+
+  it('shows an edit of a bed made offline on that bed', () => {
+    const shown = queue.overlay(list(), [
+      item({ key: 'bed:b2', kind: 'bed', body: { name: 'South' }, updatedAt: 1 }),
+      item({
+        key: 'bed:b2:edit',
+        kind: 'bed',
+        op: 'update',
+        body: { name: 'Herbs' },
+        updatedAt: 2,
+      }),
+    ]);
+    expect(shown.beds).toEqual([expect.objectContaining({ id: 'b2', name: 'Herbs' })]);
+  });
+});
+
+describe('queuedChange', () => {
+  const change = (over: Partial<QueueItem>): QueueItem => ({
+    key: 'bed:b1',
+    kind: 'bed',
+    gardenId: 'g1',
+    op: 'update',
+    clientMutationId: 'm1',
+    updatedAt: 1,
+    ...over,
+  });
+  const create = change({
+    op: 'create',
+    body: { name: 'South', lengthInches: 96, widthInches: 48 },
+  });
+
+  it('keeps an edit beside the queued create, not in its place', () => {
+    const edit = change({ body: { name: 'Herbs', sun: 'part' }, updatedAt: 2 });
+    expect(queuedChange(edit, create, undefined)).toEqual({
+      put: { ...edit, key: 'bed:b1:edit' },
+      remove: [],
+    });
+  });
+
+  it('merges a second edit into the first, the later value winning', () => {
+    const first = change({ key: 'bed:b1:edit', body: { name: 'Herbs', sun: 'part' } });
+    const second = change({ body: { name: 'Salad' }, clientMutationId: 'm2', updatedAt: 2 });
+    expect(queuedChange(second, undefined, first).put).toMatchObject({
+      key: 'bed:b1:edit',
+      body: { name: 'Salad', sun: 'part' },
+      clientMutationId: 'm2',
+      updatedAt: 2,
+    });
+  });
+
+  it('moves an edit an older version queued under the entity key into the edit', () => {
+    const legacy = change({ body: { name: 'Herbs', sun: 'part' } });
+    const result = queuedChange(change({ body: { name: 'Salad' } }), legacy, undefined);
+    expect(result.remove).toEqual(['bed:b1']);
+    expect(result.put?.body).toEqual({ name: 'Salad', sun: 'part' });
+  });
+
+  it('drops the create and its edit when something made offline is deleted', () => {
+    expect(queuedChange(change({ op: 'delete' }), create, change({ key: 'bed:b1:edit' }))).toEqual({
+      put: null,
+      remove: ['bed:b1', 'bed:b1:edit'],
+    });
+  });
+
+  it('sends a delete in place of a queued edit', () => {
+    const del = change({ op: 'delete' });
+    expect(queuedChange(del, undefined, change({ key: 'bed:b1:edit' }))).toEqual({
+      put: del,
+      remove: ['bed:b1:edit'],
+    });
   });
 });
