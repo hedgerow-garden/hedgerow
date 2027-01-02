@@ -126,6 +126,15 @@ function dayAfter(today: string): string {
   return next.toISOString().slice(0, 10);
 }
 
+/** What {@link JournalService} reads and writes through, by name. */
+export interface JournalServiceDeps {
+  memberships: MembershipReader;
+  store: JournalStore;
+  places: JournalPlaces;
+  sightings: SightingReader;
+  photos: PhotoStore;
+}
+
 /**
  * A property's journal: dated notes on the property, a bed, or a planting,
  * with photos, and its pest sightings beside them. Members read; owners and
@@ -135,13 +144,7 @@ function dayAfter(today: string): string {
  * @see ADR 0063
  */
 export class JournalService {
-  constructor(
-    private readonly memberships: MembershipReader,
-    private readonly store: JournalStore,
-    private readonly places: JournalPlaces,
-    private readonly sightings: SightingReader,
-    private readonly photos: PhotoStore,
-  ) {}
+  constructor(private readonly deps: JournalServiceDeps) {}
 
   /**
    * A page of the journal, newest first; with a bed or planting, only what is
@@ -150,8 +153,8 @@ export class JournalService {
   async list(gardenId: string, userId: string, filter: JournalFilter = {}): Promise<JournalDto> {
     const role = await this.access(gardenId, userId, 'view');
     const [page, sightings] = await Promise.all([
-      this.store.listEntries(gardenId, filter, JOURNAL_PAGE_ENTRIES),
-      this.sightings.listSightings(gardenId, filter.bedId),
+      this.deps.store.listEntries(gardenId, filter, JOURNAL_PAGE_ENTRIES),
+      this.deps.sightings.listSightings(gardenId, filter.bedId),
     ]);
     const { before } = filter;
     const { olderBefore } = page;
@@ -186,7 +189,7 @@ export class JournalService {
     await this.access(gardenId, userId, 'edit');
     if (input.writtenOn > dayAfter(today)) throw JOURNAL_ERRORS.future();
     const subject = await this.subject(gardenId, input.bedId, input.plantingId ?? null);
-    const id = await this.store.insertEntry({
+    const id = await this.deps.store.insertEntry({
       ...(input.id ? { id: input.id } : {}),
       gardenId,
       ...subject,
@@ -196,7 +199,7 @@ export class JournalService {
     });
     if (id) return this.readBack(gardenId, id);
     // Only a device's id is ever already taken: a note it sent before.
-    const sent = input.id ? await this.store.getEntry(gardenId, input.id) : null;
+    const sent = input.id ? await this.deps.store.getEntry(gardenId, input.id) : null;
     if (!sent) throw JOURNAL_ERRORS.idTaken();
     return sent;
   }
@@ -208,12 +211,11 @@ export class JournalService {
   async change(
     gardenId: string,
     userId: string,
-    id: string,
-    patch: JournalEntryPatch,
+    { id, patch }: { id: string; patch: JournalEntryPatch },
     today: string,
   ): Promise<JournalEntryDto> {
     await this.access(gardenId, userId, 'edit');
-    const current = await this.store.getEntry(gardenId, id);
+    const current = await this.deps.store.getEntry(gardenId, id);
     if (!current) throw JOURNAL_ERRORS.entryNotFound();
     if (patch.writtenOn && patch.writtenOn > dayAfter(today)) throw JOURNAL_ERRORS.future();
     const moves = patch.bedId !== undefined || patch.plantingId !== undefined;
@@ -224,7 +226,7 @@ export class JournalService {
           patch.plantingId === undefined ? current.plantingId : patch.plantingId,
         )
       : {};
-    await this.store.updateEntry(gardenId, id, {
+    await this.deps.store.updateEntry(gardenId, id, {
       ...(patch.writtenOn ? { writtenOn: patch.writtenOn } : {}),
       ...(patch.note ? { note: patch.note } : {}),
       ...subject,
@@ -235,8 +237,8 @@ export class JournalService {
   /** Deletes an entry and its photos. */
   async remove(gardenId: string, userId: string, id: string): Promise<void> {
     await this.access(gardenId, userId, 'edit');
-    if (!(await this.store.getEntry(gardenId, id))) throw JOURNAL_ERRORS.entryNotFound();
-    await this.store.deleteEntry(gardenId, id);
+    if (!(await this.deps.store.getEntry(gardenId, id))) throw JOURNAL_ERRORS.entryNotFound();
+    await this.deps.store.deleteEntry(gardenId, id);
   }
 
   /**
@@ -253,24 +255,24 @@ export class JournalService {
     bytes: Uint8Array,
   ): Promise<JournalEntryDto> {
     await this.access(gardenId, userId, 'edit');
-    const entry = await this.store.getEntry(gardenId, entryId);
+    const entry = await this.deps.store.getEntry(gardenId, entryId);
     if (!entry) throw JOURNAL_ERRORS.entryNotFound();
     if (entry.photos.length >= JOURNAL_PHOTOS_PER_ENTRY) throw JOURNAL_ERRORS.tooMany();
     if (bytes.byteLength > JOURNAL_PHOTO_MAX_BYTES) throw JOURNAL_ERRORS.tooLarge();
     const contentType = photoType(bytes);
     if (!contentType) throw JOURNAL_ERRORS.notAPhoto();
-    const photoId = await this.store.insertPhoto({
+    const photoId = await this.deps.store.insertPhoto({
       entryId,
       gardenId,
       contentType,
       byteSize: bytes.byteLength,
     });
     try {
-      await this.photos.put(gardenId, photoId, bytes, contentType);
+      await this.deps.photos.put(gardenId, photoId, bytes, contentType);
     } catch {
       // The row goes again so no photo is listed without its bytes; the
       // outbox then deletes whatever part of it the store kept.
-      await this.store.deletePhoto(gardenId, photoId);
+      await this.deps.store.deletePhoto(gardenId, photoId);
       throw JOURNAL_ERRORS.storeFailed();
     }
     return this.readBack(gardenId, entryId);
@@ -283,9 +285,9 @@ export class JournalService {
    */
   async photo(gardenId: string, userId: string, photoId: string): Promise<JournalPhotoFile> {
     await this.access(gardenId, userId, 'view');
-    const photo = await this.store.getPhoto(gardenId, photoId);
+    const photo = await this.deps.store.getPhoto(gardenId, photoId);
     if (!photo) throw JOURNAL_ERRORS.photoNotFound();
-    const bytes = await this.photos.get(gardenId, photoId);
+    const bytes = await this.deps.photos.get(gardenId, photoId);
     if (!bytes) throw JOURNAL_ERRORS.photoNotFound();
     return { bytes, contentType: photo.contentType };
   }
@@ -293,14 +295,17 @@ export class JournalService {
   /** Deletes one photo from its entry. */
   async removePhoto(gardenId: string, userId: string, photoId: string): Promise<void> {
     await this.access(gardenId, userId, 'edit');
-    if (!(await this.store.getPhoto(gardenId, photoId))) throw JOURNAL_ERRORS.photoNotFound();
-    await this.store.deletePhoto(gardenId, photoId);
+    if (!(await this.deps.store.getPhoto(gardenId, photoId))) throw JOURNAL_ERRORS.photoNotFound();
+    await this.deps.store.deletePhoto(gardenId, photoId);
   }
 
   /** @returns The member's role, once they may do this. */
   private async access(gardenId: string, userId: string, access: 'view' | 'edit') {
-    return gardenAccess(await this.memberships.get(gardenId, userId), access, JOURNAL_ERRORS.viewer)
-      .role;
+    return gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      access,
+      JOURNAL_ERRORS.viewer,
+    ).role;
   }
 
   /** The bed and planting an entry is about, once both are known to be the property's. */
@@ -311,19 +316,20 @@ export class JournalService {
   ): Promise<{ bedId: string | null; plantingId: string | null }> {
     let bed = bedId;
     if (plantingId) {
-      const plantingBed = await this.places.plantingBed(gardenId, plantingId);
+      const plantingBed = await this.deps.places.plantingBed(gardenId, plantingId);
       if (plantingBed === undefined) throw JOURNAL_ERRORS.plantingNotFound();
       if (bed === undefined) bed = plantingBed;
       else if (bed !== null && plantingBed !== null && bed !== plantingBed) {
         throw JOURNAL_ERRORS.plantingNotInBed();
       }
     }
-    if (bed && !(await this.places.bedInGarden(gardenId, bed))) throw JOURNAL_ERRORS.bedNotFound();
+    if (bed && !(await this.deps.places.bedInGarden(gardenId, bed)))
+      throw JOURNAL_ERRORS.bedNotFound();
     return { bedId: bed ?? null, plantingId };
   }
 
   private async readBack(gardenId: string, id: string): Promise<JournalEntryDto> {
-    const entry = await this.store.getEntry(gardenId, id);
+    const entry = await this.deps.store.getEntry(gardenId, id);
     // Only gone if someone deleted it between this request's write and read.
     if (!entry) throw JOURNAL_ERRORS.entryNotFound();
     return entry;

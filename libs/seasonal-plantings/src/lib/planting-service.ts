@@ -42,27 +42,30 @@ import type {
   PlantingWriter,
 } from './ports';
 
+/** What {@link PlantingService} reads and writes through, by name. */
+export interface PlantingServiceDeps {
+  memberships: MembershipReader;
+  plants: PlantingPlantReader;
+  plantings: PlantingStore;
+  beds: BedReader;
+  areas: AreaReader;
+  trays: PlantingTrays;
+  sowing: SowingPlanner;
+  /** The property's current season, for planning the next one (ADR 0040). */
+  seasons: { currentYear(gardenId: string): Promise<number> };
+  /** A succession series is added whole or not at all. */
+  transaction: Transaction<{ plantings: PlantingWriter }>;
+  /** The property, for its hardiness zone. */
+  gardens: PlantingGardenReader;
+}
+
 /**
  * Every dependency is required and typed as the slice this service uses: a
  * caller cannot leave out the areas that enforce principle VIII, and a test
  * fake needs only these methods.
  */
 export class PlantingService {
-  constructor(
-    private readonly memberships: MembershipReader,
-    private readonly plants: PlantingPlantReader,
-    private readonly plantings: PlantingStore,
-    private readonly beds: BedReader,
-    private readonly areas: AreaReader,
-    private readonly trays: PlantingTrays,
-    private readonly sowing: SowingPlanner,
-    /** The property's current season, for planning the next one (ADR 0040). */
-    private readonly seasons: { currentYear(gardenId: string): Promise<number> },
-    /** A succession series is added whole or not at all. */
-    private readonly transaction: Transaction<{ plantings: PlantingWriter }>,
-    /** The property, for its hardiness zone. */
-    private readonly gardens: PlantingGardenReader,
-  ) {}
+  constructor(private readonly deps: PlantingServiceDeps) {}
 
   /**
    * The season asked for, which must be the current one or the next. The
@@ -70,34 +73,40 @@ export class PlantingService {
    * never closed one keeps its earlier years' annuals.
    */
   private async season(gardenId: string, seasonYear?: number) {
-    const current = await this.seasons.currentYear(gardenId);
+    const current = await this.deps.seasons.currentYear(gardenId);
     const year = seasonYear ?? current;
     if (year !== current && year !== current + 1) throw PLANTING_ERRORS.seasonOutOfRange();
     return { year, current, query: year === current ? undefined : year };
   }
 
+  /**
+   * A page of the property's plantings for a season: the current one, or with
+   * `seasonYear` the next (ADR 0040).
+   */
   async list(
     userId: string,
     gardenId: string,
-    page = 1,
-    pageSize = 200,
-    seasonYear?: number,
+    {
+      page = 1,
+      pageSize = 200,
+      seasonYear,
+    }: { page?: number; pageSize?: number; seasonYear?: number } = {},
   ): Promise<PlantingListDto> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw PLANTING_ERRORS.gardenNotFound();
     const season = await this.season(gardenId, seasonYear);
     const safePage = Math.max(1, page);
     const safeSize = Math.min(500, Math.max(1, pageSize));
     const [bedRows, result, areaRows, trayRows] = await Promise.all([
-      this.beds.listByGarden(gardenId),
-      this.plantings.listByGarden(gardenId, safePage, safeSize, season.query),
-      this.areas ? this.areas.listByGarden(gardenId) : Promise.resolve([]),
-      this.trays ? this.trays.listByGarden(gardenId) : Promise.resolve([]),
+      this.deps.beds.listByGarden(gardenId),
+      this.deps.plantings.listByGarden(gardenId, safePage, safeSize, season.query),
+      this.deps.areas ? this.deps.areas.listByGarden(gardenId) : Promise.resolve([]),
+      this.deps.trays ? this.deps.trays.listByGarden(gardenId) : Promise.resolve([]),
     ]);
     const [harvests, garden, varieties] = await Promise.all([
       this.harvestsByPlanting(gardenId),
-      this.gardens.getById(gardenId),
-      this.plantings.listVarieties(gardenId),
+      this.deps.gardens.getById(gardenId),
+      this.deps.plantings.listVarieties(gardenId),
     ]);
     return {
       gardenId,
@@ -126,7 +135,7 @@ export class PlantingService {
   ): Promise<{ created: boolean; list: PlantingListDto }> {
     await this.requirePlantingEditor(userId, gardenId);
     if (!dto.plantId) throw PLANTING_ERRORS.plantRequired();
-    const plant = await this.plants.getById(dto.plantId);
+    const plant = await this.deps.plants.getById(dto.plantId);
     if (!plant) throw PLANTING_ERRORS.plantNotFound();
     const season = await this.season(gardenId, dto.seasonYear);
     const dates = plannedOrPlanted(dto.plannedOn ?? null, dto.plantedOn ?? null, utcToday());
@@ -138,19 +147,19 @@ export class PlantingService {
     const indoorStartedOn = dto.indoorStartedOn ?? null;
     assertIndoorStart(startMethod, indoorStartedOn);
     if (dto.id) {
-      const existing = await this.plantings.getById(dto.id);
+      const existing = await this.deps.plantings.getById(dto.id);
       if (existing) {
         if (existing.gardenId !== gardenId) throw PLANTING_ERRORS.idInUse();
         return {
           created: false,
-          list: await this.list(userId, gardenId, 1, 200, dto.seasonYear),
+          list: await this.list(userId, gardenId, { seasonYear: dto.seasonYear }),
         };
       }
     }
     const varietyId = await this.variety(gardenId, dto.plantId, dto.varietyId);
     const { bedId, trayId } = await this.placeNew(gardenId, dto, startMethod);
     const life = lifeForPlant(plant.plantType, dto.life, plant.perennial);
-    await this.assertFits(gardenId, plant, bedId, trayId, null);
+    await this.assertFits(gardenId, plant, { bedId, trayId }, null);
     // A tree's planted year defaults to this one; nothing else has one unless given.
     const plantedYear =
       dto.plantedYear !== undefined
@@ -159,7 +168,7 @@ export class PlantingService {
           ? new Date().getUTCFullYear()
           : null;
 
-    await this.plantings.insert({
+    await this.deps.plantings.insert({
       id: dto.id,
       gardenId,
       plantId: dto.plantId,
@@ -182,7 +191,10 @@ export class PlantingService {
       yearsToFruit: dto.yearsToFruit ?? null,
       spacingFeet: dto.spacingFeet ?? null,
     });
-    return { created: true, list: await this.list(userId, gardenId, 1, 200, dto.seasonYear) };
+    return {
+      created: true,
+      list: await this.list(userId, gardenId, { seasonYear: dto.seasonYear }),
+    };
   }
 
   /**
@@ -205,9 +217,9 @@ export class PlantingService {
       return { bedId, trayId };
     }
     if (startMethod !== 'transplant') return { bedId, trayId };
-    const greenhouse = await this.areas.findByKind(gardenId, 'greenhouse');
+    const greenhouse = await this.deps.areas.findByKind(gardenId, 'greenhouse');
     if (!greenhouse) return { bedId, trayId };
-    return { bedId, trayId: (await this.trays.open(gardenId, greenhouse.id, 'Tray')).id };
+    return { bedId, trayId: (await this.deps.trays.open(gardenId, greenhouse.id, 'Tray')).id };
   }
 
   async update(
@@ -217,7 +229,7 @@ export class PlantingService {
     dto: PlantingPatchDto,
   ): Promise<PlantingDto> {
     await this.requirePlantingEditor(userId, gardenId);
-    const current = await this.plantings.getInGarden(gardenId, plantingId);
+    const current = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!current) throw PLANTING_ERRORS.plantingNotFound();
     const dates = plannedOrPlanted(dto.plannedOn, dto.plantedOn, utcToday());
     const plantedOn = dates.plantedOn !== undefined ? dates.plantedOn : current.plantedOn;
@@ -235,12 +247,12 @@ export class PlantingService {
     await this.assertChangeFits({ gardenId, current, plant, dto, place: { bedId, trayId } });
     const bedChanging = bedId !== undefined && bedId !== current.bedId;
     if (bedChanging || dto.trayId) {
-      await this.plantings.clearLayoutCoords(gardenId, plantingId);
+      await this.deps.plantings.clearLayoutCoords(gardenId, plantingId);
     }
     if (dto.harvestedOn === null && current.harvestedOn) {
-      await this.plantings.deleteHarvest(plantingId, current.harvestedOn);
+      await this.deps.plantings.deleteHarvest(plantingId, current.harvestedOn);
     }
-    const updated = await this.plantings.update(gardenId, plantingId, {
+    const updated = await this.deps.plantings.update(gardenId, plantingId, {
       plantId: plant.id === current.plantId ? undefined : plant.id,
       varietyId,
       plannedOn: dates.plannedOn,
@@ -258,7 +270,7 @@ export class PlantingService {
       spacingFeet: dto.spacingFeet,
     });
     if (!updated) throw PLANTING_ERRORS.plantingNotFound();
-    const row = await this.plantings.getInGarden(gardenId, plantingId);
+    const row = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!row) throw PLANTING_ERRORS.plantingNotFound();
     const harvests = await this.harvestsByPlanting(gardenId);
     return { ...toPlantingDto(row), harvests: harvests.get(row.id) ?? [] };
@@ -272,8 +284,8 @@ export class PlantingService {
    * outside the crop's sowing windows and after the last sowing that ripens
    * before frost are left out. The series is added whole or not at all.
    *
-   * @param everyWeeks - Weeks between sowings.
-   * @param until - The last day a copy may be sown, `YYYY-MM-DD`.
+   * @param series - `everyWeeks`: weeks between sowings; `until`: the last
+   *   day a copy may be sown, `YYYY-MM-DD`.
    * @returns The new list, with how many copies were added and how many dates
    *   fell outside the windows or too late.
    * @throws `NOT_FOUND` for a non-member or an unknown planting; `FORBIDDEN`
@@ -285,9 +297,9 @@ export class PlantingService {
     userId: string,
     gardenId: string,
     plantingId: string,
-    everyWeeks: number,
-    until: string,
+    series: { everyWeeks: number; until: string },
   ): Promise<PlantingRepeatResultDto> {
+    const { everyWeeks, until } = series;
     const current = await this.repeatable(userId, gardenId, plantingId);
     const plan = await this.planFor(gardenId, current);
     const candidates: string[] = [];
@@ -306,7 +318,7 @@ export class PlantingService {
     }
     if (!dates.length) throw PLANTING_ERRORS.repeatNothing(plan?.lastSowOn ?? null);
     const shift = (date: string) => diffIsoDateDays(current.plantedOn, date);
-    await this.transaction(async ({ plantings }) => {
+    await this.deps.transaction(async ({ plantings }) => {
       for (const date of dates) {
         await plantings.insert({
           gardenId,
@@ -348,7 +360,7 @@ export class PlantingService {
 
   private async repeatable(userId: string, gardenId: string, plantingId: string) {
     await this.requirePlantingEditor(userId, gardenId);
-    const current = await this.plantings.getInGarden(gardenId, plantingId);
+    const current = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!current) throw PLANTING_ERRORS.plantingNotFound();
     // A series counts from the first sowing, done or still planned.
     const sowOn = current.plantedOn ?? current.plannedOn;
@@ -361,7 +373,7 @@ export class PlantingService {
     gardenId: string,
     current: { plantId: string; startMethod: string; plantedOn: string },
   ) {
-    return this.sowing.plan(gardenId, current.plantId, current.startMethod, current.plantedOn);
+    return this.deps.sowing.plan(gardenId, current.plantId, current.startMethod, current.plantedOn);
   }
 
   /**
@@ -381,12 +393,12 @@ export class PlantingService {
     harvest: { harvestedOn: string; grams?: number | null; count?: number | null },
   ): Promise<PlantingDto> {
     await this.requirePlantingEditor(userId, gardenId);
-    const current = await this.plantings.getInGarden(gardenId, plantingId);
+    const current = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!current) throw PLANTING_ERRORS.plantingNotFound();
     if (current.plantedOn && harvest.harvestedOn < current.plantedOn) {
       throw PLANTING_ERRORS.harvestBeforePlanted();
     }
-    await this.plantings.logHarvest(
+    await this.deps.plantings.logHarvest(
       plantingId,
       harvest.harvestedOn,
       harvest.grams ?? null,
@@ -403,11 +415,11 @@ export class PlantingService {
     harvestedOn: string,
   ): Promise<PlantingDto> {
     await this.requirePlantingEditor(userId, gardenId);
-    const current = await this.plantings.getInGarden(gardenId, plantingId);
+    const current = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!current) throw PLANTING_ERRORS.plantingNotFound();
-    await this.plantings.deleteHarvest(plantingId, harvestedOn);
+    await this.deps.plantings.deleteHarvest(plantingId, harvestedOn);
     if (current.harvestedOn === harvestedOn) {
-      await this.plantings.update(gardenId, plantingId, { harvestedOn: null });
+      await this.deps.plantings.update(gardenId, plantingId, { harvestedOn: null });
     }
     return this.plantingWithHarvests(gardenId, plantingId);
   }
@@ -426,12 +438,12 @@ export class PlantingService {
     gardenId: string,
     seasonYear?: number,
   ): Promise<HarvestTotalsDto> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw PLANTING_ERRORS.gardenNotFound();
-    const seasons = await this.plantings.harvestSeasons(gardenId);
+    const seasons = await this.deps.plantings.harvestSeasons(gardenId);
     const year = seasonYear ?? seasons[0] ?? new Date().getFullYear();
     const crops = new Map<string, CropHarvestDto>();
-    for (const row of await this.plantings.listHarvestsForSeason(gardenId, year)) {
+    for (const row of await this.deps.plantings.listHarvestsForSeason(gardenId, year)) {
       const key = row.cropId ?? row.plantId;
       const crop = crops.get(key) ?? { name: row.commonName, grams: 0, count: 0, harvests: [] };
       crop.grams += row.grams ?? 0;
@@ -453,7 +465,7 @@ export class PlantingService {
   }
 
   private async plantingWithHarvests(gardenId: string, plantingId: string): Promise<PlantingDto> {
-    const row = await this.plantings.getInGarden(gardenId, plantingId);
+    const row = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!row) throw PLANTING_ERRORS.plantingNotFound();
     const harvests = await this.harvestsByPlanting(gardenId);
     return { ...toPlantingDto(row), harvests: harvests.get(row.id) ?? [] };
@@ -461,7 +473,7 @@ export class PlantingService {
 
   async remove(userId: string, gardenId: string, plantingId: string): Promise<void> {
     await this.requirePlantingEditor(userId, gardenId);
-    const deleted = await this.plantings.delete(gardenId, plantingId);
+    const deleted = await this.deps.plantings.delete(gardenId, plantingId);
     if (!deleted) throw PLANTING_ERRORS.plantingNotFound();
   }
 
@@ -469,9 +481,9 @@ export class PlantingService {
     userId: string,
     gardenId: string,
   ): Promise<{ myRole: GardenRole; plantings: ReturnType<typeof toLayoutPlanting>[] }> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw PLANTING_ERRORS.gardenNotFound();
-    const rows = await this.plantings.listUnplacedTransplants(gardenId);
+    const rows = await this.deps.plantings.listUnplacedTransplants(gardenId);
     return {
       myRole: membership.role as GardenRole,
       plantings: rows.map(toLayoutPlanting),
@@ -481,7 +493,7 @@ export class PlantingService {
   /** The property's own variety for a planting of this plant; see {@link checkedVariety}. */
   private variety(gardenId: string, plantId: string, varietyId: string | null | undefined) {
     return checkedVariety(
-      (g, id) => this.plantings.findVariety(g, id),
+      (g, id) => this.deps.plantings.findVariety(g, id),
       { gardenId, plantId },
       varietyId,
     );
@@ -489,7 +501,7 @@ export class PlantingService {
 
   private async requirePlantingEditor(userId: string, gardenId: string) {
     gardenAccess(
-      await this.memberships.get(gardenId, userId),
+      await this.deps.memberships.get(gardenId, userId),
       'edit',
       PLANTING_ERRORS.viewerPlantings,
     );
@@ -533,27 +545,28 @@ export class PlantingService {
     await this.assertFits(
       change.gardenId,
       change.plant,
-      place.bedId !== undefined ? place.bedId : current.bedId,
-      place.trayId !== undefined ? place.trayId : (current.trayId ?? null),
+      {
+        bedId: place.bedId !== undefined ? place.bedId : current.bedId,
+        trayId: place.trayId !== undefined ? place.trayId : (current.trayId ?? null),
+      },
       current.id,
     );
   }
 
   private async requireBedInGarden(gardenId: string, bedId: string) {
-    const bed = await this.beds.getInGarden(gardenId, bedId);
+    const bed = await this.deps.beds.getInGarden(gardenId, bedId);
     if (!bed) throw PLANTING_ERRORS.bedNotFound();
   }
 
   private async requireTray(gardenId: string, trayId: string) {
-    const tray = await this.trays.getInGarden(gardenId, trayId);
+    const tray = await this.deps.trays.getInGarden(gardenId, trayId);
     if (!tray) throw domainError('NOT_FOUND', 'Tray not found');
   }
 
   private async assertFits(
     gardenId: string,
     plant: { id: string; plantType: string },
-    bedId: string | null,
-    trayId: string | null,
+    { bedId, trayId }: { bedId: string | null; trayId: string | null },
     plantingId: string | null,
   ) {
     let area: AreaKind = 'vegetable';
@@ -562,14 +575,16 @@ export class PlantingService {
     if (trayId) {
       area = 'greenhouse';
     } else if (bedId) {
-      const bed = await this.beds.getInGarden(gardenId, bedId);
+      const bed = await this.deps.beds.getInGarden(gardenId, bedId);
       if (!bed) throw PLANTING_ERRORS.bedNotFound();
       station = toStation(bed.station);
       // The bed's area decides what it takes; its station only says whether
       // it is a tree bed (one tree) or a row.
-      const row = await this.areas.getById(bed.areaId);
+      const row = await this.deps.areas.getById(bed.areaId);
       area = row && isAreaKind(row.kind) ? row.kind : 'vegetable';
-      occupants = (await this.plantings.occupants(bedId)).filter((row) => row.id !== plantingId);
+      occupants = (await this.deps.plantings.occupants(bedId)).filter(
+        (row) => row.id !== plantingId,
+      );
     }
     // With no bed yet, a planting must be one a vegetable garden takes.
     const reason = placementRefusal(area, plant.plantType, occupants, station);
@@ -578,7 +593,7 @@ export class PlantingService {
 
   private async harvestsByPlanting(gardenId: string) {
     const map = new Map<string, HarvestDto[]>();
-    for (const row of await this.plantings.listHarvests(gardenId)) {
+    for (const row of await this.deps.plantings.listHarvests(gardenId)) {
       const list = map.get(row.plantingId) ?? [];
       list.push({
         harvestedOn: row.harvestedOn,

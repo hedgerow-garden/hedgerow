@@ -55,13 +55,13 @@ describe('stagesOn', () => {
 
 describe('deriveScoutTasks', () => {
   it('gives a bed one weekly task naming the pests for its crops at their stage', () => {
-    const [task, ...rest] = deriveScoutTasks(
-      [tomato(), tomato({ cropId: 'potato' })],
-      [aphids, hornworm, beetle],
-      'US',
-      [],
-      '2026-05-10',
-    );
+    const [task, ...rest] = deriveScoutTasks({
+      plantings: [tomato(), tomato({ cropId: 'potato' })],
+      pests: [aphids, hornworm, beetle],
+      country: 'US',
+      events: [],
+      asOf: '2026-05-10',
+    });
     expect(rest).toEqual([]);
     expect(task).toMatchObject({
       kind: 'scout',
@@ -81,47 +81,79 @@ describe('deriveScoutTasks', () => {
   });
 
   it('leaves out pests not known in the property’s country', () => {
-    const [task] = deriveScoutTasks([tomato()], [aphids, beetle], 'GB', [], '2026-05-10');
+    const [task] = deriveScoutTasks({
+      plantings: [tomato()],
+      pests: [aphids, beetle],
+      country: 'GB',
+      events: [],
+      asOf: '2026-05-10',
+    });
     expect(task?.pests).toEqual([{ id: 'aphids', name: 'Aphids' }]);
     // Country unknown: every pest stays.
-    expect(deriveScoutTasks([tomato()], [beetle], null, [], '2026-05-10')).toHaveLength(1);
+    expect(
+      deriveScoutTasks({
+        plantings: [tomato()],
+        pests: [beetle],
+        country: null,
+        events: [],
+        asOf: '2026-05-10',
+      }),
+    ).toHaveLength(1);
   });
 
   it('comes a week after the bed was last scouted', () => {
-    const [task] = deriveScoutTasks(
-      [tomato()],
-      [aphids],
-      'US',
-      [
+    const [task] = deriveScoutTasks({
+      plantings: [tomato()],
+      pests: [aphids],
+      country: 'US',
+      events: [
         { bedId: 'bed-1', occurrenceOn: '2026-05-08' },
         { bedId: 'bed-2', occurrenceOn: '2026-05-09' },
       ],
-      '2026-05-10',
-    );
+      asOf: '2026-05-10',
+    });
     expect(task).toMatchObject({ dueOn: '2026-05-15', urgency: 'upcoming' });
   });
 
   it('has no task for a bed with nothing growing or no pests to look for', () => {
     const tasks = (plantings: ScoutPlantingInput[]) =>
-      deriveScoutTasks(plantings, [hornworm], 'US', [], '2026-05-10');
+      deriveScoutTasks({
+        plantings: plantings,
+        pests: [hornworm],
+        country: 'US',
+        events: [],
+        asOf: '2026-05-10',
+      });
     expect(tasks([tomato()])).toEqual([]);
     expect(tasks([tomato({ plantedOn: null }), tomato({ plantedOn: '2026-06-01' })])).toEqual([]);
     expect(
-      deriveScoutTasks([tomato({ harvestedOn: '2026-05-09' })], [aphids], 'US', [], '2026-05-10'),
+      deriveScoutTasks({
+        plantings: [tomato({ harvestedOn: '2026-05-09' })],
+        pests: [aphids],
+        country: 'US',
+        events: [],
+        asOf: '2026-05-10',
+      }),
     ).toEqual([]);
-    expect(deriveScoutTasks([tomato({ cropId: null })], [aphids], 'US', [], '2026-05-10')).toEqual(
-      [],
-    );
+    expect(
+      deriveScoutTasks({
+        plantings: [tomato({ cropId: null })],
+        pests: [aphids],
+        country: 'US',
+        events: [],
+        asOf: '2026-05-10',
+      }),
+    ).toEqual([]);
   });
 
   it('starts a bed’s week from its earliest planting', () => {
-    const [task] = deriveScoutTasks(
-      [tomato({ plantedOn: '2026-05-05' }), tomato({ plantedOn: '2026-05-03' })],
-      [aphids],
-      'US',
-      [],
-      '2026-05-04',
-    );
+    const [task] = deriveScoutTasks({
+      plantings: [tomato({ plantedOn: '2026-05-05' }), tomato({ plantedOn: '2026-05-03' })],
+      pests: [aphids],
+      country: 'US',
+      events: [],
+      asOf: '2026-05-04',
+    });
     expect(task?.dueOn).toBe('2026-05-03');
   });
 });

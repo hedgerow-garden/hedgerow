@@ -22,11 +22,9 @@ export function parseOgSessionCookie(
 
 export class LiveResponse {
   constructor(
-    private readonly httpStatus: number,
-    private readonly httpOk: boolean,
+    private readonly response: Pick<Response, 'status' | 'ok' | 'headers'>,
     private readonly body: Uint8Array<ArrayBuffer>,
     private readonly cookieHeaders: string[],
-    private readonly headers = new Headers(),
   ) {}
 
   /** The answer's bytes, for a download that is not text. */
@@ -35,15 +33,15 @@ export class LiveResponse {
   }
 
   header(name: string): string | null {
-    return this.headers.get(name);
+    return this.response.headers.get(name);
   }
 
   status(): number {
-    return this.httpStatus;
+    return this.response.status;
   }
 
   ok(): boolean {
-    return this.httpOk;
+    return this.response.ok;
   }
 
   setCookies(): string[] {
@@ -144,7 +142,7 @@ export class LiveClient {
     const token = parseOgSessionCookie(cookieHeaders);
     if (token) this.cookie = token;
     const bytes = new Uint8Array(await res.arrayBuffer());
-    return new LiveResponse(res.status, res.ok, bytes, cookieHeaders, res.headers);
+    return new LiveResponse(res, bytes, cookieHeaders);
   }
 }
 

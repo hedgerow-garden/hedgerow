@@ -68,15 +68,24 @@ export interface CareEventWriter {
       recordedOn?: string;
     }>
   >;
-  /** @param doneBy - The member who did it or dismissed it. */
-  upsert(
-    plantingId: string,
-    kind: CareKind,
-    occurrenceOn: string,
-    action: CareAction,
-    doneBy: string,
-  ): Promise<void>;
+  /** Records what was done with one task; `doneBy` is the member who did it or dismissed it. */
+  upsert(event: {
+    plantingId: string;
+    kind: CareKind;
+    occurrenceOn: string;
+    action: CareAction;
+    doneBy: string;
+  }): Promise<void>;
   remove?(plantingId: string, kind: CareKind, occurrenceOn: string): Promise<void>;
+}
+
+/** One task on the list: a planting's (or, for Scout, a bed's) kind of care on its day. */
+export interface ReminderTaskRef {
+  /** The planting; for a Scout task, the bed (ADR 0046). */
+  plantingId: string;
+  kind: CareKind;
+  /** `YYYY-MM-DD`. */
+  dueOn: string;
 }
 
 /**
@@ -107,35 +116,35 @@ export interface ScoutingSources {
   names(pestIds: string[]): Promise<Array<{ id: string; name: string }>>;
 }
 
+/** What {@link CareReminderService} reads and writes through, by name. */
+export interface CareReminderServiceDeps {
+  memberships: MembershipReader;
+  plantings: ReminderPlantingReader;
+  events: CareEventWriter;
+  /** A property's evapotranspiration and rain by day; null when it has no location or the weather cannot be read. */
+  weather: (gardenId: string, asOf: string) => Promise<Record<string, DayWater> | null>;
+  scouting: ScoutingSources;
+}
+
 /**
  * A property's care tasks for a member: water, feed, harvest, and scout,
  * derived from its plantings, the weather, and what was done. Completing,
  * undoing, and dismissing record a care event.
  */
 export class CareReminderService {
-  constructor(
-    private readonly memberships: MembershipReader,
-    private readonly plantings: ReminderPlantingReader,
-    private readonly events: CareEventWriter,
-    /** A property's evapotranspiration and rain by day; null when it has no location or the weather cannot be read. */
-    private readonly weather: (
-      gardenId: string,
-      asOf: string,
-    ) => Promise<Record<string, DayWater> | null>,
-    private readonly scouting: ScoutingSources,
-  ) {}
+  constructor(private readonly deps: CareReminderServiceDeps) {}
 
   async list(gardenId: string, userId: string, asOf: string): Promise<ReminderListDto> {
     if (!isIsoDate(asOf)) {
       throw CARE_ERRORS.dateRequired();
     }
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) {
       throw CARE_ERRORS.gardenNotFound();
     }
 
-    const rows = await this.plantings.listAllForReminders(gardenId);
-    const eventRows = await this.events.listForGarden(gardenId);
+    const rows = await this.deps.plantings.listAllForReminders(gardenId);
+    const eventRows = await this.deps.events.listForGarden(gardenId);
 
     const plantings = rows.map((row) => ({
       plantingId: row.id,
@@ -157,7 +166,7 @@ export class CareReminderService {
     }));
 
     // A forecast that cannot be read means fixed intervals, never a failed list.
-    const weather = await this.weather(gardenId, asOf).catch(() => null);
+    const weather = await this.deps.weather(gardenId, asOf).catch(() => null);
     const rain = weather
       ? Object.fromEntries(Object.entries(weather).map(([day, w]) => [day, w.rainMm]))
       : null;
@@ -169,88 +178,86 @@ export class CareReminderService {
       rows,
     );
 
-    const ignored = await this.scouting.ignored(gardenId);
+    const ignored = await this.deps.scouting.ignored(gardenId);
     return {
       gardenId,
       asOf,
       myRole: membership.role as ReminderListDto['myRole'],
       items,
       outlookOn: weather ? asOf : null,
-      ignoredPests: await this.scouting.names(ignored),
+      ignoredPests: await this.deps.scouting.names(ignored),
     };
   }
 
-  async complete(
-    gardenId: string,
-    userId: string,
-    plantingId: string,
-    kind: CareKind,
-    dueOn: string,
-  ): Promise<void> {
-    await this.recordAction(gardenId, userId, plantingId, kind, dueOn, 'completed');
+  async complete(gardenId: string, userId: string, task: ReminderTaskRef): Promise<void> {
+    await this.recordAction(gardenId, userId, task, 'completed');
   }
 
   async undo(
     gardenId: string,
     userId: string,
-    plantingId: string,
-    kind: CareKind,
-    dueOn: string,
+    { plantingId, kind, dueOn }: ReminderTaskRef,
   ): Promise<void> {
     if (!isIsoDate(dueOn)) throw CARE_ERRORS.dateRequired();
-    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
+    gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      'edit',
+      CARE_ERRORS.viewerReminders,
+    );
     if (kind === 'scout') {
-      if (!(await this.scouting.bedInGarden(gardenId, plantingId))) {
+      if (!(await this.deps.scouting.bedInGarden(gardenId, plantingId))) {
         throw CARE_ERRORS.plantingNotFound();
       }
-      await this.scouting.remove(plantingId, dueOn);
+      await this.deps.scouting.remove(plantingId, dueOn);
       return;
     }
-    const planting = await this.plantings.getInGarden(gardenId, plantingId);
+    const planting = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!planting) throw CARE_ERRORS.plantingNotFound();
-    if (typeof this.events.remove === 'function') {
-      await this.events.remove(plantingId, kind, dueOn);
+    if (typeof this.deps.events.remove === 'function') {
+      await this.deps.events.remove(plantingId, kind, dueOn);
     }
   }
 
-  async dismiss(
-    gardenId: string,
-    userId: string,
-    plantingId: string,
-    kind: CareKind,
-    dueOn: string,
-  ): Promise<void> {
-    await this.recordAction(gardenId, userId, plantingId, kind, dueOn, 'dismissed');
+  async dismiss(gardenId: string, userId: string, task: ReminderTaskRef): Promise<void> {
+    await this.recordAction(gardenId, userId, task, 'dismissed');
   }
 
   private async recordAction(
     gardenId: string,
     userId: string,
-    plantingId: string,
-    kind: CareKind,
-    dueOn: string,
+    { plantingId, kind, dueOn }: ReminderTaskRef,
     action: CareAction,
   ): Promise<void> {
     if (!isIsoDate(dueOn)) {
       throw CARE_ERRORS.dateRequired();
     }
-    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
+    gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      'edit',
+      CARE_ERRORS.viewerReminders,
+    );
 
     // A Scout task is the bed's (ADR 0046).
     if (kind === 'scout') {
-      if (!(await this.scouting.bedInGarden(gardenId, plantingId))) {
+      if (!(await this.deps.scouting.bedInGarden(gardenId, plantingId))) {
         throw CARE_ERRORS.plantingNotFound();
       }
-      await this.scouting.upsert(plantingId, dueOn, action, userId);
+      await this.deps.scouting.upsert(plantingId, dueOn, action, userId);
       return;
     }
 
-    const planting = await this.plantings.getInGarden(gardenId, plantingId);
+    const planting = await this.deps.plantings.getInGarden(gardenId, plantingId);
     if (!planting) {
       throw CARE_ERRORS.plantingNotFound();
     }
 
-    await this.events.upsert(plantingId, kind, dueOn, action, userId);
+    await this.deps.events.upsert({
+      plantingId,
+      kind,
+      occurrenceOn: dueOn,
+      action,
+      doneBy: userId,
+    });
   }
 
   /**
@@ -262,13 +269,17 @@ export class CareReminderService {
    * @see ADR 0047
    */
   async ignorePest(gardenId: string, userId: string, pestId: string, restore = false) {
-    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', CARE_ERRORS.viewerReminders);
+    gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      'edit',
+      CARE_ERRORS.viewerReminders,
+    );
     if (restore) {
-      await this.scouting.restore(gardenId, pestId);
+      await this.deps.scouting.restore(gardenId, pestId);
       return;
     }
-    if ((await this.scouting.names([pestId])).length === 0) throw CARE_ERRORS.pestNotFound();
-    await this.scouting.ignore(gardenId, pestId);
+    if ((await this.deps.scouting.names([pestId])).length === 0) throw CARE_ERRORS.pestNotFound();
+    await this.deps.scouting.ignore(gardenId, pestId);
   }
 
   /** Each bed's weekly Scout task, naming the pests to look for. */
@@ -290,13 +301,13 @@ export class CareReminderService {
     );
     if (!inBeds.length) return [];
     const [pests, country, events, ignored] = await Promise.all([
-      this.scouting.pests([...new Set(inBeds.map((p) => p.cropId))]),
-      this.scouting.country(gardenId),
-      this.scouting.listForGarden(gardenId),
-      this.scouting.ignored(gardenId),
+      this.deps.scouting.pests([...new Set(inBeds.map((p) => p.cropId))]),
+      this.deps.scouting.country(gardenId),
+      this.deps.scouting.listForGarden(gardenId),
+      this.deps.scouting.ignored(gardenId),
     ]);
     const named = pests.filter((p) => !ignored.includes(p.id));
-    return deriveScoutTasks(inBeds, named, country, events, asOf);
+    return deriveScoutTasks({ plantings: inBeds, pests: named, country, events, asOf });
   }
 }
 

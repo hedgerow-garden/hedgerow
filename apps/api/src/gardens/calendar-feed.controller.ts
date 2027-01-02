@@ -41,7 +41,7 @@ function openCalendarFeedService(db: AppDatabase): CalendarFeedService {
     gardenName: async (gardenId) => (await gardens.getById(gardenId))?.name ?? 'Garden',
     tasks: async (gardenId, userId, asOf) => (await reminders.list(gardenId, userId, asOf)).items,
     calendar: async (gardenId, userId, page) => {
-      const dto = await calendar.list(userId, gardenId, page, 200);
+      const dto = await calendar.list(userId, gardenId, { page, pageSize: 200 });
       return {
         seasonYear: dto.seasonYear ?? new Date().getFullYear(),
         entries: dto.entries,

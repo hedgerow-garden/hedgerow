@@ -143,7 +143,8 @@ export class SeedPacketService {
   /**
    * Changes a packet's variety, year, amount, or note.
    *
-   * @param patch - Only the fields given change; `null`, or a blank note, clears one.
+   * @param edit - The packet, and its fields to change: only those given change;
+   *   `null`, or a blank note, clears one.
    * @throws `FORBIDDEN` for a viewer; `NOT_FOUND` for a non-member, an unknown
    *   packet, or a variety the property lacks; `VALIDATION_ERROR` for a variety
    *   of another plant.
@@ -151,10 +152,10 @@ export class SeedPacketService {
   async change(
     gardenId: string,
     userId: string,
-    id: string,
-    patch: Partial<SeedPacketFields>,
+    edit: { id: string; patch: Partial<SeedPacketFields> },
     asOf: string,
   ): Promise<SeedPacketDto> {
+    const { id, patch } = edit;
     await this.requireEditor(gardenId, userId);
     const current = await this.store.get(gardenId, id);
     if (!current) throw SEED_PACKET_ERRORS.packetNotFound();

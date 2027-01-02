@@ -218,8 +218,9 @@ parts you touch; do not rewrite it in an unrelated change.
   has trade-offs, follow the industry-standard approach unless an ADR says
   why not.
 - **Functions.** One job each, at most cognitive complexity 15 (lint). Past
-  four parameters, or with two neighbours of the same type that could be
-  swapped by mistake, take one options object. Domain rules are pure
+  four parameters (lint), or with two neighbours of the same type that could
+  be swapped by mistake, take one options object; a constructor past four
+  takes one object of its ports. Domain rules are pure
   functions; reading and writing (repositories, controllers, API services)
   stays at the edges and calls them.
 - **Files and modules.** One concept per file; a file past about 500 lines

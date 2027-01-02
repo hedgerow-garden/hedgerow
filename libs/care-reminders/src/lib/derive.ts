@@ -90,12 +90,11 @@ export function greatestCursor(events: DeriveEventInput[]): DeriveEventInput | u
   return [...events].sort((a, b) => b.occurrenceOn.localeCompare(a.occurrenceOn))[0];
 }
 
+/** One task of a planting's, with its urgency as of `asOf`. */
 function plantingItem(
   planting: DerivePlantingInput,
-  kind: CareKind,
-  dueOn: string,
   asOf: string,
-  intervalDays: number | null,
+  { kind, dueOn, intervalDays }: { kind: CareKind; dueOn: string; intervalDays: number | null },
 ): ReminderItemDto {
   return {
     plantingId: planting.plantingId,
@@ -158,7 +157,7 @@ function sowItems(
   const plannedOn = planting.plannedOn;
   if (!plannedOn || planting.plantedOn || planting.harvestedOn) return [];
   if (events.some((e) => e.kind === 'sow' && e.occurrenceOn === plannedOn)) return [];
-  return [plantingItem(planting, 'sow', plannedOn, asOf, null)];
+  return [plantingItem(planting, asOf, { kind: 'sow', dueOn: plannedOn, intervalDays: null })];
 }
 
 /** Harvest at maturity, until one is recorded. */
@@ -170,7 +169,13 @@ function harvestItems(
   const days = planting.daysToMaturity;
   if (planting.harvestedOn || !planting.plantedOn || days == null || days <= 0) return [];
   if (events.some((e) => e.kind === 'harvest')) return [];
-  return [plantingItem(planting, 'harvest', addIsoDateDays(planting.plantedOn, days), asOf, null)];
+  return [
+    plantingItem(planting, asOf, {
+      kind: 'harvest',
+      dueOn: addIsoDateDays(planting.plantedOn, days),
+      intervalDays: null,
+    }),
+  ];
 }
 
 /** Watering: by the water balance where it can be worked out, else a fixed interval. */
@@ -196,12 +201,19 @@ function waterItems(
   if (balance) {
     return [
       {
-        ...plantingItem(planting, 'water', balance.dueOn, asOf, null),
+        ...plantingItem(planting, asOf, {
+          kind: 'water',
+          dueOn: balance.dueOn,
+          intervalDays: null,
+        }),
         deficitMm: balance.deficitMm,
       },
     ];
   }
-  return repeatingItems(planting, 'water', planting.waterIntervalDays, waterEvents, asOf);
+  return repeatingItems(planting, waterEvents, asOf, {
+    kind: 'water',
+    interval: planting.waterIntervalDays,
+  });
 }
 
 /** Feeding at the crop's interval. */
@@ -211,18 +223,20 @@ function fertilizeItems(
   asOf: string,
 ): ReminderItemDto[] {
   const fed = events.filter((e) => e.kind === 'fertilize');
-  return repeatingItems(planting, 'fertilize', planting.fertilizeIntervalDays, fed, asOf);
+  return repeatingItems(planting, fed, asOf, {
+    kind: 'fertilize',
+    interval: planting.fertilizeIntervalDays,
+  });
 }
 
 /** A task that repeats every `interval` days from planting; none without an interval. */
 function repeatingItems(
   planting: DerivePlantingInput,
-  kind: 'water' | 'fertilize',
-  interval: number | null | undefined,
   events: DeriveEventInput[],
   asOf: string,
+  { kind, interval }: { kind: 'water' | 'fertilize'; interval: number | null | undefined },
 ): ReminderItemDto[] {
   if (!planting.plantedOn || interval == null || interval <= 0) return [];
   const dueOn = openRepeatingDueOn(planting.plantedOn, interval, asOf, greatestCursor(events));
-  return [plantingItem(planting, kind, dueOn, asOf, interval)];
+  return [plantingItem(planting, asOf, { kind, dueOn, intervalDays: interval })];
 }

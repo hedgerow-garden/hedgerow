@@ -79,7 +79,7 @@ export class GardenRemindersController {
     @Param('id') id: string,
     @Body({ schema: reminderMutationSchema }) body: ReminderMutation,
   ) {
-    await this.reminders.complete(id, user.id, body.plantingId, body.kind, body.dueOn);
+    await this.reminders.complete(id, user.id, body);
     if (body.kind === 'harvest') {
       try {
         await this.plantings.update(user.id, id, body.plantingId, {
@@ -105,7 +105,7 @@ export class GardenRemindersController {
     @Param('id') id: string,
     @Body({ schema: reminderMutationSchema }) body: ReminderMutation,
   ) {
-    await this.reminders.undo(id, user.id, body.plantingId, body.kind, body.dueOn);
+    await this.reminders.undo(id, user.id, body);
     if (body.kind === 'harvest') {
       await this.plantings.update(user.id, id, body.plantingId, { harvestedOn: null });
     }
@@ -123,7 +123,7 @@ export class GardenRemindersController {
     @Param('id') id: string,
     @Body({ schema: reminderMutationSchema }) body: ReminderMutation,
   ) {
-    await this.reminders.dismiss(id, user.id, body.plantingId, body.kind, body.dueOn);
+    await this.reminders.dismiss(id, user.id, body);
   }
 
   /** Not a problem here: this property's Scout tasks leave the pest out (ADR 0047). */

@@ -344,14 +344,14 @@ function createMemory(hasFruitGarden = true, frostFree = false) {
     },
   };
 
-  const service = new CalendarService(
-    gardenRepo,
-    membershipRepo,
-    plantRepo,
-    entryRepo,
-    { hasKind: async () => hasFruitGarden },
+  const service = new CalendarService({
+    gardens: gardenRepo,
+    memberships: membershipRepo,
+    plants: plantRepo,
+    entries: entryRepo,
+    areas: { hasKind: async () => hasFruitGarden },
     seasons,
-  );
+  });
   return { service, ownerId, viewerId, strangerId, gardenId, entries };
 }
 
@@ -372,7 +372,7 @@ describe('CalendarService seasons (ADR 0040)', () => {
     ).rejects.toMatchObject({ message: 'Plan this season or the next one' });
     await mem.service.remove(mem.ownerId, mem.gardenId, tomato.id, year + 1);
     expect(
-      (await mem.service.list(mem.ownerId, mem.gardenId, 1, 100, new Date(), year + 1)).entries,
+      (await mem.service.list(mem.ownerId, mem.gardenId, { seasonYear: year + 1 })).entries,
     ).toEqual([]);
   });
 });
@@ -398,14 +398,14 @@ describe('CalendarService.sowingPlanFor (succession planting)', () => {
       monthlyMeanC: null,
     };
     const tender = { ...tomato, frostTolerance: 'tender' };
-    const service = new CalendarService(
-      { getById: async () => garden },
-      {} as never,
-      { getById: async () => tender },
-      {} as never,
-      { hasKind: async () => true },
+    const service = new CalendarService({
+      gardens: { getById: async () => garden },
+      memberships: {} as never,
+      plants: { getById: async () => tender },
+      entries: {} as never,
+      areas: { hasKind: async () => true },
       seasons,
-    );
+    });
     expect(
       (await service.sowingPlanFor('garden-1', tender.id, 'transplant', '2027-04-22'))?.lastSowOn,
     ).toBe('2027-07-19');

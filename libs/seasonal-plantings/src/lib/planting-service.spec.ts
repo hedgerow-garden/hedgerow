@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BedService } from './bed-service';
-import { PlantingService, type SowingPlanner } from './planting-service';
+import { BedService, type BedServiceDeps } from './bed-service';
+import { PlantingService, type PlantingServiceDeps, type SowingPlanner } from './planting-service';
 import type { GardenRole, PlantingCreateDto } from '@hedgerow/shared-types';
 
 const tomato = {
@@ -32,8 +32,8 @@ const asparagus = {
   perennial: true,
 };
 
-type Deps = ConstructorParameters<typeof PlantingService>;
-type BedDeps = ConstructorParameters<typeof BedService>;
+type Deps = PlantingServiceDeps;
+type BedDeps = BedServiceDeps;
 type Parts = {
   memberships?: object;
   plants?: object;
@@ -41,9 +41,9 @@ type Parts = {
   beds?: object;
   areas?: object;
   trays?: object;
-  sowing?: Deps[6];
-  seasons?: Deps[7];
-  gardens?: Deps[9];
+  sowing?: Deps['sowing'];
+  seasons?: Deps['seasons'];
+  gardens?: Deps['gardens'];
 };
 
 /**
@@ -89,31 +89,31 @@ function fakes(parts: Parts) {
 
 function buildService(parts: Parts): PlantingService {
   const f = fakes(parts);
-  return new PlantingService(
-    f.memberships as Deps[0],
-    (parts.plants ?? {}) as Deps[1],
-    f.plantings as unknown as Deps[2],
-    f.beds as unknown as Deps[3],
-    f.areas,
-    f.trays,
-    parts.sowing ?? { plan: async () => null },
-    parts.seasons ?? { currentYear: async () => new Date().getUTCFullYear() },
-    (work) => work(f as never),
-    parts.gardens ?? { getById: async () => null },
-  );
+  return new PlantingService({
+    memberships: f.memberships as Deps['memberships'],
+    plants: (parts.plants ?? {}) as Deps['plants'],
+    plantings: f.plantings as unknown as Deps['plantings'],
+    beds: f.beds as unknown as Deps['beds'],
+    areas: f.areas,
+    trays: f.trays,
+    sowing: parts.sowing ?? { plan: async () => null },
+    seasons: parts.seasons ?? { currentYear: async () => new Date().getUTCFullYear() },
+    transaction: (work) => work(f as never),
+    gardens: parts.gardens ?? { getById: async () => null },
+  });
 }
 
 /** A BedService over the same fakes as buildService. */
 function buildBeds(parts: Parts): BedService {
   const f = fakes(parts);
-  return new BedService(
-    f.memberships as BedDeps[0],
-    f.plantings,
-    f.beds as unknown as BedDeps[2],
-    f.areas as unknown as BedDeps[3],
-    f.trays,
-    (work) => work(f as never),
-  );
+  return new BedService({
+    memberships: f.memberships as BedDeps['memberships'],
+    plantings: f.plantings,
+    beds: f.beds as unknown as BedDeps['beds'],
+    areas: f.areas as unknown as BedDeps['areas'],
+    trays: f.trays,
+    transaction: (work) => work(f as never),
+  });
 }
 
 describe('PlantingService', () => {
@@ -347,7 +347,7 @@ describe('PlantingService', () => {
   });
 });
 
-function createMemory(sowing?: SowingPlanner) {
+function createMemory(sowing?: SowingPlanner, extra: Pick<Parts, 'areas' | 'trays'> = {}) {
   const ownerId = 'owner-1';
   const viewerId = 'viewer-1';
   const strangerId = 'stranger-1';
@@ -369,6 +369,7 @@ function createMemory(sowing?: SowingPlanner) {
     plantId: string;
     varietyId: string | null;
     bedId: string | null;
+    trayId?: string | null;
     plannedOn?: string | null;
     plantedOn: string | null;
     harvestedOn: string | null;
@@ -451,6 +452,7 @@ function createMemory(sowing?: SowingPlanner) {
       plantId: string;
       varietyId?: string | null;
       bedId: string | null;
+      trayId?: string | null;
       plannedOn?: string | null;
       plantedOn: string | null;
       harvestedOn: string | null;
@@ -466,6 +468,7 @@ function createMemory(sowing?: SowingPlanner) {
         plantId: input.plantId,
         varietyId: input.varietyId ?? null,
         bedId: input.bedId,
+        trayId: input.trayId ?? null,
         plannedOn: input.plannedOn ?? null,
         plantedOn: input.plantedOn,
         harvestedOn: input.harvestedOn,
@@ -659,6 +662,7 @@ function createMemory(sowing?: SowingPlanner) {
     plantings: plantingRepo,
     beds: bedRepo,
     sowing,
+    ...extra,
   };
   const service = buildService(parts);
   return {
@@ -671,6 +675,38 @@ function createMemory(sowing?: SowingPlanner) {
     otherGardenId,
   };
 }
+
+describe('PlantingService trays', () => {
+  it('starts a transplant with no bed or tray in a tray of the greenhouse', async () => {
+    const opened: string[] = [];
+    const mem = createMemory(undefined, {
+      areas: {
+        findByKind: async (_g: string, kind: string) =>
+          kind === 'greenhouse' ? { id: 'gh', name: 'Greenhouse', kind } : null,
+      },
+      trays: {
+        open: async (_g: string, areaId: string, name: string) => {
+          opened.push(`${areaId}:${name}`);
+          return { id: 'tray-9', areaId, name };
+        },
+      },
+    });
+    const { list } = await mem.service.create(mem.ownerId, mem.gardenId, {
+      plantId: tomato.id,
+      startMethod: 'transplant',
+      indoorStartedOn: '2026-03-01',
+    });
+    expect(opened).toEqual(['gh:Tray']);
+    expect(list.plantings[0]).toMatchObject({ bedId: null, trayId: 'tray-9' });
+  });
+
+  it('refuses a tray the property does not have', async () => {
+    const mem = createMemory();
+    await expect(
+      mem.service.create(mem.ownerId, mem.gardenId, { plantId: tomato.id, trayId: 'elsewhere' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'Tray not found' });
+  });
+});
 
 describe('PlantingService planned or planted (ADR 0040)', () => {
   it('records a planned date, then the real one when it is marked planted', async () => {
@@ -740,13 +776,10 @@ describe("PlantingService and a property's own varieties (#308)", () => {
       varietyId: 'variety-gran',
       plantedOn: '2026-05-01',
     });
-    const result = await mem.service.repeat(
-      mem.ownerId,
-      mem.gardenId,
-      list.plantings[0]!.id,
-      2,
-      '2026-05-29',
-    );
+    const result = await mem.service.repeat(mem.ownerId, mem.gardenId, list.plantings[0]!.id, {
+      everyWeeks: 2,
+      until: '2026-05-29',
+    });
     expect(result.added).toBe(2);
     expect(result.list.plantings.map((p) => p.varietyId)).toEqual([
       'variety-gran',
@@ -770,7 +803,7 @@ describe('PlantingService seasons (ADR 0040)', () => {
       mem.service.create(mem.ownerId, mem.gardenId, { plantId: tomato.id, seasonYear: year + 2 }),
     ).rejects.toMatchObject({ message: 'Plan this season or the next one' });
     await expect(
-      mem.service.list(mem.ownerId, mem.gardenId, 1, 200, year - 1),
+      mem.service.list(mem.ownerId, mem.gardenId, { seasonYear: year - 1 }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });
@@ -1163,13 +1196,10 @@ describe('PlantingService.repeat (succession planting)', () => {
   it('adds a sowing every N weeks up to the date, without a bed', async () => {
     const mem = createMemory();
     const id = await sown(mem, '2026-04-01');
-    const { list, added } = await mem.service.repeat(
-      mem.ownerId,
-      mem.gardenId,
-      id,
-      2,
-      '2026-05-14',
-    );
+    const { list, added } = await mem.service.repeat(mem.ownerId, mem.gardenId, id, {
+      everyWeeks: 2,
+      until: '2026-05-14',
+    });
     expect(added).toBe(3);
     const copies = list.plantings.filter((p) => p.id !== id);
     // Each copy is a sowing still to come: planned, not planted (ADR 0040).
@@ -1188,7 +1218,10 @@ describe('PlantingService.repeat (succession planting)', () => {
       startMethod: 'transplant',
       indoorStartedOn: '2026-03-20',
     });
-    const { list } = await mem.service.repeat(mem.ownerId, mem.gardenId, id, 3, '2026-05-22');
+    const { list } = await mem.service.repeat(mem.ownerId, mem.gardenId, id, {
+      everyWeeks: 3,
+      until: '2026-05-22',
+    });
     const copy = list.plantings.find((p) => p.id !== id)!;
     expect(copy).toMatchObject({
       startMethod: 'transplant',
@@ -1201,19 +1234,22 @@ describe('PlantingService.repeat (succession planting)', () => {
     const mem = createMemory();
     const undated = await sown(mem, null);
     await expect(
-      mem.service.repeat(mem.ownerId, mem.gardenId, undated, 2, '2026-06-01'),
+      mem.service.repeat(mem.ownerId, mem.gardenId, undated, {
+        everyWeeks: 2,
+        until: '2026-06-01',
+      }),
     ).rejects.toMatchObject({ message: 'Give the planting a sow date before repeating it' });
     const id = await sown(mem, '2026-04-01');
     await expect(
-      mem.service.repeat(mem.ownerId, mem.gardenId, id, 2, '2026-04-10'),
+      mem.service.repeat(mem.ownerId, mem.gardenId, id, { everyWeeks: 2, until: '2026-04-10' }),
     ).rejects.toMatchObject({
       message: expect.stringContaining('No sowing fits before that date'),
     });
     await expect(
-      mem.service.repeat(mem.ownerId, mem.gardenId, id, 1, '2026-12-31'),
+      mem.service.repeat(mem.ownerId, mem.gardenId, id, { everyWeeks: 1, until: '2026-12-31' }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', message: expect.stringContaining('26') });
     await expect(
-      mem.service.repeat(mem.viewerId, mem.gardenId, id, 2, '2026-06-01'),
+      mem.service.repeat(mem.viewerId, mem.gardenId, id, { everyWeeks: 2, until: '2026-06-01' }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
@@ -1224,7 +1260,10 @@ describe('PlantingService.repeat (succession planting)', () => {
       plannedOn: '2027-04-01',
     });
     const id = list.plantings[0]!.id;
-    const { added } = await mem.service.repeat(mem.ownerId, mem.gardenId, id, 2, '2027-04-30');
+    const { added } = await mem.service.repeat(mem.ownerId, mem.gardenId, id, {
+      everyWeeks: 2,
+      until: '2027-04-30',
+    });
     expect(added).toBe(2);
   });
 
@@ -1232,7 +1271,7 @@ describe('PlantingService.repeat (succession planting)', () => {
     const mem = createMemory();
     const id = await sown(mem, '2026-04-01', { life: 'perennial' });
     await expect(
-      mem.service.repeat(mem.ownerId, mem.gardenId, id, 2, '2026-06-01'),
+      mem.service.repeat(mem.ownerId, mem.gardenId, id, { everyWeeks: 2, until: '2026-06-01' }),
     ).rejects.toMatchObject({ message: 'Only annual plantings repeat' });
   });
 
@@ -1246,7 +1285,10 @@ describe('PlantingService.repeat (succession planting)', () => {
     }));
     const mem = createMemory({ plan });
     const id = await sown(mem, '2026-04-01');
-    const result = await mem.service.repeat(mem.ownerId, mem.gardenId, id, 4, '2026-10-01');
+    const result = await mem.service.repeat(mem.ownerId, mem.gardenId, id, {
+      everyWeeks: 4,
+      until: '2026-10-01',
+    });
     // Every 4 weeks: Apr 29, May 27 in spring; Jun 24, Jul 22 in the summer
     // gap; Aug 19 in fall; Sep 16 after the last useful sowing.
     expect(
@@ -1271,7 +1313,7 @@ describe('PlantingService.repeat (succession planting)', () => {
     });
     const id = await sown(mem, '2026-04-01');
     await expect(
-      mem.service.repeat(mem.ownerId, mem.gardenId, id, 4, '2026-06-30'),
+      mem.service.repeat(mem.ownerId, mem.gardenId, id, { everyWeeks: 4, until: '2026-06-30' }),
     ).rejects.toMatchObject({ message: expect.stringContaining('2026-08-01') });
   });
 });

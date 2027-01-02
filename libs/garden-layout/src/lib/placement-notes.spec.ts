@@ -7,6 +7,11 @@ import {
 } from './placement-notes';
 
 describe('placement notes', () => {
+  it('says nothing about sun it cannot read', () => {
+    expect(sunDisagrees('full sun', 'dappled')).toBe(false);
+    expect(sunDisagrees('varies', 'shade')).toBe(false);
+  });
+
   it('flags full sun against shade and still allows the placement', () => {
     expect(sunDisagrees('full sun', 'shade')).toBe(true);
     expect(sunDisagrees('part sun', 'shade')).toBe(false);

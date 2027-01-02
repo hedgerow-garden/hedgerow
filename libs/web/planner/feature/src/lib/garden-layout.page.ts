@@ -177,7 +177,7 @@ export class GardenLayoutPage implements OnInit {
       patch.site === undefined ? undefined : patch.site === 'raised' ? 'raised' : 'in_ground';
     const mulch = patch.mulch === undefined ? undefined : mulchOrNone(patch.mulch);
     try {
-      await this.bedsApi.renameBed(this.gardenId, bed.id, name, sun, { site, mulch });
+      await this.bedsApi.renameBed(this.gardenId, bed.id, { name, sun, site, mulch });
       const d = this.draft();
       if (!d) return;
       // Name and settings are not part of the layout save, so this keeps the draft clean.

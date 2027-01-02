@@ -21,21 +21,21 @@ const databaseUrl = process.env['DATABASE_URL'];
 describe.skipIf(!databaseUrl)('layout assembly budget', () => {
   const { db, pool } = createDb(databaseUrl!);
   const gardens = new GardenService(new GardenRepository(db), new GardenMembershipRepository(db));
-  const layouts = new LayoutService(
-    new GardenMembershipRepository(db),
-    new PlantingRepository(db),
-    new BedRepository(db),
-    new WalkwayRepository(db),
-    new YearRecordRepository(db),
-    new SoilTestRepository(db),
-    new PlantingAreaRepository(db),
-    transactionOn(db, (tx) => ({
+  const layouts = new LayoutService({
+    memberships: new GardenMembershipRepository(db),
+    plantings: new PlantingRepository(db),
+    beds: new BedRepository(db),
+    walkways: new WalkwayRepository(db),
+    years: new YearRecordRepository(db),
+    soilTests: new SoilTestRepository(db),
+    plantingAreas: new PlantingAreaRepository(db),
+    transaction: transactionOn(db, (tx) => ({
       beds: new BedRepository(tx),
       plantings: new PlantingRepository(tx),
       walkways: new WalkwayRepository(tx),
     })),
-    new GardenRepository(db),
-  );
+    gardens: new GardenRepository(db),
+  });
   const plants = new PlantRepository(db);
   const beds = new BedRepository(db);
   const plantings = new PlantingRepository(db);

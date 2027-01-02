@@ -50,7 +50,11 @@ describe('CareReminderService', () => {
       plantedOn: '2026-01-01',
     });
     await expect(
-      mem.service.complete(mem.gardenId, mem.viewerId, planting.id, 'harvest', '2026-03-02'),
+      mem.service.complete(mem.gardenId, mem.viewerId, {
+        plantingId: planting.id,
+        kind: 'harvest',
+        dueOn: '2026-03-02',
+      }),
     ).rejects.toMatchObject({ message: 'Viewers cannot update reminders' });
   });
 
@@ -62,7 +66,11 @@ describe('CareReminderService', () => {
       plantedOn: '2026-01-01',
     });
     await expect(
-      mem.service.complete(mem.gardenId, mem.strangerId, planting.id, 'harvest', '2026-03-02'),
+      mem.service.complete(mem.gardenId, mem.strangerId, {
+        plantingId: planting.id,
+        kind: 'harvest',
+        dueOn: '2026-03-02',
+      }),
     ).rejects.toMatchObject({ message: 'Garden not found' });
   });
 
@@ -75,7 +83,11 @@ describe('CareReminderService', () => {
       plantedOn: '2026-01-01',
     });
     await expect(
-      mem.service.complete(mem.gardenId, mem.ownerId, other.id, 'harvest', '2026-03-02'),
+      mem.service.complete(mem.gardenId, mem.ownerId, {
+        plantingId: other.id,
+        kind: 'harvest',
+        dueOn: '2026-03-02',
+      }),
     ).rejects.toMatchObject({ message: 'Planting not found' });
   });
 
@@ -87,7 +99,11 @@ describe('CareReminderService', () => {
       plantedOn: '2026-01-01',
       harvestedOn: null,
     });
-    await mem.service.complete(mem.gardenId, mem.ownerId, planting.id, 'harvest', '2026-03-02');
+    await mem.service.complete(mem.gardenId, mem.ownerId, {
+      plantingId: planting.id,
+      kind: 'harvest',
+      dueOn: '2026-03-02',
+    });
     expect(mem.getPlanting(mem.gardenId, planting.id)?.harvestedOn).toBeNull();
   });
 
@@ -98,8 +114,16 @@ describe('CareReminderService', () => {
       plantId: 'plant-tomato',
       plantedOn: '2026-01-01',
     });
-    await mem.service.complete(mem.gardenId, mem.ownerId, planting.id, 'harvest', '2026-03-02');
-    await mem.service.dismiss(mem.gardenId, mem.ownerId, planting.id, 'harvest', '2026-03-02');
+    await mem.service.complete(mem.gardenId, mem.ownerId, {
+      plantingId: planting.id,
+      kind: 'harvest',
+      dueOn: '2026-03-02',
+    });
+    await mem.service.dismiss(mem.gardenId, mem.ownerId, {
+      plantingId: planting.id,
+      kind: 'harvest',
+      dueOn: '2026-03-02',
+    });
     expect(mem.getEvent(planting.id, 'harvest', '2026-03-02')?.action).toBe('dismissed');
   });
 
@@ -110,7 +134,11 @@ describe('CareReminderService', () => {
       plantId: 'plant-maple',
       plantedOn: '2026-01-01',
     });
-    await mem.service.complete(mem.gardenId, mem.ownerId, planting.id, 'harvest', '2027-01-01');
+    await mem.service.complete(mem.gardenId, mem.ownerId, {
+      plantingId: planting.id,
+      kind: 'harvest',
+      dueOn: '2027-01-01',
+    });
     const list = await mem.service.list(mem.gardenId, mem.ownerId, '2026-06-01');
     expect(list.items.some((i) => i.kind === 'harvest')).toBe(false);
   });
@@ -162,13 +190,16 @@ describe('CareReminderService weather', () => {
     days[`2026-06-${String(d).padStart(2, '0')}`] = { et0Mm: 5, rainMm: d === 8 ? 4 : 0 };
   }
   const service = (weather: () => Promise<typeof days | null>, planting: typeof row = row) =>
-    new CareReminderService(
-      { get: async () => ({ role: 'owner' }) },
-      { listAllForReminders: async () => [planting], getInGarden: async () => ({ id: 'p1' }) },
-      { listForGarden: async () => [], upsert: async () => undefined },
+    new CareReminderService({
+      memberships: { get: async () => ({ role: 'owner' }) },
+      plantings: {
+        listAllForReminders: async () => [planting],
+        getInGarden: async () => ({ id: 'p1' }),
+      },
+      events: { listForGarden: async () => [], upsert: async () => undefined },
       weather,
-      noScouting,
-    );
+      scouting: noScouting,
+    });
 
   it('waters by the water balance and covers a rainy due day', async () => {
     const listed = await service(async () => days).list('g', 'u', '2026-06-03');
@@ -248,12 +279,12 @@ describe('CareReminderService scouting', () => {
     const scouts = new Map<string, string>();
     const ignored = new Set<string>();
     const asked: string[][] = [];
-    const service = new CareReminderService(
-      { get: async () => ({ role }) },
-      { listAllForReminders: async () => [row], getInGarden: async () => null },
-      { listForGarden: async () => [], upsert: async () => undefined },
-      async () => null,
-      {
+    const service = new CareReminderService({
+      memberships: { get: async () => ({ role }) },
+      plantings: { listAllForReminders: async () => [row], getInGarden: async () => null },
+      events: { listForGarden: async () => [], upsert: async () => undefined },
+      weather: async () => null,
+      scouting: {
         pests: async (crops) => {
           asked.push(crops);
           return [aphids];
@@ -269,7 +300,7 @@ describe('CareReminderService scouting', () => {
         restore: async (_g, pest) => void ignored.delete(pest),
         names: async (ids) => (ids.includes('aphids') ? [{ id: 'aphids', name: 'Aphids' }] : []),
       },
-    );
+    });
     return { service, scouts, asked, ignored };
   }
 
@@ -308,33 +339,44 @@ describe('CareReminderService scouting', () => {
 
   it('records the bed’s scouting done, dismissed, and undone', async () => {
     const { service, scouts } = setup();
-    await service.complete('g', 'u', 'b1', 'scout', '2026-06-01');
+    await service.complete('g', 'u', { plantingId: 'b1', kind: 'scout', dueOn: '2026-06-01' });
     expect(scouts.get('2026-06-01')).toBe('completed');
     expect((await service.list('g', 'u', '2026-06-03')).items[0]?.dueOn).toBe('2026-06-08');
-    await service.dismiss('g', 'u', 'b1', 'scout', '2026-06-08');
+    await service.dismiss('g', 'u', { plantingId: 'b1', kind: 'scout', dueOn: '2026-06-08' });
     expect(scouts.get('2026-06-08')).toBe('dismissed');
-    await service.undo('g', 'u', 'b1', 'scout', '2026-06-08');
+    await service.undo('g', 'u', { plantingId: 'b1', kind: 'scout', dueOn: '2026-06-08' });
     expect(scouts.has('2026-06-08')).toBe(false);
   });
 
   it('refuses a bed in another property, and a viewer', async () => {
     const { service } = setup();
-    await expect(service.complete('g', 'u', 'b2', 'scout', '2026-06-01')).rejects.toThrow();
-    await expect(service.undo('g', 'u', 'b2', 'scout', '2026-06-01')).rejects.toThrow();
     await expect(
-      setup('viewer').service.complete('g', 'u', 'b1', 'scout', '2026-06-01'),
+      service.complete('g', 'u', { plantingId: 'b2', kind: 'scout', dueOn: '2026-06-01' }),
+    ).rejects.toThrow();
+    await expect(
+      service.undo('g', 'u', { plantingId: 'b2', kind: 'scout', dueOn: '2026-06-01' }),
+    ).rejects.toThrow();
+    await expect(
+      setup('viewer').service.complete('g', 'u', {
+        plantingId: 'b1',
+        kind: 'scout',
+        dueOn: '2026-06-01',
+      }),
     ).rejects.toThrow();
   });
 
   it('asks for no pests when no planting is in a bed', async () => {
     const asked: string[][] = [];
-    const service = new CareReminderService(
-      { get: async () => ({ role: 'owner' }) },
-      { listAllForReminders: async () => [{ ...row, bedId: null }], getInGarden: async () => null },
-      { listForGarden: async () => [], upsert: async () => undefined },
-      async () => null,
-      { ...noScouting, pests: async (c) => (asked.push(c), []) },
-    );
+    const service = new CareReminderService({
+      memberships: { get: async () => ({ role: 'owner' }) },
+      plantings: {
+        listAllForReminders: async () => [{ ...row, bedId: null }],
+        getInGarden: async () => null,
+      },
+      events: { listForGarden: async () => [], upsert: async () => undefined },
+      weather: async () => null,
+      scouting: { ...noScouting, pests: async (c) => (asked.push(c), []) },
+    });
     expect((await service.list('g', 'u', '2026-06-03')).items).toEqual([]);
     expect(asked).toEqual([]);
   });
@@ -342,27 +384,30 @@ describe('CareReminderService scouting', () => {
   it("labels the tasks of a member's bed with them, and records who did each (#306)", async () => {
     const doneBy: string[] = [];
     const assigned = { ...row, assigneeId: 'u2', assigneeName: 'Ann' };
-    const service = new CareReminderService(
-      { get: async () => ({ role: 'owner' }) },
-      { listAllForReminders: async () => [assigned], getInGarden: async () => ({ id: 'p1' }) },
-      {
-        listForGarden: async () => [],
-        upsert: async (_p, _k, _on, _action, by) => void doneBy.push(by),
+    const service = new CareReminderService({
+      memberships: { get: async () => ({ role: 'owner' }) },
+      plantings: {
+        listAllForReminders: async () => [assigned],
+        getInGarden: async () => ({ id: 'p1' }),
       },
-      async () => null,
-      {
+      events: {
+        listForGarden: async () => [],
+        upsert: async ({ doneBy: by }) => void doneBy.push(by),
+      },
+      weather: async () => null,
+      scouting: {
         ...noScouting,
         pests: async () => [aphids],
         bedInGarden: async () => true,
         upsert: async (_bed, _on, _action, by) => void doneBy.push(by),
       },
-    );
+    });
     const listed = await service.list('g', 'u', '2026-06-03');
     expect(listed.items).toEqual([
       expect.objectContaining({ kind: 'scout', assignee: { userId: 'u2', name: 'Ann' } }),
     ]);
-    await service.complete('g', 'u1', 'b1', 'scout', '2026-06-01');
-    await service.dismiss('g', 'u3', 'p1', 'water', '2026-06-01');
+    await service.complete('g', 'u1', { plantingId: 'b1', kind: 'scout', dueOn: '2026-06-01' });
+    await service.dismiss('g', 'u3', { plantingId: 'p1', kind: 'water', dueOn: '2026-06-01' });
     expect(doneBy).toEqual(['u1', 'u3']);
   });
 

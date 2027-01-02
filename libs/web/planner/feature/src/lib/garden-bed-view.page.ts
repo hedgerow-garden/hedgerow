@@ -371,7 +371,12 @@ export class GardenBedViewPage implements OnInit {
       this.placeTree(plant);
       return;
     }
-    const outcome = catalogDropOutcome(bed, d.plantings, planX, planY, plant.spacingInches);
+    const outcome = catalogDropOutcome(
+      bed,
+      d.plantings,
+      { x: planX, y: planY },
+      plant.spacingInches,
+    );
     if (outcome !== 'ok') {
       this.rejectCatalog(outcome, plant.spacingInches);
       return;

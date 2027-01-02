@@ -25,14 +25,38 @@ describe('plan frame', () => {
     const frame = { x: 0, y: 0, w: 240, h: 160 };
     expect(snapHalfFoot(40)).toBe(42);
     expect(snapHalfFoot(97)).toBe(96);
-    expect(clampSizeToPlot(frame, 0, 0, 300, 48)).toEqual({ width: 240, height: 48 });
-    expect(clampOriginToPlot(frame, 200, 0, 96, 48)).toEqual({
+    expect(clampSizeToPlot(frame, { x: 0, y: 0, width: 300, height: 48 })).toEqual({
+      width: 240,
+      height: 48,
+    });
+    expect(clampOriginToPlot(frame, { x: 200, y: 0, width: 96, height: 48 })).toEqual({
       originXInches: 144,
       originYInches: 0,
     });
-    expect(rectAtPlotEdge(frame, 144, 0, 96, 48)).toBe(true);
-    expect(rectAtPlotEdge(frame, 36, 36, 96, 48)).toBe(false);
+    expect(rectAtPlotEdge(frame, { x: 144, y: 0, width: 96, height: 48 })).toBe(true);
+    expect(rectAtPlotEdge(frame, { x: 36, y: 36, width: 96, height: 48 })).toBe(false);
     expect(rectsFit(frame, [{ x0: 200, y0: 0, x1: 400, y1: 48 }])).toBe(false);
+  });
+
+  it('frames an empty plot as the plan canvas does', () => {
+    expect(frameAround([])).toEqual({ x: 0, y: 0, w: 240, h: 160 });
+  });
+
+  it('keeps a bed off the plot’s bottom, left, and top edges', () => {
+    const frame = { x: 10, y: 10, w: 240, h: 160 };
+    expect(clampSizeToPlot(frame, { x: 12, y: 120, width: 48, height: 96 })).toEqual({
+      width: 48,
+      height: 48,
+    });
+    expect(clampOriginToPlot(frame, { x: 0, y: 0, width: 48, height: 48 })).toEqual({
+      originXInches: 12,
+      originYInches: 12,
+    });
+    // Taller than the plot: it starts at the plot's top, not above it.
+    expect(clampOriginToPlot(frame, { x: 0, y: 0, width: 300, height: 300 })).toEqual({
+      originXInches: 10,
+      originYInches: 10,
+    });
   });
 });
 

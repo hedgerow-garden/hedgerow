@@ -166,7 +166,7 @@ describe('classifyGesture', () => {
 
 describe('isClickNotDrag', () => {
   it('treats a small move as a click so Overview can open Bed View', () => {
-    expect(isClickNotDrag(10, 10, 12, 11)).toBe(true);
-    expect(isClickNotDrag(10, 10, 20, 20)).toBe(false);
+    expect(isClickNotDrag({ x: 10, y: 10 }, { x: 12, y: 11 })).toBe(true);
+    expect(isClickNotDrag({ x: 10, y: 10 }, { x: 20, y: 20 })).toBe(false);
   });
 });

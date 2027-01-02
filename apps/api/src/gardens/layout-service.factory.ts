@@ -11,19 +11,19 @@ import {
 import { transactionOn, type AppDatabase } from '@hedgerow/database';
 
 export function openLayoutService(db: AppDatabase): LayoutService {
-  return new LayoutService(
-    new GardenMembershipRepository(db),
-    new PlantingRepository(db),
-    new BedRepository(db),
-    new WalkwayRepository(db),
-    new YearRecordRepository(db),
-    new SoilTestRepository(db),
-    new PlantingAreaRepository(db),
-    transactionOn(db, (tx) => ({
+  return new LayoutService({
+    memberships: new GardenMembershipRepository(db),
+    plantings: new PlantingRepository(db),
+    beds: new BedRepository(db),
+    walkways: new WalkwayRepository(db),
+    years: new YearRecordRepository(db),
+    soilTests: new SoilTestRepository(db),
+    plantingAreas: new PlantingAreaRepository(db),
+    transaction: transactionOn(db, (tx) => ({
       beds: new BedRepository(tx),
       plantings: new PlantingRepository(tx),
       walkways: new WalkwayRepository(tx),
     })),
-    new GardenRepository(db),
-  );
+    gardens: new GardenRepository(db),
+  });
 }

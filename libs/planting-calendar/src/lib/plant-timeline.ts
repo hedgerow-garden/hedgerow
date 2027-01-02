@@ -46,13 +46,13 @@ export function plantTimeline(
   today: Date,
 ): TimelineRow[] | null {
   if (!windowsAvailable(place, place.monthlyMeanC)) return null;
-  const windows = computeWindows(
-    place,
-    plant.growingGuidance,
-    plant.daysToMaturity,
-    seasonYear(place, today),
-    { monthlyMeanC: place.monthlyMeanC, sowingTemperature: plant.sowingTemperature },
-  );
+  const windows = computeWindows({
+    frost: place,
+    guidance: plant.growingGuidance,
+    daysToMaturity: plant.daysToMaturity,
+    year: seasonYear(place, today),
+    warm: { monthlyMeanC: place.monthlyMeanC, sowingTemperature: plant.sowingTemperature },
+  });
   return ORDER.flatMap((kind) => {
     const window = windows[kind];
     return window ? [{ kind, label: LABELS[kind], window, spans: spans(window) }] : [];

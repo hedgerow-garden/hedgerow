@@ -21,22 +21,25 @@ import { domainError, PLANTING_ERRORS } from './domain-error';
 import { normalizeBedName } from './beds';
 import type { AreaStore, BedDeleteWrites, BedStore, PlantingStore, TrayStore } from './ports';
 
+/** What {@link BedService} reads and writes through, by name. */
+export interface BedServiceDeps {
+  memberships: MembershipReader;
+  // Moving plantings out of a deleted bed happens in `transaction` only.
+  plantings: Pick<PlantingStore, 'occupants'>;
+  beds: BedStore;
+  areas: AreaStore;
+  trays: TrayStore;
+  /** Deleting a bed moves and removes plantings; all of it or none. */
+  transaction: Transaction<BedDeleteWrites>;
+}
+
 /**
  * Beds, areas, and trays: the places a property grows things. Plantings
  * live in PlantingService; this service never changes one beyond moving
  * it out of a bed that is deleted.
  */
 export class BedService {
-  constructor(
-    private readonly memberships: MembershipReader,
-    // Moving plantings out of a deleted bed happens in `transaction` only.
-    private readonly plantings: Pick<PlantingStore, 'occupants'>,
-    private readonly beds: BedStore,
-    private readonly areas: AreaStore,
-    private readonly trays: TrayStore,
-    /** Deleting a bed moves and removes plantings; all of it or none. */
-    private readonly transaction: Transaction<BedDeleteWrites>,
-  ) {}
+  constructor(private readonly deps: BedServiceDeps) {}
 
   async createBed(
     userId: string,
@@ -47,25 +50,25 @@ export class BedService {
     if (dto.lengthInches < 1 || dto.widthInches < 1) throw PLANTING_ERRORS.bedSizeRequired();
     const names = normalizeBedName(dto.name);
     if (dto.id) {
-      const existing = await this.beds.getById(dto.id);
+      const existing = await this.deps.beds.getById(dto.id);
       if (existing) {
         if (existing.gardenId !== gardenId) throw PLANTING_ERRORS.idInUse();
         return { created: false, bed: toBedDto(existing) };
       }
     }
-    const taken = await this.beds.findByNormalizedName(gardenId, names.nameNormalized);
+    const taken = await this.deps.beds.findByNormalizedName(gardenId, names.nameNormalized);
     if (taken) throw PLANTING_ERRORS.bedNameTaken();
     let station: BedStation | null = dto.station ?? null;
     let areaId = dto.areaId;
     if (areaId) {
-      const area = await this.areas.getInGarden(gardenId, areaId);
+      const area = await this.deps.areas.getInGarden(gardenId, areaId);
       if (!area) throw domainError('NOT_FOUND', 'Area not found');
       // The station follows the area, so the bed's rules are the area's.
       station = stationFor(isAreaKind(area.kind) ? area.kind : 'vegetable', station);
     } else {
-      areaId = (await this.areas.ensure(gardenId, areaKindFor(station))).id;
+      areaId = (await this.deps.areas.ensure(gardenId, areaKindFor(station))).id;
     }
-    const row = await this.beds.insert({
+    const row = await this.deps.beds.insert({
       id: dto.id,
       gardenId,
       name: names.name,
@@ -89,15 +92,15 @@ export class BedService {
     dto: BedPatchDto,
   ): Promise<NamedBedDto> {
     await this.requireBedEditor(userId, gardenId);
-    const current = await this.beds.getInGarden(gardenId, bedId);
+    const current = await this.deps.beds.getInGarden(gardenId, bedId);
     if (!current) throw PLANTING_ERRORS.bedNotFound();
     const names = normalizeBedName(dto.name);
-    const taken = await this.beds.findByNormalizedName(gardenId, names.nameNormalized);
+    const taken = await this.deps.beds.findByNormalizedName(gardenId, names.nameNormalized);
     if (taken && taken.id !== bedId) throw PLANTING_ERRORS.bedNameTaken();
-    let row = await this.beds.rename(gardenId, bedId, names.name, names.nameNormalized);
+    let row = await this.deps.beds.rename(gardenId, bedId, names.name, names.nameNormalized);
     if (!row) throw PLANTING_ERRORS.bedNotFound();
     if (dto.sun !== undefined || dto.site !== undefined || dto.mulch !== undefined) {
-      const site = await this.beds.setSite(gardenId, bedId, {
+      const site = await this.deps.beds.setSite(gardenId, bedId, {
         sun: dto.sun,
         site: dto.site,
         mulch: dto.mulch,
@@ -121,29 +124,29 @@ export class BedService {
     areaId: string,
     current: BedStation | null,
   ) {
-    const area = await this.areas.getInGarden(gardenId, areaId);
+    const area = await this.deps.areas.getInGarden(gardenId, areaId);
     if (!area) throw domainError('NOT_FOUND', 'Area not found');
     const kind = isAreaKind(area.kind) ? area.kind : 'vegetable';
     if (kind === 'greenhouse') {
       throw domainError('VALIDATION_ERROR', 'A greenhouse holds trays, not beds');
     }
     const station = stationFor(kind, current);
-    const occupants = await this.plantings.occupants(bedId);
+    const occupants = await this.deps.plantings.occupants(bedId);
     for (const [i, plant] of occupants.entries()) {
       const reason = placementRefusal(kind, plant.plantType, occupants.slice(0, i), station);
       if (reason)
         throw domainError('VALIDATION_ERROR', `${area.name} will not take this bed: ${reason}`);
     }
-    const moved = await this.beds.setArea(gardenId, bedId, areaId, station);
+    const moved = await this.deps.beds.setArea(gardenId, bedId, areaId, station);
     if (!moved) throw PLANTING_ERRORS.bedNotFound();
     return moved;
   }
 
   async deleteBed(userId: string, gardenId: string, bedId: string): Promise<void> {
     await this.requireBedEditor(userId, gardenId);
-    const current = await this.beds.getInGarden(gardenId, bedId);
+    const current = await this.deps.beds.getInGarden(gardenId, bedId);
     if (!current) throw PLANTING_ERRORS.bedNotFound();
-    await this.transaction(async ({ plantings, beds, areas, trays }) => {
+    await this.deps.transaction(async ({ plantings, beds, areas, trays }) => {
       await plantings.deleteDirectSeedInBed(gardenId, bedId);
       await plantings.unassignTransplantsInBed(gardenId, bedId);
       const greenhouse = await areas.findByKind(gardenId, 'greenhouse');
@@ -157,14 +160,14 @@ export class BedService {
   }
 
   async listAreas(userId: string, gardenId: string): Promise<PropertyAreaDto[]> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw PLANTING_ERRORS.gardenNotFound();
-    return (await this.areas.listByGarden(gardenId)).map(toAreaDto);
+    return (await this.deps.areas.listByGarden(gardenId)).map(toAreaDto);
   }
 
   async createArea(userId: string, gardenId: string, kind: AreaKind): Promise<PropertyAreaDto> {
     await this.requireBedEditor(userId, gardenId);
-    return toAreaDto(await this.areas.add(gardenId, kind));
+    return toAreaDto(await this.deps.areas.add(gardenId, kind));
   }
 
   async renameArea(
@@ -179,11 +182,11 @@ export class BedService {
     if (trimmed.length > 120) {
       throw domainError('VALIDATION_ERROR', 'Area name must be at most 120 characters');
     }
-    const taken = await this.areas.findByName(gardenId, trimmed);
+    const taken = await this.deps.areas.findByName(gardenId, trimmed);
     if (taken && taken.id !== areaId) {
       throw domainError('CONFLICT', 'That property already has an area with that name');
     }
-    const row = await this.areas.rename(gardenId, areaId, trimmed);
+    const row = await this.deps.areas.rename(gardenId, areaId, trimmed);
     if (!row) throw domainError('NOT_FOUND', 'Area not found');
     return toAreaDto(row);
   }
@@ -191,10 +194,12 @@ export class BedService {
   /** Deletes an empty area; one that holds beds or trays is refused, so nothing is lost. */
   async deleteArea(userId: string, gardenId: string, areaId: string): Promise<void> {
     await this.requireBedEditor(userId, gardenId);
-    const area = await this.areas.getInGarden(gardenId, areaId);
+    const area = await this.deps.areas.getInGarden(gardenId, areaId);
     if (!area) throw domainError('NOT_FOUND', 'Area not found');
-    const beds = (await this.beds.listByGarden(gardenId)).filter((bed) => bed.areaId === areaId);
-    const trays = (await this.trays.listByGarden(gardenId)).filter(
+    const beds = (await this.deps.beds.listByGarden(gardenId)).filter(
+      (bed) => bed.areaId === areaId,
+    );
+    const trays = (await this.deps.trays.listByGarden(gardenId)).filter(
       (tray) => tray.areaId === areaId,
     );
     if (beds.length || trays.length) {
@@ -204,13 +209,13 @@ export class BedService {
         `${area.name} still holds ${what}: move or delete ${beds.length ? 'them' : 'its trays'} first`,
       );
     }
-    await this.areas.delete(gardenId, areaId);
+    await this.deps.areas.delete(gardenId, areaId);
   }
 
   async listTrays(userId: string, gardenId: string): Promise<TrayDto[]> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw PLANTING_ERRORS.gardenNotFound();
-    return (await this.trays.listByGarden(gardenId)).map(toTrayDto);
+    return (await this.deps.trays.listByGarden(gardenId)).map(toTrayDto);
   }
 
   async createTray(userId: string, gardenId: string, name: string): Promise<TrayDto> {
@@ -218,12 +223,16 @@ export class BedService {
     const trimmed = name.trim();
     if (!trimmed || trimmed.length > 120)
       throw domainError('VALIDATION_ERROR', 'Tray name is required');
-    const greenhouse = await this.areas.ensure(gardenId, 'greenhouse');
-    return toTrayDto(await this.trays.open(gardenId, greenhouse.id, trimmed));
+    const greenhouse = await this.deps.areas.ensure(gardenId, 'greenhouse');
+    return toTrayDto(await this.deps.trays.open(gardenId, greenhouse.id, trimmed));
   }
 
   private async requireBedEditor(userId: string, gardenId: string) {
-    gardenAccess(await this.memberships.get(gardenId, userId), 'edit', PLANTING_ERRORS.viewerBeds);
+    gardenAccess(
+      await this.deps.memberships.get(gardenId, userId),
+      'edit',
+      PLANTING_ERRORS.viewerBeds,
+    );
   }
 }
 

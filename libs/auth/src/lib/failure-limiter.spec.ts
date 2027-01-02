@@ -21,7 +21,11 @@ function memoryStore() {
 describe('FailureLimiter', () => {
   it('blocks a key after max failures in the window, until the oldest ages out', async () => {
     let now = 0;
-    const limiter = new FailureLimiter(memoryStore().store, 'test', 3, 1000, () => now);
+    const limiter = new FailureLimiter(
+      memoryStore().store,
+      { scope: 'test', max: 3, windowMs: 1000 },
+      () => now,
+    );
     for (const t of [0, 100, 200]) {
       now = t;
       expect(await limiter.retryAfterMs('a')).toBe(0);
@@ -35,7 +39,11 @@ describe('FailureLimiter', () => {
   });
 
   it('forgets a key on success', async () => {
-    const limiter = new FailureLimiter(memoryStore().store, 'test', 1, 1000, () => 0);
+    const limiter = new FailureLimiter(
+      memoryStore().store,
+      { scope: 'test', max: 1, windowMs: 1000 },
+      () => 0,
+    );
     await limiter.fail('a');
     expect(await limiter.retryAfterMs('a')).toBe(1000);
     await limiter.clear('a');
@@ -44,9 +52,21 @@ describe('FailureLimiter', () => {
 
   it('keeps only a hash of each key, counted apart in each scope, and shares counts between instances', async () => {
     const { store, rows } = memoryStore();
-    const one = new FailureLimiter(store, 'sign_in_email', 1, 1000, () => 0);
-    const again = new FailureLimiter(store, 'sign_in_email', 1, 1000, () => 0);
-    const other = new FailureLimiter(store, 'reset_email', 1, 1000, () => 0);
+    const one = new FailureLimiter(
+      store,
+      { scope: 'sign_in_email', max: 1, windowMs: 1000 },
+      () => 0,
+    );
+    const again = new FailureLimiter(
+      store,
+      { scope: 'sign_in_email', max: 1, windowMs: 1000 },
+      () => 0,
+    );
+    const other = new FailureLimiter(
+      store,
+      { scope: 'reset_email', max: 1, windowMs: 1000 },
+      () => 0,
+    );
     await one.fail('ann@example.com');
     expect(await again.retryAfterMs('ann@example.com')).toBe(1000);
     expect(await other.retryAfterMs('ann@example.com')).toBe(0);
@@ -55,8 +75,13 @@ describe('FailureLimiter', () => {
   });
 
   it('refuses a window longer than a day, since older failures are deleted', () => {
-    expect(() => new FailureLimiter(memoryStore().store, 'x', 1, 25 * 60 * 60 * 1000)).toThrow(
-      'A failure window is a day at most',
-    );
+    expect(
+      () =>
+        new FailureLimiter(memoryStore().store, {
+          scope: 'x',
+          max: 1,
+          windowMs: 25 * 60 * 60 * 1000,
+        }),
+    ).toThrow('A failure window is a day at most');
   });
 });

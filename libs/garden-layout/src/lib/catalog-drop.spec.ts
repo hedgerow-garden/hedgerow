@@ -33,18 +33,20 @@ function planting(id: string, x: number, y: number, spacing: number): LayoutPlan
 
 describe('catalogDropOutcome', () => {
   it('returns miss outside the open bed', () => {
-    expect(catalogDropOutcome(bed, [], 200, 200, 12)).toBe('miss');
+    expect(catalogDropOutcome(bed, [], { x: 200, y: 200 }, 12)).toBe('miss');
   });
 
   it('returns ok on a clear spot', () => {
-    expect(catalogDropOutcome(bed, [], 48, 24, 12)).toBe('ok');
+    expect(catalogDropOutcome(bed, [], { x: 48, y: 24 }, 12)).toBe('ok');
   });
 
   it('returns spacing when too close to another plant', () => {
-    expect(catalogDropOutcome(bed, [planting('a', 20, 20, 24)], 20, 20, 24)).toBe('spacing');
+    expect(catalogDropOutcome(bed, [planting('a', 20, 20, 24)], { x: 20, y: 20 }, 24)).toBe(
+      'spacing',
+    );
   });
 
   it('returns fit when the footprint does not fit', () => {
-    expect(catalogDropOutcome(bed, [], 2, 2, 36)).toBe('fit');
+    expect(catalogDropOutcome(bed, [], { x: 2, y: 2 }, 36)).toBe('fit');
   });
 });

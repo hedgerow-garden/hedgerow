@@ -33,9 +33,24 @@ describe('CareEventRepository', () => {
       plantedOn: '2026-04-01',
     });
     const care = new CareEventRepository(t.db);
-    await care.upsertEvent(planting.id, 'water', '2026-05-01', 'completed');
-    await care.upsertEvent(planting.id, 'water', '2026-05-01', 'dismissed');
-    await care.upsertEvent(planting.id, 'fertilize', '2026-05-01', 'completed');
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'water',
+      occurrenceOn: '2026-05-01',
+      action: 'completed',
+    });
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'water',
+      occurrenceOn: '2026-05-01',
+      action: 'dismissed',
+    });
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'fertilize',
+      occurrenceOn: '2026-05-01',
+      action: 'completed',
+    });
     expect((await care.listForGarden(garden.id)).length).toBe(2);
     await care.deleteEvent(planting.id, 'water', '2026-05-01');
     expect((await care.listForGarden(garden.id)).map((e) => e.kind)).toEqual(['fertilize']);
@@ -73,10 +88,27 @@ describe('CareEventRepository', () => {
       bedId: bed.id,
     });
     const care = new CareEventRepository(t.db);
-    await care.upsertEvent(planting.id, 'water', '2026-05-01', 'completed', owner.id);
-    await care.upsertEvent(planting.id, 'fertilize', '2026-05-01', 'dismissed', owner.id);
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'water',
+      occurrenceOn: '2026-05-01',
+      action: 'completed',
+      doneBy: owner.id,
+    });
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'fertilize',
+      occurrenceOn: '2026-05-01',
+      action: 'dismissed',
+      doneBy: owner.id,
+    });
     await care.upsertScout(bed.id, '2026-05-01', 'completed', owner.id);
-    await care.upsertEvent(planting.id, 'harvest', '2026-05-01', 'completed');
+    await care.upsertEvent({
+      plantingId: planting.id,
+      kind: 'harvest',
+      occurrenceOn: '2026-05-01',
+      action: 'completed',
+    });
     // Fixed times, so the order and the days do not depend on the clock.
     const at = (kind: 'water' | 'harvest', iso: string) =>
       t.db

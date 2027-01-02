@@ -56,18 +56,23 @@ export interface WarmClimate {
  * the first frost, so it is left out there. Harvest follows the first sowing
  * or planting, not the fall one.
  *
- * @param year - The season's year; its last frost falls in it.
- * @param warm - Monthly mean temperatures (°C) and the crop's sowing
- *   temperatures, for a property without frost dates.
  * @see ADR 0025
  */
-export function computeWindows(
-  frost: GardenFrost,
-  guidance: GrowingGuidanceDto,
-  daysToMaturity: number | null,
-  year: number,
-  warm: WarmClimate = { monthlyMeanC: null, sowingTemperature: null },
-): CalendarWindowsDto {
+export function computeWindows({
+  frost,
+  guidance,
+  daysToMaturity,
+  year,
+  warm = { monthlyMeanC: null, sowingTemperature: null },
+}: {
+  frost: GardenFrost;
+  guidance: GrowingGuidanceDto;
+  daysToMaturity: number | null;
+  /** The season's year; its last frost falls in it. */
+  year: number;
+  /** Monthly mean temperatures (°C) and the crop's sowing temperatures, for a property without frost dates. */
+  warm?: WarmClimate;
+}): CalendarWindowsDto {
   const dated = datedWindows(frost, guidance, year, warm);
   if (!dated) return emptyWindows();
   const { indoorStart, outdoorSow, transplant, fallSow } = dated;

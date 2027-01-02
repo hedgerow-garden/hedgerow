@@ -22,10 +22,18 @@ describe('spacing helpers', () => {
   it('uses ceil(s/2) clearance so spacing 5 needs 3 inches from the edge', () => {
     expect(fitClearance(5)).toBe(3);
     expect(fitClearance(24)).toBe(12);
-    expect(placementFits(12, 12, 96, 48, 24)).toBe(true);
-    expect(placementFits(2, 12, 96, 48, 24)).toBe(false);
-    expect(placementFits(12, 12, 20, 20, 24)).toBe(false);
-    expect(placementFits(1, 1, 10, 10, null)).toBe(true);
+    expect(
+      placementFits({ xInches: 12, yInches: 12 }, { lengthInches: 96, widthInches: 48 }, 24),
+    ).toBe(true);
+    expect(
+      placementFits({ xInches: 2, yInches: 12 }, { lengthInches: 96, widthInches: 48 }, 24),
+    ).toBe(false);
+    expect(
+      placementFits({ xInches: 12, yInches: 12 }, { lengthInches: 20, widthInches: 20 }, 24),
+    ).toBe(false);
+    expect(
+      placementFits({ xInches: 1, yInches: 1 }, { lengthInches: 10, widthInches: 10 }, null),
+    ).toBe(true);
   });
 
   it('counts grid spots this spacing can still use', () => {

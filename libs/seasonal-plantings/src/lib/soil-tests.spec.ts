@@ -22,34 +22,36 @@ function setup() {
   const stored: SoilTestDto[] = [];
   const service = new SoilTestService(
     {
-      get: async (_gardenId, userId) => (roles[userId] ? { role: roles[userId] } : null),
-    },
-    {
-      getInGarden: async (gardenId, id) =>
-        gardenId === 'g' && areas[id] ? ({ kind: areas[id] } as never) : null,
-    },
-    {
-      getInGarden: async (gardenId, id) =>
-        gardenId === 'g' && id === 'bed' ? ({} as never) : null,
-    },
-    {
-      insert: async (owner, input) => {
-        const row = {
-          id: `t${stored.length}`,
-          areaId: 'areaId' in owner ? owner.areaId : null,
-          bedId: 'bedId' in owner ? owner.bedId : null,
-          ...input,
-        };
-        stored.push(row);
-        return row;
+      memberships: {
+        get: async (_gardenId, userId) => (roles[userId] ? { role: roles[userId] } : null),
       },
-      delete: async (owner, id) => {
-        const at = stored.findIndex((t) => owns(t, owner) && t.id === id);
-        if (at < 0) return false;
-        stored.splice(at, 1);
-        return true;
+      areas: {
+        getInGarden: async (gardenId, id) =>
+          gardenId === 'g' && areas[id] ? ({ kind: areas[id] } as never) : null,
       },
-      latestFor: async (owner) => stored.filter((t) => owns(t, owner)).at(-1) ?? null,
+      beds: {
+        getInGarden: async (gardenId, id) =>
+          gardenId === 'g' && id === 'bed' ? ({} as never) : null,
+      },
+      tests: {
+        insert: async (owner, input) => {
+          const row = {
+            id: `t${stored.length}`,
+            areaId: 'areaId' in owner ? owner.areaId : null,
+            bedId: 'bedId' in owner ? owner.bedId : null,
+            ...input,
+          };
+          stored.push(row);
+          return row;
+        },
+        delete: async (owner, id) => {
+          const at = stored.findIndex((t) => owns(t, owner) && t.id === id);
+          if (at < 0) return false;
+          stored.splice(at, 1);
+          return true;
+        },
+        latestFor: async (owner) => stored.filter((t) => owns(t, owner)).at(-1) ?? null,
+      },
     },
     () => new Date('2026-06-01T12:00:00Z'),
   );

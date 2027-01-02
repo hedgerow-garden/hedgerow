@@ -125,16 +125,28 @@ describe('SeedPacketService', () => {
       { plantId: 'carrot', grams: 3, seeds: 2000, note: 'From the swap' },
       TODAY,
     );
-    const changed = await service.change('g1', 'u1', id, { grams: 1, note: '' }, TODAY);
+    const changed = await service.change(
+      'g1',
+      'u1',
+      { id: id, patch: { grams: 1, note: '' } },
+      TODAY,
+    );
     expect(changed).toMatchObject({ grams: 1, seeds: 2000, note: null });
-    expect((await service.change('g1', 'u1', id, { seeds: null }, TODAY)).seeds).toBeNull();
+    expect(
+      (await service.change('g1', 'u1', { id: id, patch: { seeds: null } }, TODAY)).seeds,
+    ).toBeNull();
   });
 
   it("keeps a packet of the property's own variety, named by it, and changes it back", async () => {
     const { service } = setup();
     const packet = await service.add('g1', 'u1', { plantId: 'carrot', varietyId: 'gran' }, TODAY);
     expect(packet).toMatchObject({ varietyId: 'gran', cultivar: "Gran's" });
-    const plain = await service.change('g1', 'u1', packet.id, { varietyId: null }, TODAY);
+    const plain = await service.change(
+      'g1',
+      'u1',
+      { id: packet.id, patch: { varietyId: null } },
+      TODAY,
+    );
     expect(plain).toMatchObject({ varietyId: null, cultivar: null });
   });
 
@@ -148,7 +160,7 @@ describe('SeedPacketService', () => {
     });
     const { id } = await service.add('g1', 'u1', { plantId: 'onion' }, TODAY);
     await expect(
-      service.change('g1', 'u1', id, { varietyId: 'gran' }, TODAY),
+      service.change('g1', 'u1', { id: id, patch: { varietyId: 'gran' } }, TODAY),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
     await expect(
       service.add('g1', 'u1', { plantId: 'carrot', varietyId: 'nope' }, TODAY),
@@ -168,7 +180,9 @@ describe('SeedPacketService', () => {
       code: 'NOT_FOUND',
       message: 'Plant not found',
     });
-    await expect(service.change('g1', 'u1', 'nope', { grams: 1 }, TODAY)).rejects.toMatchObject({
+    await expect(
+      service.change('g1', 'u1', { id: 'nope', patch: { grams: 1 } }, TODAY),
+    ).rejects.toMatchObject({
       message: 'Seed packet not found',
     });
     await expect(service.remove('g1', 'u1', 'nope')).rejects.toMatchObject({

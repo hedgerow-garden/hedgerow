@@ -66,19 +66,19 @@ export class GardenJournalController {
     const beds = new BedRepository(db);
     const plantings = new PlantingRepository(db);
     const sightings = new PestSightingRepository(db);
-    this.journal = new JournalService(
-      new GardenMembershipRepository(db),
-      new JournalRepository(db),
-      {
+    this.journal = new JournalService({
+      memberships: new GardenMembershipRepository(db),
+      store: new JournalRepository(db),
+      places: {
         bedInGarden: async (gardenId, bedId) => (await beds.getInGarden(gardenId, bedId)) !== null,
         plantingBed: async (gardenId, plantingId) => {
           const planting = await plantings.getInGarden(gardenId, plantingId);
           return planting ? planting.bedId : undefined;
         },
       },
-      { listSightings: (gardenId, bedId) => sightings.listSightings(gardenId, bedId) },
+      sightings: { listSightings: (gardenId, bedId) => sightings.listSightings(gardenId, bedId) },
       photos,
-    );
+    });
   }
 
   /** Newest first; `?bedId=` or `?plantingId=` narrows it to what is about that bed or planting. */
@@ -110,7 +110,7 @@ export class GardenJournalController {
     @Param('entryId', idOf('Journal entry')) entryId: string,
     @Body({ schema: journalEntryPatchSchema }) body: JournalEntryPatch,
   ) {
-    return this.journal.change(id, user.id, entryId, body, today());
+    return this.journal.change(id, user.id, { id: entryId, patch: body }, today());
   }
 
   @Delete(':entryId')

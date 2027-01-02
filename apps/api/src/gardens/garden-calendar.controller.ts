@@ -48,14 +48,11 @@ export class GardenCalendarController {
     @Query({ schema: calendarListQuerySchema }) query: CalendarListQueryParsed,
     @Query('season') seasonRaw?: string,
   ) {
-    return this.calendar.list(
-      user.id,
-      id,
-      query.page,
-      query.pageSize,
-      new Date(),
-      season(seasonRaw),
-    );
+    return this.calendar.list(user.id, id, {
+      page: query.page,
+      pageSize: query.pageSize,
+      seasonYear: season(seasonRaw),
+    });
   }
 
   /** 201 when the crop is new to the calendar; 200 when it was already there. */

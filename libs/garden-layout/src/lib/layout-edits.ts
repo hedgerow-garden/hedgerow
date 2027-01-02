@@ -24,15 +24,19 @@ export function fitBedToPlot(
   if (!plot) return geo;
   const plan = bedPlanSize(geo);
   const size = snapSize
-    ? clampSizeToPlot(plot, geo.originXInches, geo.originYInches, plan.width, plan.height)
+    ? clampSizeToPlot(plot, {
+        x: geo.originXInches,
+        y: geo.originYInches,
+        width: plan.width,
+        height: plan.height,
+      })
     : plan;
-  const origin = clampOriginToPlot(
-    plot,
-    geo.originXInches,
-    geo.originYInches,
-    size.width,
-    size.height,
-  );
+  const origin = clampOriginToPlot(plot, {
+    x: geo.originXInches,
+    y: geo.originYInches,
+    width: size.width,
+    height: size.height,
+  });
   const rotated = geo.orientation === 90 || geo.orientation === 270;
   return {
     ...geo,
@@ -55,21 +59,19 @@ export function fitWalkwayToPlot(
 ): LayoutWalkwayDto {
   if (!plot) return walkway;
   const size = snapSize
-    ? clampSizeToPlot(
-        plot,
-        walkway.originXInches,
-        walkway.originYInches,
-        walkway.lengthInches,
-        walkway.widthInches,
-      )
+    ? clampSizeToPlot(plot, {
+        x: walkway.originXInches,
+        y: walkway.originYInches,
+        width: walkway.lengthInches,
+        height: walkway.widthInches,
+      })
     : { width: walkway.lengthInches, height: walkway.widthInches };
-  const origin = clampOriginToPlot(
-    plot,
-    walkway.originXInches,
-    walkway.originYInches,
-    size.width,
-    size.height,
-  );
+  const origin = clampOriginToPlot(plot, {
+    x: walkway.originXInches,
+    y: walkway.originYInches,
+    width: size.width,
+    height: size.height,
+  });
   return { ...walkway, ...origin, lengthInches: size.width, widthInches: size.height };
 }
 

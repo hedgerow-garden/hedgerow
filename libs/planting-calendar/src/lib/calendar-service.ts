@@ -37,40 +37,49 @@ import {
   type WarmClimate,
 } from './windows';
 
+/** What {@link CalendarService} reads and writes through, by name. */
+export interface CalendarServiceDeps {
+  gardens: CalendarGardenReader;
+  memberships: MembershipReader;
+  plants: CalendarPlantReader;
+  entries: CalendarEntries;
+  areas: AreaKinds;
+  seasons: SeasonPort;
+}
+
 /**
  * Every dependency is required and typed as the slice this service uses, so
  * a caller cannot leave out the areas that enforce principle VIII, and a
  * test fake needs only these methods.
  */
 export class CalendarService {
-  constructor(
-    private readonly gardens: CalendarGardenReader,
-    private readonly memberships: MembershipReader,
-    private readonly plants: CalendarPlantReader,
-    private readonly entries: CalendarEntries,
-    private readonly areas: AreaKinds,
-    private readonly seasons: SeasonPort,
-  ) {}
+  constructor(private readonly deps: CalendarServiceDeps) {}
 
   /** The season asked for, which must be the current one or the next. */
   private async season(gardenId: string, seasonYear?: number) {
-    const current = await this.seasons.currentYear(gardenId);
+    const current = await this.deps.seasons.currentYear(gardenId);
     const year = seasonYear ?? current;
     if (year !== current && year !== current + 1) throw CALENDAR_ERRORS.seasonOutOfRange();
     return { year, current, query: year === current ? undefined : year };
   }
 
+  /**
+   * A page of the property's calendar for a season: the current one, or with
+   * `seasonYear` the next.
+   */
   async list(
     userId: string,
     gardenId: string,
-    page = 1,
-    pageSize = 100,
-    today = new Date(),
-    seasonYear?: number,
+    {
+      page = 1,
+      pageSize = 100,
+      today = new Date(),
+      seasonYear,
+    }: { page?: number; pageSize?: number; today?: Date; seasonYear?: number } = {},
   ): Promise<CalendarDto> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw CALENDAR_ERRORS.gardenNotFound();
-    const garden = await this.gardens.getById(gardenId);
+    const garden = await this.deps.gardens.getById(gardenId);
     if (!garden) throw CALENDAR_ERRORS.gardenNotFound();
 
     const safePage = Math.max(1, page);
@@ -82,7 +91,7 @@ export class CalendarService {
     const season = await this.season(gardenId, seasonYear);
     // Next season's windows fall a year after this one's.
     const year = windowYear({ lastFrost, firstFrost }, today) + (season.year - season.current);
-    const result = await this.entries.listByGarden(gardenId, safePage, safeSize, season.query);
+    const result = await this.deps.entries.listByGarden(gardenId, safePage, safeSize, season.query);
 
     return {
       gardenId: garden.id,
@@ -122,9 +131,9 @@ export class CalendarService {
     asOf: Date,
     options: { fromSeed?: boolean } = {},
   ): Promise<(row: GuidanceRow) => boolean> {
-    const membership = await this.memberships.get(gardenId, userId);
+    const membership = await this.deps.memberships.get(gardenId, userId);
     if (!membership) throw CALENDAR_ERRORS.gardenNotFound();
-    const garden = await this.gardens.getById(gardenId);
+    const garden = await this.deps.gardens.getById(gardenId);
     if (!garden) throw CALENDAR_ERRORS.gardenNotFound();
     const frost = {
       lastFrost: pair(garden.lastFrostMonth, garden.lastFrostDay),
@@ -133,13 +142,13 @@ export class CalendarService {
     const monthlyMeanC = garden.monthlyMeanC ?? null;
     const year = windowYear(frost, asOf);
     return (row) => {
-      const w = computeWindows(
+      const w = computeWindows({
         frost,
-        guidanceFromRow(row, garden.hardinessZone),
-        row.daysToMaturity,
+        guidance: guidanceFromRow(row, garden.hardinessZone),
+        daysToMaturity: row.daysToMaturity,
         year,
-        warmClimate(row, monthlyMeanC),
-      );
+        warm: warmClimate(row, monthlyMeanC),
+      });
       const transplant = options.fromSeed ? null : w.transplant;
       return overlapsThisWeek([w.indoorStart, w.outdoorSow, transplant, w.fallSow], asOf);
     };
@@ -159,8 +168,8 @@ export class CalendarService {
     startMethod: string,
     firstSowOn: string,
   ): Promise<SowingPlan | null> {
-    const garden = await this.gardens.getById(gardenId);
-    const plant = await this.plants.getById(plantId);
+    const garden = await this.deps.gardens.getById(gardenId);
+    const plant = await this.deps.plants.getById(plantId);
     if (!garden || !plant) return null;
     const frost = {
       lastFrost: pair(garden.lastFrostMonth, garden.lastFrostDay),
@@ -196,21 +205,22 @@ export class CalendarService {
     seasonYear?: number,
   ): Promise<{ created: boolean; calendar: CalendarDto }> {
     await this.requireEditor(userId, gardenId);
-    const plant = await this.plants.getById(plantId);
+    const plant = await this.deps.plants.getById(plantId);
     if (!plant) throw CALENDAR_ERRORS.plantNotFound();
     // A property takes a plant when one of its areas does; vegetable is implied.
     if (!allowsPlant('vegetable', plant.plantType)) {
       const home = homeFor(plant.plantType);
-      if (!(await this.areas.hasKind(gardenId, home))) throw CALENDAR_ERRORS.areaRequired(home);
+      if (!(await this.deps.areas.hasKind(gardenId, home)))
+        throw CALENDAR_ERRORS.areaRequired(home);
     }
     const season = await this.season(gardenId, seasonYear);
-    const { created } = await this.entries.addPlanned(
+    const { created } = await this.deps.entries.addPlanned(
       gardenId,
       plantId,
       lifeForPlant(plant.plantType, null, plant.perennial),
       season.query,
     );
-    const calendar = await this.list(userId, gardenId, 1, 100, new Date(), seasonYear);
+    const calendar = await this.list(userId, gardenId, { seasonYear });
     return { created, calendar };
   }
 
@@ -223,12 +233,12 @@ export class CalendarService {
   ): Promise<void> {
     await this.requireEditor(userId, gardenId);
     const season = await this.season(gardenId, seasonYear);
-    await this.entries.removePlanned(gardenId, plantId, season.query);
+    await this.deps.entries.removePlanned(gardenId, plantId, season.query);
   }
 
   private async requireEditor(userId: string, gardenId: string) {
     gardenAccess(
-      await this.memberships.get(gardenId, userId),
+      await this.deps.memberships.get(gardenId, userId),
       'edit',
       CALENDAR_ERRORS.viewerForbidden,
     );
@@ -249,13 +259,13 @@ function toEntry(
   { gardenZone, lastFrost, firstFrost, year, monthlyMeanC }: EntryClimate,
 ): CalendarEntryDto {
   const guidance = guidanceFromRow(row, gardenZone);
-  const windows: CalendarWindowsDto = computeWindows(
-    { lastFrost, firstFrost },
+  const windows: CalendarWindowsDto = computeWindows({
+    frost: { lastFrost, firstFrost },
     guidance,
-    row.daysToMaturity,
+    daysToMaturity: row.daysToMaturity,
     year,
-    warmClimate(row, monthlyMeanC),
-  );
+    warm: warmClimate(row, monthlyMeanC),
+  });
   return {
     plantId: row.plantId,
     commonName: row.commonName,

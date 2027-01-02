@@ -49,18 +49,24 @@ export function stagesOn(planting: ScoutPlantingInput, asOf: string): readonly S
  * bed's growing crops, at the stages they are at, that are known in the
  * property's country or whose range is not known. A bed with none has no task.
  *
- * @param country - ISO 3166-1 alpha-2; `null` names pests from every country.
- * @param events - The beds' scouting done or dismissed.
- * @param asOf - The day, `YYYY-MM-DD`.
  * @see ADR 0046
  */
-export function deriveScoutTasks(
-  plantings: readonly ScoutPlantingInput[],
-  pests: readonly CatalogPestDto[],
-  country: string | null,
-  events: ReadonlyArray<{ bedId: string; occurrenceOn: string }>,
-  asOf: string,
-): ReminderItemDto[] {
+export function deriveScoutTasks({
+  plantings,
+  pests,
+  country,
+  events,
+  asOf,
+}: {
+  plantings: readonly ScoutPlantingInput[];
+  pests: readonly CatalogPestDto[];
+  /** ISO 3166-1 alpha-2; `null` names pests from every country. */
+  country: string | null;
+  /** The beds' scouting done or dismissed. */
+  events: ReadonlyArray<{ bedId: string; occurrenceOn: string }>;
+  /** The day, `YYYY-MM-DD`. */
+  asOf: string;
+}): ReminderItemDto[] {
   const here = pests.filter((p) => !country || p.occursIn === null || p.occursIn.includes(country));
   const beds = new Map<string, { name: string; plantedOn: string; pests: Map<string, string> }>();
   for (const planting of plantings) {
