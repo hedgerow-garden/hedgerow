@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "license": "CC0-1.0",
   "units": {
     "length": "cm",
@@ -1273,6 +1273,12 @@
         "inRow": 60,
         "betweenRows": 80
       },
+      "seedsPerGram": {
+        "min": 24,
+        "max": 24
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 1,
       "soilPh": {
         "min": 6.5,
         "max": 8
@@ -1420,6 +1426,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-46",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -1447,6 +1471,11 @@
         "min": 2,
         "max": 5
       },
+      "seedsPerGram": {
+        "min": 440,
+        "max": 640
+      },
+      "seedViabilityYears": 2,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -1637,6 +1666,36 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "johnnys-arugula-salad-arugula",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-astro-salad-arugula",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-uber-salad-arugula",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-runaway-salad-arugula",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -1814,6 +1873,12 @@
         "betweenRows": 120
       },
       "sowingDepthCm": 15,
+      "seedsPerGram": {
+        "min": 29,
+        "max": 44
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 3,
       "soilPh": {
         "min": 6.5,
         "max": 7.5
@@ -1907,6 +1972,24 @@
           "fields": [
             "cropCoefficients"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -1934,6 +2017,11 @@
         "min": 5,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 560,
+        "max": 900
+      },
+      "seedViabilityYears": 3,
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -2181,6 +2269,42 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-cinnamon-basil",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-sweet-thai-basil",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-mrs-burns-lemon-basil",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-genovese-basil",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "trueleaf-seed-counts",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -2208,6 +2332,12 @@
         "min": 7,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 53,
+        "max": 57
+      },
+      "minGerminationPercent": 65,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -2440,6 +2570,24 @@
           "id": "osu-pnw548",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -3439,6 +3587,12 @@
         "inRow": 30
       },
       "sowingDepthCm": 1,
+      "seedsPerGram": {
+        "min": 635,
+        "max": 635
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -3560,6 +3714,24 @@
           "fields": [
             "minSoilTemperatureC"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-46",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -3608,6 +3780,13 @@
         "min": 50,
         "max": 60
       },
+      "varieties": [
+        {
+          "id": "borage-alba",
+          "name": "Alba",
+          "notes": "White flowers instead of the usual blue (UC Marin)."
+        }
+      ],
       "notes": "Bees work its blue, star-shaped flowers all summer. Sow in place in spring; it grows in poor soil, in sun or light shade, and self-sows from year to year. Cut it back by half in midsummer for fresh growth into fall. The young leaves taste of cucumber; their bristly hairs can irritate skin. Days to maturity are to first flowering. Crop coefficients are FAO-56's small-vegetable values, a general guideline; Pereira et al. (2024) found herbs fall in the vegetables' range.",
       "references": [
         {
@@ -3686,6 +3865,12 @@
           "fields": [
             "soilPh"
           ]
+        },
+        {
+          "id": "ucmarin-borage",
+          "fields": [
+            "varieties"
+          ]
         }
       ]
     },
@@ -3713,6 +3898,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 300,
+        "max": 320
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -3912,6 +4103,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -3939,6 +4148,12 @@
         "min": 5,
         "max": 8
       },
+      "seedsPerGram": {
+        "min": 300,
+        "max": 320
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -4089,6 +4304,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -4116,6 +4349,11 @@
         "min": 7,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 400,
+        "max": 440
+      },
+      "minGerminationPercent": 70,
       "minSoilTemperatureC": 2,
       "soilPh": {
         "min": 6,
@@ -4210,6 +4448,18 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -4237,6 +4487,12 @@
         "min": 6,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 3.5,
+        "max": 4.9
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 10,
         "optimal": 18,
@@ -4354,6 +4610,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -4381,6 +4655,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 300,
+        "max": 320
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -4561,6 +4841,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -4588,6 +4886,11 @@
         "min": 5,
         "max": 15
       },
+      "seedsPerGram": {
+        "min": 73,
+        "max": 200
+      },
+      "seedViabilityYears": 4,
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -4814,7 +5117,8 @@
           "id": "johnnys-calendula-alpha",
           "fields": [
             "daysToMaturity",
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
@@ -4826,25 +5130,29 @@
         {
           "id": "johnnys-calendula-ivory-princess",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
           "id": "johnnys-calendula-orange-button",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
           "id": "johnnys-calendula-orange-flash",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
           "id": "johnnys-calendula-pacific-apricot-beauty",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
@@ -4859,6 +5167,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -4887,6 +5201,12 @@
         "min": 10,
         "max": 21
       },
+      "seedsPerGram": {
+        "min": 660,
+        "max": 880
+      },
+      "minGerminationPercent": 55,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -5051,6 +5371,24 @@
           "fields": [
             "windows"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -5078,6 +5416,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 310,
+        "max": 350
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -5281,6 +5625,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -5308,6 +5670,12 @@
         "min": 21,
         "max": 21
       },
+      "seedsPerGram": {
+        "min": 2500,
+        "max": 2500
+      },
+      "minGerminationPercent": 55,
+      "seedViabilityYears": 3,
       "minSoilTemperatureC": 13,
       "soilPh": {
         "min": 5.8,
@@ -5451,6 +5819,19 @@
           "fields": [
             "minSoilTemperatureC"
           ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -5478,6 +5859,12 @@
         "min": 14,
         "max": 21
       },
+      "seedsPerGram": {
+        "min": 2100,
+        "max": 2500
+      },
+      "minGerminationPercent": 55,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -5593,6 +5980,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -5620,6 +6025,11 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 11000,
+        "max": 11000
+      },
+      "seedViabilityYears": 4,
       "soilPh": {
         "min": 7,
         "max": 7.5
@@ -5646,6 +6056,18 @@
           "weeksLatest": 2
         }
       },
+      "varieties": [
+        {
+          "id": "chamomile-bodegold",
+          "name": "Bodegold",
+          "notes": "Upright, so it suits machine harvest; flowers later than Bona. It gave the most tea-grade flowers in one Montana trial year, from an extra picking (Montana State)."
+        },
+        {
+          "id": "chamomile-bona",
+          "name": "Bona",
+          "notes": "Spreading habit; the first to flower in Montana trials, with flower yields close to Bodegold (Montana State)."
+        }
+      ],
       "notes": "German (annual) chamomile, for tea; pick the flowers near full bloom. Seed needs light to germinate, so press it onto the surface without covering it. Sow in place in fall or just before the last frost, or start it indoors; move seedlings while small, as larger plants transplant badly. Grows in poor, well-drained soil without much feeding; keep the shallow roots moist but not wet. Self-sows unless every flower is picked. Crop coefficients from Pereira et al. (2024).",
       "references": [
         {
@@ -5700,6 +6122,24 @@
           "id": "vt-426-420",
           "fields": [
             "soilPh"
+          ]
+        },
+        {
+          "id": "johnnys-common-chamomile",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "msu-warc-chamomile",
+          "fields": [
+            "varieties"
           ]
         }
       ]
@@ -5846,6 +6286,12 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 600,
+        "max": 780
+      },
+      "minGerminationPercent": 50,
+      "seedViabilityYears": 1,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -5882,6 +6328,43 @@
         "min": 60,
         "max": 60
       },
+      "varieties": [
+        {
+          "id": "chives-dolores",
+          "name": "Dolores",
+          "notes": "Even, slender leaves on an upright plant; ready in 75 to 85 days (Delaware)."
+        },
+        {
+          "id": "chives-grande",
+          "name": "Grande",
+          "notes": "Robust, with bigger leaves than most chives; very productive and wintered well in Fairbanks (Alaska trials)."
+        },
+        {
+          "id": "chives-grolau",
+          "name": "Grolau",
+          "notes": "A Swiss selection bred for growing indoors and forcing in greenhouses, with thick dark leaves and a strong flavour, and less prone to legginess (Illinois). Hardy in Alaska trials."
+        },
+        {
+          "id": "chives-nelly",
+          "name": "Nelly",
+          "notes": "Fine blue-green leaves on an even, upright plant (Illinois)."
+        },
+        {
+          "id": "chives-pink-perfection",
+          "name": "Pink Perfection",
+          "notes": "Holds the Royal Horticultural Society's Award of Garden Merit (NC State)."
+        },
+        {
+          "id": "chives-profusion",
+          "name": "Profusion",
+          "notes": "Many leaves and flowers; the flowers are sterile and set no seed, and it does well in pots (Illinois)."
+        },
+        {
+          "id": "chives-staro",
+          "name": "Staro",
+          "notes": "Extra thick, dark leaves (Illinois)."
+        }
+      ],
       "notes": "Cut leaves to a few centimetres above the soil and they regrow all season. Divide clumps every three or four years. The flowers are edible too. Crop coefficients are green onions' (Pereira et al. 2021), with FAO-56's small-vegetable initial value; no study lists chives.",
       "references": [
         {
@@ -5938,7 +6421,8 @@
           "id": "ncsu-chives",
           "fields": [
             "hardinessZones",
-            "windows"
+            "windows",
+            "varieties"
           ]
         },
         {
@@ -5965,6 +6449,60 @@
           "id": "johnnys-chives-growing",
           "fields": [
             "germinationDays"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "johnnys-polyvert-chives",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-dolores-chives",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-jordy-chives",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-nelly-chives",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "udel-chives",
+          "fields": [
+            "varieties"
+          ]
+        },
+        {
+          "id": "uaf-afes-herbs-2007",
+          "fields": [
+            "varieties"
+          ]
+        },
+        {
+          "id": "illinois-chives",
+          "fields": [
+            "varieties"
           ]
         }
       ]
@@ -5993,6 +6531,11 @@
         "min": 21,
         "max": 21
       },
+      "seedsPerGram": {
+        "min": 67,
+        "max": 140
+      },
+      "seedViabilityYears": 1,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -6135,6 +6678,42 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-bolero-cilantro",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-calypso-cilantro",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-cruiser-cilantro",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-moroccan-cilantro",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-santo-cilantro",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -6158,6 +6737,12 @@
         "betweenRows": 90
       },
       "sowingDepthCm": 1,
+      "seedsPerGram": {
+        "min": 260,
+        "max": 300
+      },
+      "minGerminationPercent": 80,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -6284,6 +6869,24 @@
           "fields": [
             "minSoilTemperatureC"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -6403,6 +7006,12 @@
         "min": 5,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 33,
+        "max": 35
+      },
+      "minGerminationPercent": 80,
+      "seedViabilityYears": 5,
       "temperatureC": {
         "min": 16,
         "optimal": 24,
@@ -6540,6 +7149,24 @@
           "fields": [
             "cropCoefficients"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -6567,6 +7194,7 @@
         "betweenRows": 45
       },
       "sowingDepthCm": 0,
+      "minGerminationPercent": 60,
       "minSoilTemperatureC": 5,
       "soilPh": {
         "min": 5.2,
@@ -6640,6 +7268,12 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -6667,6 +7301,7 @@
         "min": 7,
         "max": 21
       },
+      "minGerminationPercent": 60,
       "temperatureC": {
         "min": 10,
         "max": 25
@@ -6769,6 +7404,12 @@
           "fields": [
             "temperatureC"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -6800,6 +7441,11 @@
         "min": 10,
         "max": 15
       },
+      "seedsPerGram": {
+        "min": 250,
+        "max": 270
+      },
+      "seedViabilityYears": 4,
       "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6.5,
@@ -6929,6 +7575,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-echinacea-purpurea",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-organic-echinacea-purpurea",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -6956,6 +7620,7 @@
         "min": 7,
         "max": 14
       },
+      "minGerminationPercent": 75,
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -6977,6 +7642,128 @@
         "min": 70,
         "max": 90
       },
+      "varieties": [
+        {
+          "id": "edamame-beer-friend",
+          "name": "Beer Friend",
+          "notes": "Picked at 102 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-bukers-favorite",
+          "name": "Buker's Favorite",
+          "notes": "Picked at 110 to 140 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-butterbeans",
+          "name": "Butterbeans",
+          "notes": "Picked at 103 to 112 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-early-hachuko",
+          "name": "Early Hachuko",
+          "notes": "Picked at 115 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-envy",
+          "name": "Envy",
+          "notes": "Picked at 102 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-fiskby",
+          "name": "Fiskby",
+          "notes": "Picked at 89 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-gion",
+          "name": "Gion",
+          "notes": "Picked at 118 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-haruno-mai",
+          "name": "Haruno-Mai",
+          "notes": "Picked at 102 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-kegon",
+          "name": "Kegon",
+          "notes": "Picked at 115 to 139 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-kitanosuzu",
+          "name": "Kitanosuzu",
+          "notes": "Picked at 110 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-lucky-lion",
+          "name": "Lucky Lion",
+          "notes": "Picked at 112 to 114 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-mikawahima-202",
+          "name": "Mikawahima 202",
+          "notes": "Picked at 137 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-miki",
+          "name": "Miki",
+          "notes": "Picked at 107 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-misono-green",
+          "name": "Misono Green",
+          "notes": "Picked at 105 to 110 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-osodefuri-200",
+          "name": "Osodefuri 200",
+          "notes": "Picked at 117 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-sapporo-midori",
+          "name": "Sapporo Midori",
+          "notes": "Picked at 107 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-sayakomachi",
+          "name": "Sayakomachi",
+          "notes": "Picked at 112 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-sayamusume",
+          "name": "Sayamusume",
+          "notes": "Picked at 103 to 110 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-shirofumi",
+          "name": "Shirofumi",
+          "notes": "Picked at 112 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-shironomai",
+          "name": "Shironomai",
+          "notes": "Picked at 107 to 113 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-soya-203",
+          "name": "Soya #203",
+          "notes": "Picked at 106 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-tokita-214",
+          "name": "Tokita 214",
+          "notes": "Picked at 104 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-white-lion",
+          "name": "White Lion",
+          "notes": "Picked at 109 to 110 days in Washington trials, where cool summers add days (WSU)."
+        },
+        {
+          "id": "edamame-yukimusume",
+          "name": "Yukimusume",
+          "notes": "Picked at 110 days in Washington trials, where cool summers add days (WSU)."
+        }
+      ],
       "notes": "Vegetable soybean, picked when the pods are plump and still green; the picking window lasts only four to six days. Inoculate the seed with soybean inoculant, as bean and pea inoculants do not work. Plants flower as nights lengthen, so a variety sown again later does not spread the harvest. Early varieties listed at 70 to 90 days can take 100 to 120 in cool Pacific Northwest summers. Crop coefficients are FAO-56's green bean values, as both are picked green.",
       "references": [
         {
@@ -7031,7 +7818,8 @@
             "germinationDays",
             "soilPh",
             "daysToMaturity",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -7039,6 +7827,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
           ]
         }
       ]
@@ -7067,6 +7861,12 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 210,
+        "max": 230
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 18,
         "optimal": 29,
@@ -7181,6 +7981,24 @@
           "id": "baker-creek-eggplant-black-beauty",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -7341,6 +8159,12 @@
         "betweenRows": 45
       },
       "sowingDepthCm": 1,
+      "seedsPerGram": {
+        "min": 780,
+        "max": 920
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 5,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -7496,7 +8320,20 @@
         {
           "id": "unl-g2090",
           "fields": [
-            "minSoilTemperatureC"
+            "minSoilTemperatureC",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
           ]
         }
       ]
@@ -7674,6 +8511,11 @@
         "min": 10,
         "max": 21
       },
+      "seedsPerGram": {
+        "min": 0.6,
+        "max": 0.6
+      },
+      "minGerminationPercent": 75,
       "minSoilTemperatureC": 6,
       "soilPh": {
         "min": 5.8,
@@ -7808,6 +8650,18 @@
           "id": "nrcs-fava",
           "fields": [
             "minSoilTemperatureC"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "johnnys-vroma-fava-bean",
+          "fields": [
+            "seedsPerGram"
           ]
         }
       ]
@@ -8016,6 +8870,11 @@
         "min": 7,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 230,
+        "max": 230
+      },
+      "seedViabilityYears": 1,
       "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6.5,
@@ -8157,6 +9016,18 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "johnnys-dragon-fennel",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -8187,6 +9058,10 @@
       "germinationDays": {
         "min": 7,
         "max": 14
+      },
+      "seedsPerGram": {
+        "min": 220,
+        "max": 220
       },
       "minSoilTemperatureC": 10,
       "soilPh": {
@@ -8219,6 +9094,13 @@
         "min": 80,
         "max": 90
       },
+      "varieties": [
+        {
+          "id": "garlic-chives-kobold",
+          "name": "Kobold",
+          "notes": "More compact and even than the species (Illinois)."
+        }
+      ],
       "notes": "Flat, mildly garlic-flavored leaves and white flowers in late summer. It self-sows freely, so cut the flower heads before seed sets. Divide clumps every three years or so, in early spring. Illinois says it is grown just as chives are, so the sowing windows are those of chives. Arkansas gives soil pH and feeding for chives, garlic chives among them. Crop coefficients are green onions' (Pereira et al. 2021), with FAO-56's small-vegetable initial value, as for chives.",
       "references": [
         {
@@ -8279,7 +9161,8 @@
           "id": "illinois-chives",
           "fields": [
             "windows",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -8312,6 +9195,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "johnnys-chinese-leeks-garlic-chives",
+          "fields": [
+            "seedsPerGram"
           ]
         }
       ]
@@ -8530,6 +9419,13 @@
         "min": 120,
         "max": 180
       },
+      "varieties": [
+        {
+          "id": "ginger-bubba-blue",
+          "name": "Bubba Blue",
+          "notes": "A popular selection among Kentucky high-tunnel growers; its flesh takes on a blue tint as it ages (Kentucky)."
+        }
+      ],
       "notes": "Sprout rhizome pieces indoors in warm, moist mix for 4 to 6 weeks; it grows only once the soil is above about 20 °C. Frost kills it, so outdoors it gives tender baby ginger after about four months; for mature rhizomes grow it in a pot and bring it in when nights fall below 10 °C. NC State gives zones 9 to 12, Wisconsin 8 to 12. Shade it where summers are hot. Feed nitrogen every 6 to 8 weeks. Crop coefficients from Pereira et al. (2024), Irrigation Science 42:1199–1228.",
       "references": [
         {
@@ -8593,7 +9489,8 @@
           "fields": [
             "feeding",
             "sowingDepthCm",
-            "daysToMaturity"
+            "daysToMaturity",
+            "varieties"
           ]
         },
         {
@@ -9681,6 +10578,12 @@
         "min": 10,
         "max": 20
       },
+      "seedsPerGram": {
+        "min": 140,
+        "max": 170
+      },
+      "minGerminationPercent": 55,
+      "seedViabilityYears": 2,
       "temperatureC": {
         "min": 18,
         "optimal": 29,
@@ -9815,6 +10718,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -9940,6 +10861,12 @@
         "min": 4,
         "max": 7
       },
+      "seedsPerGram": {
+        "min": 260,
+        "max": 310
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -10150,6 +11077,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -10177,6 +11122,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 320,
+        "max": 320
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -10353,6 +11304,19 @@
           "id": "osu-pnw548",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
           ]
         }
       ]
@@ -10544,6 +11508,12 @@
         "min": 7,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 370,
+        "max": 400
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 6,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -10742,6 +11712,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -10768,6 +11756,11 @@
         "inRow": 30,
         "betweenRows": 30
       },
+      "seedsPerGram": {
+        "min": 1500,
+        "max": 1600
+      },
+      "seedViabilityYears": 1,
       "soilPh": {
         "min": 5,
         "max": 7.5
@@ -10888,6 +11881,24 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "johnnys-lemon-balm",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-mandarina-lemon-balm",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -11115,6 +12126,12 @@
         "min": 4,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 710,
+        "max": 1100
+      },
+      "minGerminationPercent": 80,
+      "seedViabilityYears": 5,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -11385,6 +12402,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -11408,6 +12443,12 @@
         "betweenRows": 60
       },
       "sowingDepthCm": 2.5,
+      "seedsPerGram": {
+        "min": 0.97,
+        "max": 3.2
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 10,
         "optimal": 21,
@@ -11576,6 +12617,24 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -11761,6 +12820,11 @@
         "inRow": 75,
         "betweenRows": 75
       },
+      "seedsPerGram": {
+        "min": 360,
+        "max": 360
+      },
+      "seedViabilityYears": 1,
       "soilPh": {
         "min": 6.5,
         "max": 6.5
@@ -11777,6 +12841,13 @@
           "weeksLatest": -6
         }
       },
+      "varieties": [
+        {
+          "id": "lovage-magnus",
+          "name": "Magnus",
+          "notes": "Died over its first winter in Fairbanks, twice (Alaska trials)."
+        }
+      ],
       "notes": "A tall, celery-flavored perennial, 90 to 180 cm, for rich, fairly moist soil; light shade improves its quality. Grow it from seed sown in late summer, or from divisions in spring or fall. Young leaves are the most tender, and every part is edible. It can spread by seed, so cut seed heads before they ripen. Crop coefficients are celery's (FAO-56).",
       "references": [
         {
@@ -11832,6 +12903,24 @@
           "fields": [
             "soilPh"
           ]
+        },
+        {
+          "id": "johnnys-lovage",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "uaf-afes-herbs-2007",
+          "fields": [
+            "varieties"
+          ]
         }
       ]
     },
@@ -11859,6 +12948,11 @@
         "min": 5,
         "max": 8
       },
+      "seedsPerGram": {
+        "min": 300,
+        "max": 340
+      },
+      "seedViabilityYears": 2,
       "minSoilTemperatureC": 18,
       "soilPh": {
         "min": 6,
@@ -12009,7 +13103,8 @@
         {
           "id": "johnnys-marigold-bonanza-harmony",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
@@ -12021,7 +13116,8 @@
         {
           "id": "johnnys-marigold-durango-outback-mix",
           "fields": [
-            "varieties"
+            "varieties",
+            "seedsPerGram"
           ]
         },
         {
@@ -12029,6 +13125,30 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "johnnys-bonanza-bee-french-marigold",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-bonanza-deep-orange-french-marigold",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-durango-flame-french-marigold",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -12052,6 +13172,11 @@
         "inRow": 30,
         "betweenRows": 30
       },
+      "seedsPerGram": {
+        "min": 4400,
+        "max": 4400
+      },
+      "seedViabilityYears": 1,
       "soilPh": {
         "min": 6,
         "max": 7.5
@@ -12159,6 +13284,18 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-sweet-marjoram",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -12186,6 +13323,12 @@
         "min": 3,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 35,
+        "max": 42
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 5,
       "temperatureC": {
         "min": 16,
         "optimal": 24,
@@ -12344,6 +13487,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -12370,6 +13531,10 @@
       "germinationDays": {
         "min": 14,
         "max": 28
+      },
+      "seedsPerGram": {
+        "min": 1700,
+        "max": 1700
       },
       "soilPh": {
         "min": 6.5,
@@ -12451,7 +13616,8 @@
         {
           "id": "johnnys-claytonia",
           "fields": [
-            "daysToMaturity"
+            "daysToMaturity",
+            "seedsPerGram"
           ]
         },
         {
@@ -12794,6 +13960,12 @@
         "min": 7,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 530,
+        "max": 600
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -12935,6 +14107,30 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "illinois-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -12958,6 +14154,12 @@
         "betweenRows": 60
       },
       "sowingDepthCm": 1,
+      "seedsPerGram": {
+        "min": 650,
+        "max": 650
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -13085,6 +14287,19 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -13111,6 +14326,11 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 8.1,
+        "max": 8.1
+      },
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 15,
         "max": 25
@@ -13142,6 +14362,148 @@
           "weeksLatest": 2
         }
       },
+      "varieties": [
+        {
+          "id": "nasturtium-alaska",
+          "name": "Alaska",
+          "notes": "Bushy, to about 12 in, with white-marbled leaves and single flowers in cherry, crimson, orange, salmon and yellow (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-baby-gold",
+          "name": "Baby Gold",
+          "notes": "Dwarf, dark-leaved, with gold flowers; a 2025 All-America Selections regional winner (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-baby-red",
+          "name": "Baby Red",
+          "notes": "Dwarf, dark-leaved, with red flowers and yellow throats; a 2025 All-America Selections regional winner (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-baby-rose",
+          "name": "Baby Rose",
+          "notes": "Dwarf, dark-leaved, with deep rose flowers; a 2019 All-America Selections regional winner (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-baby-yellow",
+          "name": "Baby Yellow",
+          "notes": "Dwarf, dark-leaved, with pale yellow flowers; a 2025 All-America Selections regional winner (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-black-velvet",
+          "name": "Black Velvet",
+          "notes": "Compact, about 8 in, with very dark maroon flowers (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-cherry-rose-jewel",
+          "name": "Cherry Rose Jewel",
+          "notes": "Compact, 12 to 18 in, with semi-double rose flowers (NC State)."
+        },
+        {
+          "id": "nasturtium-double-gleam",
+          "name": "Double Gleam",
+          "notes": "Semi-trailing, about 12 in, with fragrant semi-double flowers (NC State)."
+        },
+        {
+          "id": "nasturtium-empress-of-india",
+          "name": "Empress of India",
+          "notes": "An old compact variety, about 12 in, with dark leaves and single crimson flowers; good in containers (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-gleam",
+          "name": "Gleam",
+          "notes": "Semi-trailing, with double flowers in mixed colours (NC State)."
+        },
+        {
+          "id": "nasturtium-hermine-grasshof",
+          "name": "Hermine Grasshof",
+          "notes": "Compact, 9 to 12 in, with double red flowers (NC State)."
+        },
+        {
+          "id": "nasturtium-jewel",
+          "name": "Jewel",
+          "notes": "Bushy and dwarf, with single fluted flowers in red, pink, yellow and orange (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-jewel-of-africa",
+          "name": "Jewel of Africa",
+          "notes": "Trails or climbs to about 8 ft, with white-marbled leaves and flowers in orange, peach, red, yellow and cream (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-kaleidoscope-mix",
+          "name": "Kaleidoscope Mix",
+          "notes": "A trailing mix that reaches about 16 in; its single flowers come in yellow, cream, rose, orange or red (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-moonlight",
+          "name": "Moonlight",
+          "notes": "Pale yellow flowers on a vine to about 6 ft (NC State); in Fairbanks it grew tangled, with many flowers hidden in the leaves (Alaska trials)."
+        },
+        {
+          "id": "nasturtium-parks-fragrant-giants",
+          "name": "Park's Fragrant Giants",
+          "notes": "A trailing vine with flowers in mixed colours (NC State)."
+        },
+        {
+          "id": "nasturtium-peach-melba",
+          "name": "Peach Melba",
+          "notes": "Dwarf, to about 12 in, with pale yellow flowers marked orange-red at the throat; good in containers (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-salmon-baby",
+          "name": "Salmon Baby",
+          "notes": "Compact, to about 12 in, with fringed salmon-pink flowers (NC State)."
+        },
+        {
+          "id": "nasturtium-strawberries-and-cream",
+          "name": "Strawberries and Cream",
+          "notes": "Compact, 9 to 12 in, with yellow flowers blotched red (NC State)."
+        },
+        {
+          "id": "nasturtium-strawberry-ice",
+          "name": "Strawberry Ice",
+          "notes": "Compact, to about 9 in, with bluish leaves and gold flowers blotched red (NC State)."
+        },
+        {
+          "id": "nasturtium-tip-top",
+          "name": "Tip Top",
+          "notes": "Early to bloom and 8 to 10 in tall, in apricot, gold, scarlet or a mix (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-tip-top-alaska",
+          "name": "Tip Top Alaska",
+          "notes": "An improved Alaska, with steadier leaf marbling and earlier flowers (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-tom-thumb",
+          "name": "Tom Thumb",
+          "notes": "Very short, 6 to 10 in, with large yellow, red and orange flowers; suits containers and small gardens (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-troika",
+          "name": "Troika",
+          "notes": "Vines spread 3 to 4 ft, with marbled leaves and large single flowers in cream, orange, red, deep maroon or yellow (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-vesuvius",
+          "name": "Vesuvius",
+          "notes": "Compact, 10 to 12 in tall and wide, with salmon-orange flowers (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-vintage",
+          "name": "Vintage",
+          "notes": "About 1 ft tall and 3 to 4 ft across, with large double flowers in cherry, ivory, orange, red and bicolours (Wisconsin)."
+        },
+        {
+          "id": "nasturtium-whirlybird",
+          "name": "Whirlybird",
+          "notes": "Compact, 9 to 18 in, with semi-double ruffled flowers that have no spur and face up (Wisconsin, NC State)."
+        },
+        {
+          "id": "nasturtium-whirlybird-cream",
+          "name": "Whirlybird Cream",
+          "notes": "A Whirlybird with creamy yellow flowers (NC State)."
+        }
+      ],
       "notes": "Best sown where it is to grow, after the last frost; it does not transplant well, so start it indoors only in peat pots. Cover the seed, as it needs darkness to germinate. Do not fertilize except on very poor soil; feeding gives leaves instead of flowers. Leaves and flowers are edible, with a peppery taste. Crop coefficients are FAO-56's small-vegetable values, a general guideline, as no study measures nasturtium.",
       "references": [
         {
@@ -13163,7 +14525,8 @@
             "sowingDepthCm",
             "germinationDays",
             "windows",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -13176,7 +14539,8 @@
             "sun",
             "water",
             "feeding",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -13210,6 +14574,24 @@
           "id": "botanical-interests-nasturtium",
           "fields": [
             "minSoilTemperatureC"
+          ]
+        },
+        {
+          "id": "johnnys-trailing-nasturtium-mix",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "uaf-afes-herbs-2007",
+          "fields": [
+            "varieties"
           ]
         }
       ]
@@ -13401,6 +14783,12 @@
         "betweenRows": 90
       },
       "sowingDepthCm": 2.5,
+      "seedsPerGram": {
+        "min": 16,
+        "max": 19
+      },
+      "minGerminationPercent": 50,
+      "seedViabilityYears": 2,
       "temperatureC": {
         "min": 18,
         "optimal": 29,
@@ -13584,6 +14972,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -13611,6 +15017,12 @@
         "min": 7,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 230,
+        "max": 320
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 1,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -13767,6 +15179,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -13794,6 +15224,11 @@
         "betweenRows": 20
       },
       "sowingDepthCm": 0,
+      "seedsPerGram": {
+        "min": 9500,
+        "max": 9900
+      },
+      "seedViabilityYears": 4,
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -13885,6 +15320,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-greek-oregano",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "trueleaf-seed-counts",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -13912,6 +15365,12 @@
         "min": 14,
         "max": 35
       },
+      "seedsPerGram": {
+        "min": 530,
+        "max": 630
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 1,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -14126,6 +15585,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -14153,6 +15630,12 @@
         "min": 15,
         "max": 25
       },
+      "seedsPerGram": {
+        "min": 260,
+        "max": 420
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 1,
       "minSoilTemperatureC": 2,
       "soilPh": {
         "min": 5.8,
@@ -14284,6 +15767,24 @@
           "id": "osu-pnw548",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -14553,6 +16054,12 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 3.2,
+        "max": 5.7
+      },
+      "minGerminationPercent": 80,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 7,
         "optimal": 16,
@@ -14683,6 +16190,24 @@
           "id": "johnnys-pea-sugar-snap",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -16048,6 +17573,12 @@
         "min": 6,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 3.5,
+        "max": 4.9
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 10,
         "optimal": 18,
@@ -16162,6 +17693,24 @@
           "id": "territorial-bean-kentucky-wonder",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -16341,6 +17890,12 @@
         "min": 7,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 4.2,
+        "max": 7.1
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 10,
         "optimal": 24,
@@ -16465,6 +18020,24 @@
           "id": "baker-creek-pumpkin-connecticut-field",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -16645,6 +18218,12 @@
         "betweenRows": 30
       },
       "sowingDepthCm": 0.6,
+      "seedsPerGram": {
+        "min": 900,
+        "max": 900
+      },
+      "minGerminationPercent": 65,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 7,
         "optimal": 18,
@@ -16843,6 +18422,19 @@
           "fields": [
             "minSoilTemperatureC"
           ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -16870,6 +18462,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 88,
+        "max": 110
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 5,
       "temperatureC": {
         "min": 4,
         "optimal": 16,
@@ -17077,6 +18675,24 @@
           "id": "territorial-radish-starburst",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -17451,6 +19067,7 @@
         "betweenRows": 120
       },
       "sowingDepthCm": 5,
+      "minGerminationPercent": 60,
       "soilPh": {
         "min": 6,
         "max": 6.8
@@ -17546,6 +19163,12 @@
           "fields": [
             "cropCoefficients",
             "notes"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
           ]
         }
       ]
@@ -17696,6 +19319,12 @@
         "min": 7,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 330,
+        "max": 420
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "minSoilTemperatureC": 4,
       "soilPh": {
         "min": 6,
@@ -17840,6 +19469,24 @@
           "fields": [
             "minSoilTemperatureC"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -17866,6 +19513,12 @@
         "inRow": 45,
         "betweenRows": 60
       },
+      "seedsPerGram": {
+        "min": 120,
+        "max": 120
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 1,
       "soilPh": {
         "min": 6,
         "max": 7.5
@@ -18014,6 +19667,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-46",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -18041,6 +19712,12 @@
         "min": 8,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 70,
+        "max": 70
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 1,
       "minSoilTemperatureC": 7,
       "soilPh": {
         "min": 5.8,
@@ -18143,6 +19820,19 @@
           "id": "kgs-salsify",
           "fields": [
             "minSoilTemperatureC"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
           ]
         }
       ]
@@ -18728,6 +20418,12 @@
         "min": 6,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 55,
+        "max": 110
+      },
+      "minGerminationPercent": 60,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -18938,6 +20634,24 @@
             "varieties",
             "notes"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -18967,6 +20681,10 @@
       "germinationDays": {
         "min": 7,
         "max": 21
+      },
+      "seedsPerGram": {
+        "min": 2700,
+        "max": 2700
       },
       "soilPh": {
         "min": 6.7,
@@ -19043,6 +20761,12 @@
           "id": "bonnie-stevia",
           "fields": [
             "soilPh"
+          ]
+        },
+        {
+          "id": "johnnys-stevia-seed",
+          "fields": [
+            "seedsPerGram"
           ]
         }
       ]
@@ -19259,6 +20983,12 @@
         "min": 3,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 7.7,
+        "max": 11
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 10,
         "optimal": 24,
@@ -19389,6 +21119,24 @@
           "id": "baker-creek-squash-black-beauty",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -19620,6 +21368,11 @@
         "min": 8,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 2500,
+        "max": 3700
+      },
+      "seedViabilityYears": 3,
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -19651,6 +21404,73 @@
         "min": 42,
         "max": 56
       },
+      "varieties": [
+        {
+          "id": "sweet-alyssum-aphrodite",
+          "name": "Aphrodite",
+          "notes": "Compact and early, in apricot, salmon, lemon, red, white and purple (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-clear-crystal",
+          "name": "Clear Crystal",
+          "notes": "Extra-large fragrant flowers in lavender, purple or white; about 6 in tall and 12 in wide (Wisconsin, NC State)."
+        },
+        {
+          "id": "sweet-alyssum-easter-bonnet",
+          "name": "Easter Bonnet",
+          "notes": "Early, 4 to 10 in tall, in deep pink, rose, violet or white (Wisconsin, NC State)."
+        },
+        {
+          "id": "sweet-alyssum-frosty-night",
+          "name": "Frosty Night",
+          "notes": "Small white flowers over variegated leaves (NC State)."
+        },
+        {
+          "id": "sweet-alyssum-giga-white",
+          "name": "Giga White",
+          "notes": "Large, fragrant white flowers; stands heat (NC State)."
+        },
+        {
+          "id": "sweet-alyssum-knight",
+          "name": "Knight",
+          "notes": "Fragrant and long-blooming; stands heat (NC State)."
+        },
+        {
+          "id": "sweet-alyssum-new-carpet-of-snow",
+          "name": "New Carpet of Snow",
+          "notes": "A compact white, 3 to 4 in tall and 8 to 10 in wide (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-oriental-night",
+          "name": "Oriental Night",
+          "notes": "Compact, about 4 in, with deep violet-purple flowers (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-pastel-carpet-mix",
+          "name": "Pastel Carpet Mix",
+          "notes": "A seed-grown blend of pink, rose, lavender and cream (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-rosie-oday",
+          "name": "Rosie O'Day",
+          "notes": "Compact, about 4 in, with rose flowers; a 1961 All-America Selections winner (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-royal-carpet",
+          "name": "Royal Carpet",
+          "notes": "About 3 in tall and 10 in wide, with violet flowers that fade to lavender; a 1953 All-America Selections winner (Wisconsin)."
+        },
+        {
+          "id": "sweet-alyssum-snow-crystals",
+          "name": "Snow Crystals",
+          "notes": "A vigorous mounding tetraploid with large white flowers; stands heat and drought better than most (Wisconsin, NC State)."
+        },
+        {
+          "id": "sweet-alyssum-wonderland",
+          "name": "Wonderland",
+          "notes": "Several colours; quick to bloom, with a shorter season (NC State)."
+        }
+      ],
       "notes": "Barely cover the seed; it needs light to germinate. Its flowers feed hoverflies and parasitoid wasps, which attack aphids and other pests. Heavy feeding gives leaves instead of flowers. Blooms fade in hot summers. Bagrada bug favors it; where that pest is dense, grow something outside the mustard family. Days to maturity are days to first bloom. Crop coefficients are FAO-56's small-vegetable values, a general guideline, as no study measures sweet alyssum.",
       "references": [
         {
@@ -19672,7 +21492,8 @@
             "feeding",
             "windows",
             "daysToMaturity",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -19693,7 +21514,8 @@
             "sun",
             "spacingCm",
             "windows",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -19731,6 +21553,24 @@
           "id": "botanical-interests-alyssum",
           "fields": [
             "minSoilTemperatureC"
+          ]
+        },
+        {
+          "id": "johnnys-sweet-alyssum",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-wandering-mixture-sweet-alyssum",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -20094,6 +21934,12 @@
         "min": 5,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 4,
+        "max": 11
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 2,
       "temperatureC": {
         "min": 10,
         "optimal": 24,
@@ -20211,6 +22057,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -20238,6 +22102,12 @@
         "min": 10,
         "max": 20
       },
+      "seedsPerGram": {
+        "min": 140,
+        "max": 170
+      },
+      "minGerminationPercent": 55,
+      "seedViabilityYears": 2,
       "temperatureC": {
         "min": 18,
         "optimal": 24,
@@ -20357,6 +22227,24 @@
           "id": "baker-creek-pepper-california-wonder",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -20585,6 +22473,12 @@
         "min": 7,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 57,
+        "max": 57
+      },
+      "minGerminationPercent": 65,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 4,
         "optimal": 18,
@@ -20746,6 +22640,19 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -20788,6 +22695,18 @@
           "weeksLatest": 2
         }
       },
+      "varieties": [
+        {
+          "id": "tansy-goldsticks",
+          "name": "Goldsticks",
+          "notes": "Grew and spread well in Fairbanks, about 45 in tall (Alaska trials)."
+        },
+        {
+          "id": "tansy-isla-gold",
+          "name": "Isla Gold",
+          "notes": "Fine golden leaves; deer leave it alone (NC State)."
+        }
+      ],
       "notes": "Its flowers draw lacewings, lady beetles, parasitic wasps, and tachinid flies, natural enemies of garden pests. Invasive in much of North America and a prohibited noxious weed in several states, including Colorado and Minnesota; check local rules first. Toxic to people and livestock. Spreads by rhizomes, root pieces, and seed, so grow it contained and cut flowers before they seed. Plant or divide in spring as new growth emerges. Crop coefficients are FAO-56's small-vegetable values, a stand-in.",
       "references": [
         {
@@ -20810,7 +22729,8 @@
             "water",
             "feeding",
             "spacingCm",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -20853,6 +22773,12 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "uaf-afes-herbs-2007",
+          "fields": [
+            "varieties"
+          ]
         }
       ]
     },
@@ -20879,6 +22805,11 @@
         "inRow": 30,
         "betweenRows": 30
       },
+      "seedsPerGram": {
+        "min": 3200,
+        "max": 4300
+      },
+      "seedViabilityYears": 1,
       "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6,
@@ -20979,6 +22910,24 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "johnnys-german-winter-thyme",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-summer-thyme",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ucce-nevada-seed-viability",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -21002,6 +22951,10 @@
         "betweenRows": 90
       },
       "sowingDepthCm": 1.3,
+      "seedsPerGram": {
+        "min": 620,
+        "max": 660
+      },
       "minSoilTemperatureC": 16,
       "soilPh": {
         "min": 6,
@@ -21118,6 +23071,24 @@
           "fields": [
             "soilPh"
           ]
+        },
+        {
+          "id": "johnnys-de-milpa-tomatillo",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-pancho-tomatillo",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "johnnys-toma-verde-tomatillo",
+          "fields": [
+            "seedsPerGram"
+          ]
         }
       ]
     },
@@ -21145,6 +23116,12 @@
         "min": 6,
         "max": 14
       },
+      "seedsPerGram": {
+        "min": 350,
+        "max": 400
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 3,
       "temperatureC": {
         "min": 18,
         "optimal": 24,
@@ -21255,6 +23232,24 @@
           "fields": [
             "cropCoefficients"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -21303,6 +23298,13 @@
           "weeksLatest": 2
         }
       },
+      "varieties": [
+        {
+          "id": "turmeric-snowdrift",
+          "name": "Snowdrift",
+          "notes": "An ornamental, grown for its white-and-cream variegated leaves (NC State)."
+        }
+      ],
       "notes": "Grown like ginger, from rhizome pieces sprouted indoors in warm, moist mix for 4 to 6 weeks. Frost kills the tops, so where it is not hardy it grows only between frosts; dig the rhizomes before the first frost, or grow it in a pot and bring it in. Morning sun with afternoon shade, in rich soil kept moist. A heavy feeder. NC State lists zones 8 to 11; frost kills the plant, so zone 9 is the minimum here. Crop coefficients from Pereira et al. (2024), Irrigation Science 42:1199–1228.",
       "references": [
         {
@@ -21323,7 +23325,8 @@
             "sun",
             "water",
             "soilPh",
-            "notes"
+            "notes",
+            "varieties"
           ]
         },
         {
@@ -21384,6 +23387,12 @@
         "min": 3,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 500,
+        "max": 500
+      },
+      "minGerminationPercent": 80,
+      "seedViabilityYears": 4,
       "minSoilTemperatureC": 4,
       "temperatureC": {
         "min": 4,
@@ -21533,6 +23542,19 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedsPerGram",
+            "seedViabilityYears"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -21564,6 +23586,7 @@
         "min": 5,
         "max": 5
       },
+      "minGerminationPercent": 40,
       "minSoilTemperatureC": 10,
       "soilPh": {
         "min": 6.5,
@@ -21637,6 +23660,12 @@
             "cropCoefficients",
             "notes"
           ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
         }
       ]
     },
@@ -21664,6 +23693,12 @@
         "min": 3,
         "max": 12
       },
+      "seedsPerGram": {
+        "min": 7.1,
+        "max": 23
+      },
+      "minGerminationPercent": 70,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 18,
         "optimal": 29,
@@ -21816,6 +23851,24 @@
           "fields": [
             "varieties"
           ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
+          ]
         }
       ]
     },
@@ -21843,6 +23896,12 @@
         "min": 6,
         "max": 10
       },
+      "seedsPerGram": {
+        "min": 3.5,
+        "max": 8.8
+      },
+      "minGerminationPercent": 75,
+      "seedViabilityYears": 4,
       "temperatureC": {
         "min": 10,
         "optimal": 24,
@@ -21974,6 +24033,24 @@
           "id": "baker-creek-squash-waltham-butternut",
           "fields": [
             "varieties"
+          ]
+        },
+        {
+          "id": "mid-atlantic-seed-sizes",
+          "fields": [
+            "seedsPerGram"
+          ]
+        },
+        {
+          "id": "ecfr-7-cfr-201-31",
+          "fields": [
+            "minGerminationPercent"
+          ]
+        },
+        {
+          "id": "unl-g2090",
+          "fields": [
+            "seedViabilityYears"
           ]
         }
       ]
@@ -27069,6 +29146,26 @@
       "terms": "Public domain (U.S. government work)."
     },
     {
+      "id": "ecfr-7-cfr-201-31",
+      "title": "7 CFR 201.31, Minimum germination standards for vegetable seeds in interstate commerce",
+      "publisher": "U.S. Department of Agriculture, Electronic Code of Federal Regulations",
+      "year": 2020,
+      "kind": "regulation",
+      "url": "https://www.ecfr.gov/current/title-7/section-201.31",
+      "terms": "Public domain (U.S. government work)."
+    },
+    {
+      "id": "mid-atlantic-seed-sizes",
+      "title": "Vegetable seed sizes (Mid-Atlantic Commercial Vegetable Production Recommendations, Table R-1)",
+      "publisher": "Rutgers Cooperative Extension",
+      "authors": "B. Wasielewski",
+      "year": 2015,
+      "kind": "extension",
+      "url": "https://nj-vegetable-crops-online-resources.rutgers.edu/2015/04/vegetable-seed-sizes/",
+      "archive": "https://web.archive.org/web/20260809141120/https://nj-vegetable-crops-online-resources.rutgers.edu/2015/04/vegetable-seed-sizes/",
+      "terms": "Copyright, no reuse terms stated. Facts only (seed counts, converted to seeds per gram)."
+    },
+    {
       "id": "usda-phzm",
       "title": "2023 USDA Plant Hardiness Zone Map",
       "publisher": "U.S. Department of Agriculture, Agricultural Research Service, and Oregon State University",
@@ -29189,7 +31286,8 @@
       "title": "Zingiber officinale (Extension Gardener Plant Toolbox)",
       "publisher": "NC State Extension",
       "kind": "extension",
-      "url": "https://plants.ces.ncsu.edu/plants/zingiber-officinale/"
+      "url": "https://plants.ces.ncsu.edu/plants/zingiber-officinale/",
+      "archive": "https://web.archive.org/web/20261116030825/https://plants.ces.ncsu.edu/plants/zingiber-officinale/"
     },
     {
       "id": "wisc-ginger",
@@ -29207,7 +31305,8 @@
       "authors": "B. Haag",
       "year": 2023,
       "kind": "extension",
-      "url": "https://extension.illinois.edu/news-releases/how-grow-tropical-ginger-home-spice"
+      "url": "https://extension.illinois.edu/news-releases/how-grow-tropical-ginger-home-spice",
+      "archive": "https://web.archive.org/web/20260812081332/https://extension.illinois.edu/news-releases/how-grow-tropical-ginger-home-spice"
     },
     {
       "id": "tamu-ginger",
@@ -29894,6 +31993,7 @@
       "id": "unl-g2090",
       "title": "Vegetable garden seed storage and germination requirements (G2090)",
       "publisher": "University of Nebraska–Lincoln Extension",
+      "authors": "D. T. Lindgren, S. J. Browning",
       "year": 2011,
       "kind": "extension",
       "url": "https://extensionpubs.unl.edu/publication/g2090/pdf/view/g2090-2011.pdf",
@@ -30142,6 +32242,390 @@
       "kind": "catalog",
       "url": "https://www.groworganic.com/products/out-spc-rpk-pv-org-lettuce-miner-s-1oz",
       "archive": "https://web.archive.org/web/20241011063055/https://www.groworganic.com/products/out-spc-rpk-pv-org-lettuce-miner-s-1oz"
+    },
+    {
+      "id": "johnnys-arugula-salad-arugula",
+      "title": "Arugula salad arugula",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/arugula-standard-salad-arugula-seed-385.html",
+      "archive": "https://web.archive.org/web/20260514170801/https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/arugula-standard-salad-arugula-seed-385.html"
+    },
+    {
+      "id": "johnnys-astro-salad-arugula",
+      "title": "Astro salad arugula",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/astro-salad-arugula-seed-2015.html",
+      "archive": "https://web.archive.org/web/20260718123152/https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/astro-salad-arugula-seed-2015.html"
+    },
+    {
+      "id": "johnnys-uber-salad-arugula",
+      "title": "Uber salad arugula",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/uber-salad-arugula-seed-5547.html",
+      "archive": "https://web.archive.org/web/20260815103037/https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/uber-salad-arugula-seed-5547.html"
+    },
+    {
+      "id": "johnnys-runaway-salad-arugula",
+      "title": "Runaway salad arugula",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/runaway-salad-arugula-seed-4786.html",
+      "archive": "https://web.archive.org/web/20260716142942/https://www.johnnyseeds.com/vegetables/greens/arugula-roquette/runaway-salad-arugula-seed-4786.html"
+    },
+    {
+      "id": "johnnys-cinnamon-basil",
+      "title": "Cinnamon basil",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/basil/asian-basil/cinnamon-basil-seed-906.html",
+      "archive": "https://web.archive.org/web/20260711085155/https://www.johnnyseeds.com/herbs/basil/asian-basil/cinnamon-basil-seed-906.html"
+    },
+    {
+      "id": "johnnys-sweet-thai-basil",
+      "title": "Sweet Thai basil",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/basil/asian-basil/sweet-thai-basil-seed-945.html",
+      "archive": "https://web.archive.org/web/20260722195239/https://www.johnnyseeds.com/herbs/basil/asian-basil/sweet-thai-basil-seed-945.html"
+    },
+    {
+      "id": "johnnys-mrs-burns-lemon-basil",
+      "title": "Mrs. Burns' Lemon basil",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/basil/citrus-basil/mrs.-burns-lemon-basil-seed-774.html",
+      "archive": "https://web.archive.org/web/20260515204749/https://www.johnnyseeds.com/herbs/basil/citrus-basil/mrs.-burns-lemon-basil-seed-774.html"
+    },
+    {
+      "id": "johnnys-genovese-basil",
+      "title": "Genovese basil",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/basil/genovese-basil/genovese-basil-seed-911.html",
+      "archive": "https://web.archive.org/web/20260608090202/https://www.johnnyseeds.com/herbs/basil/genovese-basil/genovese-basil-seed-911.html"
+    },
+    {
+      "id": "johnnys-common-chamomile",
+      "title": "Common chamomile",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chamomile/common-chamomile-herb-seed-914.html",
+      "archive": "https://web.archive.org/web/20260814030043/https://www.johnnyseeds.com/herbs/chamomile/common-chamomile-herb-seed-914.html"
+    },
+    {
+      "id": "johnnys-polyvert-chives",
+      "title": "Polyvert chives",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chives/polyvert-chive-seed-3733.html",
+      "archive": "https://web.archive.org/web/20260718130004/https://www.johnnyseeds.com/herbs/chives/polyvert-chive-seed-3733.html"
+    },
+    {
+      "id": "johnnys-dolores-chives",
+      "title": "Dolores chives",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chives/standard-chives/dolores-chive-seed-3290.html",
+      "archive": "https://web.archive.org/web/20260815103612/https://www.johnnyseeds.com/herbs/chives/standard-chives/dolores-chive-seed-3290.html"
+    },
+    {
+      "id": "johnnys-jordy-chives",
+      "title": "Jordy chives",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chives/standard-chives/jordy-chive-seed-5770.html",
+      "archive": "https://web.archive.org/web/20260606014228/https://www.johnnyseeds.com/herbs/chives/standard-chives/jordy-chive-seed-5770.html"
+    },
+    {
+      "id": "johnnys-nelly-chives",
+      "title": "Nelly chives",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chives/standard-chives/nelly-chive-seed-4963.html",
+      "archive": "https://web.archive.org/web/20260713182912/https://www.johnnyseeds.com/herbs/chives/standard-chives/nelly-chive-seed-4963.html"
+    },
+    {
+      "id": "johnnys-bolero-cilantro",
+      "title": "Bolero cilantro",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/cilantro-coriander/bolero-cilantro-coriander-seed-5920.html"
+    },
+    {
+      "id": "johnnys-calypso-cilantro",
+      "title": "Calypso cilantro",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/cilantro-coriander/calypso-cilantro-coriander-seed-3803.html",
+      "archive": "https://web.archive.org/web/20260713184328/https://www.johnnyseeds.com/herbs/cilantro-coriander/calypso-cilantro-coriander-seed-3803.html"
+    },
+    {
+      "id": "johnnys-cruiser-cilantro",
+      "title": "Cruiser cilantro",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/cilantro-coriander/cruiser-cilantro-coriander-seed-3755.html",
+      "archive": "https://web.archive.org/web/20260610182432/https://www.johnnyseeds.com/herbs/cilantro-coriander/cruiser-cilantro-coriander-seed-3755.html"
+    },
+    {
+      "id": "johnnys-moroccan-cilantro",
+      "title": "Moroccan cilantro",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/cilantro-coriander/moroccan-cilantro-cilantro-coriander-seed-5228.html"
+    },
+    {
+      "id": "johnnys-santo-cilantro",
+      "title": "Santo cilantro",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/cilantro-coriander/santo-cilantro-coriander-seed-919.html",
+      "archive": "https://web.archive.org/web/20260721221831/https://www.johnnyseeds.com/herbs/cilantro-coriander/santo-cilantro-coriander-seed-919.html"
+    },
+    {
+      "id": "johnnys-echinacea-purpurea",
+      "title": "Echinacea purpurea",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/echinacea-coneflower/echinacea-purpurea-echinacea-seed-842.html",
+      "archive": "https://web.archive.org/web/20260518123359/https://www.johnnyseeds.com/herbs/echinacea-coneflower/echinacea-purpurea-echinacea-seed-842.html"
+    },
+    {
+      "id": "johnnys-organic-echinacea-purpurea",
+      "title": "Organic Echinacea purpurea",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/echinacea-coneflower/echinacea-purpurea-organic-echinacea-seed-956.html",
+      "archive": "https://web.archive.org/web/20260815095207/https://www.johnnyseeds.com/herbs/echinacea-coneflower/echinacea-purpurea-organic-echinacea-seed-956.html"
+    },
+    {
+      "id": "johnnys-vroma-fava-bean",
+      "title": "Vroma fava bean",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/beans/fava-beans/vroma-bean-seed-3171.html",
+      "archive": "https://web.archive.org/web/20260819055734/https://www.johnnyseeds.com/vegetables/beans/fava-beans/vroma-bean-seed-3171.html"
+    },
+    {
+      "id": "johnnys-dragon-fennel",
+      "title": "Dragon fennel",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/fennel/dragon-f1-fennel-seed-4613.html",
+      "archive": "https://web.archive.org/web/20260816041409/https://www.johnnyseeds.com/vegetables/fennel/dragon-f1-fennel-seed-4613.html"
+    },
+    {
+      "id": "johnnys-chinese-leeks-garlic-chives",
+      "title": "Chinese Leeks (garlic chives)",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/chives/chinese-leeks-garlic-chives/chinese-leeks-garlic-chives-herb-seed-3299.html",
+      "archive": "https://web.archive.org/web/20260819062758/https://www.johnnyseeds.com/herbs/chives/chinese-leeks-garlic-chives/chinese-leeks-garlic-chives-herb-seed-3299.html"
+    },
+    {
+      "id": "johnnys-lemon-balm",
+      "title": "Lemon balm",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/lemon-balm/lemon-balm-herb-seed-766.html",
+      "archive": "https://web.archive.org/web/20260713191210/https://www.johnnyseeds.com/herbs/lemon-balm/lemon-balm-herb-seed-766.html"
+    },
+    {
+      "id": "johnnys-mandarina-lemon-balm",
+      "title": "Mandarina lemon balm",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/lemon-balm/mandarina-lemon-balm-seed-4440.html",
+      "archive": "https://web.archive.org/web/20261026220649/https://www.johnnyseeds.com/herbs/lemon-balm/mandarina-lemon-balm-seed-4440.html"
+    },
+    {
+      "id": "johnnys-lovage",
+      "title": "Lovage",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/lovage/lovage-herb-seed-927.html",
+      "archive": "https://web.archive.org/web/20260718114923/https://www.johnnyseeds.com/herbs/lovage/lovage-herb-seed-927.html"
+    },
+    {
+      "id": "johnnys-bonanza-bee-french-marigold",
+      "title": "Bonanza Bee French marigold",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/marigold/french-marigolds/bonanza-bee-marigold-seed-5208.html",
+      "archive": "https://web.archive.org/web/20260718085329/https://www.johnnyseeds.com/flowers/marigold/french-marigolds/bonanza-bee-marigold-seed-5208.html"
+    },
+    {
+      "id": "johnnys-bonanza-deep-orange-french-marigold",
+      "title": "Bonanza Deep Orange French marigold",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/marigold/french-marigolds/bonanza-deep-orange-marigold-seed-5210.html",
+      "archive": "https://web.archive.org/web/20260720072247/https://www.johnnyseeds.com/flowers/marigold/french-marigolds/bonanza-deep-orange-marigold-seed-5210.html"
+    },
+    {
+      "id": "johnnys-durango-flame-french-marigold",
+      "title": "Durango Flame French marigold",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/marigold/french-marigolds/durango-flame-marigold-seed-5205.html",
+      "archive": "https://web.archive.org/web/20260509205428/https://www.johnnyseeds.com/flowers/marigold/french-marigolds/durango-flame-marigold-seed-5205.html"
+    },
+    {
+      "id": "johnnys-sweet-marjoram",
+      "title": "Sweet marjoram",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/marjoram/sweet-marjoram-herb-seed-928.html",
+      "archive": "https://web.archive.org/web/20260716131425/https://www.johnnyseeds.com/herbs/marjoram/sweet-marjoram-herb-seed-928.html"
+    },
+    {
+      "id": "johnnys-trailing-nasturtium-mix",
+      "title": "Trailing nasturtium mix",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/nasturtium/trailing-nasturtium-mix-flower-seed-1201.html",
+      "archive": "https://web.archive.org/web/20260811200809/https://www.johnnyseeds.com/flowers/nasturtium/trailing-nasturtium-mix-flower-seed-1201.html"
+    },
+    {
+      "id": "johnnys-greek-oregano",
+      "title": "Greek oregano",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/oregano/greek-oregano-herb-seed-930.html",
+      "archive": "https://web.archive.org/web/20261026215614/https://www.johnnyseeds.com/herbs/oregano/greek-oregano-herb-seed-930.html"
+    },
+    {
+      "id": "johnnys-stevia-seed",
+      "title": "Stevia",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/stevia/stevia-herb-seed-2305.html",
+      "archive": "https://web.archive.org/web/20260713200632/https://www.johnnyseeds.com/herbs/stevia/stevia-herb-seed-2305.html"
+    },
+    {
+      "id": "johnnys-sweet-alyssum",
+      "title": "Sweet alyssum",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/alyssum/sweet-alyssum-flower-seed-1932.html",
+      "archive": "https://web.archive.org/web/20260716132851/https://www.johnnyseeds.com/flowers/alyssum/sweet-alyssum-flower-seed-1932.html"
+    },
+    {
+      "id": "johnnys-wandering-mixture-sweet-alyssum",
+      "title": "Wandering Mixture sweet alyssum",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/flowers/alyssum/wandering-mixture-alyssum-seed-4679.html",
+      "archive": "https://web.archive.org/web/20260713065313/https://www.johnnyseeds.com/flowers/alyssum/wandering-mixture-alyssum-seed-4679.html"
+    },
+    {
+      "id": "johnnys-german-winter-thyme",
+      "title": "German Winter thyme",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/thyme/german-winter-thyme-seed-940.html",
+      "archive": "https://web.archive.org/web/20260609061919/https://www.johnnyseeds.com/herbs/thyme/german-winter-thyme-seed-940.html"
+    },
+    {
+      "id": "johnnys-summer-thyme",
+      "title": "Summer thyme",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/herbs/thyme/summer-thyme-seed-2250.html",
+      "archive": "https://web.archive.org/web/20260809202151/https://www.johnnyseeds.com/herbs/thyme/summer-thyme-seed-2250.html"
+    },
+    {
+      "id": "johnnys-de-milpa-tomatillo",
+      "title": "De Milpa tomatillo",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/tomatillos/de-milpa-organic-tomatillo-seed-2075.html",
+      "archive": "https://web.archive.org/web/20260811020939/https://www.johnnyseeds.com/vegetables/tomatillos/de-milpa-organic-tomatillo-seed-2075.html"
+    },
+    {
+      "id": "johnnys-pancho-tomatillo",
+      "title": "Pancho tomatillo",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/tomatillos/pancho-f1-tomatillo-seed-4808.html",
+      "archive": "https://web.archive.org/web/20260808135427/https://www.johnnyseeds.com/vegetables/tomatillos/pancho-f1-tomatillo-seed-4808.html"
+    },
+    {
+      "id": "johnnys-toma-verde-tomatillo",
+      "title": "Toma Verde tomatillo",
+      "publisher": "Johnny's Selected Seeds",
+      "kind": "catalog",
+      "url": "https://www.johnnyseeds.com/vegetables/tomatillos/toma-verde-tomatillo-seed-791.html",
+      "archive": "https://web.archive.org/web/20260716143920/https://www.johnnyseeds.com/vegetables/tomatillos/toma-verde-tomatillo-seed-791.html"
+    },
+    {
+      "id": "ecfr-7-cfr-201-46",
+      "title": "7 CFR 201.46, Weight of working sample (Table 1, approximate number of seeds per gram)",
+      "publisher": "U.S. Department of Agriculture, Electronic Code of Federal Regulations",
+      "year": 2020,
+      "kind": "regulation",
+      "url": "https://www.ecfr.gov/current/title-7/section-201.46",
+      "terms": "Public domain (U.S. government work)."
+    },
+    {
+      "id": "ucce-nevada-seed-viability",
+      "title": "Seed viability chart",
+      "publisher": "University of California Cooperative Extension, Nevada County Master Gardeners",
+      "year": 2024,
+      "kind": "extension",
+      "url": "https://ucanr.edu/sites/ucmgnevada/files/403269.pdf",
+      "terms": "No reuse terms stated. Facts only (years of seed life)."
+    },
+    {
+      "id": "illinois-seed-viability",
+      "title": "Will my seeds still grow? Seed viability and germination",
+      "publisher": "University of Illinois Extension",
+      "year": 2021,
+      "kind": "extension",
+      "url": "https://extension.illinois.edu/sites/default/files/infosheet_seed_viability.pdf",
+      "archive": "https://web.archive.org/web/20251108030418/https://extension.illinois.edu/sites/default/files/infosheet_seed_viability.pdf",
+      "terms": "Copyright University of Illinois Board of Trustees; reprinting needs permission. Facts only (years of seed life)."
+    },
+    {
+      "id": "trueleaf-seed-counts",
+      "title": "Seed counts and germination",
+      "publisher": "True Leaf Market",
+      "kind": "catalog",
+      "url": "https://store.trueleafmarket.com/pages/seed-counts-and-germination",
+      "archive": "https://web.archive.org/web/20260112225847/https://store.trueleafmarket.com/pages/seed-counts-and-germination",
+      "terms": "No reuse terms stated. Facts only (seeds per gram)."
+    },
+    {
+      "id": "uaf-afes-herbs-2007",
+      "title": "Herb evaluations 2007 (AFES Variety Trial 2008-03)",
+      "publisher": "University of Alaska Fairbanks, Agricultural and Forestry Experiment Station",
+      "authors": "P. S. Holloway, E. Gardiner, G. Matheke",
+      "year": 2008,
+      "kind": "extension",
+      "url": "https://www.uaf.edu/afes/places/gbg/research/files/pdfs/2008-Herb-Bunch-Holloway-Gardiner-Matheke-VT-2007-03-herbs.pdf",
+      "terms": "May be reprinted with credit to the researchers, UAF and the Experiment Station. Facts only."
+    },
+    {
+      "id": "ucmarin-borage",
+      "title": "Borage (herb grow sheet)",
+      "publisher": "UC Marin Master Gardeners, University of California Agriculture and Natural Resources",
+      "kind": "extension",
+      "url": "https://ucanr.edu/site/uc-marin-master-gardeners/document/borage",
+      "archive": "https://web.archive.org/web/20260412001449/https://ucanr.edu/site/uc-marin-master-gardeners/document/borage",
+      "terms": "No reuse terms stated. Facts only."
+    },
+    {
+      "id": "msu-warc-chamomile",
+      "title": "German chamomile",
+      "publisher": "Montana State University, Western Agricultural Research Center",
+      "authors": "N. W. Callan, M. P. Westcott, S. Wall-MacLane, J. B. Miller, L. Welty, L. Strang",
+      "kind": "report",
+      "url": "https://agresearch.montana.edu/warc/research_current/research_past/herbsandoils/chamomile.html",
+      "archive": "https://web.archive.org/web/20241212035610/https://agresearch.montana.edu/warc/research_current/research_past/herbsandoils/chamomile.html",
+      "terms": "No reuse terms stated. Facts only."
     }
   ]
 }
