@@ -73,7 +73,8 @@ Semgrep needs no token, but its general rules overlap CodeQL.
   handlers do not need unit tests that duplicate live tests.
 - The `e2e` job waits for `verify`'s coverage report on pull requests (up to
   10 minutes; `verify` takes about 4), so `e2e` no longer passes on its own
-  when `verify` fails.
+  when `verify` fails. It stops waiting as soon as `verify` finishes without
+  one, which it does when its tests fail.
 - Browser code counts only when unit or component tests run it, because
   Playwright does not collect browser coverage yet.
 - Unit tests run once in `verify` instead of twice, and each run is about
