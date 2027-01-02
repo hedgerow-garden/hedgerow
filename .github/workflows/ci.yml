@@ -502,11 +502,16 @@ jobs:
             git fetch origin "${BASE_REF}" --depth=1
           fi
           gh run download "${RUN_ID}" --pattern 'coverage-e2e-*' --dir coverage/e2e-shards
-          # verify usually uploads before the shards end; wait up to 10 minutes.
+          # verify usually uploads before the shards end; wait up to 10 minutes,
+          # and stop early once verify has finished without uploading (it skips
+          # the upload when its tests fail).
           for attempt in $(seq 1 30); do
             if gh run download "${RUN_ID}" --name coverage-all --dir coverage 2>/dev/null; then break; fi
-            if [[ "${attempt}" == 30 ]]; then
-              echo "verify's unit coverage never arrived (did verify fail?)."
+            verify=$(gh run view "${RUN_ID}" --json jobs -q '.jobs[] | select(.name == "verify") | .conclusion' || true)
+            # verify may have uploaded and finished since the download above.
+            if [[ -n "${verify}" ]] && gh run download "${RUN_ID}" --name coverage-all --dir coverage 2>/dev/null; then break; fi
+            if [[ -n "${verify}" || "${attempt}" == 30 ]]; then
+              echo "verify's unit coverage never arrived (verify: ${verify:-still running})."
               if [[ "${EVENT_NAME}" == "pull_request" ]]; then exit 1; fi
               exit 0
             fi
